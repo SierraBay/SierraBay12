@@ -51,6 +51,8 @@
 #include "../_master_files/code/modules/mob/logout.dm"
 #include "../_master_files/code/modules/mob/mob.dm"
 #include "../_master_files/code/game/machinery/_machines_base/machinery.dm"
+#include "../_master_files/code/modules/economy/ATM.dm"
+#include "../_master_files/code/game/machinery/computer/guestpass.dm"
 #include "../_master_files/code/game/machinery/vending/_vending.dm"
 #include "../_master_files/code/modules/modular_computers/laptop_vendor.dm"
 #include "../_master_files/code/game/machinery/kitchen/smartfridge.dm"
