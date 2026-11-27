@@ -1,3 +1,7 @@
+/datum/controller/subsystem/processing/nano/update_uis(src_object)
+	. = ..()
+	. += SStgui.update_uis(src_object)
+
 /datum/controller/subsystem/processing/nano/close_uis(datum/src_object)
 	var/src_key = "\ref[src_object]"
 	var/list/source_uis = open_uis[src_key]

@@ -110,7 +110,7 @@ const handlePassthrough = (key: KeyEvent) => {
     return Byond.command(command);
   }
   // Key_Up
-  if (key.isUp() && keyState[byondKeyCode]) {
+  if (key.isUp()) {
     keyState[byondKeyCode] = false;
     const command = `keyUp "${byondKeyCode}"`;
     logger.debug(command);
