@@ -6,7 +6,7 @@
 	//Guest Checking
 	if(!config.guests_allowed && IsGuestKey(key))
 		log_access("Failed Login: [key] - Guests not allowed")
-		message_admins(SPAN_NOTICE("Failed Login: [key] - Guests not allowed"))
+		message_admins(SPAN_NOTICE("Failed Login: [html_encode(key)] - Guests not allowed"))
 		return list("reason"="guest", "desc"="\nReason: Guests not allowed. Please sign in with a byond account.")
 
 	if(config.ban_legacy_system)
@@ -15,7 +15,7 @@
 		. = CheckBan( ckey(key), computer_id, address )
 		if(.)
 			log_access("Failed Login: [key] [computer_id] [address] - Banned [.["reason"]]")
-			message_admins(SPAN_NOTICE("Failed Login: [key] id:[computer_id] ip:[address] - Banned [.["reason"]]"))
+			message_admins(SPAN_NOTICE("Failed Login: [html_encode(key)] id:[html_encode(computer_id)] ip:[html_encode(address)] - Banned [html_encode(.["reason"])]"))
 			return .
 
 		return ..()	//default pager ban stuff
@@ -33,20 +33,20 @@
 		var/failedip = 1
 
 		if (config.minimum_player_age && get_player_age(key) < config.minimum_player_age)
-			message_admins("[key] tried to join but did not meet the configured minimum player age.")
+			message_admins("[html_encode(key)] tried to join but did not meet the configured minimum player age.")
 			return list("reason"="player age", "desc"="This server is not currently allowing accounts with a low number of days since first connection to join.")
 
 		var/ipquery = ""
 		var/cidquery = ""
 		if(address)
 			failedip = 0
-			ipquery = " OR ip = '[address]' "
+			ipquery = " OR ip = [dbcon.Quote(address)] "
 
 		if(computer_id)
 			failedcid = 0
-			cidquery = " OR computerid = '[computer_id]' "
+			cidquery = " OR computerid = [dbcon.Quote(computer_id)] "
 
-		var/DBQuery/query = dbcon.NewQuery("SELECT ckey, ip, computerid, a_ckey, reason, expiration_time, duration, bantime, bantype FROM erro_ban WHERE (ckey = '[ckeytext]' [ipquery] [cidquery]) AND (bantype = 'PERMABAN'  OR (bantype = 'TEMPBAN' AND expiration_time > Now())) AND isnull(unbanned)")
+		var/DBQuery/query = dbcon.NewQuery("SELECT ckey, ip, computerid, a_ckey, reason, expiration_time, duration, bantime, bantype FROM erro_ban WHERE (ckey = [dbcon.Quote(ckeytext)] [ipquery] [cidquery]) AND (bantype = 'PERMABAN'  OR (bantype = 'TEMPBAN' AND expiration_time > Now())) AND isnull(unbanned)")
 
 		query.Execute()
 
@@ -70,7 +70,7 @@
 			return list("reason"="[bantype]", "desc"="[desc]")
 
 		if (failedcid)
-			message_admins("[key] has logged in with a blank computer id in the ban check.")
+			message_admins("[html_encode(key)] has logged in with a blank computer id in the ban check.")
 		if (failedip)
-			message_admins("[key] has logged in with a blank ip in the ban check.")
+			message_admins("[html_encode(key)] has logged in with a blank ip in the ban check.")
 		return ..()	//default pager ban stuff

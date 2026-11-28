@@ -38,10 +38,6 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 	/// The client's skin prevented loading
 	var/broken = FALSE
 
-	/// Contains the connection history passed from chat cookie
-	var/list/connectionHistory = list()
-
-
 /datum/chatOutput/Destroy()
 	SSping.chats -= src
 	return ..()
@@ -84,7 +80,7 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 
 
 /datum/chatOutput/Topic(href, list/href_list)
-	if(usr.client != owner)
+	if(!owner || usr?.client != owner)
 		return TRUE
 	var/list/params = list() // Build proc parameters from the form "param[paramname]=thing"
 	for(var/key in href_list)
@@ -179,40 +175,55 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 
 //Called by client, sent data to investigate (cookie history so far)
 /datum/chatOutput/proc/analyzeClientData(cookie = "")
+	if(cookieSent)
+		return
 	if(world.time  >  next_time_to_clear)
 		next_time_to_clear = world.time + (3 SECONDS)
 		total_checks = 0
 	total_checks += 1
 	if(total_checks > SPAM_TRIGGER_AUTOMUTE)
-		message_admins("[key_name(owner)] kicked for goonchat topic spam")
+		message_admins("[key_name(owner, html_safe = TRUE)] kicked for goonchat topic spam")
 		qdel(owner)
 		return
-	if(!cookie)
+	if(!istext(cookie) || !length(cookie) || length(cookie) > 2048)
 		return
-	if(cookie != "none")
-		var/list/connData = json_decode(cookie)
-		if (connData && islist(connData) && length(connData) > 0 && connData["connData"])
-			connectionHistory = connData["connData"]
-			var/list/found = new()
-			if(length(connectionHistory) > MAX_COOKIE_LENGTH)
-				message_admins("[key_name(src.owner)] was kicked for an invalid ban cookie)")
-				qdel(owner)
-				return
-			for(var/i in length(connectionHistory) to 1 step -1)
-				if(QDELETED(owner))
-					return
-				var/list/row = src.connectionHistory[i]
-				if (!row || length(row) < 3 || (!row["ckey"] || !row["compid"] || !row["ip"]))
-					return
-				if (world.IsBanned(row["ckey"], row["ip"], row["compid"]))
-					found = row
-					break
-				CHECK_TICK
-			if (length(found) > 0)
-				var/msg = "[key_name(src.owner)] has a cookie from a banned account! (Matched: [found["ckey"]], [found["ip"]], [found["compid"]])"
-				message_admins(msg)
-				log_admin(msg)
+	if(cookie == "none")
+		cookieSent = TRUE
+		return
+
+	var/list/conn_data
+	try
+		conn_data = json_decode(cookie)
+	catch()
+		return
+	if(!islist(conn_data))
+		return
+	var/list/history = conn_data["connData"]
+	if(!islist(history) || length(history) > MAX_COOKIE_LENGTH)
+		return
+
+	var/static/regex/address_format = regex(@"\A[0-9A-Fa-f:.]{1,45}\z")
+	var/static/regex/computer_id_format = regex(@"\A[0-9]{1,20}\z")
 	cookieSent = TRUE
+	for(var/i = length(history); i >= 1; i--)
+		if(QDELETED(owner))
+			return
+		var/list/row = history[i]
+		if(!islist(row))
+			continue
+		var/account = row["ckey"]
+		var/address = row["ip"]
+		var/computer_id = row["compid"]
+		if(!istext(account) || !length(account) || length(account) > 64 || account != ckey(account))
+			continue
+		if(!istext(address) || !address_format.Find(address) || !istext(computer_id) || !computer_id_format.Find(computer_id))
+			continue
+		if(world.IsBanned(account, address, computer_id))
+			var/msg = "[key_name(owner, html_safe = TRUE)] has a cookie matching a banned account (reported: [html_encode(account)], [html_encode(address)], [html_encode(computer_id)])."
+			message_admins(msg)
+			log_admin(msg)
+			return
+		CHECK_TICK
 
 
 //Called by js client every 60 seconds

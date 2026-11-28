@@ -156,7 +156,7 @@ var/global/log_end= world.system_type == UNIX ? ascii2text(13) : ""
 	return english_list(comps, nothing_text="0", and_text="|", comma_text="|")
 
 //more or less a logging utility
-/proc/key_name(whom, include_link = null, include_name = 1, highlight_special_characters = 1, datum/ticket/ticket = null)
+/proc/key_name(whom, include_link = null, include_name = 1, highlight_special_characters = 1, datum/ticket/ticket = null, html_safe = FALSE)
 	var/mob/M
 	var/client/C
 	var/key
@@ -188,7 +188,7 @@ var/global/log_end= world.system_type == UNIX ? ascii2text(13) : ""
 		if(include_link && C)
 			. += "<a href='byond://?priv_msg=\ref[C];ticket=\ref[ticket]'>"
 
-		. += key
+		. += html_safe ? html_encode(key) : key
 
 		if(include_link)
 			if(C)	. += "</a>"
@@ -204,6 +204,8 @@ var/global/log_end= world.system_type == UNIX ? ascii2text(13) : ""
 		else if(M.name)
 			name = M.name
 
+		if(html_safe)
+			name = html_encode("[name]")
 
 		if(is_special_character(M) && highlight_special_characters)
 			. += "/([SPAN_COLOR("#ffa500", name)])" //Orange
