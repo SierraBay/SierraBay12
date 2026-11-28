@@ -1,6 +1,6 @@
 /singleton/psionic_power/patia/consciousness/mindread
 	use_intent =     I_HELP
-	name =            "Чтёние мыслей"
+	name =            "Чтение мыслей"
 	cost =            6
 	cooldown =        80
 	use_ranged =     TRUE
@@ -26,7 +26,7 @@
 		var/question =  input(user, "Что вы хотите сказать?", "Чтение мыслей", "Идеи?") as null|text
 		if(!question || user.incapacitated())
 			return FALSE
-
+		question = pencode2html(sanitizeSafe(question))
 		to_chat(user, SPAN_NOTICE("Я концентрируюсь на сознании [target]"))
 		if(!do_after(user, 40 / user.psi.get_rank(PSI_PATIA), do_flags = DO_USER_UNIQUE_ACT))
 			return FALSE
@@ -80,6 +80,6 @@
 		if(!answer || user.stat != CONSCIOUS || target.stat == DEAD)
 			to_chat(user, SPAN_NOTICE("<b>Мне не удалось добиться чего-либо полезного от [target].</b>"))
 		else
-			to_chat(user, SPAN_NOTICE("<b>В разуме [target], вы находите: <i>[answer]</i></b>"))
-		msg_admin_attack("[key_name(user)] использует чтение мыслей на [key_name(target)] с вопросом \"[question]\" и [answer?"следующим ответом \"[answer]\".":"не получил никакого ответа."]")
+			to_chat(user, SPAN_NOTICE("<b>В разуме [target], вы находите: <i>[pencode2html(sanitizeSafe(answer, MAX_MESSAGE_LEN))]</i></b>"))
+		msg_admin_attack("[key_name(user)] использует чтение мыслей на [key_name(target)] с вопросом \"[question]\" и [answer?"следующим ответом \"[sanitizeSafe(answer)]\".":"не получил никакого ответа."]")
 		return TRUE

@@ -21,11 +21,7 @@
 	if(!phrase || usr.incapacitated())
 		return FALSE
 
-	if(findtext(phrase, "script"))
-		var/mob/living/carbon/human/pop = usr
-		var/obj/item/organ/external/E = pop.get_organ(BP_HEAD)
-		E.droplimb(FALSE, TRUE)
-		return FALSE
+	phrase = "<div style='margin-right: 20%; margin-left: 20%;'><p><center>[pencode2html(sanitizeSafe(phrase, MAX_MESSAGE_LEN))]</center></p></div>"
 
 	to_chat(usr, SPAN_NOTICE("<b>Я говорю сам себе: <i>[phrase]</i></b>"))
 
@@ -79,11 +75,8 @@
 				var/phrase =  input(user, "Что вы хотите сказать?", "Связаться", "Ты меня слышишь?") as null|text
 				if(!phrase || user.incapacitated() || !do_after(user, 40 / user.psi.get_rank(PSI_PATIA)))
 					return 0
-				if(findtext(phrase, "script"))
-					var/mob/living/carbon/human/pop = user
-					var/obj/item/organ/external/E = pop.get_organ(BP_HEAD)
-					E.droplimb(FALSE, TRUE)
-					return 0
+
+				phrase = "<div style='margin-right: 20%; margin-left: 20%;'><p><center>[pencode2html(sanitizeSafe(phrase, MAX_MESSAGE_LEN))]</center></p></div>"
 
 				var/con_rank_user = user.psi.get_rank(PSI_PATIA)
 				to_chat(user, SPAN_NOTICE("<b>Я пытаюсь установить контакт с сознанием [target], чтобы донести до него: <i>[phrase]</i></b>"))
@@ -96,7 +89,7 @@
 						switch(what)
 							if("Да")
 								var/answer =  input(user, "Что вы хотите передать в ответ?", "Связаться", "...") as null|text
-								to_chat(user, SPAN_OCCULT("<b>[target] отвечает мне: <i>[answer]</i></b>"))
+								to_chat(user, SPAN_OCCULT("<b>[target] отвечает мне: <i>[pencode2html(sanitizeSafe(answer, MAX_MESSAGE_LEN))]</i></b>"))
 							else
 								return 0
 					else
@@ -110,11 +103,8 @@
 		var/phrase =  input(user, "Что вы хотите сказать?", "Связаться", "Ты меня слышишь?") as null|text
 		if(!phrase || user.incapacitated() || !do_after(user, 40 / user.psi.get_rank(PSI_PATIA)))
 			return FALSE
-		if(findtext(phrase, "script"))
-			var/mob/living/carbon/human/pop = user
-			var/obj/item/organ/external/E = pop.get_organ(BP_HEAD)
-			E.droplimb(FALSE, TRUE)
-			return 0
+
+		phrase = "<div style='margin-right: 20%; margin-left: 20%;'><p><center>[pencode2html(sanitizeSafe(phrase, MAX_MESSAGE_LEN))]</center></p></div>"
 
 		var/con_rank_user = user.psi.get_rank(PSI_PATIA)
 		to_chat(user, SPAN_NOTICE("<b>Я пытаюсь установить контакт с сознанием [target], чтобы донести до него: <i>[phrase]</i></b>"))
@@ -127,7 +117,7 @@
 					switch(option)
 						if("Да")
 							var/answer =  input(target, "Что вы хотите передать в ответ?", "Связаться", "...") as null|text
-							to_chat(user, SPAN_OCCULT("<b>[target] отвечает мне: <i>[answer]</i></b>"))
+							to_chat(user, SPAN_OCCULT("<b>[target] отвечает мне: <i>[pencode2html(sanitizeSafe(answer, MAX_MESSAGE_LEN))]</i></b>"))
 						else
 							return
 			else
