@@ -44,16 +44,29 @@
 
 // Use to process on the machine it's installed on.
 
+/obj/item/stock_parts/Destroy()
+	if(status & PART_STAT_PROCESSING)
+		stop_processing()
+	return ..()
+
 /obj/item/stock_parts/proc/start_processing(obj/machinery/machine)
 	LAZYDISTINCTADD(machine.processing_parts, src)
+	SSmachines.processing_parts[src] = machine // [SIERRA-ADD]
+	if(SSmachines.has_aborted_parts)
+		SSmachines.aborted_parts -= src
 	START_PROCESSING_MACHINE(machine, MACHINERY_PROCESS_COMPONENTS)
 	set_status(machine, PART_STAT_PROCESSING)
 
 /obj/item/stock_parts/proc/stop_processing(obj/machinery/machine)
+	SSmachines.processing_parts -= src // [SIERRA-ADD]
+	if(SSmachines.queue_parts_index && SSmachines.current_part != src)
+		SSmachines.aborted_parts[src] = TRUE
+		SSmachines.has_aborted_parts = TRUE
 	// [SIERRA-ADD] - Default to loc if called without explicit machine
 	if(!machine)
 		machine = loc
 	if(!istype(machine))
+		unset_status(null, PART_STAT_PROCESSING)
 		return
 	// [/SIERRA-ADD]
 	LAZYREMOVE(machine.processing_parts, src)

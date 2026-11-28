@@ -49,12 +49,33 @@ SUBSYSTEM_DEF(machines)
 	var/static/list/power_objects = list()
 	var/static/list/processing = list()
 	var/static/list/queue = list()
+	var/static/list/machinery_queue = list() // [SIERRA-ADD] - Dedicated queue so process_pipenets/powernets never alias queue state
+	var/static/queue_index = 0 // [SIERRA-ADD] - Cursor for pause/resume without IterLoad/Cut overhead
+	var/static/list/processing_parts = list() // [SIERRA-ADD] - Direct part -> owning machine map for flat component processing
+	var/static/list/queue_parts = list() // [SIERRA-ADD]
+	var/static/queue_parts_index = 0 // [SIERRA-ADD]
+	var/static/list/aborted_queue = list() // [SIERRA-ADD]
+	var/static/list/aborted_parts = list() // [SIERRA-ADD]
+	var/static/has_aborted = FALSE // [SIERRA-ADD]
+	var/static/has_aborted_parts = FALSE // [SIERRA-ADD]
+	var/static/datum/current_machine // [SIERRA-ADD]
+	var/static/obj/item/stock_parts/current_part // [SIERRA-ADD]
 	var/static/list/machinery = list()
 	var/static/list/machinery_by_type = list()
 
 /datum/controller/subsystem/machines/Recover()
 	current_step = SSMACHINES_PIPENETS
 	queue.Cut()
+	machinery_queue.Cut()
+	queue_index = 0
+	queue_parts.Cut()
+	queue_parts_index = 0
+	aborted_queue.Cut()
+	aborted_parts.Cut()
+	has_aborted = FALSE
+	has_aborted_parts = FALSE
+	current_machine = null
+	current_part = null
 
 
 /datum/controller/subsystem/machines/Initialize(start_uptime)
@@ -218,42 +239,96 @@ SUBSYSTEM_DEF(machines)
 
 /datum/controller/subsystem/machines/proc/process_machinery(resumed, no_mc_tick)
 	if (!resumed)
-		src.queue = processing.Copy()
-	// [SIERRA-EDIT] - Cache queue and wait in locals to avoid repeated src lookups
-	var/list/queue = src.queue
+		src.machinery_queue = processing.Copy()
+		queue_index = length(src.machinery_queue)
+		src.queue_parts = processing_parts.Copy()
+		queue_parts_index = length(src.queue_parts)
+		aborted_queue.Cut()
+		aborted_parts.Cut()
+		has_aborted = FALSE
+		has_aborted_parts = FALSE
+
+	// [SIERRA-EDIT] - Index-cursor loop (zero IterLoad/Cut on pause), split self vs stock_parts queues, batched tick check
+	var/list/m_queue = src.machinery_queue
+	var/list/processing_list = src.processing
+	var/list/aborted = src.aborted_queue
+	var/list/p_queue = src.queue_parts
 	var/wait = src.wait
+	var/datum/D
+
+	if (no_mc_tick)
+		if (queue_index)
+			for (var/i = queue_index to 1 step -1)
+				D = m_queue[i]
+				if (D && (!has_aborted || !aborted[D]))
+					current_machine = D
+					if (D.Process(wait) == PROCESS_KILL)
+						var/obj/machinery/M = D
+						M.processing_flags &= ~MACHINERY_PROCESS_SELF
+						if (!M.processing_flags)
+							M.is_processing = null
+						processing_list.Remove(M)
+				CHECK_TICK
+			current_machine = null
+			queue_index = 0
+			m_queue.Cut()
+		if (queue_parts_index)
+			var/list/aborted_p = src.aborted_parts
+			var/obj/item/stock_parts/part
+			for (var/i = queue_parts_index to 1 step -1)
+				part = p_queue[i]
+				if (part && (!has_aborted_parts || !aborted_p[part]))
+					var/obj/machinery/owner = p_queue[part]
+					if (owner && !owner.gc_destroyed)
+						current_part = part
+						if (part.machine_process(owner) == PROCESS_KILL)
+							part.stop_processing(owner)
+				CHECK_TICK
+			current_part = null
+			queue_parts_index = 0
+			p_queue.Cut()
+		return
+
+	if (queue_index)
+		for (var/i = queue_index to 1 step -1)
+			D = m_queue[i]
+			if (D && (!has_aborted || !aborted[D]))
+				current_machine = D
+				if (D.Process(wait) == PROCESS_KILL)
+					var/obj/machinery/M = D
+					M.processing_flags &= ~MACHINERY_PROCESS_SELF
+					if (!M.processing_flags)
+						M.is_processing = null
+					processing_list.Remove(M)
+			if (!(i & 15) && (TICK_USAGE > Master.current_ticklimit || state != SS_RUNNING))
+				pause()
+				queue_index = i - 1
+				current_machine = null
+				return
+		current_machine = null
+		queue_index = 0
+		m_queue.Cut()
+
+	if (queue_parts_index)
+		var/list/aborted_p = src.aborted_parts
+		var/obj/item/stock_parts/part
+		for (var/i = queue_parts_index to 1 step -1)
+			part = p_queue[i]
+			if (part && (!has_aborted_parts || !aborted_p[part]))
+				var/obj/machinery/owner = p_queue[part]
+				if (owner && !owner.gc_destroyed)
+					current_part = part
+					if (part.machine_process(owner) == PROCESS_KILL)
+						part.stop_processing(owner)
+			if (!(i & 15) && (TICK_USAGE > Master.current_ticklimit || state != SS_RUNNING))
+				pause()
+				queue_parts_index = i - 1
+				current_part = null
+				return
+		current_part = null
+		queue_parts_index = 0
+		p_queue.Cut()
 	// [/SIERRA-EDIT]
-	var/obj/machinery/machine
-	for (var/i = length(queue) to 1 step -1)
-		machine = queue[i]
-		if (QDELETED(machine))
-			if (machine)
-				machine.is_processing = null
-			processing -= machine
-			continue
-
-		// [SIERRA-ADD] - Prune stale entries that no longer have active processing flags
-		if (!machine.processing_flags)
-			if (machine.is_processing == "SSmachines")
-				STOP_PROCESSING(SSmachines, machine)
-			else
-				processing -= machine
-			continue
-		// [/SIERRA-ADD]
-
-		if(machine.processing_flags & MACHINERY_PROCESS_COMPONENTS)
-			for(var/obj/item/stock_parts/part as anything in machine.processing_parts)
-				if(part.machine_process(machine) == PROCESS_KILL)
-					part.stop_processing(machine) // [SIERRA-EDIT] - Pass owning machine to stop_processing()
-
-		if((machine.processing_flags & MACHINERY_PROCESS_SELF) && machine.Process(wait) == PROCESS_KILL)
-			STOP_PROCESSING_MACHINE(machine, MACHINERY_PROCESS_SELF)
-
-		if (no_mc_tick)
-			CHECK_TICK
-		else if (MC_TICK_CHECK)
-			queue.Cut(i)
-			return
 
 
 /datum/controller/subsystem/machines/proc/process_powernets(resumed, no_mc_tick)
