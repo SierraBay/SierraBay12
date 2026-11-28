@@ -10,10 +10,10 @@ SUBSYSTEM_DEF(assets)
 	var/datum/asset_transport/transport = new()
 
 /datum/controller/subsystem/assets/Initialize(timeofday)
-	load_assets()
 	apply_configuration()
+	load_assets()
 	prepare_client_resources()
-	transport.preload = cache.Copy()
+	transport.Initialize(cache)
 	log_debug("Asset transport active: [transport.type] (requested: [config.asset_transport])")
 
 /datum/controller/subsystem/assets/Recover()
@@ -38,7 +38,7 @@ SUBSYSTEM_DEF(assets)
 	else
 		qdel(newtransport)
 
-	transport.Initialize(cache)
+	transport.Load()
 
 /datum/controller/subsystem/assets/proc/prepare_client_resources()
 	for(var/resource in client_resource_files() + changelog_resource_files())
@@ -53,6 +53,4 @@ SUBSYSTEM_DEF(assets)
 		if(asset_type == initial(asset_type._abstract))
 			continue
 
-		get_asset_datum(asset_type)
-
-	transport.Initialize(cache)
+		load_asset_datum(asset_type)

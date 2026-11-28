@@ -1,8 +1,8 @@
 /**
-	* # asset_cache_item
-	*
-	* An internal datum containing info on items in the asset cache. Mainly used to cache md5 info for speed.
-**/
+ * # asset_cache_item
+ *
+ * An internal datum containing info on items in the asset cache. Mainly used to cache md5 info for speed.
+ */
 /datum/asset_cache_item
 	/// the name of this asset item, becomes the key in SSassets.cache list
 	var/name
@@ -25,17 +25,24 @@
 	/// TRUE for keeping local asset names when browse_rsc backend is used
 	var/keep_local_name = FALSE
 
-/datum/asset_cache_item/New(name, file)
-	if(!isfile(file))
+///pass in a valid file_hash if you have one to save it from needing to do it again.
+///pass in a valid dmi file path string e.g. "icons/path/to/dmi_file.dmi" to make generating the hash less expensive
+/datum/asset_cache_item/New(name, file, file_hash, dmi_file_path)
+	if (!isfile(file))
 		file = fcopy_rsc(file)
-	hash = md5(file)
+
+	hash = file_hash
+
+	//the given file is directly from a dmi file and is thus in the rsc already, we know that its file_hash will be correct
 	if(!hash)
-		hash = md5(fcopy_rsc(file))
-		if(!hash)
-			CRASH("invalid asset sent to asset cache")
-		log_debug("asset cache unexpected success of second fcopy_rsc")
+		if(dmi_file_path)
+			hash = md5(file)
+		else
+			hash = md5(fcopy_rsc(file))
+	if (!hash)
+		CRASH("invalid asset sent to asset cache")
 	src.name = name
 	var/extstart = findlasttext(name, ".")
-	if(extstart)
+	if (extstart)
 		ext = ".[copytext(name, extstart+1)]"
 	resource = file

@@ -41,11 +41,8 @@
 	head_content = nhead_content
 
 /datum/browser/add_stylesheet(name, file)
-	if(istype(name, /datum/asset/spritesheet))
-		var/datum/asset/spritesheet/sheet = name
-		var/asset_name = "spritesheet_[sheet.name].css"
-		stylesheets[asset_name] = SSassets.cache[asset_name]
-		stylesheet_datums |= sheet
+	if(istype(name, /datum/asset/spritesheet) || istype(name, /datum/asset/spritesheet_batched))
+		stylesheet_datums |= name
 		return
 	var/asset_name = "[name].css"
 	stylesheets[asset_name] = SSassets.cache[asset_name] || SSassets.transport.register_asset(asset_name, file)
@@ -60,11 +57,21 @@
 		tags += "<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url(asset_name, stylesheets[asset_name])]'>"
 	for(var/asset_name as anything in scripts)
 		tags += "<script type='text/javascript' src='[SSassets.transport.get_asset_url(asset_name, scripts[asset_name])]'></script>"
+	for(var/datum/asset/sheet as anything in stylesheet_datums)
+		sheet.ensure_ready()
+		var/css_url
+		if(istype(sheet, /datum/asset/spritesheet))
+			var/datum/asset/spritesheet/sprite_sheet = sheet
+			css_url = sprite_sheet.css_filename()
+		else
+			var/datum/asset/spritesheet_batched/sprite_sheet = sheet
+			css_url = sprite_sheet.css_filename()
+		tags += "<link rel='stylesheet' type='text/css' href='[css_url]'>"
+		if(user?.client)
+			sheet.send(user.client)
 	if(user?.client)
 		SSassets.transport.send_assets(user.client, stylesheets)
 		SSassets.transport.send_assets(user.client, scripts)
-		for(var/datum/asset/spritesheet/sheet as anything in stylesheet_datums)
-			sheet.send(user.client)
 	return tags.Join()
 
 /datum/browser/proc/get_scaling_head()
