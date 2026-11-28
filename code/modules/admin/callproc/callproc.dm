@@ -5,8 +5,8 @@
 	set category = "Debug"
 	set name = "Advanced ProcCall"
 
-	if(!check_rights(R_DEBUG)) return
-	if(config.debugparanoid && !check_rights(R_ADMIN)) return
+	if(usr?.client != src || !has_advanced_debug_rights(TRUE, src))
+		return
 
 	var/target = null
 	var/targetselected = 0
@@ -40,8 +40,8 @@
 	set category = "Debug"
 	set name = "Advanced ProcCall Target"
 
-	if(!check_rights(R_DEBUG)) return
-	if(config.debugparanoid && !check_rights(R_ADMIN)) return
+	if(usr?.client != src || !has_advanced_debug_rights(TRUE, src))
+		return
 
 	callproc_targetpicked(1, A)
 
@@ -50,11 +50,11 @@
 
 /client/proc/callproc_targetpicked(hastarget, datum/target)
 	// this needs checking again here because VV's 'Call Proc' option directly calls this proc with the target datum
-	if(!check_rights(R_DEBUG)) return
-	if(config.debugparanoid && !check_rights(R_ADMIN)) return
+	if(usr?.client != src || !has_advanced_debug_rights(TRUE, src))
+		return
 
-	if(!holder.callproc)
-		holder.callproc = new(src)
+	holder.callproc?.clear()
+	holder.callproc = new(src)
 	holder.callproc.callproc(hastarget, target)
 
 #define CANCEL -1
@@ -79,13 +79,21 @@
 	procname = null
 	arguments = null
 	waiting_for_click = 0
+	if(C?.holder?.callproc == src)
+		C.verbs -= /client/proc/cancel_callproc_select
+
+/datum/callproc/proc/can_run()
+	return C && usr?.client == C && C.holder?.callproc == src && has_advanced_debug_rights(TRUE, C)
 
 /datum/callproc/proc/callproc(hastarget, datum/target)
+	if(!can_run())
+		return
+
 	src.target = target
 	src.hastarget = hastarget
 
 	procname = input("Proc name", "Proc") as null|text
-	if(!procname)
+	if(!procname || !can_run())
 		clear()
 		return
 
@@ -95,7 +103,7 @@
 			clear()
 			return
 		if(!hascall(target, procname))
-			to_chat(usr, "\The [target] has no call [procname]()")
+			to_chat(usr, "[html_encode("\The [target]")] has no call [html_encode(procname)]()")
 			clear()
 			return
 
@@ -103,6 +111,10 @@
 	do_args()
 
 /datum/callproc/proc/do_args()
+	if(!can_run())
+		clear()
+		return
+
 	switch(get_args())
 		if(WAITING)
 			return
@@ -115,6 +127,8 @@
 	var/current = null
 
 	while(!done)
+		if(!can_run())
+			return CANCEL
 		if(hastarget && !target)
 			to_chat(usr, "Your callproc target no longer exists.")
 			return CANCEL
@@ -175,7 +189,7 @@
 							return CANCEL
 
 			if("marked datum")
-				current = C.holder.marked_datum()
+				current = C.holder?.marked_datum()
 				if(!current)
 					switch(alert("You do not currently have a marked datum; do you want to pass null instead?",, "Yes", "Cancel"))
 						if("Yes")
@@ -204,24 +218,31 @@
 		holder.callproc.do_args()
 
 /datum/callproc/proc/finalise()
+	if(!can_run())
+		return
+	if(alert(C, "Run [procname]()?", "Confirm ProcCall", "Cancel", "Run") != "Run")
+		return
+	if(!can_run())
+		return
+
 	var/returnval
 
 	if(hastarget)
 		if(!target)
 			to_chat(usr, "Your callproc target no longer exists.")
 			return
-		log_and_message_admins("[key_name(C)] called \the [target]'s [procname]() with [LAZYLEN(arguments) ? "the arguments [list2params(arguments)]" : "no arguments"].", location = get_turf(target))
+		log_and_message_admins(html_encode("[C.ckey] called \the [target]'s [procname]() with [LAZYLEN(arguments) ? "the arguments [list2params(arguments)]" : "no arguments"]."), location = get_turf(target))
 		if(LAZYLEN(arguments))
 			returnval = call(target, procname)(arglist(arguments))
 		else
 			returnval = call(target, procname)()
 	else
-		log_and_message_admins("[key_name(C)] called [procname]() with [LAZYLEN(arguments)? "the arguments [list2params(arguments)]" : "no arguments"].", location = get_turf(target))
+		log_and_message_admins(html_encode("[C.ckey] called [procname]() with [LAZYLEN(arguments)? "the arguments [list2params(arguments)]" : "no arguments"]."), location = get_turf(target))
 
 		var/P = text2path("/proc/[procname]")
 		returnval = call(P)(arglist(arguments))
 
-	to_chat(usr, SPAN_INFO("[procname]() returned: [json_encode(returnval)]"))
+	to_chat(usr, SPAN_INFO("[html_encode(procname)]() returned: [html_encode(json_encode(returnval))]"))
 
 #undef CANCEL
 #undef WAITING

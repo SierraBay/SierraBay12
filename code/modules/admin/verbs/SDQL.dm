@@ -3,18 +3,25 @@
 
 /client/proc/SDQL_query(query_text as message)
 	set category = "Admin"
-	if(!check_rights(R_DEBUG))  //Shouldn't happen... but just to be safe.
-		log_and_message_admins(" - Non-admin attempted to execute a SDQL query!")
+	if(usr?.client != src || !has_advanced_debug_rights(TRUE, src))
+		log_admin("[ckey] attempted to execute SDQL without authorization.")
+		return
+	if(!istext(query_text) || !length(query_text))
+		return
+	if(alert(src, "Run this SDQL query?\n\n[copytext_char(query_text, 1, 513)][length_char(query_text) > 512 ? "…" : ""]", "Confirm SDQL", "Cancel", "Run") != "Run")
+		return
+	if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+		return
 
 	var/list/query_list = SDQL_tokenize(query_text)
 
 	if(length(query_list) < 2)
 		if(length(query_list) > 0)
-			to_chat(usr, SPAN_WARNING("SDQL: Too few discrete tokens in query \"[query_text]\". Please check your syntax and try again."))
+			to_chat(usr, SPAN_WARNING("SDQL: Too few discrete tokens in query \"[html_encode(query_text)]\". Please check your syntax and try again."))
 		return
 
 	if(!(lowertext(query_list[1]) in list("select", "delete", "update")))
-		to_chat(usr, SPAN_WARNING("SDQL: Unknown query type: \"[query_list[1]]\" in query \"[query_text]\". Please check your syntax and try again."))
+		to_chat(usr, SPAN_WARNING("SDQL: Unknown query type: \"[html_encode(query_list[1])]\" in query \"[html_encode(query_text)]\". Please check your syntax and try again."))
 		return
 
 	var/list/types = list()
@@ -53,7 +60,7 @@
 					set_vars[query_list[i]] = query_list[i + 2]
 
 				else
-					to_chat(usr, SPAN_WARNING("SDQL: Invalid set parameter in query \"[query_text]\". Please check your syntax and try again."))
+					to_chat(usr, SPAN_WARNING("SDQL: Invalid set parameter in query \"[html_encode(query_text)]\". Please check your syntax and try again."))
 					return
 
 				i += 3
@@ -62,7 +69,7 @@
 					break
 
 		if(length(set_vars) < 1)
-			to_chat(usr, SPAN_WARNING("SDQL: Invalid or missing set in query \"[query_text]\". Please check your syntax and try again."))
+			to_chat(usr, SPAN_WARNING("SDQL: Invalid or missing set in query \"[html_encode(query_text)]\". Please check your syntax and try again."))
 			return
 
 	var/list/where = list()
@@ -212,7 +219,7 @@
 			var/v = where[i++]
 			var/compare_op = where[i++]
 			if(!(compare_op in list("==", "=", "<>", "<", ">", "<=", ">=", "!=")))
-				to_chat(usr, SPAN_WARNING("SDQL: Unknown comparison operator [compare_op] in where clause following [v] in query \"[query_text]\". Please check your syntax and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL: Unknown comparison operator [html_encode(compare_op)] in where clause following [html_encode(v)] in query \"[html_encode(query_text)]\". Please check your syntax and try again."))
 				return
 
 			var/j
@@ -259,8 +266,9 @@
 
 
 
-	to_chat(usr, SPAN_NOTICE("SQDL Query: [query_text]"))
-	message_admins("[usr] executed SDQL query: \"[query_text]\".")
+	to_chat(usr, SPAN_NOTICE("SDQL Query: [html_encode(query_text)]"))
+	log_admin(html_encode("[ckey] executed SDQL query: [json_encode(query_text)]."))
+	message_admins("[html_encode(ckey)] executed SDQL query: \"[html_encode(query_text)]\".")
 /*
 	for(var/t in types)
 		to_chat(usr, "Type: [t]")
@@ -286,6 +294,8 @@
 	switch(lowertext(query_list[1]))
 		if("delete")
 			for(var/datum/t in objs)
+				if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+					return
 				// turfs are special snowflakes that explode if qdeleted
 				if (isturf(t))
 					var/turf/T = t
@@ -302,7 +312,9 @@
 
 			for(var/datum/t in objs)
 				for(var/v in objs[t])
-					t.vars[v] = objs[t][v]
+					if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+						return
+					t.SDQL_update(v, objs[t][v])
 
 		if("select")
 			var/text = ""
@@ -311,18 +323,16 @@
 					var/atom/a = t
 
 					if(a.x)
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t] at ([a.x], [a.y], [a.z])<br>"
+						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [html_encode("[t]")] at ([a.x], [a.y], [a.z])<br>"
 
 					else if(a.loc && a.loc.x)
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t] in [a.loc] at ([a.loc.x], [a.loc.y], [a.loc.z])<br>"
+						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [html_encode("[t]")] in [html_encode("[a.loc]")] at ([a.loc.x], [a.loc.y], [a.loc.z])<br>"
 
 					else
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
+						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [html_encode("[t]")]<br>"
 
 				else
-					text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
-
-				//text += "[t]<br>"
+					text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [html_encode("[t]")]<br>"
 			show_browser(usr, text, "window=sdql_result")
 
 /proc/SDQL_evaluate(datum/object, list/equation)
@@ -415,7 +425,7 @@
 
 		else if(char == "'")
 			if(word != "")
-				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unexpected ' in query: \"[SPAN_COLOR("gray", query_text)]\" following \"[SPAN_COLOR("gray", word)]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unexpected ' in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\" following \"[SPAN_COLOR("gray", html_encode(word))]\". Please check your syntax, and try again."))
 				return null
 
 			word = "'"
@@ -435,7 +445,7 @@
 					word += char
 
 			if(i > len)
-				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unmatched ' in query: \"[SPAN_COLOR("gray", query_text)]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unmatched ' in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\". Please check your syntax, and try again."))
 				return null
 
 			query_list += "[word]'"
@@ -443,7 +453,7 @@
 
 		else if(char == "\"")
 			if(word != "")
-				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unexpected \" in query: \"[SPAN_COLOR("gray", query_text)]\" following \"[SPAN_COLOR("gray", word)]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unexpected \" in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\" following \"[SPAN_COLOR("gray", html_encode(word))]\". Please check your syntax, and try again."))
 				return null
 
 			word = "\""
@@ -463,7 +473,7 @@
 					word += char
 
 			if(i > len)
-				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unmatched \" in query: \"[SPAN_COLOR("gray", "[query_text]")]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL: You have an error in your SDQL syntax, unmatched \" in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\". Please check your syntax, and try again."))
 				return null
 
 			query_list += "[word]\""

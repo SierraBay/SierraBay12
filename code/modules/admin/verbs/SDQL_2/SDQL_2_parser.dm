@@ -66,7 +66,7 @@
 
 /datum/SDQL_parser/proc/parse_error(error_message)
 	error = 1
-	to_chat(usr, SPAN_WARNING("SQDL2 Parsing Error: [error_message]"))
+	to_chat(usr, SPAN_WARNING("SDQL2 Parsing Error: [html_encode(error_message)]"))
 	return length(query) + 1
 
 /datum/SDQL_parser/proc/parse()

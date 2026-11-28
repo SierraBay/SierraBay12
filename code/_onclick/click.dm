@@ -11,13 +11,18 @@
 	if(!user_acted(src))
 		return
 
-	if(holder && holder.callproc && holder.callproc.waiting_for_click)
-		if(alert("Do you want to select \the [A] as the [length(holder.callproc.arguments)+1]\th argument?",, "Yes", "No") == "Yes")
-			holder.callproc.arguments += A
-
-		holder.callproc.waiting_for_click = 0
+	var/datum/callproc/pending_call = holder?.callproc
+	if(pending_call?.waiting_for_click)
+		pending_call.waiting_for_click = 0
 		verbs -= /client/proc/cancel_callproc_select
-		holder.callproc.do_args()
+		if(!pending_call.can_run())
+			return
+		var/choice = alert("Do you want to select \the [A] as the [length(pending_call.arguments)+1]\th argument?",, "Yes", "No")
+		if(!pending_call.can_run())
+			return
+		if(choice == "Yes")
+			pending_call.arguments += A
+		pending_call.do_args()
 		return
 
 	update_hotkey_mode()

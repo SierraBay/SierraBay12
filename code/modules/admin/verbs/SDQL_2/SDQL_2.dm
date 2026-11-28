@@ -25,17 +25,21 @@
 /client/proc/SDQL2_query(query_text as message)
 	set category = "Debug"
 
-	if(!check_rights(R_DEBUG))  // Shouldn't happen... but just to be safe.
-		message_admins(SPAN_WARNING("ERROR: Non-admin [usr.key] attempted to execute the following SDQL query: [query_text]"))
-		log_admin("Non-admin [usr.key] attempted to execute the following SDQL query: [query_text]!")
+	if(usr?.client != src || !has_advanced_debug_rights(TRUE, src))
+		log_admin("[ckey] attempted to execute SDQL2 without authorization.")
 		return
 
-	if(!query_text || length(query_text) < 1)
+	if(!istext(query_text) || !length(query_text))
+		return
+	if(alert(src, "Run this SDQL2 query?\n\n[copytext_char(query_text, 1, 513)][length_char(query_text) > 512 ? "…" : ""]", "Confirm SDQL2", "Cancel", "Run") != "Run")
+		return
+	if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
 		return
 
-	var/query_log = "[key_name(src)] executed SDQL query: \"[query_text]\"."
+	var/query_log = "[ckey] executed SDQL2 query: [json_encode(query_text)]."
 	to_world_log(query_log)
-	log_and_message_admins(query_log)
+	log_admin(html_encode(query_log))
+	message_admins("[html_encode(ckey)] executed SDQL2 query: \"[html_encode(query_text)]\".")
 	sleep(-1) // Incase the server crashes due to a huge query, we allow the server to log the above things (it might just delay it).
 
 	var/list/query_list = SDQL2_tokenize(query_text)
@@ -50,6 +54,8 @@
 
 	try
 		for(var/list/query_tree in querys)
+			if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+				return
 			var/list/from_objs = list()
 			var/list/select_types = list()
 
@@ -93,6 +99,8 @@
 
 				if("delete")
 					for(var/datum/d in objs)
+						if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+							return
 						if (isturf(d))
 							// turfs are special snowflakes that explode if qdeleted
 							var/turf/T = d
@@ -109,17 +117,19 @@
 							var/atom/a = t
 
 							if(a.x)
-								text += ": [t] at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.x];Y=[a.y];Z=[a.z]'>([a.x], [a.y], [a.z])</a><br>"
+								text += ": [html_encode("[t]")] at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.x];Y=[a.y];Z=[a.z]'>([a.x], [a.y], [a.z])</a><br>"
 
 							else if(a.loc && a.loc.x)
-								text += ": [t] in <a href='byond://?_src_=vars;Vars=\ref[a.loc]'>[a.loc]</A> at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.loc.x];Y=[a.loc.y];Z=[a.loc.z]'>([a.loc.x], [a.loc.y], [a.loc.z])</a><br>"
+								text += ": [html_encode("[t]")] in <a href='byond://?_src_=vars;Vars=\ref[a.loc]'>[html_encode("[a.loc]")]</A> at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.loc.x];Y=[a.loc.y];Z=[a.loc.z]'>([a.loc.x], [a.loc.y], [a.loc.z])</a><br>"
 
 							else
-								text += ": [t]<br>"
+								text += ": [html_encode("[t]")]<br>"
 
 						else
-							text += ": [t]<br>"
+							text += ": [html_encode("[t]")]<br>"
 						CHECK_TICK
+					if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+						return
 					if(!text)
 						text = "No results found."
 					show_browser(usr, text, "window=SDQL-result")
@@ -136,7 +146,10 @@
 										if(istype(temp, /turf) && (v == "x" || v == "y" || v == "z"))
 											break
 
-										temp.SDQL_update(v, SDQL_expression(d, set_list[sets]))
+										var/new_value = SDQL_expression(d, set_list[sets])
+										if(usr?.client != src || !has_advanced_debug_rights(FALSE, src))
+											return
+										temp.SDQL_update(v, new_value)
 										break
 
 									if(temp.vars.Find(v) && (istype(temp.vars[v], /datum) || istype(temp.vars[v], /client)))
@@ -150,8 +163,8 @@
 			to_chat(usr, SPAN_NOTICE("Query executed on [length(objs)] object\s."))
 	catch(var/exception/e)
 		to_chat(usr, SPAN_DANGER("An exception has occured during the execution of your query and your query has been aborted."))
-		to_chat(usr, "exception name: [e.name]")
-		to_chat(usr, "file/line: [e.file]/[e.line]")
+		to_chat(usr, "exception name: [html_encode(e.name)]")
+		to_chat(usr, "file/line: [html_encode(e.file)]/[e.line]")
 		return
 
 /proc/SDQL_parse(list/query_list)
@@ -202,7 +215,7 @@
 			to_chat(usr, "[spaces])")
 
 		else
-			to_chat(usr, "[spaces][item]")
+			to_chat(usr, "[spaces][html_encode("[item]")]")
 
 		if(!isnum(item) && query_tree[item])
 
@@ -212,7 +225,7 @@
 				to_chat(usr, "[spaces]&nbsp;&nbsp;&nbsp;&nbsp;)")
 
 			else
-				to_chat(usr, "[spaces]&nbsp;&nbsp;&nbsp;&nbsp;[query_tree[item]]")
+				to_chat(usr, "[spaces]&nbsp;&nbsp;&nbsp;&nbsp;[html_encode("[query_tree[item]]")]")
 
 /proc/SDQL_from_objs(list/tree)
 	if("world" in tree)
@@ -311,7 +324,7 @@
 				if("or", "||")
 					result = (result || val)
 				else
-					to_chat(usr, SPAN_WARNING("SDQL2: Unknown op [op]"))
+					to_chat(usr, SPAN_WARNING("SDQL2: Unknown op [html_encode("[op]")]"))
 					result = null
 		else
 			result = val
@@ -386,11 +399,11 @@
 
 	else if (expression [start] == "{" && long)
 		if (lowertext(copytext(expression[start + 1], 1, 3)) != "0x")
-			to_chat(usr, SPAN_DANGER("Invalid pointer syntax: [expression[start + 1]]"))
+			to_chat(usr, SPAN_DANGER("Invalid pointer syntax: [html_encode("[expression[start + 1]]")]"))
 			return null
 		v = locate("\[[expression[start + 1]]]")
 		if (!v)
-			to_chat(usr, SPAN_DANGER("Invalid pointer: [expression[start + 1]]"))
+			to_chat(usr, SPAN_DANGER("Invalid pointer: [html_encode("[expression[start + 1]]")]"))
 			return null
 		start++
 
@@ -441,9 +454,15 @@
 /proc/SDQL_function(datum/object, procname, list/arguments, source)
 	set waitfor = FALSE
 
+	if(!has_advanced_debug_rights(FALSE))
+		return
+
 	var/list/new_args = list()
 	for(var/arg in arguments)
 		new_args[LIST_PRE_INC(new_args)] = SDQL_expression(source, arg)
+
+	if(!has_advanced_debug_rights(FALSE))
+		return
 
 	if (object == world) // Global proc.
 		procname = "/proc/[procname]"
@@ -498,7 +517,7 @@
 
 		else if(char == "'")
 			if(word != "")
-				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unexpected ' in query: \"[SPAN_COLOR("gray", query_text)]\" following \"[SPAN_COLOR("gray", word)]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unexpected ' in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\" following \"[SPAN_COLOR("gray", html_encode(word))]\". Please check your syntax, and try again."))
 				return null
 
 			word = "'"
@@ -518,7 +537,7 @@
 					word += char
 
 			if(i > len)
-				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unmatched ' in query: \"[SPAN_COLOR("gray", "[query_text]")]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unmatched ' in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\". Please check your syntax, and try again."))
 				return null
 
 			query_list += "[word]'"
@@ -526,7 +545,7 @@
 
 		else if(char == "\"")
 			if(word != "")
-				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unexpected \" in query: \"[SPAN_COLOR("gray", query_text)]\" following \"[SPAN_COLOR("gray", word)]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unexpected \" in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\" following \"[SPAN_COLOR("gray", html_encode(word))]\". Please check your syntax, and try again."))
 				return null
 
 			word = "\""
@@ -546,7 +565,7 @@
 					word += char
 
 			if(i > len)
-				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unmatched \" in query: \"[SPAN_COLOR("gray", "[query_text]")]\". Please check your syntax, and try again."))
+				to_chat(usr, SPAN_WARNING("SDQL2: You have an error in your SDQL syntax, unmatched \" in query: \"[SPAN_COLOR("gray", html_encode(query_text))]\". Please check your syntax, and try again."))
 				return null
 
 			query_list += "[word]\""

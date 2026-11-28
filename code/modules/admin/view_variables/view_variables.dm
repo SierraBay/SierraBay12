@@ -64,7 +64,7 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 									<option>Select option</option>
 									<option />
 									<option value='?_src_=vars;mark_object=\ref[D]'>Mark Object</option>
-									<option value='?_src_=vars;call_proc=\ref[D]'>Call Proc</option>
+									[has_advanced_debug_rights(FALSE, src) ? "<option value='?_src_=vars;call_proc=\ref[D]'>Call Proc</option>" : ""]
 									[D.get_view_variables_options()]
 								</select>
 							</form>

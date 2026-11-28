@@ -100,7 +100,8 @@
 		return
 
 	if(href_list["SDQL_select"])
-		debug_variables(locate(href_list["SDQL_select"]))
+		if(has_advanced_debug_rights(FALSE, src))
+			debug_variables(locate(href_list["SDQL_select"]))
 		return
 
 	..()	//redirect to hsrc.Topic()

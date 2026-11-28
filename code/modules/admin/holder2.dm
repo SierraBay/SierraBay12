@@ -39,22 +39,27 @@ var/global/list/admin_datums = list()
 			return
 		owner = C
 		owner.holder = src
+		owner.deadmin_holder = null
 		owner.add_admin_verbs()	//TODO
 		GLOB.admins |= C
 
 /datum/admins/proc/disassociate()
 	if(owner)
+		callproc?.clear()
+		callproc = null
 		GLOB.admins -= owner
 		owner.remove_admin_verbs()
 		owner.deadmin_holder = owner.holder
 		owner.holder = null
 
 /datum/admins/proc/reassociate()
-	if(owner)
-		GLOB.admins += owner
-		owner.holder = src
-		owner.deadmin_holder = null
-		owner.add_admin_verbs()
+	if(!owner || owner.deadmin_holder != src || admin_datums[owner.ckey] != src)
+		return FALSE
+	GLOB.admins |= owner
+	owner.holder = src
+	owner.deadmin_holder = null
+	owner.add_admin_verbs()
+	return TRUE
 
 
 /*
@@ -84,6 +89,13 @@ NOTE: It checks usr by default. Supply the "user" argument if you wish to check 
 			to_chat(C, SPAN_WARNING("You lack the rights to do that. You need one of: [rights2text(rights_required," ")]"))
 		return FALSE
 	return TRUE
+
+/// SDQL and ProcCall can traverse or mutate server state and call arbitrary procedures.
+/proc/has_advanced_debug_rights(show_msg = TRUE, client/C = usr)
+	C = resolve_client(C)
+	if(!C || (C.holder && (C.holder.owner != C || admin_datums[C.ckey] != C.holder)))
+		return FALSE
+	return check_rights(R_HOST, show_msg, C) && check_rights(R_DEBUG, show_msg, C) && (!config.debugparanoid || check_rights(R_ADMIN, show_msg, C))
 
 //probably a bit iffy - will hopefully figure out a better solution
 /proc/check_if_greater_rights_than(client/other)

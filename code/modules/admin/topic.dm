@@ -1,7 +1,7 @@
 /datum/admins/Topic(href, href_list)
 	..()
 
-	if(usr.client != src.owner || !check_rights(0))
+	if(!usr?.client || usr.client != owner || usr.client.holder != src)
 		log_admin("[key_name(usr)] tried to use the admin panel without authorization.")
 		message_admins("[usr.key] has attempted to override the admin panel!")
 		return
@@ -183,7 +183,8 @@
 			if(!D)	return
 			var/list/permissionlist = list()
 			for(var/i=1, i<=R_MAXPERMISSION, i = SHIFTL(i, 1))
-				permissionlist[rights2text(i)] = i
+				if((src.rights & R_HOST) || (src.rights & i))
+					permissionlist[rights2text(i)] = i
 			var/new_permission = input("Select a permission to turn on/off", "Permission toggle", null, null) as null|anything in permissionlist
 			if(!new_permission)	return
 			D.rights ^= permissionlist[new_permission]
@@ -2116,7 +2117,7 @@
 				if (!reason || reason == "")
 					return
 				notes_add(last_ckey,"\[AUTO\] Staff warn enabled: [reason]",usr)
-				reason += "\n-- Set by [usr.client.ckey]([usr.client.holder.rank])"
+				reason += "\n-- Set by [usr.client.ckey]([html_encode(usr.client.holder.rank)])"
 				DB_staffwarn_record(last_ckey, reason)
 				if(M.client)
 					M.client.staffwarn = reason

@@ -209,10 +209,6 @@ var/global/list/admin_verbs_debug = list(
 	//[SIERRA-ADD],
 	/datum/admins/proc/map_template_upload,
 	/client/proc/enable_debug_verbs,
-	/client/proc/callproc,
-	/client/proc/callproc_target,
-	/client/proc/SDQL_query,
-	/client/proc/SDQL2_query,
 	/client/proc/Jump,
 	/client/proc/jumptomob,
 	/client/proc/jumptocoord,
@@ -266,9 +262,14 @@ var/global/list/admin_verbs_debug = list(
 	)
 
 var/global/list/admin_verbs_paranoid_debug = list(
+	/client/proc/debug_controller
+	)
+
+var/global/list/admin_verbs_advanced_debug = list(
 	/client/proc/callproc,
 	/client/proc/callproc_target,
-	/client/proc/debug_controller
+	/client/proc/SDQL_query,
+	/client/proc/SDQL2_query
 	)
 
 var/global/list/admin_verbs_possess = list(
@@ -382,7 +383,9 @@ var/global/list/admin_verbs_mod = list(
 		if(holder.rights & R_DEBUG)
 			verbs += admin_verbs_debug
 			if(config.debugparanoid && !(holder.rights & R_ADMIN))
-				verbs.Remove(admin_verbs_paranoid_debug)			//Right now it's just callproc but we can easily add others later on.
+				verbs.Remove(admin_verbs_paranoid_debug)
+		if(has_advanced_debug_rights(FALSE, src))
+			verbs += admin_verbs_advanced_debug
 		if(holder.rights & R_POSSESS)		verbs += admin_verbs_possess
 		if(holder.rights & R_PERMISSIONS)	verbs += admin_verbs_permissions
 		if(holder.rights & R_STEALTH)		verbs += /client/proc/stealth
@@ -400,6 +403,8 @@ var/global/list/admin_verbs_mod = list(
 		admin_verbs_fun,
 		admin_verbs_server,
 		admin_verbs_debug,
+		admin_verbs_advanced_debug,
+		/client/proc/cancel_callproc_select,
 		admin_verbs_possess,
 		admin_verbs_permissions,
 		/client/proc/stealth,
@@ -655,18 +660,23 @@ var/global/list/admin_verbs_mod = list(
 	set name = "Re-Admin self"
 	set category = "Admin"
 
-	if(deadmin_holder)
-		deadmin_holder.reassociate()
+	if(usr?.client != src)
+		return
+	verbs -= /client/proc/readmin_self
+	if(deadmin_holder?.reassociate())
 		log_and_message_staff("re-admined themself.")
 		to_chat(src, SPAN_CLASS("interface", "You now have the keys to control the planet, or at least [GLOB.using_map.full_name]."))
-		verbs -= /client/proc/readmin_self
+	else
+		deadmin_holder = null
+		to_chat(src, SPAN_WARNING("Your previous administrator permissions are no longer active."))
 
 /client/proc/deadmin_self()
 	set name = "De-admin self"
 	set category = "Admin"
 
-	if(holder)
-		if(alert("Confirm self-deadmin for the round? You can re-admin yourself at any time.",,"Yes","No") == "Yes")
+	if(usr?.client == src && holder)
+		var/datum/admins/current_holder = holder
+		if(alert("Confirm self-deadmin for the round? You can re-admin yourself at any time.",,"Yes","No") == "Yes" && current_holder == holder)
 			log_and_message_staff("deadmined themself.")
 			deadmin()
 			to_chat(src, SPAN_CLASS("interface", "You are now a normal player."))

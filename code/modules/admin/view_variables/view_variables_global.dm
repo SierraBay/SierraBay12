@@ -63,6 +63,7 @@ GLOBAL_TYPED_NEW(debug_real_globals, /datum/debug_real_globals)
 		"admin_verbs_spawn",
 		"admin_verbs_server",
 		"admin_verbs_debug",
+		"admin_verbs_advanced_debug",
 		"admin_verbs_paranoid_debug",
 		"admin_verbs_possess",
 		"admin_verbs_permissions",

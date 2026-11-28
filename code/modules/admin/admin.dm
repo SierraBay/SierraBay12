@@ -170,7 +170,7 @@ var/global/floorIsLava = 0
 	if(M.client)
 		var/rank_link = ""
 		if(M.client.holder)
-			rank_link = "<a href='byond://?src=\ref[src];editrights=show'>[M.client.holder.rank]</a>"
+			rank_link = "<a href='byond://?src=\ref[src];editrights=show'>[html_encode(M.client.holder.rank)]</a>"
 		else
 			rank_link = "Player"
 		player_details = "played by <span style='font-weight: bold;'>[M.client]</span> \[[rank_link]\]"

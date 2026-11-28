@@ -5,6 +5,16 @@
 	if(!check_rights(R_PERMISSIONS))	return
 	usr.client.holder.edit_admin_permissions()
 
+/// Delegated staff can only change subordinate accounts and assign rights they hold.
+/datum/admins/proc/can_edit_admin(datum/admins/target, new_rights = 0)
+	if(!owner || usr?.client != owner || owner.holder != src || admin_datums[owner.ckey] != src || !(rights & R_PERMISSIONS) || target == src)
+		return FALSE
+	if(rights & R_HOST)
+		return TRUE
+	if(target && (target.rights == rights || (target.rights & rights) != target.rights))
+		return FALSE
+	return new_rights != rights && (new_rights & rights) == new_rights
+
 /datum/admins/proc/edit_admin_permissions()
 	if(!check_rights(R_PERMISSIONS))	return
 
@@ -29,11 +39,18 @@
 		var/rank = D.rank ? D.rank : "*none*"
 		var/rights = rights2text(D.rights," ")
 		if(!rights)	rights = "*none*"
+		var/encoded_ckey = html_encode(adm_ckey)
+		var/encoded_rank = html_encode(rank)
+		var/encoded_rights = html_encode(rights)
+		var/target_ckey = url_encode(adm_ckey)
 
 		output += "<tr>"
-		output += "<td style='text-align:right;'>[adm_ckey] <a class='small' href='?src=\ref[src];editrights=remove;ckey=[adm_ckey]'>\[-\]</a></td>"
-		output += "<td><a href='byond://?src=\ref[src];editrights=rank;ckey=[adm_ckey]'>[rank]</a></td>"
-		output += "<td><a class='small' href='?src=\ref[src];editrights=permissions;ckey=[adm_ckey]'>[rights]</a></td>"
+		if(can_edit_admin(D))
+			output += "<td style='text-align:right;'>[encoded_ckey] <a class='small' href='?src=\ref[src];editrights=remove;ckey=[target_ckey]'>\[-\]</a></td>"
+			output += "<td><a href='byond://?src=\ref[src];editrights=rank;ckey=[target_ckey]'>[encoded_rank]</a></td>"
+			output += "<td><a class='small' href='?src=\ref[src];editrights=permissions;ckey=[target_ckey]'>[encoded_rights]</a></td>"
+		else
+			output += "<td style='text-align:right;'>[encoded_ckey]</td><td>[encoded_rank]</td><td>[encoded_rights]</td>"
 		output += "</tr>"
 
 	output += {"
@@ -47,7 +64,7 @@
 /datum/admins/proc/log_admin_rank_modification(adm_ckey, new_rank)
 	if(config.admin_legacy_system)	return
 
-	if(!usr.client)
+	if(!usr?.client)
 		return
 
 	if(!usr.client.holder || !(usr.client.holder.rights & R_PERMISSIONS))
@@ -71,6 +88,9 @@
 	if(!istext(adm_ckey) || !istext(new_rank))
 		return
 
+	var/sql_rank = dbcon.Quote(new_rank)
+	if(!sql_rank)
+		return
 	var/DBQuery/select_query = dbcon.NewQuery("SELECT id FROM erro_admin WHERE ckey = '[adm_ckey]'")
 	select_query.Execute()
 
@@ -81,16 +101,18 @@
 		admin_id = text2num(select_query.item[1])
 
 	if(new_admin)
-		var/DBQuery/insert_query = dbcon.NewQuery("INSERT INTO `erro_admin` (`id`, `ckey`, `rank`, `level`, `flags`) VALUES (null, '[adm_ckey]', '[new_rank]', -1, 0)")
+		var/DBQuery/insert_query = dbcon.NewQuery("INSERT INTO `erro_admin` (`id`, `ckey`, `rank`, `level`, `flags`) VALUES (null, '[adm_ckey]', [sql_rank], -1, 0)")
 		insert_query.Execute()
-		var/DBQuery/log_query = dbcon.NewQuery("INSERT INTO `test`.`erro_admin_log` (`id` ,`datetime` ,`adminckey` ,`adminip` ,`log` ) VALUES (NULL , NOW( ) , '[usr.ckey]', '[usr.client.address]', 'Added new admin [adm_ckey] to rank [new_rank]');")
+		var/sql_log = dbcon.Quote("Added new admin [adm_ckey] to rank [new_rank]")
+		var/DBQuery/log_query = dbcon.NewQuery("INSERT INTO `test`.`erro_admin_log` (`id` ,`datetime` ,`adminckey` ,`adminip` ,`log` ) VALUES (NULL , NOW( ) , '[usr.ckey]', '[usr.client.address]', [sql_log]);")
 		log_query.Execute()
 		to_chat(usr, SPAN_NOTICE("New admin added."))
 	else
 		if(!isnull(admin_id) && isnum(admin_id))
-			var/DBQuery/insert_query = dbcon.NewQuery("UPDATE `erro_admin` SET rank = '[new_rank]' WHERE id = [admin_id]")
+			var/DBQuery/insert_query = dbcon.NewQuery("UPDATE `erro_admin` SET rank = [sql_rank] WHERE id = [admin_id]")
 			insert_query.Execute()
-			var/DBQuery/log_query = dbcon.NewQuery("INSERT INTO `test`.`erro_admin_log` (`id` ,`datetime` ,`adminckey` ,`adminip` ,`log` ) VALUES (NULL , NOW( ) , '[usr.ckey]', '[usr.client.address]', 'Edited the rank of [adm_ckey] to [new_rank]');")
+			var/sql_log = dbcon.Quote("Edited the rank of [adm_ckey] to [new_rank]")
+			var/DBQuery/log_query = dbcon.NewQuery("INSERT INTO `test`.`erro_admin_log` (`id` ,`datetime` ,`adminckey` ,`adminip` ,`log` ) VALUES (NULL , NOW( ) , '[usr.ckey]', '[usr.client.address]', [sql_log]);")
 			log_query.Execute()
 			to_chat(usr, SPAN_NOTICE("Admin rank changed."))
 
