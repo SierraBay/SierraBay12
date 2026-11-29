@@ -67,18 +67,24 @@ export const Wires = (props, context) => {
                     buttons={
                       <>
                         <Button
+                          width={5}
+                          textAlign="center"
                           color={wire.cut ? 'bad' : undefined}
                           onClick={() => act('cut', { wire: wire.color })}
                         >
                           {wire.cut ? 'Mend' : 'Cut'}
                         </Button>
                         <Button
+                          width={5}
+                          textAlign="center"
                           disabled={wire.cut}
                           onClick={() => act('pulse', { wire: wire.color })}
                         >
                           Pulse
                         </Button>
                         <Button
+                          width={5}
+                          textAlign="center"
                           selected={wire.attached}
                           onClick={() => act('attach', { wire: wire.color })}
                         >
