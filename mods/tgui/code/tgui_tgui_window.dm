@@ -96,12 +96,18 @@
 	for(var/datum/asset/asset in assets)
 		var/mappings = asset.get_url_mappings()
 		for(var/name in mappings)
+			var/is_script = copytext(name, -3) == ".js"
+			if(!is_script && copytext(name, -4) != ".css")
+				continue
 			var/url = mappings[name]
-			// Not encoding since asset strings are considered safe
-			if(copytext(name, -4) == ".css")
-				inline_assets_str += "Byond.loadCss('[url]', true);\n"
-			else if(copytext(name, -3) == ".js")
-				inline_assets_str += "Byond.loadJs('[url]', true);\n"
+			if(!istext(url) || !length(url))
+				continue
+			// JSON quotes the JavaScript string. Escaping '<' also protects the enclosing script element.
+			var/url_literal = replacetextEx(json_encode(url), "<", "\\u003c")
+			if(is_script)
+				inline_assets_str += "Byond.loadJs([url_literal], true);\n"
+			else
+				inline_assets_str += "Byond.loadCss([url_literal], true);\n"
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
@@ -391,10 +397,8 @@
 			close(can_be_suspended = FALSE)
 		if("openLink")
 			var/url = href_list["url"]
-			if(istext(url))
-				var/lower_url = lowertext(url)
-				if(copytext(lower_url, 1, 8) == "http://" || copytext(lower_url, 1, 9) == "https://")
-					to_target(client, link(url))
+			if(is_external_web_link(url))
+				to_target(client, link(url))
 		if("cacheReloaded")
 			// Reinitialize
 			initialize(

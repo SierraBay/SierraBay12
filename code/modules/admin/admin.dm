@@ -1821,6 +1821,8 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	set name = "Check Fax History"
 	set desc = "Look up the faxes sent this round."
 
+	if(!check_rights(R_ADMIN | R_MOD))
+		return
 	var/data = "<center><b>Fax History:</b></center><br>"
 
 	if(GLOB.adminfaxes)
@@ -1833,9 +1835,15 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 /datum/admins/var/obj/item/paper/admin/faxreply // var to hold fax replies in
 
 /datum/admins/proc/faxCallback(obj/item/paper/admin/P)
-	var/customname = input(src.owner, "Pick a title for the report", "Title") as text|null
+	var/mob/user = usr
+	if(!istype(P) || !P.can_manage_draft(user) || !P.sending)
+		return
+	var/customname = sanitizeSafe(input(src.owner, "Pick a title for the report", "Title") as text|null, MAX_NAME_LEN)
+	if(QDELETED(P) || !P.can_manage_draft(user))
+		return
 
-	P.SetName("[customname]")
+	if(customname)
+		P.SetName(customname)
 
 	if(P.should_stamp)
 		P.stamps += "<hr><i>This paper has been stamped by the [html_encode(P.origin)] Quantum Relay.</i>"

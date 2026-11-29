@@ -96,7 +96,9 @@
 
 	switch(href_list["action"])
 		if("openLink")
-			send_link(src, href_list["link"])
+			var/url = href_list["link"]
+			if(is_external_web_link(url))
+				send_link(src, url)
 
 	if(codex_topic(href, href_list))
 		return

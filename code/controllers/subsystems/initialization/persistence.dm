@@ -55,5 +55,6 @@ SUBSYSTEM_DEF(persistence)
 			dat += P.GetAdminSummary(user, can_modify)
 	dat += "</table>"
 	var/datum/browser/popup = new(user, "admin_persistence", "Persistence Data")
+	popup.add_head_content(passive_document_policy())
 	popup.set_content(jointext(dat, null))
 	popup.open()
