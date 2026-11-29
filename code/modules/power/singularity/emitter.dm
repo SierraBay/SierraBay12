@@ -106,7 +106,7 @@
 					visible_message(SPAN_NOTICE("\The [src] turns off."))
 				playsound(src, "switch", 50)
 				log_and_message_admins("turned off \the [src] in [A.name]", user, src)
-				investigate_log("turned [SPAN_COLOR("red", "off")] by [key_name_admin(user || usr)] in [A.name]","singulo")
+				investigate_log("turned [SPAN_COLOR("red", "off")] by [key_name_admin(user || usr)] in [html_encode(A.name)]","singulo")
 			else
 				active = TRUE
 				if (user)
@@ -124,7 +124,7 @@
 				shot_number = 0
 				fire_delay = get_initial_fire_delay()
 				log_and_message_admins("turned on \the [src] in [A.name]", user, src)
-				investigate_log("turned [SPAN_COLOR("green", "on")] by [key_name_admin(user || usr)] in [A.name]","singulo")
+				investigate_log("turned [SPAN_COLOR("green", "on")] by [key_name_admin(user || usr)] in [html_encode(A.name)]","singulo")
 			update_icon()
 		else
 			to_chat(user, SPAN_WARNING("The controls are locked!"))

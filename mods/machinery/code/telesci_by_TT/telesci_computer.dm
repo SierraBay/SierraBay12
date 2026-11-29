@@ -266,7 +266,7 @@
 	else
 		log_msg += "nothing"
 	log_msg += " [sending ? "to" : "from"] [trueX], [trueY], [z_co] ([A ? A.name : "null area"])"
-	investigate_log(log_msg, "telesci")
+	investigate_log(html_encode(log_msg), "telesci")
 	updateDialog()
 
 /obj/machinery/computer/telescience/proc/teleport(mob/user)

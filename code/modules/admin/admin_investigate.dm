@@ -9,6 +9,9 @@
 
 //SYSTEM
 /proc/investigate_subject2file(subject)
+	var/static/list/valid_subjects = list("singulo", "telesci", "hallucinations", "images", "gravity")
+	if(!(subject in valid_subjects))
+		return
 	return file("[INVESTIGATE_DIR][subject].html")
 
 /hook/startup/proc/resetInvestigate()
@@ -26,14 +29,15 @@
 	// show_browser() passes a file through as-is, so the page carries its own header
 	if(!fexists(F))
 		to_file(F, "<!doctype html><meta charset=utf-8>")
-	to_file(F, "<small>[time_stamp()] \ref[src] ([x],[y],[z])</small> || [src] [message]<br>")
+	to_file(F, "<small>[time_stamp()] \ref[src] ([x],[y],[z])</small> || [html_encode("[src]")] [message]<br>")
 
 //ADMINVERBS
 // [SIERRA-EDIT] - HALLUCINATION_OVERHAUL - (Added hallucination investigation log category)
 /client/proc/investigate_show( subject in list("hrefs","notes","singulo","telesci","hallucinations","images") ) // [SIERRA-EDIT] - PENCODE_IMAGES - added "images"
 	set name = "Investigate"
 	set category = "Admin"
-	if(!holder)	return
+	if(usr?.client != src || !check_rights(R_ADMIN|R_DEBUG, TRUE, src))
+		return
 	switch(subject)
 		if("singulo", "telesci", "hallucinations", "images")			//general one-round-only stuff // [SIERRA-EDIT] - PENCODE_IMAGES - added "images"
 			var/F = investigate_subject2file(subject)
@@ -44,7 +48,8 @@
 
 		if("hrefs")				//persistant logs and stuff
 			if (GLOB.href_logfile)
-				show_browser(src, GLOB.href_logfile, "window=investigate[subject];size=800x300")
+				var/href_log = file2text(GLOB.href_logfile)
+				show_browser(src, "<pre>[html_encode(href_log || "")]</pre>", "window=investigate[subject];size=800x300")
 			else
 				to_chat(src, SPAN_WARNING("Error: admin_investigate: Href Logging [config.log_hrefs ? "failed to start" : "is disabled"]."))
 // [/SIERRA-EDIT] - HALLUCINATION_OVERHAUL

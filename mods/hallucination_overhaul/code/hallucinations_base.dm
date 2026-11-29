@@ -376,7 +376,7 @@ var/global/list/hallucination_observed_tells = load_hallucination_config("config
 		return FALSE
 
 	register_hallucination_result(hallucination_type, new_hallucination)
-	investigate_log("was afflicted with a hallucination of type [hallucination_type] by [hallucination_source].[new_hallucination.feedback_details ? " [new_hallucination.feedback_details]" : ""]", "hallucinations")
+	investigate_log("was afflicted with a hallucination of type [html_encode("[hallucination_type]")] by [html_encode("[hallucination_source]")].[new_hallucination.feedback_details ? " [html_encode(new_hallucination.feedback_details)]" : ""]", "hallucinations")
 	return TRUE
 
 /mob/living/carbon/proc/random_non_sec_crewmember_name(min_distance = 8)
