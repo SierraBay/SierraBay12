@@ -38,7 +38,9 @@ GLOBAL_LIST_EMPTY(pencode_image_alerts)
 /datum/pencode_image_post/proc/get_preview_html()
 	var/list/previews = list()
 	for(var/image_link in image_links)
-		previews += {"<div class='preview' onclick="this.className = this.className == 'preview' ? 'preview revealed' : 'preview';"><div class='hint'>Click to show</div><img src='[image_link]' referrerpolicy='no-referrer'></div><div class='link'>[image_link]</div>"}
+		var/image = pencode_image_link_to_html(image_link)
+		if(image)
+			previews += {"<div class='preview' onclick="this.className = this.className == 'preview' ? 'preview revealed' : 'preview';"><div class='hint'>Click to show</div>[image]</div><div class='link'>[html_encode(html_decode(image_link))]</div>"}
 	return {"<html><head><title>Image preview</title><style>
 body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; font-size: 12px; margin: 8px;}
 .close {float: right; padding: 3px 12px; background: #993333; color: #ffffff; text-decoration: none; font-weight: bold;}

@@ -8,7 +8,7 @@
 	if(paper)
 		paper.pixel_x = tokens["offset_x"]
 		paper.pixel_y = tokens["offset_y"]
-		paper.color =   tokens["color"]
+		paper.color = sanitize_hexcolor(tokens["color"], paper.color)
 	return paper
 
 /datum/persistent/paper/sticky/CompileEntry(atom/entry, write_file)

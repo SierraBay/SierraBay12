@@ -51,8 +51,10 @@
 	var/static/regex/image_html = regex(PENCODE_IMAGE_HTML_PATTERN, "i")
 	var/position = 1
 	while(image_html.Find(html, position))
-		. += image_html.group[1]
+		var/image_link = image_html.group[1]
 		position = image_html.index + length(image_html.match)
+		if(pencode_image_link_to_html(image_link))
+			. += image_link
 
 /// Total length of the links in <img> tags made by pencode_images_to_html().
 /proc/pencode_image_links_length(html)

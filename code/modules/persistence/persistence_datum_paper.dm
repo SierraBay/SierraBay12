@@ -15,8 +15,10 @@
 	if(requires_noticeboard && LAZYLEN(board.notices) >= board.max_notices)
 		return
 	var/obj/item/paper/paper = new paper_type(creating)
-	paper.set_content(tokens["message"], tokens["title"])
-	paper.last_modified_ckey = tokens["author"]
+	var/title = tokens["title"]
+	title = istext(title) ? sanitizeSafe(html_decode(title), max_length = 0) : null
+	paper.set_content(sanitize_stored_document(tokens["message"]), title, parse_pencode = FALSE)
+	paper.last_modified_ckey = ckey(tokens["author"])
 	if(requires_noticeboard)
 		board.add_paper(paper)
 	SSpersistence.track_value(paper, type)
@@ -35,10 +37,13 @@
 
 /datum/persistent/paper/GetAdminDataStringFor(thing, can_modify, mob/user)
 	var/obj/item/paper/paper = thing
+	var/color = sanitize_hexcolor(paper.color, "#ffffff")
+	var/name = html_encode(html_decode(paper.name))
+	var/author = html_encode(paper.last_modified_ckey)
 	if(can_modify)
-		. = "<td style='background-color:[paper.color]'>[paper.info]</td><td>[paper.name]</td><td>[paper.last_modified_ckey]</td><td><a href='byond://?src=\ref[src];caller=\ref[user];remove_entry=\ref[thing]'>Destroy</a></td>"
+		. = "<td style='background-color:[color]'>[paper.info]</td><td>[name]</td><td>[author]</td><td><a href='byond://?src=\ref[src];caller=\ref[user];remove_entry=\ref[thing]'>Destroy</a></td>"
 	else
-		. = "<td colspan = 2;style='background-color:[paper.color]'>[paper.info]</td><td>[paper.name]</td><td>[paper.last_modified_ckey]</td>"
+		. = "<td colspan='2' style='background-color:[color]'>[paper.info]</td><td>[name]</td><td>[author]</td>"
 
 /datum/persistent/paper/RemoveValue(atom/value)
 	var/obj/structure/noticeboard/board = value.loc

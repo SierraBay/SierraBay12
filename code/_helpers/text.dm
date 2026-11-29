@@ -298,6 +298,33 @@
 
 	return input
 
+/// Revalidates HTML fragments loaded from player-authored paper and book storage.
+/// Only preserve formatting produced by pencode and the approved image renderer.
+/proc/sanitize_stored_document(html)
+	if(!istext(html) || !length(html))
+		return ""
+	var/static/regex/token = regex(@"<[^<>]*>|<")
+	var/static/regex/format_tag = regex(@"^<(?:/?(?:b|i|u|s|strong|em|small|big|large|center|p|ul|ol|li|h[1-6]|table|tbody|thead|tr|td|th|span|pre|blockquote|div)|(?:br|hr)\s*/?)>$", "i")
+	var/static/regex/paper_span = regex(@"^\x3cspan (?:class=\x22(?:paper_field|redacted)\x22|style=\x22(?:font-size: (?:10|18)px|color: (?:red|blue|green))\x22|style='(?:font-family: (?:Verdana|Comic Sans MS|Garamond); color: (?:#[0-9a-f]{3,8}|[a-z]+)|font-family: Brush Script MT; font-size: 1\.5em|color: #[0-9a-f]{6}|font-size: 10px)')>$", "i")
+	var/static/regex/paper_table = regex(@"^<table border=1 cellspacing=0 cellpadding=3 style='border: 1px solid black;'>$", "i")
+	var/static/regex/local_logo = regex(@"^<img src\s*=\s*[a-z0-9_]+logo\.png>$", "i")
+	var/static/regex/paper_image = regex(@"^<img class='pencode_image' src='([^']*)'[^>]*>$", "i")
+	var/list/parts = list()
+	var/position = 1
+	while(token.Find(html, position))
+		parts += copytext(html, position, token.index)
+		var/tag = token.match
+		position = token.index + length(tag)
+		if(format_tag.Find(tag) || paper_span.Find(tag) || paper_table.Find(tag) || local_logo.Find(tag))
+			parts += tag
+		else if(paper_image.Find(tag))
+			var/image_html = pencode_image_link_to_html(paper_image.group[1])
+			parts += image_html || html_encode(tag)
+		else
+			parts += html_encode(tag)
+	parts += copytext(html, position)
+	return jointext(parts, null)
+
 //This proc fills in all spaces with the "replace" var (* by default) with whatever
 //is in the other string at the same spot (assuming it is not a replace char).
 //This is used for fingerprints

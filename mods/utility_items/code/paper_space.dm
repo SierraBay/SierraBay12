@@ -31,7 +31,7 @@
 
 /// Adds the user's signature into a field or at the end of the paper, without checking free space.
 /obj/item/paper/proc/sign_paper(mob/user, field_id)
-	if(!can_sign(user))
+	if(!can_edit(user))
 		return
 	var/obj/item/pen/pen = get_writing_pen(user)
 	if(!pen)
@@ -47,7 +47,8 @@
 	var/pencode = (field_index || !length(info)) ? "\[sign\]" : "\n\[sign\]"
 	var/signature = parsepencode(pencode, pen, user, pen.iscrayon, pen.isfancy)
 	if(field_index)
-		addtofield(field_index, signature)
+		if(!addtofield(field_index, signature))
+			return
 	else
 		info += signature
 		updateinfolinks()
@@ -56,26 +57,3 @@
 	show_content(user, editable = TRUE)
 	playsound(src, pick('sound/effects/pen1.ogg', 'sound/effects/pen2.ogg'), 10)
 	update_icon()
-
-/// Same reach as the core write link: in hand, next to the user, or in a clipboard or folder that is.
-/obj/item/paper/proc/can_sign(mob/user)
-	if(!user || user.stat || user.restrained() || !readable || is_memo)
-		return FALSE
-	if(loc == user || Adjacent(user))
-		return TRUE
-	if(istype(loc, /obj/item/material/clipboard) || istype(loc, /obj/item/folder))
-		return loc.loc == user || loc.Adjacent(user)
-	return FALSE
-
-/// The pen the user writes with: the one in the active hand or a hardsuit pen module.
-/obj/item/paper/proc/get_writing_pen(mob/user)
-	RETURN_TYPE(/obj/item/pen)
-	var/obj/item/pen/pen = user.get_active_hand()
-	if(istype(pen))
-		return pen
-	var/obj/item/rig/rig = user.back
-	if(!istype(rig) || rig.offline)
-		return null
-	var/obj/item/rig_module/device/pen/module = locate() in rig.installed_modules
-	pen = module?.device
-	return istype(pen) ? pen : null

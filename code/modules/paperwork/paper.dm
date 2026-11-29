@@ -1,6 +1,3 @@
-// large amount of fields creates a heavy load on the server, see updateinfolinks() and addtofield()
-#define MAX_FIELDS 50
-
 #define PAPER_CAMERA_DISTANCE 2
 #define PAPER_EYEBALL_DISTANCE 3
 
@@ -32,6 +29,7 @@
 	var/info_links	//A different version of the paper which includes html links at fields and EOF
 	var/stamps		//The (text for the) stamps on the paper.
 	var/fields		//Amount of user created fields
+	var/const/max_paper_fields = 50
 	var/free_space = MAX_PAPER_MESSAGE_LEN
 	var/list/stamped
 	var/list/ico[0]      //Icons and
@@ -68,7 +66,10 @@
 /obj/item/paper/proc/set_content(text, title, parse_pencode = TRUE)
 	if(title)
 		SetName(title)
+	fields = 0
 	info = parse_pencode ? parsepencode(text) : text
+	fields = min(parse_pencode ? fields : count_paper_fields(info), max_paper_fields)
+	free_space = MAX_PAPER_MESSAGE_LEN
 	update_icon()
 	update_space(info)
 	updateinfolinks()
@@ -160,10 +161,13 @@
 			can_read = ishuman(user) || issilicon(user)
 			if (can_read)
 				can_read = get_dist(src, user) < PAPER_EYEBALL_DISTANCE
-	var/html = "<html><head><title>[name]</title></head><body bgcolor='[color]'>"
+	var/window_id = "paper_\ref[src]"
+	var/html = "<html><head><title>[html_encode(html_decode(name))]</title></head><body bgcolor='[sanitize_hexcolor(color, "#ffffff")]'>"
 	if (!can_read)
 		html += PAPER_META_BAD("The paper is too far away or you can't read.")
-		html += "<hr/></body></html>"
+		show_browser(user, html + "<hr/></body></html>", "window=[window_id]")
+		onclose(user, window_id)
+		return
 	var/has_content = length(info)
 	var/has_language = force || (language in user.languages)
 	if (has_content && !has_language && !isghost(user))
@@ -184,8 +188,8 @@
 		html += PAPER_META("The paper is written in [language.name].")
 		html += "<hr/>" + info
 	html += "[stamps]</body></html>"
-	show_browser(user, html, "window=[name]")
-	onclose(user, "[name]")
+	show_browser(user, html, "window=[window_id]")
+	onclose(user, window_id)
 
 
 /obj/item/paper/verb/rename()
@@ -278,8 +282,8 @@
 /obj/item/paper/proc/addtofield(id, text, links = 0)
 	var/locid = 0
 	var/laststart = 1
-	var/textindex = 1
-	while(locid < MAX_FIELDS)
+	var/textindex = 0
+	while(locid < max_paper_fields)
 		var/istart = 0
 		if(links)
 			istart = findtext(info_links, "<span class=\"paper_field\">", laststart)
@@ -301,6 +305,8 @@
 			textindex = iend
 			break
 
+	if(!textindex)
+		return FALSE
 	if(links)
 		var/before = copytext(info_links, 1, textindex)
 		var/after = copytext(info_links, textindex)
@@ -310,11 +316,12 @@
 		var/after = copytext(info, textindex)
 		info = before + text + after
 		updateinfolinks()
+	return TRUE
 
 /obj/item/paper/proc/updateinfolinks()
 	info_links = info
 	var/i = 0
-	for(i=1,i<=fields,i++)
+	for(i=1,i<=min(fields, max_paper_fields),i++)
 		addtofield(i, "<span style='font-family: [deffont]'><a href='byond://?src=\ref[src];write=[i]'>write</A></span>", 1)
 	info_links = info_links + "<span style='font-family: [deffont]'><a href='byond://?src=\ref[src];write=end'>write</A></span>"
 
@@ -322,6 +329,7 @@
 /obj/item/paper/proc/clearpaper()
 	info = null
 	stamps = null
+	fields = 0
 	free_space = MAX_PAPER_MESSAGE_LEN
 	stamped = list()
 	ClearOverlays()
@@ -339,9 +347,6 @@
 
 	if (isadmin) //TODO: let admins sign things again
 		t = replacetext(t, "\[sign\]", "")
-
-	if (findtext(t, "\[sign\]"))
-		t = replacetext(t, "\[sign\]", "<span style='font-family: [signfont]; font-size: 1.5em'><i>[get_signature(P, user)]</i></span>")
 
 	if(iscrayon) // If it is a crayon, and he still tries to use these, make them empty!
 		t = replacetext(t, "\[*\]", "")
@@ -364,17 +369,22 @@
 		t = "<span style='font-family: [deffont]; color: [P ? P.colour : "black"]'>[t]</span>"
 
 	t = pencode2html(t)
+	if (findtext(t, "\[sign\]"))
+		var/signature = html_encode(html_decode(get_signature(P, user)))
+		t = replacetext(t, "\[sign\]", "<span style='font-family: [signfont]; font-size: 1.5em'><i>[signature]</i></span>")
 
-	//Count the fields
-	var/laststart = 1
-	while(fields < MAX_FIELDS)
-		var/i = findtext(t, "<span class=\"paper_field\">", laststart)	//</span>
-		if(i==0)
-			break
-		laststart = i+1
-		fields++
-
+	fields += count_paper_fields(t)
 	return t
+
+/obj/item/paper/proc/count_paper_fields(text)
+	. = 0
+	var/laststart = 1
+	while(. <= max_paper_fields)
+		var/field_start = findtext(text, "<span class=\"paper_field\">", laststart) // </span>
+		if(!field_start)
+			break
+		laststart = field_start + 1
+		.++
 
 
 /obj/item/paper/proc/burnpaper(obj/item/flame/P, mob/user)
@@ -399,79 +409,81 @@
 				to_chat(user, SPAN_WARNING("You must hold \the [P] steady to burn \the [src]."))
 
 
+/obj/item/paper/proc/can_edit(mob/user)
+	if(!user || user.stat || user.restrained() || !readable || is_memo || icon_state == "scrap")
+		return FALSE
+	if(loc == user || Adjacent(user))
+		return TRUE
+	return (istype(loc, /obj/item/material/clipboard) || istype(loc, /obj/item/folder)) && (loc.loc == user || loc.Adjacent(user))
+
+/obj/item/paper/proc/get_writing_pen(mob/user)
+	RETURN_TYPE(/obj/item/pen)
+	var/obj/item/pen/pen = user.get_active_hand()
+	if(istype(pen))
+		return pen
+	var/obj/item/rig/rig = user.back
+	if(!istype(rig) || rig.offline)
+		return null
+	var/obj/item/rig_module/device/pen/pen_module = locate() in rig.installed_modules
+	pen = pen_module?.device
+	return istype(pen) ? pen : null
+
 /obj/item/paper/Topic(href, href_list)
 	..()
-	if(!usr || (usr.stat || usr.restrained()))
+	var/mob/user = usr
+	if(!can_edit(user))
 		return
 
 	if (href_list["change_language"])
-		choose_language(usr)
-		show_content(usr, editable = TRUE)
+		choose_language(user)
+		if(can_edit(user))
+			show_content(user, editable = TRUE)
 		return
 
 	if(href_list["write"])
-		var/id = href_list["write"]
-		//var/t = strip_html_simple(input(usr, "What text do you wish to add to " + (id=="end" ? "the end of the paper" : "field "+id) + "?", "[name]", null),8192) as message
-
-		if(free_space <= 0)
-			to_chat(usr, SPAN_INFO("There isn't enough space left on \the [src] to write anything."))
-			return
-
-		var/obj/item/I = usr.get_active_hand() // Check to see if he still got that darn pen, also check what type of pen
-		var/iscrayon = 0
-		var/isfancy = 0
-		if(!istype(I, /obj/item/pen))
-			if(usr.back && istype(usr.back,/obj/item/rig))
-				var/obj/item/rig/r = usr.back
-				var/obj/item/rig_module/device/pen/m = locate(/obj/item/rig_module/device/pen) in r.installed_modules
-				if(!r.offline && m)
-					I = m.device
-				else
-					return
-			else
+		var/write_target = href_list["write"]
+		var/field_id
+		if(write_target != "end")
+			field_id = text2num(write_target)
+			if(!isnum(field_id) || field_id != round(field_id) || field_id < 1 || field_id > min(fields, max_paper_fields))
 				return
 
-		var/obj/item/pen/P = I
-		if(!P.active)
-			P.toggle()
-
-		if(P.iscrayon)
-			iscrayon = TRUE
-
-		if(P.isfancy)
-			isfancy = TRUE
-
-		var/t =  sanitize(input("Enter what you want to write:", "Write", null, null) as message, free_space, extra = 0, trim = 0)
-
-		if(!t)
+		if(free_space <= 0)
+			to_chat(user, SPAN_INFO("There isn't enough space left on \the [src] to write anything."))
 			return
 
-		// if paper is not in usr, then it must be near them, or in a clipboard or folder, which must be in or near usr
-		if(src.loc != usr && !src.Adjacent(usr) && !((istype(src.loc, /obj/item/material/clipboard) || istype(src.loc, /obj/item/folder)) && (src.loc.loc == usr || src.loc.Adjacent(usr)) ) )
+		var/obj/item/pen/pen = get_writing_pen(user)
+		if(!pen)
+			return
+		if(!pen.active)
+			pen.toggle()
+
+		var/text = input(user, "Enter what you want to write:", "Write") as message|null
+		if(!text || QDELETED(src) || !can_edit(user) || get_writing_pen(user) != pen || free_space <= 0)
+			return
+		var/encoded = sanitize(text, free_space, extra = FALSE, trim = FALSE)
+		if(!encoded)
 			return
 
 		var/last_fields_value = fields
+		var/formatted = parsepencode(encoded, pen, user, pen.iscrayon, pen.isfancy)
 
-		t = parsepencode(t, I, usr, iscrayon, isfancy) // Encode everything from pencode to html
-
-
-		if(fields > MAX_FIELDS)
-			to_chat(usr, SPAN_WARNING("Too many fields. Sorry, you can't do this."))
+		if(fields > max_paper_fields)
+			to_chat(user, SPAN_WARNING("Too many fields. Sorry, you can't do this."))
 			fields = last_fields_value
 			return
 
-		if(id!="end")
-			addtofield(text2num(id), t) // He wants to edit a field, let him.
+		if(field_id)
+			if(field_id > last_fields_value || !addtofield(field_id, formatted))
+				fields = last_fields_value
+				return
 		else
-			info += t // Oh, he wants to edit to the end of the file, let him.
+			info += formatted
 			updateinfolinks()
 
-		last_modified_ckey = usr.ckey
-
-		update_space(t)
-
-		show_content(usr, editable = TRUE)
-
+		last_modified_ckey = user.ckey
+		update_space(formatted)
+		show_content(user, editable = TRUE)
 		playsound(src, pick('sound/effects/pen1.ogg','sound/effects/pen2.ogg'), 10)
 		update_icon()
 
@@ -532,7 +544,7 @@
 		if((!in_range(src, usr) && loc != user && !( istype(loc, /obj/item/material/clipboard) ) && loc.loc != user && user.get_active_hand() != P))
 			return ..()
 
-		stamps += (stamps=="" ? "<HR>" : "<BR>") + "<i>This paper has been stamped with the [P.name].</i>"
+		stamps += (stamps=="" ? "<HR>" : "<BR>") + "<i>This paper has been stamped with the [html_encode(html_decode(P.name))].</i>"
 
 		var/image/stampoverlay = image('icons/obj/bureaucracy.dmi')
 		var/x
