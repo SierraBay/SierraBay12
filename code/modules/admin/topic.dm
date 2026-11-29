@@ -3,7 +3,7 @@
 
 	if(!usr?.client || usr.client != owner || usr.client.holder != src)
 		log_admin("[key_name(usr)] tried to use the admin panel without authorization.")
-		message_admins("[usr.key] has attempted to override the admin panel!")
+		message_admins("[html_encode("[usr?.key]")] has attempted to override the admin panel!")
 		return
 
 		// [SIERRA-ADD]
@@ -121,10 +121,14 @@
 				return
 
 		var/datum/admins/D = admin_datums[adm_ckey]
+		if(task != "show" && !can_edit_admin(D))
+			to_chat(usr, SPAN_WARNING("You cannot edit this administrator."))
+			return
 
 		if(task == "remove")
 			if(alert("Are you sure you want to remove [adm_ckey]?","Message","Yes","Cancel") == "Yes")
-				if(!D)	return
+				if(!D || admin_datums[adm_ckey] != D || !can_edit_admin(D))
+					return
 				admin_datums -= adm_ckey
 				D.disassociate()
 
@@ -157,26 +161,30 @@
 						if(length(admin_ranks))
 							if(new_rank in admin_ranks)
 								rights = admin_ranks[new_rank]		//we typed a rank which already exists, use its rights
-							else
-								admin_ranks[new_rank] = 0			//add the new rank to admin_ranks
 				else
 					if(config.admin_legacy_system)
 						new_rank = ckeyEx(new_rank)
 						rights = admin_ranks[new_rank]				//we input an existing rank, use its rights
 
 			if(D)
+				if(admin_datums[adm_ckey] != D || !can_edit_admin(D, rights))
+					return
 				D.disassociate()								//remove adminverbs and unlink from client
 				D.rank = new_rank								//update the rank
 				D.rights = rights								//update the rights based on admin_ranks (default: 0)
 			else
+				if(admin_datums[adm_ckey] || !can_edit_admin(null, rights))
+					return
 				D = new /datum/admins(new_rank, rights, adm_ckey)
+			if(config.admin_legacy_system && !(new_rank in admin_ranks))
+				admin_ranks[new_rank] = 0
 
 			var/client/C = GLOB.ckey_directory[adm_ckey]					//find the client with the specified ckey (if they are logged in)
 			D.associate(C)											//link up with the client and add verbs
 
-			to_chat(C, "[key_name_admin(usr)] has set your admin rank to: [new_rank].")
-			message_admins("[key_name_admin(usr)] edited the admin rank of [adm_ckey] to [new_rank]")
-			log_admin("[key_name(usr)] edited the admin rank of [adm_ckey] to [new_rank]")
+			to_chat(C, "[key_name_admin(usr)] has set your admin rank to: [html_encode(new_rank)].")
+			message_admins("[key_name_admin(usr)] edited the admin rank of [adm_ckey] to [html_encode(new_rank)]")
+			log_admin("[key_name(usr)] edited the admin rank of [adm_ckey] to [json_encode(new_rank)]")
 			log_admin_rank_modification(adm_ckey, new_rank)
 
 		else if(task == "permissions")
@@ -186,10 +194,19 @@
 				if((src.rights & R_HOST) || (src.rights & i))
 					permissionlist[rights2text(i)] = i
 			var/new_permission = input("Select a permission to turn on/off", "Permission toggle", null, null) as null|anything in permissionlist
-			if(!new_permission)	return
-			D.rights ^= permissionlist[new_permission]
+			if(!(new_permission in permissionlist) || admin_datums[adm_ckey] != D)
+				return
+			var/new_rights = D.rights ^ permissionlist[new_permission]
+			if(!can_edit_admin(D, new_rights))
+				return
+			D.rights = new_rights
+			D.callproc?.clear()
+			D.callproc = null
 
 			var/client/C = GLOB.ckey_directory[adm_ckey]
+			if(C?.holder == D)
+				C.remove_admin_verbs()
+				C.add_admin_verbs()
 			to_chat(C, "[key_name_admin(usr)] has toggled your permission: [new_permission].")
 			message_admins("[key_name_admin(usr)] toggled the [new_permission] permission of [adm_ckey]")
 			log_admin("[key_name(usr)] toggled the [new_permission] permission of [adm_ckey]")
