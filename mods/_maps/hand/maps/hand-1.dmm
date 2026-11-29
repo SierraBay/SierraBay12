@@ -981,7 +981,7 @@
 /obj/wallframe_spawn/reinforced,
 /obj/paint/sun,
 /obj/machinery/door/blast/regular/open{
-	name = "Reactor Blast Doors";
+	name = "Reactor Access";
 	id_tag = "hand_nuke"
 	},
 /turf/simulated/floor/plating,
@@ -1933,8 +1933,8 @@
 	tag_north = 1;
 	tag_west = 2;
 	tag_south = 1;
-	tag_north_con = 0.29;
-	tag_south_con = 0.71
+	tag_north_con = 0.50;
+	tag_south_con = 0.50
 	},
 /obj/floor_decal/industrial/warning/full,
 /turf/simulated/floor/tiled/techmaint,
@@ -4553,7 +4553,8 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/engineering/hallway)
 "uQ" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
@@ -4742,10 +4743,9 @@
 	},
 /obj/machinery/button/blast_door{
 	pixel_x = -23;
-	name = "Reactor Emergensy Vent";
+	name = "EMERGENCY Reactor Vent";
 	id_tag = "Hnreactor";
 	dir = 4;
-	pixel_y = -7;
 	desc = "Nuclear reactor emergency vent. Use in emergency only!"
 	},
 /obj/structure/sign/warning/vacuum{
@@ -5021,7 +5021,8 @@
 	d2 = 4;
 	icon_state = "1-4"
 	},
-/turf/simulated/floor/tiled,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/crew/hallway/lower/aft)
 "xy" = (
 /obj/machinery/space_heater,
@@ -5637,6 +5638,7 @@
 	dir = 8;
 	pixel_x = -24
 	},
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/maintenance/engine)
 "AL" = (
@@ -6247,6 +6249,7 @@
 "DV" = (
 /obj/structure/cable,
 /obj/machinery/power/smes/buildable/preset/hand,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/maintenance/engine)
 "Ea" = (
@@ -6525,7 +6528,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/blast/regular/open{
-	name = "Reactor Blast Doors";
+	name = "Reactor Access";
 	id_tag = "hand_nuke"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -6556,7 +6559,8 @@
 	icon_state = "4-8";
 	pixel_y = 0
 	},
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
 "FC" = (
 /obj/structure/cable{
@@ -7249,7 +7253,8 @@
 	icon_state = "0-2"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
 "Iv" = (
 /obj/paint/red,
@@ -7683,10 +7688,9 @@
 	},
 /obj/machinery/button/blast_door{
 	pixel_x = -23;
-	name = "Reactor Blast Doors";
+	name = "Reactor Access";
 	id_tag = "hand_nuke";
-	dir = 4;
-	pixel_y = -7
+	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/hand/engineering/hallway)
@@ -7807,7 +7811,7 @@
 /obj/machinery/door/blast/regular{
 	dir = 4;
 	id_tag = "Hnreactor";
-	name = "Reactor Emergensy Vent"
+	name = "Reactor Vent"
 	},
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
@@ -8207,7 +8211,8 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/engineering/hallway)
 "Ou" = (
 /obj/structure/fuel_port,
@@ -8262,7 +8267,8 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
-/turf/simulated/floor/tiled,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/crew/hallway/lower/aft)
 "OJ" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
@@ -8961,11 +8967,12 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/hand/cargo/emergency_armory)
 "Sn" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 4
-	},
 /obj/machinery/light,
-/turf/simulated/floor/tiled/techmaint,
+/obj/machinery/atmospherics/valve/shutoff/fuel{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/atmos/fuel)
 "Sv" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -9544,7 +9551,8 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/engineering/hallway)
 "Vx" = (
 /obj/machinery/portable_atmospherics/powered/scrubber/huge/stationary,
@@ -9562,7 +9570,8 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/engineering/hallway)
 "VF" = (
 /obj/structure/cable{
@@ -9741,7 +9750,8 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
 "WL" = (
 /obj/structure/cable{
@@ -9807,7 +9817,9 @@
 	},
 /area/ship/hand/shuttle/tug_one)
 "Xe" = (
-/obj/machinery/atmospherics/binary/pump/high_power,
+/obj/machinery/atmospherics/binary/pump/high_power{
+	name = "Shuttles CO2 Engine"
+	},
 /obj/floor_decal/industrial/warning/corner{
 	dir = 1
 	},
@@ -9930,7 +9942,8 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/ship/hand/engineering/hallway)
 "XH" = (
 /obj/machinery/atmospherics/pipe/manifold4w/visible/yellow,
@@ -10149,7 +10162,8 @@
 	icon_state = "4-8";
 	pixel_y = 0
 	},
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
 "Yy" = (
 /obj/paint/brown,
@@ -10188,7 +10202,8 @@
 	icon_state = "4-8";
 	pixel_y = 0
 	},
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine)
 "YM" = (
 /obj/floor_decal/corner/b_green/half{

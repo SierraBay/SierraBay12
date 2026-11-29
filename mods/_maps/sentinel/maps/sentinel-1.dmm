@@ -1065,9 +1065,6 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 6
-	},
 /obj/machinery/power/apc/critical{
 	dir = 1;
 	name = "north bump";
@@ -1076,6 +1073,9 @@
 	},
 /obj/structure/cable,
 /obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
+	dir = 8
+	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/starboard)
 "ci" = (
@@ -1451,14 +1451,8 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/fuel,
 /obj/structure/catwalk,
-/obj/machinery/firealarm{
-	dir = 4;
-	pixel_x = 26
-	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/starboard)
 "cR" = (
@@ -7895,12 +7889,14 @@
 	},
 /area/ship/patrol/engineering/fussion/control)
 "nT" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
+	dir = 8
+	},
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/port)
@@ -8945,9 +8941,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/patrol/command/bridge)
-"rG" = (
-/turf/space,
-/area/ship/patrol/maintenance/engine/port)
 "rI" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/computer/ship/helm{
@@ -9095,6 +9088,9 @@
 	d1 = 2;
 	d2 = 4;
 	icon_state = "2-4"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 6
 	},
 /turf/simulated/wall/r_wall,
 /area/ship/patrol/maintenance/engine/starboard)
@@ -9429,8 +9425,17 @@
 	icon_state = "1-8"
 	},
 /obj/floor_decal/industrial/warning/fulltile,
+/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+	controlled = 0;
+	dir = 8;
+	internal_pressure_bound = 35000;
+	internal_pressure_bound_default = 35000;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	use_power = 1
+	},
 /turf/simulated/floor/reinforced,
-/area/space)
+/area/ship/patrol/maintenance/engine/starboard)
 "Cl" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/railing/mapped{
@@ -9926,6 +9931,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /turf/simulated/wall/r_wall,
 /area/ship/patrol/maintenance/engine/starboard)
 "KQ" = (
@@ -10263,6 +10269,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /turf/simulated/wall/r_wall,
 /area/ship/patrol/maintenance/engine/starboard)
 "PV" = (
@@ -21208,10 +21215,10 @@ ZX
 iQ
 Cb
 ak
-ak
+ID
 ID
 ci
-ID
+ci
 ci
 ID
 SC
@@ -21232,10 +21239,10 @@ lI
 mj
 Lt
 np
-Lt
+np
 np
 Lt
-tR
+Lt
 pH
 FA
 iQ
@@ -21330,10 +21337,10 @@ aa
 aa
 aa
 aa
-ak
 QH
-cj
 Vq
+cj
+cj
 cj
 ID
 SC
@@ -21354,10 +21361,10 @@ KE
 mj
 Lt
 nq
-NY
 nq
+nq
+NY
 CW
-rG
 aa
 aa
 aa
@@ -21949,16 +21956,16 @@ aa
 FI
 tu
 tu
-tu
-tu
 EO
 EO
 EO
 EO
 EO
 EO
-tu
-tu
+EO
+EO
+EO
+EO
 tu
 tu
 FI
@@ -22071,16 +22078,16 @@ aa
 FI
 aa
 aa
-aa
-aa
 OA
 Db
 Db
 Db
 Db
+Db
+Db
+Db
+Db
 OA
-aa
-aa
 aa
 aa
 FI
