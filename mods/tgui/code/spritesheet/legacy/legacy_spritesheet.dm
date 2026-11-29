@@ -103,8 +103,8 @@
 	if(fully_generated)
 		return
 	while(length(to_generate))
-		var/list/stored_args = to_generate[to_generate.len]
-		to_generate.len--
+		var/list/stored_args = to_generate[length(to_generate)]
+		LIST_DEC(to_generate)
 		queuedInsert(arglist(stored_args))
 		if(yield && TICK_CHECK)
 			SSasset_loading.queue_asset(src)
@@ -374,7 +374,7 @@
 
 	for (var/icon_state_name in icon_states(inserted_icon))
 		for (var/direction in directions)
-			var/prefix2 = (directions.len > 1) ? "[dir2text(direction)]-" : ""
+			var/prefix2 = (length(directions) > 1) ? "[dir2text(direction)]-" : ""
 			Insert("[prefix][prefix2][icon_state_name]", inserted_icon, icon_state=icon_state_name, dir=direction)
 
 /datum/asset/spritesheet/proc/css_tag()
