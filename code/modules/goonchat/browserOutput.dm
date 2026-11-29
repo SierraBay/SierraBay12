@@ -125,7 +125,6 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 		to_chat(owner, message, handle_whitespace = FALSE) // whitespace has already been handled by the original to_chat
 	messageQueue = null
 	sendClientData()
-	syncRegex()
 	legacy_chat(owner, SPAN_DANGER("Failed to load fancy chat. Some features won't work.")) // do NOT convert to to_chat()
 	legacy_chat(owner, SPAN_DANGER("Shall we <a href='byond://?_src_=chat&proc=reload'>try again</a>?")) // do NOT convert to to_chat()
 
@@ -141,20 +140,6 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 		qdel(src)
 		return
 	ehjax_send(data = owner.is_afk(29 SECONDS) ? "softPang" : "pang")
-
-
-/proc/syncChatRegexes()
-	for (var/user in GLOB.clients)
-		var/client/C = user
-		var/datum/chatOutput/Cchat = C.chatOutput
-		if (Cchat && !Cchat.broken && Cchat.loaded)
-			Cchat.syncRegex()
-
-
-/datum/chatOutput/proc/syncRegex()
-	var/list/regexes = list()
-	if (length(regexes))
-		ehjax_send(data = list("syncRegex" = regexes))
 
 
 /datum/chatOutput/proc/ehjax_send(client/C = owner, window = "browseroutput", data)
@@ -202,8 +187,8 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 	if(!islist(history) || length(history) > MAX_COOKIE_LENGTH)
 		return
 
-	var/static/regex/address_format = regex(@"\A[0-9A-Fa-f:.]{1,45}\z")
-	var/static/regex/computer_id_format = regex(@"\A[0-9]{1,20}\z")
+	var/static/regex/address_format = regex(@"^[0-9A-Fa-f:.]{1,45}$")
+	var/static/regex/computer_id_format = regex(@"^[0-9]{1,20}$")
 	cookieSent = TRUE
 	for(var/i = length(history); i >= 1; i--)
 		if(QDELETED(owner))
@@ -216,7 +201,9 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 		var/computer_id = row["compid"]
 		if(!istext(account) || !length(account) || length(account) > 64 || account != ckey(account))
 			continue
-		if(!istext(address) || !address_format.Find(address) || !istext(computer_id) || !computer_id_format.Find(computer_id))
+		if(!istext(address) || !address_format.Find(address) || address_format.match != address)
+			continue
+		if(!istext(computer_id) || !computer_id_format.Find(computer_id) || computer_id_format.match != computer_id)
 			continue
 		if(world.IsBanned(account, address, computer_id))
 			var/msg = "[key_name(owner, html_safe = TRUE)] has a cookie matching a banned account (reported: [html_encode(account)], [html_encode(address)], [html_encode(computer_id)])."

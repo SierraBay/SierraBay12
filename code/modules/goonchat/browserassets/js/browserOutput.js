@@ -66,7 +66,6 @@ var opts = {
 	'renderingWorkaround': false
 
 };
-var replaceRegexes = {};
 
 function clamp(val, min, max) {
 	return Math.max(min, Math.min(val, max))
@@ -91,13 +90,14 @@ function linkify(parent, insertBefore, text) {
 	var match;
 	var regex = /(?:https?:\/\/|www\.)[^\s<>"'.]+\.[^\s<>"']*[-A-Za-z0-9+&@#\/%?=~_|$!:,.;()]/ig;
 	while ((match = regex.exec(text)) !== null) {
-		// add the unmatched text
-		parent.insertBefore(document.createTextNode(text.substring(start, match.index)), insertBefore);
-
 		var href = match[0];
 		if (!/^https?:\/\//i.test(match[0])) {
 			href = "http://" + match[0];
 		}
+		if (!chatWebLink.test(href)) {
+			continue;
+		}
+		parent.insertBefore(document.createTextNode(text.substring(start, match.index)), insertBefore);
 
 		// add the link
 		var link = document.createElement("a");
@@ -148,13 +148,134 @@ function byondDecode(message) {
 	return message;
 }
 
-function replaceRegex() {
-	var selectedRegex = replaceRegexes[$(this).attr('replaceRegex')];
-	if (selectedRegex) {
-		var replacedText = $(this).html().replace(selectedRegex[0], selectedRegex[1]);
-		$(this).html(replacedText);
+var chatTags = ' a b big blockquote br caption center code dd del div dl dt em font h1 h2 h3 h4 h5 h6 hr i img kbd li ol p pre s small span strike strong sub sup table tbody td th thead tr tt u ul wbr ';
+var chatColor = /^(?:#?[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\([0-9.% ,]+\))$/i;
+var chatLength = /^\d{1,4}(?:\.\d{1,3})?(?:px|em|rem|%)?$/i;
+var chatFont = /^[a-z0-9 ,"'-]{1,80}$/i;
+var chatWebLink = /^https?:\/\/[^\s\\<>"'\x00-\x1f]+$/i;
+var chatTopicLink = /^(?:byond:\/\/)?\?[^\s\\<>"'\x00-\x1f]+$/i;
+var chatImage = /^(?:[a-z0-9_-][a-z0-9_.-]*\.(?:png|gif|jpe?g|webp)|data:image\/(?:png|gif|jpeg|webp);base64,[a-z0-9+/]+={0,2})$/i;
+var chatEntities = {
+	amp: '&',
+	apos: "'",
+	gt: '>',
+	lt: '<',
+	quot: '"',
+	nbsp: '\u00a0',
+	ensp: '\u2002',
+	emsp: '\u2003',
+	ndash: '\u2013',
+	mdash: '\u2014',
+	hellip: '\u2026'
+};
+var chatStyle = {
+	color: chatColor,
+	background: chatColor,
+	'background-color': chatColor,
+	'border-color': chatColor,
+	'font-family': chatFont,
+	'font-size': /^(?:\d{1,3}(?:\.\d{1,2})?(?:px|pt|em|rem|%)|x-small|small|medium|large|x-large)$/i,
+	'font-style': /^(?:normal|italic|oblique)$/i,
+	'font-weight': /^(?:normal|bold|[1-9]00)$/i,
+	'line-height': chatLength,
+	'text-align': /^(?:left|center|right|justify)$/i,
+	'text-decoration': /^(?:none|underline|line-through|overline)$/i,
+	'vertical-align': /^(?:baseline|middle|top|bottom|text-top|text-bottom)$/i,
+	'white-space': /^(?:normal|nowrap|pre|pre-line|pre-wrap)$/i,
+	width: chatLength,
+	height: chatLength,
+	'min-height': chatLength,
+	'max-width': chatLength,
+	'image-rendering': /^(?:auto|pixelated|crisp-edges)$/i,
+	'-ms-interpolation-mode': /^(?:nearest-neighbor|bicubic)$/i
+};
+
+function sanitizeChatStyle(style) {
+	var declarations = style.split(';');
+	var result = [];
+	for (var i = 0; i < declarations.length; i++) {
+		var colon = declarations[i].indexOf(':');
+		if (colon < 0) {
+			continue;
+		}
+		var name = declarations[i].slice(0, colon).trim().toLowerCase();
+		var value = declarations[i].slice(colon + 1).trim();
+		if (Object.prototype.hasOwnProperty.call(chatStyle, name) && chatStyle[name].test(value)) {
+			result.push(name + ':' + value);
+		}
 	}
-	$(this).removeAttr('replaceRegex');
+	return result.join(';');
+}
+
+function sanitizeChatAttributes(tag, source) {
+	var attributes = /(?:^|\s+)([a-z][a-z0-9_-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+))/ig;
+	var attribute;
+	var result = [];
+	while ((attribute = attributes.exec(source)) !== null) {
+		var name = attribute[1].toLowerCase();
+		var value = attribute[2] || attribute[3] || attribute[4] || '';
+		// Decode complete entities only, so literal URL query separators are preserved.
+		value = value.replace(/&(?:#([0-9]+)|#x([0-9a-f]+)|([a-z][a-z0-9]+));/gi, function(entity, decimal, hex, named) {
+			if (named) {
+				var key = named.toLowerCase();
+				return Object.prototype.hasOwnProperty.call(chatEntities, key) ? chatEntities[key] : entity;
+			}
+			var codepoint = decimal ? parseInt(decimal, 10) : parseInt(hex, 16);
+			if (!codepoint || codepoint > 0x10ffff || (codepoint >= 0xd800 && codepoint <= 0xdfff)) {
+				return '\ufffd';
+			}
+			if (codepoint <= 0xffff) {
+				return String.fromCharCode(codepoint);
+			}
+			codepoint -= 0x10000;
+			return String.fromCharCode(0xd800 + (codepoint >> 10), 0xdc00 + (codepoint & 0x3ff));
+		});
+		if (name === 'style') {
+			value = sanitizeChatStyle(value);
+			if (!value) {
+				continue;
+			}
+		} else if (!(
+			(name === 'href' && tag === 'a' && (chatWebLink.test(value) || chatTopicLink.test(value))) ||
+			(name === 'src' && tag === 'img' && chatImage.test(value)) ||
+			((name === 'width' || name === 'height') && /^(?:img|table|td|th)$/.test(tag) && chatLength.test(value)) ||
+			(name === 'color' && tag === 'font' && chatColor.test(value)) ||
+			(name === 'size' && tag === 'font' && /^[+-]?[1-7]$/.test(value)) ||
+			(name === 'face' && tag === 'font' && chatFont.test(value)) ||
+			((name === 'colspan' || name === 'rowspan') && /^(?:td|th)$/.test(tag) && /^[1-9]\d?$/.test(value)) ||
+			(name === 'align' && /^(?:left|center|right|justify)$/.test(value)) ||
+			(name === 'data-count' && /^\d+$/.test(value)) ||
+			(name === 'class' && /^[a-z0-9_ -]{1,256}$/i.test(value)) ||
+			name === 'title' || (name === 'alt' && tag === 'img')
+		)) {
+			continue;
+		}
+		result.push(' ' + name + '="' + value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"');
+	}
+	return result.join('');
+}
+
+function sanitizeChatMarkup(markup) {
+	// Reconstruct from known tags before inserting anything into Trident or WebView2.
+	// A detached HTML parser may still fetch resources while parsing an untrusted fragment.
+	var tokens = /<!--[\s\S]*?(?:-->|$)|<(\/?)([a-z][a-z0-9]*)(?=[\s\/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>|</ig;
+	var result = [];
+	var start = 0;
+	var token;
+	while ((token = tokens.exec(markup)) !== null) {
+		result.push(markup.slice(start, token.index));
+		if (token[2]) {
+			var tag = token[2].toLowerCase();
+			if (chatTags.indexOf(' ' + tag + ' ') !== -1) {
+				result.push('<' + token[1] + tag + (token[1] ? '' : sanitizeChatAttributes(tag, token[3])) + '>');
+			}
+		} else if (token[0] === '<') {
+			result.push('&lt;');
+		}
+		start = tokens.lastIndex;
+	}
+	result.push(markup.slice(start));
+	return result.join('');
 }
 
 function isHighlightColor(color) {
@@ -249,7 +370,7 @@ function updateIconsSize(html) {
 
 //Send a message to the client
 function output(message, flag) {
-	if (typeof message === 'undefined') {
+	if (typeof message !== 'string') {
 		return;
 	}
 	if (typeof flag === 'undefined') {
@@ -259,37 +380,25 @@ function output(message, flag) {
 	if (flag !== 'internal')
 		opts.lastPang = Date.now();
 
-	message = byondDecode(message).trim();
+	var entry = document.createElement('div');
+	entry.innerHTML = sanitizeChatMarkup(byondDecode(message).trim());
 
 	//The behemoth of filter-code (for Admin message filters)
 	//Note: This is proooobably hella inefficient
 	var filteredOut = false;
 	if (opts.hasOwnProperty('showMessagesFilters') && !opts.showMessagesFilters['All'].show) {
 		//Get this filter type (defined by class on message)
-		var messageHtml = $.parseHTML(message),
-			messageClasses;
+		var messageHtml = $(entry).children(),
+			messageClass = messageHtml.attr('class') || '',
+			childClass = messageHtml.children().attr('class') || '';
 		if (opts.hasOwnProperty('filterHideAll') && opts.filterHideAll) {
-			var internal = false;
-			messageClasses = (!!$(messageHtml).attr('class') ? $(messageHtml).attr('class').split(/\s+/) : false);
-			if (messageClasses) {
-				for (var i = 0; i < messageClasses.length; i++) { //Every class
-					if (messageClasses[i] == 'internal') {
-						internal = true;
-						break;
-					}
-				}
-			}
-			if (!internal) {
+			if (messageClass.split(/\s+/).indexOf('internal') === -1) {
 				filteredOut = 'All';
 			}
 		} else {
 			//If the element or it's child have any classes
-			if (!!$(messageHtml).attr('class') || !!$(messageHtml).children().attr('class')) {
-				messageClasses = $(messageHtml).attr('class').split(/\s+/);
-				if (!!$(messageHtml).children().attr('class')) {
-					messageClasses = messageClasses.concat($(messageHtml).children().attr('class').split(/\s+/));
-				}
-				var tempCount = 0;
+			if (messageClass || childClass) {
+				var messageClasses = (messageClass + ' ' + childClass).trim().split(/\s+/);
 				for (var i = 0; i < messageClasses.length; i++) { //Every class
 					var thisClass = messageClasses[i];
 					$.each(opts.showMessagesFilters, function(key, val) { //Every filter
@@ -305,7 +414,6 @@ function output(message, flag) {
 						if (filteredOut) return false;
 					});
 					if (filteredOut) break;
-					tempCount++;
 				}
 			} else {
 				if (!opts.showMessagesFilters['Misc'].show) {
@@ -355,8 +463,6 @@ function output(message, flag) {
 	// Create the element - if combining is off, we use it, and if it's on, we
 	// might discard it bug need to check its text content. Some messages vary
 	// only in HTML markup, have the same text content, and should combine.
-	var entry = document.createElement('div');
-	entry.innerHTML = message;
 	var trimmed_message = entry.textContent || entry.innerText || "";
 	var to_linkify = $(entry).find(".linkify");
 	for (var i = 0; i < to_linkify.length; ++i) {
@@ -381,7 +487,6 @@ function output(message, flag) {
 			while (entry.firstChild) {
 				lastmessages[0].appendChild(entry.firstChild);
 			}
-			lastmessages.find('[replaceRegex]').each(replaceRegex);
 			lastmessages.append(badge);
 			badge.animate({
 				"font-size": "0.9em"
@@ -404,7 +509,6 @@ function output(message, flag) {
 			entry.setAttribute('data-filter', filteredOut);
 		}
 
-		$(entry).find('[replaceRegex]').each(replaceRegex);
 
 		$last_message = trimmed_message;
 		$messages[0].appendChild(entry);
@@ -550,16 +654,6 @@ function ehjaxCallback(data) {
 				return;
 			} else {
 				handleClientData(data.clientData.ckey, data.clientData.ip, data.clientData.compid);
-			}
-		} else if (data.syncRegex) {
-			for (var i in data.syncRegex) {
-
-				var regexData = data.syncRegex[i];
-				var regexName = regexData[0];
-				var regexFlags = regexData[1];
-				var regexReplaced = regexData[2];
-
-				replaceRegexes[i] = [new RegExp(regexName, regexFlags), regexReplaced];
 			}
 		}
 	}
@@ -828,13 +922,14 @@ $(function() {
 	});
 
 	$messages.on('click', 'a', function(e) {
-		var href = $(this).attr('href');
-		$(this).addClass('visited');
-		if (href[0] == '?' || (href.length >= 8 && href.substring(0,8) == 'byond://')) {
+		e.preventDefault();
+		var href = this.getAttribute('href') || '';
+		if (chatTopicLink.test(href)) {
+			$(this).addClass('visited');
 			runByond(href);
-		} else {
-			href = escaper(href);
-			runByond('?action=openLink&link='+href);
+		} else if (chatWebLink.test(href)) {
+			$(this).addClass('visited');
+			runByond('?action=openLink&link='+escaper(href));
 		}
 	});
 
@@ -1027,7 +1122,13 @@ $(function() {
 			type: 'GET',
 			url: 'browserOutput_white.css',
 			success: function(styleData) {
-				var blob = new Blob(['<head><title>Chat Log</title><style>', styleData, '</style></head><body>', $messages.html(), '</body>']);
+				var history = $messages[0].cloneNode(true);
+				$(history).find('a[href]').each(function() {
+					if (!chatWebLink.test(this.getAttribute('href'))) {
+						this.removeAttribute('href');
+					}
+				});
+				var blob = new Blob(['<!doctype html><head><meta charset="utf-8"><title>Chat Log</title><style>', styleData, '</style></head><body>', history.innerHTML, '</body>']);
 
 				var fname = 'SS13 Chat Log';
 				var date = new Date(), month = date.getMonth(), day = date.getDay(), hours = date.getHours(), mins = date.getMinutes(), secs = date.getSeconds();
