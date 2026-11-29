@@ -5,6 +5,15 @@
 
 /obj/item/card/id/var/money = 2000
 
+/datum/money_account/proc/atm_transaction_history()
+	var/list/rows = list("<table border=1 style='width:100%'>")
+	rows += "<tr><th>Date</th><th>Time</th><th>Target</th><th>Purpose</th><th>Value</th><th>Source terminal ID</th></tr>"
+	var/currency = account_text_html(GLOB.using_map.local_currency_name_short)
+	for(var/datum/transaction/transaction in transaction_log)
+		rows += "<tr><td>[account_text_html(transaction.date)]</td><td>[account_text_html(transaction.time)]</td><td>[account_text_html(transaction.get_target_name())]</td><td>[account_text_html(transaction.purpose)]</td><td>[currency][transaction.amount]</td><td>[account_text_html(transaction.get_source_name())]</td></tr>"
+	rows += "</table>"
+	return jointext(rows, null)
+
 /obj/machinery/atm
 	name = "automatic teller machine"
 	desc = "For all your monetary needs!"
@@ -119,7 +128,7 @@
 		var/list/t = list()
 
 		if(authenticated_account)
-			t += "[SPAN_CLASS("highlight", "Welcome <b>[authenticated_account.owner_name]</b>.")]<BR>"
+			t += "[SPAN_CLASS("highlight", "Welcome <b>[account_text_html(authenticated_account.owner_name)]</b>.")]<BR>"
 		else
 			t += "[SPAN_CLASS("highlight", "Welcome. Please login below.")]<BR>"
 
@@ -127,7 +136,7 @@
 		if(emagged > 0)
 			t += "[SPAN_BAD("<b>LOCKED</b><br>Unauthorized terminal access detected!<br>This ATM has been locked down.")]</div><BR>"
 		else
-			t += "<a href='byond://?src=\ref[src];choice=insert_card'>[held_card ? held_card.name : "No card inserted"]</a></div><BR>"
+			t += "<a href='byond://?src=\ref[src];choice=insert_card'>[held_card ? account_text_html(held_card.name) : "No card inserted"]</a></div><BR>"
 			t += "<div class='statusDisplay'>"
 			if(ticks_left_locked_down > 0)
 				t += "[SPAN_BAD("Maximum number of pin attempts exceeded! Access to this ATM has been temporarily disabled.")]</div>"
@@ -155,25 +164,7 @@
 							t += "High - In addition to account number, a pin and a card is required to access this account and process transactions.<hr><br>"
 						if(VIEW_TRANSACTION_LOGS)
 							t += "<b>Transaction logs</b><br>"
-							t += "<table border=1 style='width:100%'>"
-							t += "<tr>"
-							t += "<td><b>Date</b></td>"
-							t += "<td><b>Time</b></td>"
-							t += "<td><b>Target</b></td>"
-							t += "<td><b>Purpose</b></td>"
-							t += "<td><b>Value</b></td>"
-							t += "<td><b>Source terminal ID</b></td>"
-							t += "</tr>"
-							for(var/datum/transaction/T in authenticated_account.transaction_log)
-								t += "<tr>"
-								t += "<td>[T.date]</td>"
-								t += "<td>[T.time]</td>"
-								t += "<td>[T.get_target_name()]</td>"
-								t += "<td>[T.purpose]</td>"
-								t += "<td>[GLOB.using_map.local_currency_name_short][T.amount]</td>"
-								t += "<td>[T.get_source_name()]</td>"
-								t += "</tr>"
-							t += "</table>"
+							t += authenticated_account.atm_transaction_history()
 							t += "<a href='byond://?src=\ref[src];choice=print_transaction'>Print</a><br>"
 						if(TRANSFER_FUNDS)
 							t += "<b>Account balance:</b> [GLOB.using_map.local_currency_name_short][authenticated_account.money]<br>"
@@ -235,13 +226,17 @@
 		switch(href_list["choice"])
 			if("transfer")
 				if(authenticated_account)
-					var/transfer_amount = text2num(href_list["funds_amount"])
-					transfer_amount = round(transfer_amount, 0.01)
-					if(transfer_amount <= 0)
+					var/amount_input = href_list["funds_amount"]
+					var/transfer_amount = istext(amount_input) ? text2num(amount_input) : null
+					if(!isfinite(transfer_amount) || round(transfer_amount, 0.01) <= 0)
 						alert("That is not a valid amount.")
-					else if(transfer_amount <= authenticated_account.money)
-						var/target_account_number = text2num(href_list["target_acc_number"])
-						var/transfer_purpose = href_list["purpose"]
+						return
+					transfer_amount = round(transfer_amount, 0.01)
+					if(transfer_amount <= authenticated_account.money)
+						var/account_input = href_list["target_acc_number"]
+						var/target_account_number = istext(account_input) ? text2num(account_input) : null
+						var/purpose_input = href_list["purpose"]
+						var/transfer_purpose = istext(purpose_input) ? sanitizeSafe(purpose_input, extra = FALSE) : null
 						var/datum/money_account/target_account = get_account(target_account_number)
 						if(target_account && authenticated_account.transfer(target_account, transfer_amount, transfer_purpose))
 							to_chat(usr, "[icon2html(src, usr)][SPAN_INFO("Funds transfer successful.")]")
@@ -311,7 +306,7 @@
 						//create a transaction log entry
 						authenticated_account.log_msg("Remote terminal access", machine_id)
 
-						to_chat(usr, "[icon2html(src, usr)] [SPAN_INFO("Access granted. Welcome user '[authenticated_account.owner_name].'")]")
+						to_chat(usr, "[icon2html(src, usr)] [SPAN_INFO("Access granted. Welcome user '[account_text_html(authenticated_account.owner_name)].'")]")
 
 					previous_account_number = tried_account_num
 			if("e_withdrawal")
@@ -345,11 +340,11 @@
 					var/obj/item/paper/R = new(src.loc)
 					R.SetName("Account balance: [authenticated_account.owner_name]")
 					R.info = "<b>Automated Teller Account Statement</b><br><br>"
-					R.info += "<i>Account holder:</i> [authenticated_account.owner_name]<br>"
+					R.info += "<i>Account holder:</i> [account_text_html(authenticated_account.owner_name)]<br>"
 					R.info += "<i>Account number:</i> [authenticated_account.account_number]<br>"
 					R.info += "<i>Balance:</i> [GLOB.using_map.local_currency_name_short][authenticated_account.money]<br>"
 					R.info += "<i>Date and time:</i> [stationtime2text()], [stationdate2text()]<br><br>"
-					R.info += "<i>Service terminal ID:</i> [machine_id]<br>"
+					R.info += "<i>Service terminal ID:</i> [account_text_html(machine_id)]<br>"
 
 					//stamp the paper
 					var/image/stampoverlay = image('icons/obj/bureaucracy.dmi')
@@ -369,29 +364,11 @@
 					var/obj/item/paper/R = new(src.loc)
 					R.SetName("Transaction logs: [authenticated_account.owner_name]")
 					R.info = "<b>Transaction logs</b><br>"
-					R.info += "<i>Account holder:</i> [authenticated_account.owner_name]<br>"
+					R.info += "<i>Account holder:</i> [account_text_html(authenticated_account.owner_name)]<br>"
 					R.info += "<i>Account number:</i> [authenticated_account.account_number]<br>"
 					R.info += "<i>Date and time:</i> [stationtime2text()], [stationdate2text()]<br><br>"
-					R.info += "<i>Service terminal ID:</i> [machine_id]<br>"
-					R.info += "<table border=1 style='width:100%'>"
-					R.info += "<tr>"
-					R.info += "<td><b>Date</b></td>"
-					R.info += "<td><b>Time</b></td>"
-					R.info += "<td><b>Target</b></td>"
-					R.info += "<td><b>Purpose</b></td>"
-					R.info += "<td><b>Value</b></td>"
-					R.info += "<td><b>Source terminal ID</b></td>"
-					R.info += "</tr>"
-					for(var/datum/transaction/T in authenticated_account.transaction_log)
-						R.info += "<tr>"
-						R.info += "<td>[T.date]</td>"
-						R.info += "<td>[T.time]</td>"
-						R.info += "<td>[T.get_target_name()]</td>"
-						R.info += "<td>[T.purpose]</td>"
-						R.info += "<td>[GLOB.using_map.local_currency_name_short][T.amount]</td>"
-						R.info += "<td>[T.get_source_name()]</td>"
-						R.info += "</tr>"
-					R.info += "</table>"
+					R.info += "<i>Service terminal ID:</i> [account_text_html(machine_id)]<br>"
+					R.info += authenticated_account.atm_transaction_history()
 
 					//stamp the paper
 					var/image/stampoverlay = image('icons/obj/bureaucracy.dmi')

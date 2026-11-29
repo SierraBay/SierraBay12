@@ -65,19 +65,19 @@
 
 	if (detailed_account_view)
 		data["account_number"] = detailed_account_view.account_number
-		data["owner_name"] = detailed_account_view.owner_name
+		data["owner_name"] = account_text_html(detailed_account_view.owner_name)
 		data["money"] = detailed_account_view.money
 		data["suspended"] = detailed_account_view.suspended
 
 		var/list/trx[0]
 		for (var/datum/transaction/T in detailed_account_view.transaction_log)
 			trx.Add(list(list(\
-				"date" = T.date, \
-				"time" = T.time, \
-				"target_name" = T.get_target_name(), \
-				"purpose" = T.purpose, \
+				"date" = account_text_html(T.date), \
+				"time" = account_text_html(T.time), \
+				"target_name" = account_text_html(T.get_target_name()), \
+				"purpose" = account_text_html(T.purpose), \
 				"amount" = T.amount, \
-				"source_terminal" = T.get_source_name())))
+				"source_terminal" = account_text_html(T.get_source_name()))))
 
 		if (length(trx) > 0)
 			data["transactions"] = trx
@@ -87,7 +87,7 @@
 		var/datum/money_account/D = all_money_accounts[i]
 		accounts.Add(list(list(\
 			"account_number"=D.account_number,\
-			"owner_name"=D.owner_name,\
+			"owner_name"=account_text_html(D.owner_name),\
 			"suspended"=D.suspended ? "SUSPENDED" : "",\
 			"account_index"=i)))
 
@@ -118,6 +118,11 @@
 
 			if("finalise_create_account")
 				var/account_name = href_list["holder_name"]
+				if(!istext(account_name))
+					return TOPIC_HANDLED
+				account_name = sanitizeSafe(account_name, MAX_NAME_LEN, extra = FALSE)
+				if(!account_name)
+					return TOPIC_HANDLED
 				var/starting_funds = max(text2num(href_list["starting_funds"]), 0)
 
 				starting_funds = clamp(starting_funds, 0, station_account.money)	// Not authorized to put the station in debt.
@@ -173,7 +178,7 @@
 					var/title = "Account #[detailed_account_view.account_number] Details"
 					text = {"
 						[accounting_letterhead(title)]
-						<u>Holder:</u> [detailed_account_view.owner_name]<br>
+						<u>Holder:</u> [account_text_html(detailed_account_view.owner_name)]<br>
 						<u>Balance:</u> [GLOB.using_map.local_currency_name_short][detailed_account_view.money]<br>
 						<u>Status:</u> [detailed_account_view.suspended ? "Suspended" : "Active"]<br>
 						<u>Transactions:</u> ([length(detailed_account_view.transaction_log)])<br>
@@ -193,11 +198,11 @@
 					for (var/datum/transaction/T in detailed_account_view.transaction_log)
 						text += {"
 									<tr>
-										<td>[T.date] [T.time]</td>
-										<td>[T.get_target_name()]</td>
-										<td>[T.purpose]</td>
+										<td>[account_text_html(T.date)] [account_text_html(T.time)]</td>
+										<td>[account_text_html(T.get_target_name())]</td>
+										<td>[account_text_html(T.purpose)]</td>
 										<td>[T.amount]</td>
-										<td>[T.get_source_name()]</td>
+										<td>[account_text_html(T.get_source_name())]</td>
 									</tr>
 							"}
 
@@ -228,7 +233,7 @@
 						text += {"
 								<tr>
 									<td>#[D.account_number]</td>
-									<td>[D.owner_name]</td>
+									<td>[account_text_html(D.owner_name)]</td>
 									<td>[GLOB.using_map.local_currency_name_short][D.money]</td>
 									<td>[D.suspended ? "Suspended" : "Active"]</td>
 								</tr>
