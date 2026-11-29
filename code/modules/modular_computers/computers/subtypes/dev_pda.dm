@@ -33,7 +33,7 @@
 /obj/item/modular_computer/pda/proc/receive_notification(message = null)
 	if (!enabled || bsod)
 		return
-	var/display = "pings softly[message ? " and displays a message: '[message]'" : null]"
+	var/display = "pings softly[message ? " and displays a message: '[html_encode(html_decode(message))]'" : null]"
 	var/mob/found_mob = get_container(/mob)
 	if (found_mob)
 		found_mob.visible_message(

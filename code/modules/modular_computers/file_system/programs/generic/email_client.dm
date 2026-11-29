@@ -93,7 +93,9 @@
 /datum/nano_module/program/email_client/proc/mail_received(datum/computer_file/data/email_message/received_message)
 	var/mob/living/L = get_holder_of_type(host, /mob/living)
 	if(L)
-		var/msg = "[SPAN_NOTICE("New mail received from [received_message.source]:")] <b>Subject:</b> [received_message.title]"
+		var/sender = html_encode(html_decode(received_message.source))
+		var/subject = html_encode(html_decode(received_message.title))
+		var/msg = "[SPAN_NOTICE("New mail received from [sender]:")] <b>Subject:</b> [subject]"
 		to_chat(L, msg)
 
 /datum/nano_module/program/email_client/Destroy()
@@ -136,6 +138,8 @@
 		use_pass = id_login["password"]
 
 	if(use_pass == target.password)
+		if(current_account != target)
+			log_out()
 		current_account = target
 		current_account.connected_clients |= src
 		return TRUE
@@ -166,6 +170,9 @@
 	if(current_account)
 		current_account.connected_clients -= src
 	current_account = null
+	clear_message()
+	addressbook = FALSE
+	folder = "Inbox"
 	downloading = null
 	download_progress = 0
 	last_message_count = 0
@@ -184,6 +191,8 @@
 		else if(current_account.suspended)
 			log_out()
 			error = "This account has been suspended. Please contact the system administrator for assistance."
+		if(current_message && !(current_message in current_account?.all_emails()))
+			current_message = null
 
 	if(error)
 		data["error"] = error
@@ -481,6 +490,9 @@
 		return TOPIC_HANDLED
 
 	if(href_list["changepassword"])
+		var/datum/computer_file/data/email_account/account = current_account
+		if(!account)
+			return TOPIC_HANDLED
 		var/oldpassword = sanitize(input(user,"Please enter your old password:", "Password Change"), 100)
 		if(!oldpassword)
 			return TOPIC_HANDLED
@@ -491,7 +503,7 @@
 		if(!newpassword2)
 			return TOPIC_HANDLED
 
-		if(!istype(current_account))
+		if(account != current_account || !can_still_topic())
 			error = "Please log in before proceeding."
 			return TOPIC_HANDLED
 
@@ -509,9 +521,12 @@
 		return TOPIC_HANDLED
 
 	if(href_list["set_notification"])
-		var/new_notification = sanitize(input(user, "Enter your desired notification sound:", "Set Notification", current_account.notification_sound) as text|null)
-		if(new_notification && current_account)
-			current_account.notification_sound = new_notification
+		var/datum/computer_file/data/email_account/account = current_account
+		if(!account)
+			return TOPIC_HANDLED
+		var/new_notification = sanitize(input(user, "Enter your desired notification sound:", "Set Notification", account.notification_sound) as text|null)
+		if(new_notification && account == current_account && can_still_topic())
+			account.notification_sound = new_notification
 		return TOPIC_HANDLED
 
 	if(href_list["mute"])
@@ -591,7 +606,7 @@
 		if(!os)
 			return TOPIC_HANDLED
 
-		if(!current_account || !current_message || !current_message.attachment)
+		if(!current_account || !current_message || !(current_message in current_account.all_emails()) || !current_message.attachment)
 			return TOPIC_HANDLED
 
 		downloading = current_message.attachment.clone()
