@@ -140,15 +140,19 @@
 /datum/movement_handler/mob/delay/DoMove(direction, mover, is_external)
 	if(is_external)
 		return
-	// [SIERRA-EDIT] - SSINPUT
-	// next_move = world.time + max(1, mob.movement_delay()) // SIERRA-EDIT - ORIGINAL
-	delay = max(1, mob.movement_delay())
-	if((direction & (direction - 1))) // moved diagonally
-		delay *= sqrt(2)
-
-	next_move = world.time + delay
+	// [SIERRA-EDIT] - GLIDING
+	var/now = world.time
+	step_anchor = now
+	if(carry_step_deadline && next_move <= now && now - next_move < world.tick_lag)
+		step_anchor = next_move
+	carry_step_deadline = FALSE
+	step_pending = TRUE
+	step_base_delay = max(1, mob.movement_delay())
+	// Keep a cooldown even if a later movement handler stops the attempt.
+	delay = GetStepDelay(direction & (direction - 1))
+	next_move = now + delay
 	UpdateGlideSize()
-	// [/SIERRA-ADD]
+	// [/SIERRA-EDIT]
 
 /datum/movement_handler/mob/delay/MayMove(mover, is_external)
 	if(IS_NOT_SELF(mover) && is_external)
@@ -157,6 +161,8 @@
 
 /datum/movement_handler/mob/delay/proc/SetDelay(delay)
 	// [SIERRA-ADD] - GLIDING
+	step_pending = FALSE
+	carry_step_deadline = FALSE
 	src.delay = delay
 	// [/SIERRA-ADD]
 	next_move = max(next_move, world.time + delay)
@@ -166,6 +172,8 @@
 
 /datum/movement_handler/mob/delay/proc/AddDelay(delay)
 	// [SIERRA-ADD] - GLIDING
+	step_pending = FALSE
+	carry_step_deadline = FALSE
 	src.delay += delay
 	// [/SIERRA-ADD]
 	next_move += max(0, delay)
@@ -244,7 +252,7 @@
 
 
 // Finally.. the last of the mob movement junk
-/datum/movement_handler/mob/movement/DoMove(direction, mob/mover)
+/datum/movement_handler/mob/movement/DoMove(direction, mob/mover, is_external)
 	. = MOVEMENT_HANDLED
 
 	if(mob.moving)
@@ -258,6 +266,19 @@
 
 	direction = mob.AdjustMovementDirection(direction)
 	var/turf/old_turf = get_turf(mob)
+
+	// [SIERRA-ADD] - GLIDING
+	var/datum/movement_handler/mob/delay/delay_handler
+	var/turf/step_target
+	var/vertical_direction = direction & (NORTH | SOUTH)
+	var/horizontal_direction = direction & (EAST | WEST)
+	var/is_diagonal = vertical_direction && horizontal_direction
+	if(!is_external && isturf(mob.loc) && (horizontal_direction || vertical_direction) && !(direction & (UP | DOWN)))
+		delay_handler = mob.GetMovementHandler(/datum/movement_handler/mob/delay)
+		if(delay_handler)
+			step_target = get_step(old_turf, direction)
+			delay_handler.PrepareStep(is_diagonal)
+	// [/SIERRA-ADD]
 
 	if(direction & (UP|DOWN))
 		var/txt_dir = direction & UP ? "upwards" : "downwards"
@@ -280,7 +301,14 @@
 			continue
 		extra_delay = max(extra_delay, G.grab_slowdown())
 
-	mob.ExtraMoveCooldown(extra_delay)
+	// [SIERRA-ADD] - GLIDING
+	var/reached_target = step_target && mob.loc == step_target
+	var/partial_diagonal = FALSE
+	if(delay_handler && is_diagonal && !reached_target && isturf(mob.loc) && mob.loc != old_turf)
+		partial_diagonal = mob.loc == get_step(old_turf, vertical_direction) || mob.loc == get_step(old_turf, horizontal_direction)
+	if(!delay_handler?.FinishStep(reached_target || partial_diagonal, is_diagonal && !partial_diagonal, extra_delay))
+		mob.ExtraMoveCooldown(extra_delay)
+	// [/SIERRA-ADD]
 	HandleGrabs(direction, old_turf)
 	// [/SIERRA-EDIT]
 
