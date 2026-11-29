@@ -21,7 +21,7 @@
 				H.bodytemperature -= temperature_step
 		return
 	else
-		state["next"] = world.time + rand(30 SECONDS, 60 SECONDS)
+		state["next"] = world.time + rand(20 MINUTES, 60 MINUTES)
 
 	state["mode"] = pick("hot", "cold")
 	to_chat(owner, SPAN_WARNING(state["mode"]))
