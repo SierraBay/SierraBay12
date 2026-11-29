@@ -4244,9 +4244,6 @@
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/atmospherics)
 "nm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
 /obj/machinery/light/small{
 	dir = 4;
 	icon_state = "bulb1"

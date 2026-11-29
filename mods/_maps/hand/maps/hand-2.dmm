@@ -1785,12 +1785,11 @@
 /obj/machinery/door/airlock/multi_tile/glass/civilian{
 	name = "Hallway"
 	},
-/obj/structure/catwalk,
 /obj/machinery/door/blast/regular/open{
 	name = "Bridge Blast Doors";
 	id_tag = "hand_hallway"
 	},
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/crew/hallway/upper)
 "rz" = (
 /obj/structure/table/rack{
@@ -2301,8 +2300,7 @@
 /obj/machinery/door/airlock/multi_tile/glass/civilian{
 	name = "Hallway"
 	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/crew/hallway/upper)
 "wM" = (
 /obj/floor_decal/spline/fancy/wood{
@@ -2395,9 +2393,8 @@
 /obj/machinery/door/airlock/multi_tile/glass/civilian{
 	name = "Hallway"
 	},
-/obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/crew/hallway/upper/aft)
 "xT" = (
 /obj/structure/iv_stand,
@@ -3238,8 +3235,7 @@
 /obj/machinery/door/airlock/multi_tile/glass/civilian{
 	name = "Hallway"
 	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/crew/hallway/upper/fore)
 "FT" = (
 /obj/machinery/portable_atmospherics/canister/air/airlock,

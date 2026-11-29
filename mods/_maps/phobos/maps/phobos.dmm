@@ -788,8 +788,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/disperser)
 "ce" = (
-/obj/machinery/computer/modular/preset/sensors,
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/computer/modular/preset/cardslot/command,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "cg" = (
@@ -907,6 +907,7 @@
 	icon_state = "tube1"
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/recharger,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "cr" = (
@@ -915,12 +916,6 @@
 	icon_state = "comfychair_preview"
 	},
 /obj/floor_decal/corner/blue/diagonal,
-/obj/machinery/button/blast_door{
-	desc = "It controls sensors blast doors, remotely.";
-	id_tag = "phobos_sensors_58";
-	name = "Sensor Shroud Control";
-	pixel_x = -30
-	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/phobos/bridge)
 "ct" = (
@@ -1036,6 +1031,13 @@
 	icon_state = "pipe-c"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/button/blast_door{
+	desc = "It controls sensors blast doors, remotely.";
+	id_tag = "phobos_sensors_58";
+	name = "Sensor Vent control";
+	pixel_x = -24;
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "cQ" = (
@@ -1080,12 +1082,6 @@
 /area/ship/phobos/hallway)
 "cW" = (
 /obj/structure/table/steel_reinforced,
-/obj/machinery/recharger/wallcharger{
-	dir = 8;
-	icon_state = "wrecharger0";
-	pixel_x = 23;
-	pixel_y = -3
-	},
 /obj/item/book/manual/solgov_law{
 	pixel_x = 3;
 	pixel_y = 3
@@ -1415,6 +1411,9 @@
 	dir = 4
 	},
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "dE" = (
@@ -1479,8 +1478,8 @@
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
-/obj/structure/catwalk,
 /obj/decal/cleanable/blood/oil,
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "dQ" = (
@@ -1841,8 +1840,7 @@
 /area/ship/phobos/maint/port)
 "fu" = (
 /obj/machinery/light{
-	dir = 4;
-	icon_state = "tube1"
+	dir = 4
 	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
@@ -2267,13 +2265,13 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "hc" = (
-/obj/machinery/alarm{
-	pixel_y = 24;
-	req_access = list("ACCESS_PHOBOS")
-	},
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/floor_decal/techfloor{
 	dir = 1
+	},
+/obj/machinery/alarm{
+	pixel_y = 24;
+	req_access = list("ACCESS_PHOBOS")
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/security)
@@ -2495,11 +2493,17 @@
 /turf/simulated/floor/tiled,
 /area/ship/phobos/hallway)
 "iq" = (
-/obj/structure/sign/warning/internals_required{
-	name = "\improper RADIATION GEAR REQUIRED"
+/obj/structure/disposalpipe/segment{
+	dir = 4
 	},
-/turf/simulated/wall/r_wall/hull,
-/area/ship/phobos/engine/atmos)
+/obj/floor_decal/corner/yellow{
+	dir = 5
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/ship/phobos/hallway)
 "iu" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -2755,6 +2759,11 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
@@ -3166,13 +3175,14 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "lp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 10
 	},
-/turf/simulated/floor/tiled/techfloor,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "lr" = (
 /obj/structure/cable/green{
@@ -3374,18 +3384,15 @@
 	dir = 4;
 	target_pressure = 15000
 	},
-/obj/structure/catwalk,
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "lS" = (
@@ -3619,12 +3626,12 @@
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
-/obj/structure/catwalk,
 /obj/structure/cable/green{
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "mH" = (
@@ -3846,8 +3853,7 @@
 "nx" = (
 /obj/machinery/computer/modular/preset/engineering,
 /obj/machinery/light{
-	dir = 1;
-	icon_state = "tube1"
+	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/phobos/engine)
@@ -4156,8 +4162,12 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/techfloor,
+/obj/machinery/atmospherics/pipe/simple/hidden/universal,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/catwalk_plated/dark,
+/turf/simulated/floor/plating,
 /area/ship/interseptor)
 "oK" = (
 /obj/structure/table/steel,
@@ -4363,6 +4373,9 @@
 	},
 /obj/floor_decal/techfloor{
 	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/interseptor)
@@ -4973,9 +4986,7 @@
 /turf/simulated/floor/tiled/white,
 /area/ship/phobos/medbay)
 "rT" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
+/obj/machinery/atmospherics/binary/pump/on,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/interseptor)
 "rU" = (
@@ -5251,7 +5262,7 @@
 /area/ship/phobos/medbay)
 "sT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
+	dir = 6
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/interseptor)
@@ -5392,9 +5403,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/light_switch{
-	dir = 4;
-	pixel_x = -22
+/obj/machinery/light{
+	dir = 8
 	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
@@ -5446,9 +5456,6 @@
 	pixel_y = 21
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
 /obj/structure/catwalk,
@@ -5586,6 +5593,7 @@
 	dir = 4;
 	icon_state = "tube1"
 	},
+/obj/machinery/recharger,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/security/detective)
 "up" = (
@@ -5708,11 +5716,11 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/computer/modular/preset/cardslot/command{
-	dir = 4
-	},
 /obj/floor_decal/corner/blue/mono,
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/computer/modular/preset/sensors{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "vc" = (
@@ -6188,20 +6196,26 @@
 	dir = 4
 	},
 /obj/structure/cable/green{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
+	},
+/obj/machinery/power/apc{
+	dir = 1;
+	name = "north bump";
+	pixel_x = 0;
+	pixel_y = 24;
+	req_access = list("ACCESS_PHOBOS")
+	},
+/obj/structure/cable/green{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterport)
@@ -6535,11 +6549,6 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 8
@@ -6836,21 +6845,16 @@
 /turf/simulated/floor/tiled,
 /area/ship/phobos/hallway)
 "zu" = (
-/obj/structure/cable/green{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/machinery/power/apc{
-	dir = 8;
-	name = "west bump";
-	pixel_x = -24
-	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
+	},
+/obj/machinery/light_switch{
+	dir = 4;
+	pixel_x = -22
 	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
@@ -6931,9 +6935,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
@@ -6976,6 +6977,9 @@
 	},
 /obj/floor_decal/techfloor{
 	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/interseptor)
@@ -7265,14 +7269,11 @@
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/atmos)
 "Bl" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 10
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -7564,6 +7565,12 @@
 	dir = 1
 	},
 /obj/random/powercell,
+/obj/machinery/power/apc{
+	dir = 2;
+	name = "south bump";
+	pixel_y = -24
+	},
+/obj/structure/cable/green,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/phobos/engine)
 "CC" = (
@@ -7799,6 +7806,10 @@
 	dir = 4;
 	icon_state = "bulb1"
 	},
+/obj/machinery/recharger/wallcharger{
+	pixel_x = 0;
+	pixel_y = 24
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "DW" = (
@@ -8008,9 +8019,9 @@
 /turf/simulated/floor/tiled/monotile,
 /area/ship/phobos/hallway)
 "EP" = (
-/obj/machinery/alarm{
-	pixel_y = 24;
-	req_access = list("ACCESS_PHOBOS")
+/obj/machinery/recharger/wallcharger{
+	pixel_x = 0;
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/security/detective)
@@ -8469,15 +8480,14 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube1"
-	},
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/floor_decal/corner/yellow{
 	dir = 5
+	},
+/obj/machinery/light{
+	dir = 1
 	},
 /turf/simulated/floor/tiled,
 /area/ship/phobos/hallway)
@@ -8583,6 +8593,11 @@
 	dir = 9;
 	icon_state = "intact"
 	},
+/obj/structure/cable/green{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
 "HM" = (
@@ -8613,14 +8628,9 @@
 /obj/floor_decal/techfloor{
 	dir = 4
 	},
+/obj/machinery/recharger,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/security/lobby)
-"HT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/techfloor,
-/area/ship/phobos/engine/thrusterport)
 "HU" = (
 /obj/machinery/firealarm{
 	dir = 1;
@@ -8725,6 +8735,10 @@
 /obj/structure/closet/secure_closet/security_phobos,
 /obj/item/gun/energy/gun/small,
 /obj/item/device/radio/map_preset/phobos,
+/obj/machinery/recharger/wallcharger{
+	pixel_x = 0;
+	pixel_y = 24
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/ship/phobos/security/equipment)
 "Ip" = (
@@ -8835,6 +8849,7 @@
 	pixel_y = 24;
 	req_access = list("ACCESS_PHOBOS")
 	},
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterport)
 "IT" = (
@@ -8989,6 +9004,7 @@
 /obj/item/clothing/accessory/solgov/specialty/brig,
 /obj/item/clothing/accessory/solgov/specialty/brig,
 /obj/item/clothing/accessory/solgov/specialty/brig,
+/obj/machinery/recharger,
 /turf/simulated/floor/tiled/monotile,
 /area/ship/phobos/security/equipment)
 "Jr" = (
@@ -9048,6 +9064,10 @@
 	},
 /obj/floor_decal/techfloor/hole{
 	dir = 1
+	},
+/obj/machinery/recharger/wallcharger{
+	pixel_x = 0;
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/security)
@@ -9335,10 +9355,6 @@
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/atmos)
 "KP" = (
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube1"
-	},
 /obj/structure/disposalpipe/segment{
 	dir = 2;
 	icon_state = "pipe-c"
@@ -9414,10 +9430,6 @@
 /turf/simulated/wall/r_wall/hull,
 /area/ship/phobos/ven)
 "Lg" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden{
-	dir = 8;
-	icon_state = "map"
-	},
 /obj/machinery/access_button{
 	command = "cycle_interior";
 	frequency = 1379;
@@ -9435,6 +9447,7 @@
 	dir = 4
 	},
 /obj/structure/cable/yellow,
+/obj/machinery/atmospherics/pipe/simple/visible,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/phobos/engine/atmos)
 "Li" = (
@@ -10017,9 +10030,7 @@
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/atmos)
 "Nt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/interseptor)
 "Nv" = (
@@ -10071,16 +10082,12 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "NH" = (
-/obj/structure/cable/green,
-/obj/machinery/power/apc{
-	dir = 2;
-	name = "south bump";
-	pixel_y = -24;
-	req_access = list("ACCESS_PHOBOS")
-	},
 /obj/machinery/firealarm{
 	dir = 8;
 	pixel_x = -24
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterport)
@@ -10567,6 +10574,11 @@
 	},
 /obj/item/storage/box/flashbangs,
 /obj/structure/table/rack,
+/obj/machinery/alarm{
+	dir = 1;
+	pixel_y = -22;
+	req_access = list("ACCESS_PHOBOS")
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/security/detective)
 "Qh" = (
@@ -10950,6 +10962,9 @@
 	},
 /obj/machinery/hologram/holopad/longrange,
 /obj/overmap/visitable/ship/landable/interseptor,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/interseptor)
 "RM" = (
@@ -12414,16 +12429,15 @@
 /obj/item/stack/material/glass{
 	amount = 50
 	},
-/obj/machinery/light{
-	dir = 8;
-	icon_state = "tube1"
-	},
 /obj/structure/table/rack,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/item/stack/material/glass{
 	amount = 50
 	},
 /obj/item/stack/material/plastic/fifty,
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
 "XM" = (
@@ -12460,6 +12474,12 @@
 /obj/decal/cleanable/liquid_fuel,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/maint/port)
+"XW" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/ship/interseptor)
 "XX" = (
 /obj/machinery/firealarm{
 	dir = 2;
@@ -25693,7 +25713,7 @@ nc
 Ks
 bP
 Pi
-iq
+Pi
 SF
 xr
 Pr
@@ -26465,7 +26485,7 @@ zu
 vt
 EC
 aE
-XC
+iq
 ID
 gX
 AW
@@ -27847,7 +27867,7 @@ cw
 cw
 IP
 lp
-HT
+Ck
 FD
 bF
 aa
@@ -30115,7 +30135,7 @@ uO
 lu
 Nt
 RK
-Nt
+XW
 KM
 bd
 Ti

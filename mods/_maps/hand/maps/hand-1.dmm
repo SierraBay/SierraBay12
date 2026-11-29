@@ -191,13 +191,14 @@
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/crew/miner_two)
 "ao" = (
-/obj/structure/bed/chair/padded/yellow,
-/obj/floor_decal/corner/b_green/diagonal,
-/obj/machinery/light/led/small{
-	dir = 8
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 8;
+	icon_state = "railing0-1"
 	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ship/hand/crew/miner_one)
+/obj/structure/railing/mapped,
+/turf/space,
+/area/space)
 "ap" = (
 /obj/paint/red,
 /obj/machinery/atmospherics/pipe/simple/visible{
@@ -322,21 +323,21 @@
 "aD" = (
 /obj/machinery/button/ignition{
 	id_tag = "hand_igniter";
-	pixel_y = 5;
+	pixel_y = 6;
 	pixel_x = -24
 	},
 /obj/machinery/button/blast_door{
-	pixel_x = -23;
-	name = "Heating Chamber Vent";
+	pixel_x = -36;
+	name = "Heating Chamber Vent control";
 	id_tag = "hand_fuelheat";
 	dir = 4;
-	pixel_y = -7
+	pixel_y = -6
 	},
 /obj/machinery/button/blast_door{
 	id_tag = "hand_engineview";
-	name = "Chamber viewing port control";
-	pixel_x = -32;
-	pixel_y = -7;
+	name = "Chamber Viewing Port control";
+	pixel_x = -24;
+	pixel_y = -6;
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -1278,9 +1279,6 @@
 /area/ship/hand/crew/hallway/lower/fore)
 "er" = (
 /obj/item/trash/candle,
-/obj/machinery/light/led/small{
-	dir = 6
-	},
 /turf/simulated/floor/wood/ebony,
 /area/ship/hand/crew/miner_one)
 "es" = (
@@ -1378,13 +1376,6 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ship/hand/crew/hallway/lower)
-"eP" = (
-/obj/floor_decal/corner/b_green/diagonal,
-/obj/machinery/light/led/small{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ship/hand/crew/miner_one)
 "eR" = (
 /obj/structure/table/rack,
 /obj/item/rcd,
@@ -1941,7 +1932,9 @@
 /obj/machinery/atmospherics/omni/mixer{
 	tag_north = 1;
 	tag_west = 2;
-	tag_south = 1
+	tag_south = 1;
+	tag_north_con = 0.29;
+	tag_south_con = 0.71
 	},
 /obj/floor_decal/industrial/warning/full,
 /turf/simulated/floor/tiled/techmaint,
@@ -3416,7 +3409,7 @@
 "pD" = (
 /obj/machinery/atmospherics/binary/pump/high_power{
 	dir = 4;
-	name = "Shuttle CO2 Supply"
+	name = "Shuttles CO2 Supply"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
@@ -3616,7 +3609,7 @@
 /area/ship/hand/maintenance/engine/starboard)
 "qx" = (
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging,
-/obj/machinery/atmospherics/pipe/simple/visible/black{
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
 	},
 /turf/simulated/floor/reinforced{
@@ -3655,7 +3648,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/crew/miner_four)
 "qJ" = (
-/obj/machinery/light/led/small,
+/obj/machinery/light,
 /turf/simulated/floor/wood/ebony,
 /area/ship/hand/crew/miner_one)
 "qK" = (
@@ -4165,6 +4158,7 @@
 	name = "Combustion Chamber Status Indicator"
 	},
 /obj/structure/railing/mapped,
+/obj/machinery/meter,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "sX" = (
@@ -4696,11 +4690,12 @@
 	},
 /area/ship/hand/shuttle/tug_two)
 "vx" = (
-/obj/machinery/light/led/small{
-	dir = 8
+/obj/paint/sun,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 10
 	},
-/turf/simulated/floor/wood/ebony,
-/area/ship/hand/crew/miner_one)
+/turf/simulated/wall/ocp_wall,
+/area/ship/hand/maintenance/atmos/fuel)
 "vA" = (
 /obj/machinery/atmospherics/binary/pump{
 	dir = 1
@@ -4889,9 +4884,6 @@
 	dir = 4;
 	pixel_x = 11
 	},
-/obj/machinery/light/led/small{
-	dir = 4
-	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
 	},
@@ -4947,10 +4939,10 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/engineering/port)
 "xi" = (
-/obj/structure/foamedmetal,
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ship/hand/maintenance/engine/starboard)
+/obj/paint/sun,
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
+/turf/simulated/wall/ocp_wall,
+/area/ship/hand/maintenance/atmos/fuel)
 "xn" = (
 /obj/paint/brown,
 /obj/structure/cable{
@@ -5090,12 +5082,6 @@
 "xU" = (
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/hand/cargo/emergency_armory)
-"xY" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/ship/hand/maintenance/engine/starboard)
 "yc" = (
 /obj/structure/table/woodentable/walnut,
 /obj/structure/filingcabinet/wallcabinet{
@@ -5265,9 +5251,6 @@
 /area/ship/hand/shuttle/tug_one)
 "yM" = (
 /obj/wallframe_spawn/reinforced_phoron/hull,
-/obj/machinery/atmospherics/pipe/simple/visible/black{
-	dir = 4
-	},
 /obj/machinery/door/firedoor,
 /obj/paint/sun,
 /obj/machinery/door/blast/regular{
@@ -5275,8 +5258,11 @@
 	dir = 4;
 	icon_state = "pdoor0";
 	id_tag = "hand_engineview";
-	name = "blast door";
+	name = "Chamber Viewing Port";
 	opacity = 0
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -5341,6 +5327,9 @@
 /obj/floor_decal/corner/b_green/diagonal,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
+	},
+/obj/machinery/light{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/hand/crew/miner_one)
@@ -5971,6 +5960,7 @@
 	pixel_y = -1;
 	pixel_x = -3
 	},
+/obj/machinery/recharger,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/hand/command/bridge)
 "Cp" = (
@@ -6212,9 +6202,6 @@
 /area/ship/hand/maintenance/engine/starboard)
 "DE" = (
 /obj/structure/table/woodentable/walnut,
-/obj/machinery/light/led/small{
-	dir = 8
-	},
 /turf/simulated/floor/wood/ebony,
 /area/ship/hand/crew/miner_one)
 "DG" = (
@@ -6313,9 +6300,12 @@
 /turf/simulated/floor/plating,
 /area/ship/hand/crew/hallway/lower)
 "Ep" = (
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ship/hand/maintenance/engine/port)
+/obj/paint/sun,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
+	},
+/turf/simulated/wall/ocp_wall,
+/area/ship/hand/maintenance/atmos/fuel)
 "Eq" = (
 /obj/structure/cable/yellow{
 	d1 = 4;
@@ -6746,7 +6736,7 @@
 /area/ship/hand/engineering/starboard)
 "Gq" = (
 /obj/floor_decal/corner/b_green/diagonal,
-/obj/machinery/light/led/small{
+/obj/machinery/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
@@ -6763,12 +6753,6 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ship/hand/crew/hallway/lower/aft)
-"Gw" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/ship/hand/maintenance/engine/port)
 "Gx" = (
 /obj/floor_decal/corner/yellow/diagonal,
 /obj/decal/cleanable/dirt,
@@ -9064,11 +9048,22 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/hand/maintenance/atmos)
 "SS" = (
-/obj/machinery/light/led/small{
-	dir = 4
+/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+	controlled = 0;
+	dir = 4;
+	internal_pressure_bound = 35000;
+	internal_pressure_bound_default = 35000;
+	pressure_checks = 2;
+	pressure_checks_default = 2;
+	use_power = 1
 	},
-/turf/simulated/floor/wood/ebony,
-/area/ship/hand/crew/miner_one)
+/obj/structure/catwalk,
+/obj/structure/sign/warning/hot_exhaust{
+	dir = 8;
+	pixel_x = 32
+	},
+/turf/simulated/floor/away,
+/area/space)
 "SY" = (
 /obj/machinery/suit_storage_unit/security{
 	name = "Red Voidsuit Storage Unit";
@@ -9464,8 +9459,8 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
-	dir = 4
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 9
 	},
 /obj/catwalk_plated,
 /turf/simulated/floor/plating,
@@ -10354,9 +10349,6 @@
 /obj/item/spirit_board,
 /obj/item/storage/candle_box,
 /obj/item/storage/candle_box,
-/obj/machinery/light/led/small{
-	dir = 10
-	},
 /turf/simulated/floor/wood/ebony,
 /area/ship/hand/crew/miner_one)
 "ZG" = (
@@ -16025,7 +16017,7 @@ Qe
 Qe
 Qe
 Qe
-Qe
+ao
 aa
 aa
 aa
@@ -16147,9 +16139,9 @@ Zb
 Zb
 Zb
 Zb
-kR
+SS
 Qe
-uA
+Qe
 aa
 uA
 kR
@@ -16269,7 +16261,7 @@ Vl
 Vl
 Vl
 Zb
-vT
+Ep
 vT
 vT
 vf
@@ -16279,9 +16271,9 @@ VZ
 gj
 iY
 PC
-Ep
-Iv
-Gw
+UY
+Xs
+aH
 aa
 aa
 aa
@@ -16391,7 +16383,7 @@ He
 Pq
 XH
 lj
-vT
+Ep
 Lc
 Yq
 xO
@@ -16401,7 +16393,7 @@ VZ
 oy
 iY
 PC
-UY
+vu
 Xs
 aH
 aa
@@ -16513,7 +16505,7 @@ Kg
 Tp
 qs
 Lu
-vT
+Ep
 Hh
 Hh
 oE
@@ -16635,7 +16627,7 @@ Kg
 uQ
 NI
 Lu
-vT
+Ep
 KC
 FT
 qx
@@ -16757,8 +16749,8 @@ st
 uQ
 QR
 Lu
-vT
-wS
+vx
+xi
 vT
 yM
 vT
@@ -16969,10 +16961,10 @@ AA
 ZK
 tm
 qp
-ao
+hk
 Gq
 DE
-vx
+uO
 ZE
 Cj
 cG
@@ -17095,7 +17087,7 @@ hk
 PJ
 Xg
 uO
-qJ
+uO
 Cj
 hS
 Cj
@@ -17336,9 +17328,9 @@ nn
 Mt
 zl
 wH
-eP
-SS
-SS
+PJ
+uO
+uO
 er
 sn
 An
@@ -19085,7 +19077,7 @@ Wv
 rK
 pW
 uM
-pp
+Fq
 uG
 DC
 aa
@@ -19207,9 +19199,9 @@ WP
 WP
 pW
 uM
-xi
-dz
-xY
+pp
+uG
+DC
 aa
 aa
 aa

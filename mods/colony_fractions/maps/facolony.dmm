@@ -1899,6 +1899,7 @@
 	icon_state = "1-2"
 	},
 /obj/item/stack/material/rods,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "hK" = (
@@ -5119,6 +5120,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "uD" = (
@@ -6359,11 +6361,6 @@
 	},
 /turf/simulated/floor/reinforced/nitrogen,
 /area/map_template/facolony/atmospherics2)
-"zb" = (
-/obj/structure/grille/broken,
-/obj/item/stack/material/rods,
-/turf/simulated/floor/away,
-/area/template_noop)
 "zd" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/decal/cleanable/dirt,
@@ -7620,10 +7617,6 @@
 /obj/floor_decal/corner/grey/diagonal,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/unspecified)
-"EE" = (
-/obj/structure/grille/broken,
-/turf/simulated/floor/away,
-/area/template_noop)
 "EI" = (
 /obj/paint/brown,
 /obj/paint_stripe/gunmetal,
@@ -7755,6 +7748,7 @@
 	dir = 4
 	},
 /obj/item/stack/material/rods,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "Fw" = (
@@ -8265,6 +8259,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "HH" = (
@@ -8376,6 +8371,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "HU" = (
@@ -9025,9 +9021,6 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
-"KA" = (
-/turf/simulated/floor/away,
-/area/template_noop)
 "KI" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony_pump_out_external";
@@ -11615,7 +11608,6 @@
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/medbay)
 "UC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/machinery/suit_storage_unit/mining/alt{
 	req_access = list()
 	},
@@ -11908,6 +11900,7 @@
 /area/map_template/facolony/warehouse)
 "VX" = (
 /obj/item/stack/material/rods,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "VY" = (
@@ -12728,8 +12721,8 @@ lJ
 lJ
 lJ
 lJ
-KA
-KA
+Yy
+Yy
 VX
 uo
 uo
@@ -13103,7 +13096,7 @@ QP
 AX
 Ep
 lJ
-KA
+Yy
 pk
 pk
 pk
@@ -13616,7 +13609,7 @@ KI
 jI
 "}
 (22,1,1) = {"
-HT
+Hh
 uo
 je
 ZM
@@ -13702,7 +13695,7 @@ jI
 uo
 "}
 (24,1,1) = {"
-TE
+HT
 uo
 uo
 sY
@@ -14477,7 +14470,7 @@ EN
 "}
 (42,1,1) = {"
 QP
-EE
+Nd
 aU
 aU
 Sz
@@ -14555,7 +14548,7 @@ rj
 rj
 aU
 YM
-EE
+Nd
 nC
 aU
 aU
@@ -14597,8 +14590,8 @@ jy
 TP
 Up
 Id
-KA
-KA
+Yy
+Yy
 uo
 uo
 YM
@@ -14652,7 +14645,7 @@ QP
 QP
 QP
 QP
-zb
+cc
 QP
 QP
 QP
@@ -14695,7 +14688,7 @@ QP
 QP
 QP
 QP
-EE
+Nd
 QP
 QP
 QP
@@ -14853,7 +14846,7 @@ Mo
 xF
 lJ
 lJ
-KA
+Yy
 pk
 uo
 uo
@@ -14939,7 +14932,7 @@ gK
 mY
 dw
 lJ
-KA
+Yy
 pk
 uo
 uo
@@ -15086,7 +15079,7 @@ QP
 QP
 QP
 QP
-EE
+Nd
 nC
 nC
 Ec
@@ -15114,7 +15107,7 @@ nC
 aU
 aU
 nC
-EE
+Nd
 QP
 QP
 QP

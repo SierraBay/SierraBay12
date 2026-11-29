@@ -5261,8 +5261,8 @@
 /turf/simulated/floor/tiled/airless,
 /area/ship/scrap/maintenance/atmos)
 "js" = (
-/obj/machinery/atmospherics/valve/open,
 /obj/item/material/shard/phoron,
+/obj/machinery/atmospherics/valve,
 /turf/simulated/floor/airless,
 /area/ship/scrap/maintenance/engine/aft)
 "jt" = (
@@ -6074,6 +6074,13 @@
 "Kj" = (
 /turf/simulated/floor/reinforced/airless,
 /area/ship/scrap/crew/cryo)
+"Lh" = (
+/obj/item/material/shard/phoron,
+/obj/machinery/atmospherics/pipe/cap/visible/fuel{
+	dir = 4
+	},
+/turf/simulated/floor/airless,
+/area/ship/scrap/maintenance/engine/aft)
 "Lp" = (
 /turf/simulated/floor/reinforced/airless,
 /area/ship/scrap/comms)
@@ -6233,6 +6240,13 @@
 /obj/paint/brown,
 /turf/simulated/floor/airless,
 /area/ship/scrap/shuttle/outgoing)
+"QB" = (
+/obj/decal/cleanable/molten_item,
+/obj/machinery/atmospherics/pipe/cap/visible/fuel{
+	dir = 4
+	},
+/turf/simulated/floor/airless,
+/area/ship/scrap/maintenance/engine/aft)
 "QF" = (
 /obj/structure/table/standard,
 /turf/simulated/floor/tiled/usedup,
@@ -13484,8 +13498,8 @@ iH
 iW
 jh
 ju
-jG
-Wu
+Lh
+QB
 hc
 hc
 hc

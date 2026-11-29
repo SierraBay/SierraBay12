@@ -2228,7 +2228,9 @@
 /turf/simulated/floor/tiled/white,
 /area/playable_yacht/kitchen)
 "QI" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/left_engine)
 "QY" = (

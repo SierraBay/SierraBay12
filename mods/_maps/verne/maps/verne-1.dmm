@@ -2228,7 +2228,9 @@
 	id_tag = "verneblastd3";
 	name = "Verne Protective Blast Doors"
 	},
-/obj/machinery/atmospherics/pipe/manifold4w/visible,
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 4
+	},
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -2508,14 +2510,12 @@
 	},
 /area/verne/engineering/external)
 "tT" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 9
-	},
 /obj/machinery/door/blast/regular{
 	dir = 4;
 	id_tag = "verneblastd3";
 	name = "Verne Protective Blast Doors"
 	},
+/obj/machinery/atmospherics/pipe/manifold/visible,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -3624,9 +3624,6 @@
 /turf/simulated/floor/plating,
 /area/verne/engineering/thrustgen)
 "Er" = (
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
-	dir = 9
-	},
 /obj/structure/lattice,
 /obj/catwalk_plated/dark,
 /obj/structure/railing/mapped{
@@ -4827,18 +4824,6 @@
 	map_airless = 1
 	},
 /area/verne/engineering/external)
-"OK" = (
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
-	dir = 10
-	},
-/obj/structure/lattice,
-/obj/catwalk_plated/dark,
-/obj/structure/railing/mapped{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/visible,
-/turf/space,
-/area/space)
 "OU" = (
 /obj/floor_decal/corner/b_green/mono,
 /obj/machinery/firealarm{
@@ -15183,7 +15168,7 @@ JF
 JF
 ry
 Ae
-OK
+Er
 Er
 NB
 UE
