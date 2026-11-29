@@ -79,7 +79,8 @@
 		if(!istype(ticket) || !ticket.can_view(src))
 			return
 
-		ticket.close(client_repository.get_lite_client(usr.client))
+		ticket.close(client_repository.get_lite_client(src))
+		return
 
 	if (GLOB.href_logfile)
 		var/entry = "[time2text(world.timeofday,"hh:mm")] [src] (usr:[usr]) || [hsrc ? "[hsrc] " : ""][href]"

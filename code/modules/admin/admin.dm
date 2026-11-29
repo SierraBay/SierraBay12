@@ -650,6 +650,10 @@ var/global/floorIsLava = 0
 		body += {"<div style="text-align: center; font-style: italic;">No comments saved.</div>"}
 	for (var/i = length(infos) to 1 step -1)
 		var/datum/player_info/comment = infos[i]
+		if(!istype(comment))
+			continue
+		var/content = replacetext("[comment.content]", "<br>", "\n")
+		content = replacetext(html_encode(html_decode(content)), "\n", "<br>")
 		var/remove_button = ""
 		if (comment.author == user.key || check_rights(R_HOST, FALSE, user))
 			remove_button = {"<a href="?src=\ref[handler];remove_player_info=[target];remove_index=[i]">Remove</a>"}
@@ -657,10 +661,10 @@ var/global/floorIsLava = 0
 			<div style="text-align: right; margin-bottom: 8px;">\
 				<div style="text-align: left; border: 1px dashed #808080; padding: 2px;">[comment.content]</div>\
 				<div style="text-align: right;">\
-					<b>[comment.author || "(not recorded)"]</b>, \
-					<b>[comment.rank || "(not recorded)"]</b>, \
-					on <b>[comment.timestamp || "(not recorded)"]</b>\
-					[comment.game_id ? "<br>Round ID: <b>[comment.game_id]</b>" : null]\
+					<b>[html_encode(comment.author || "(not recorded)")]</b>, \
+					<b>[html_encode(comment.rank || "(not recorded)")]</b>, \
+					on <b>[html_encode(comment.timestamp || "(not recorded)")]</b>\
+					[comment.game_id ? "<br>Round ID: <b>[html_encode("[comment.game_id]")]</b>" : null]\
 				</div>\
 				[remove_button]\
 			</div>\
@@ -1656,18 +1660,18 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 		return "<b>(*not a mob*)</b>"
 	switch(detail)
 		if(0)
-			return "<b>[key_name(C, link, name, highlight_special, ticket)]</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket, html_safe = TRUE)]</b>"
 
 		if(1)	//Private Messages
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;adminmoreinfo=\ref[M]'>?</A>)</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket, html_safe = TRUE)](<a href='byond://?_src_=holder;adminmoreinfo=\ref[M]'>?</A>)</b>"
 
 		if(2)	//Admins
 			var/ref_mob = "\ref[M]"
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;adminmoreinfo=[ref_mob]'>?</A>) (<a href='byond://?_src_=holder;adminplayeropts=[ref_mob]'>PP</A>) (<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>) (<a href='byond://?_src_=holder;narrateto=[ref_mob]'>DN</A>) ([admin_jump_link(M)]) (<a href='byond://?_src_=holder;check_antagonist=1'>CA</A>)</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket, html_safe = TRUE)](<a href='byond://?_src_=holder;adminmoreinfo=[ref_mob]'>?</A>) (<a href='byond://?_src_=holder;adminplayeropts=[ref_mob]'>PP</A>) (<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>) (<a href='byond://?_src_=holder;narrateto=[ref_mob]'>DN</A>) ([admin_jump_link(M)]) (<a href='byond://?_src_=holder;check_antagonist=1'>CA</A>)</b>"
 
 		if(3)	//Devs
 			var/ref_mob = "\ref[M]"
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>)([admin_jump_link(M)])</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket, html_safe = TRUE)](<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>)([admin_jump_link(M)])</b>"
 
 /proc/ishost(client/C)
 	return check_rights(R_HOST, 0, C)
@@ -1807,7 +1811,7 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	var/obj/item/paper/admin/P = new /obj/item/paper/admin( null ) //hopefully the null loc won't cause trouble for us
 	faxreply = P
 	P.admindatum = src
-	P.origin = replyorigin
+	P.origin = html_decode(replyorigin)
 	// P.department = department
 	P.adminbrowse()
 
@@ -1821,7 +1825,7 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 
 	if(GLOB.adminfaxes)
 		for(var/obj/item/item in GLOB.adminfaxes)
-			data += "[item.name] - <a href='byond://?_src_=holder;AdminFaxView=\ref[item]'>view message</a><br>"
+			data += "[html_encode(html_decode(item.name))] - <a href='byond://?_src_=holder;AdminFaxView=\ref[item]'>view message</a><br>"
 	else
 		data += "<center>No faxes yet.</center>"
 	show_browser(usr, "<HTML><HEAD><TITLE>Fax History</TITLE></HEAD><BODY>[data]</BODY></HTML>", "window=FaxHistory;size=450x400")
@@ -1834,7 +1838,7 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	P.SetName("[customname]")
 
 	if(P.should_stamp)
-		P.stamps += "<hr><i>This paper has been stamped by the [P.origin] Quantum Relay.</i>"
+		P.stamps += "<hr><i>This paper has been stamped by the [html_encode(P.origin)] Quantum Relay.</i>"
 
 		var/image/stampoverlay = image('icons/obj/bureaucracy.dmi')
 		var/x
@@ -1862,7 +1866,7 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	rcvdcopy.forceMove(null) //hopefully this shouldn't cause trouble
 	GLOB.adminfaxes += rcvdcopy
 	qdel(temp_fax)
-	var/success = send_fax_loop(P, P.destinations, P.origin)
+	var/success = send_fax_loop(P, P.destinations, html_encode(P.origin))
 
 	if (success)
 		var/dests_string = P.destinations.Join(", ")
@@ -1881,8 +1885,9 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 		to_chat(src.owner, SPAN_WARNING("Message reply failed."))
 
 	spawn(100)
+		if(faxreply == P)
+			faxreply = null
 		qdel(P)
-		faxreply = null
 	return
 
 
