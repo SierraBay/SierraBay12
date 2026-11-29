@@ -295,7 +295,9 @@ var/global/list/ai_verbs_default = list(
 	return 0
 
 /mob/living/silicon/ai/fully_replace_character_name(pickedName as text)
-	..()
+	. = ..()
+	if(!.)
+		return
 	announcement.announcer = pickedName
 	if(eyeobj)
 		eyeobj.SetName("[pickedName] (AI Eye)")

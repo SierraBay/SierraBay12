@@ -164,6 +164,8 @@
 	playsound(loc, spawn_sound, 75, pitch_toggle)
 
 /mob/living/silicon/robot/fully_replace_character_name(pickedName as text)
+	if(!is_valid_character_name(pickedName))
+		return FALSE
 	custom_name = pickedName
 	updatename()
 

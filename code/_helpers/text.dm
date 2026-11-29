@@ -128,6 +128,11 @@
 
 	return output
 
+/// Character names are shared by records, equipment, and both plain-text and HTML interfaces.
+/proc/is_valid_character_name(new_name)
+	var/static/regex/invalid_name_character = regex(@"[<>\x00-\x1f]")
+	return istext(new_name) && length(trimtext(new_name)) && !invalid_name_character.Find(new_name)
+
 //Used to strip text of everything but letters and numbers, make letters lowercase, and turn spaces into .'s.
 //Make sure the text hasn't been encoded if using this.
 /proc/sanitize_for_email(text)

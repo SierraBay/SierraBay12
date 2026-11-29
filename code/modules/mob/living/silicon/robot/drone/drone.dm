@@ -154,7 +154,8 @@ var/global/list/mob_hat_cache = list()
 
 //Redefining some robot procs...
 /mob/living/silicon/robot/drone/fully_replace_character_name(pickedName as text)
-	// Would prefer to call the grandparent proc but this isn't possible, so..
+	if(!is_valid_character_name(pickedName))
+		return FALSE
 	real_name = pickedName
 	SetName(real_name)
 

@@ -581,7 +581,8 @@ var/global/list/intents = list(I_HELP,I_DISARM,I_GRAB,I_HURT)
 		M.flash_eyes(intensity, override_blindness_check, affect_silicon, visual, type)
 
 /mob/proc/fully_replace_character_name(new_name, in_depth = TRUE)
-	if(!new_name || new_name == real_name)	return 0
+	if(!is_valid_character_name(new_name) || new_name == real_name)
+		return FALSE
 	real_name = new_name
 	SetName(new_name)
 	if(mind)
