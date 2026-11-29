@@ -102,10 +102,10 @@ body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; fon
 			to_chat(staff, rendered)
 
 /datum/admins/Topic(href, href_list)
-	..()
+	. = ..()
+	if(!owner || usr?.client != owner || owner.holder != src || !check_rights(R_INVESTIGATE, FALSE, owner))
+		return
 	if(href_list["pencode_image_view"])
-		if(!check_rights(R_INVESTIGATE))
-			return
 		var/post_index = text2num(href_list["pencode_image_view"])
 		if(!isnum(post_index) || post_index != round(post_index) || post_index < 1 || post_index > length(GLOB.pencode_image_posts))
 			return
