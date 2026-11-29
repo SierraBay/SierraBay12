@@ -182,11 +182,18 @@
 			to_chat(user, SPAN_NOTICE("The pages of [title] have been cut out!"))
 			return
 	if(src.dat)
-		show_browser(user, dat, "window=book;size=1000x550")
-		user.visible_message("[user] opens a book titled \"[src.title]\" and begins reading intently.")
-		onclose(user, "book")
+		show_pages(user)
+		user.visible_message("[user] opens a book titled \"[html_encode(html_decode(title))]\" and begins reading intently.")
 	else
 		to_chat(user, "This book is completely blank!")
+
+/obj/item/book/proc/show_pages(mob/user, show_author = FALSE)
+	var/author_line = show_author ? "<i>Author: [html_encode(html_decode(author))].</i><br><br>" : ""
+	var/content = author_line + dat
+	if(!unique)
+		content = "[passive_document_head(title || name)]<body>[content]</body></html>"
+	show_browser(user, content, "window=book;size=1000x550")
+	onclose(user, "book")
 
 /obj/item/book/use_tool(obj/item/W, mob/living/user, list/click_params)
 	if(carved == 1)
@@ -264,7 +271,7 @@
 	if (istype(M) && user.a_intent == I_HELP && user.zone_sel.selecting == BP_EYES)
 		user.visible_message(SPAN_NOTICE("You open up the book and show it to [M]. "), \
 			SPAN_NOTICE(" [user] opens up a book and shows it to [M]. "))
-		show_browser(M, "<i>Author: [html_encode(html_decode(author))].</i><br><br>" + "[dat]", "window=book;size=1000x550")
+		show_pages(M, show_author = TRUE)
 		user.setClickCooldown(DEFAULT_QUICK_COOLDOWN) //to prevent spam
 		return TRUE
 

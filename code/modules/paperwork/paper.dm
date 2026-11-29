@@ -101,9 +101,9 @@
 /obj/item/paper/examine(mob/user, distance)
 	. = ..()
 	if(!is_memo && name != "sheet of paper")
-		to_chat(user, "It's titled '[name]'.")
+		to_chat(user, "It's titled '[html_encode(html_decode(name))]'.")
 	if(distance <= 1)
-		show_content(usr)
+		show_content(user)
 	else
 		to_chat(user, SPAN_NOTICE("You have to go closer if you want to read it."))
 
@@ -161,18 +161,16 @@
 			can_read = ishuman(user) || issilicon(user)
 			if (can_read)
 				can_read = get_dist(src, user) < PAPER_EYEBALL_DISTANCE
-	var/window_id = "paper_\ref[src]"
-	var/html = "<html><head><title>[html_encode(html_decode(name))]</title></head><body bgcolor='[sanitize_hexcolor(color, "#ffffff")]'>"
+	var/html = ""
 	if (!can_read)
-		html += PAPER_META_BAD("The paper is too far away or you can't read.")
-		show_browser(user, html + "<hr/></body></html>", "window=[window_id]")
-		onclose(user, window_id)
+		show_document(user, PAPER_META_BAD("The paper is too far away or you can't read."))
 		return
-	var/has_content = length(info)
+	var/content = editable ? info : show_info(user)
+	var/has_content = length(content)
 	var/has_language = force || (language in user.languages)
 	if (has_content && !has_language && !isghost(user))
 		html += PAPER_META_BAD("The paper is written in a language you don't understand.")
-		html += "<hr/>" + language.scramble(info)
+		html += "<hr/>" + language.scramble(content)
 	else if (editable)
 		if (has_content)
 			html += PAPER_META("The paper is written in [language.name].")
@@ -186,9 +184,13 @@
 			html += PAPER_META_BAD("You can't write without knowing a language.")
 	else if (has_content)
 		html += PAPER_META("The paper is written in [language.name].")
-		html += "<hr/>" + info
-	html += "[stamps]</body></html>"
-	show_browser(user, html, "window=[window_id]")
+		html += "<hr/>" + content
+	show_document(user, html + stamps)
+
+/obj/item/paper/proc/show_document(mob/user, content)
+	var/window_id = "paper_\ref[src]"
+	var/background = sanitize_hexcolor(color, "#ffffff")
+	show_browser(user, "[passive_document_head(name)]<body bgcolor='[background]'>[content]</body></html>", "window=[window_id]")
 	onclose(user, window_id)
 
 
@@ -361,12 +363,16 @@
 		t = replacetext(t, "\[cell\]", "")
 		t = replacetext(t, "\[logo\]", "")
 
+	var/static/regex/paper_ink = regex(@"^(?:[a-z]+|#[a-f0-9]{3,8})$", "i")
+	var/ink = P?.colour
+	if(!istext(ink) || !paper_ink.Find(ink) || paper_ink.match != ink)
+		ink = "black"
 	if(iscrayon)
-		t = "<span style='font-family: [crayonfont]; color: [P ? P.colour : "black"]'><b>[t]</b></span>"
+		t = "<span style='font-family: [crayonfont]; color: [ink]'><b>[t]</b></span>"
 	else if(isfancy)
-		t = "<span style='font-family: [fancyfont]; color: [P ? P.colour : "black"]'>[t]</span>"
+		t = "<span style='font-family: [fancyfont]; color: [ink]'>[t]</span>"
 	else
-		t = "<span style='font-family: [deffont]; color: [P ? P.colour : "black"]'>[t]</span>"
+		t = "<span style='font-family: [deffont]; color: [ink]'>[t]</span>"
 
 	t = pencode2html(t)
 	if (findtext(t, "\[sign\]"))

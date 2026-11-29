@@ -102,8 +102,12 @@
 		to_chat(user, SPAN_NOTICE("It is too far away."))
 
 /obj/item/paper_bundle/proc/show_content(mob/user as mob)
-	var/dat
+	if(!is_valid_index(page, pages))
+		return
 	var/obj/item/W = pages[page]
+	if(!istype(W))
+		return
+	var/dat = "[passive_document_head(W.name)]<body>"
 
 	// first
 	if(page == 1)
@@ -121,16 +125,21 @@
 		dat+= "<DIV STYLE='float:left; text-align:center; width:33.33333%'><a href='byond://?src=\ref[src];remove=1'>Remove [(istype(W, /obj/item/paper)) ? "paper" : "photo"]</A></DIV>"
 		dat+= "<DIV STYLE='float:left; text-align:right; width:33.33333%'><a href='byond://?src=\ref[src];next_page=1'>Next Page</A></DIV><BR><HR>"
 
-	if(istype(pages[page], /obj/item/paper))
+	if(istype(W, /obj/item/paper))
 		var/obj/item/paper/P = W
-		dat+= "<HTML><HEAD><TITLE>[html_encode(html_decode(P.name))]</TITLE></HEAD><BODY>[P.show_info(user)][P.stamps]</BODY></HTML>"
-		show_browser(user, dat, "window=paper_bundle_\ref[src]")
-	else if(istype(pages[page], /obj/item/photo))
+		if(P.readable && !P.is_memo)
+			get_asset_datum(/datum/asset/simple/paper).send(user)
+			var/content = P.show_info(user)
+			if(content && !isghost(user) && !(P.language in user.languages))
+				content = P.language.scramble(content)
+			dat += "[content][P.stamps]"
+	else if(istype(W, /obj/item/photo))
 		var/obj/item/photo/P = W
-		dat += "<html><head><title>[html_encode(html_decode(P.name))]</title></head><body style='overflow:hidden'>"
-		dat += "<div> <img src='tmp_photo.png' width = '180'[P.scribble ? "<div> Written on the back:<br><i>[P.scribble]</i>" : null ]</body></html>"
-		send_rsc(user, P.img, "tmp_photo.png")
-		show_browser(user, JOINTEXT(dat), "window=paper_bundle_\ref[src]")
+		dat += P.get_photo_content(user, 180)
+
+	var/window_id = "paper_bundle_\ref[src]"
+	show_browser(user, dat + "</body></html>", "window=[window_id]")
+	onclose(user, window_id)
 
 /obj/item/paper_bundle/attack_self(mob/user as mob)
 	src.show_content(user)

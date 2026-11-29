@@ -135,13 +135,13 @@ GLOBAL_LIST_EMPTY(admin_departments)
 /obj/machinery/photocopier/faxmachine/interact(mob/user)
 	user.set_machine(src)
 
-	var/dat = "Fax Machine ([department])<BR>"
+	var/dat = "[passive_document_head(name)]<body>Fax Machine ([html_encode(html_decode(department))])<BR>"
 
 	dat += "Linked PDAs: [LAZYLEN(linked_pdas)]<br />"
 
 	var/scan_name
 	if(scan)
-		scan_name = scan.name
+		scan_name = html_encode(html_decode(scan.name))
 	else
 		scan_name = "--------"
 
@@ -160,8 +160,8 @@ GLOBAL_LIST_EMPTY(admin_departments)
 		if(copyitem)
 			dat += "<a href='byond://?src=\ref[src];remove=1'>Remove Item</a><br><br>"
 			dat += "<a href='byond://?src=\ref[src];send=1'>Send</a><br>"
-			dat += "<b>Currently sending:</b> [copyitem.name]<br>"
-			dat += "<b>Sending to:</b> <a href='byond://?src=\ref[src];dept=1'>[destination ? destination : "Nobody"]</a><br>"
+			dat += "<b>Currently sending:</b> [html_encode(html_decode(copyitem.name))]<br>"
+			dat += "<b>Sending to:</b> <a href='byond://?src=\ref[src];dept=1'>[html_encode(html_decode(destination || "Nobody"))]</a><br>"
 
 		else
 			dat += "Please insert paper to send via secure connection.<br><br>"
@@ -172,7 +172,7 @@ GLOBAL_LIST_EMPTY(admin_departments)
 		if(copyitem)
 			dat += "<a href ='byond://?src=\ref[src];remove=1'>Remove Item</a><br>"
 
-	show_browser(user, dat, "window=copier")
+	show_browser(user, dat + "</body></html>", "window=copier")
 	onclose(user, "copier")
 	return
 

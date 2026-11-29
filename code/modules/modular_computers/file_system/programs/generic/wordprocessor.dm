@@ -40,7 +40,11 @@
 		return TOPIC_HANDLED
 
 	if(href_list["PRG_txtrpeview"])
-		show_browser(usr,"<HTML><HEAD><TITLE>[open_file]</TITLE></HEAD>[digitalPencode2html(loaded_data)]</BODY></HTML>", "window=[open_file]")
+		if(open_file)
+			var/window_id = "nanoword_preview_\ref[src]"
+			var/content = digitalPencode2html(loaded_data)
+			show_browser(usr, "[passive_document_head(open_file)]<body>[content]</body></html>", "window=[window_id]")
+			onclose(usr, window_id)
 		return TOPIC_HANDLED
 
 	if(href_list["PRG_taghelp"])

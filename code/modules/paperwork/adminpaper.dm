@@ -92,7 +92,7 @@
 	updateDisplay()
 
 /obj/item/paper/admin/proc/updateDisplay()
-	show_browser(usr, "<HTML><HEAD><TITLE>[html_encode(html_decode(name))]</TITLE></HEAD><BODY>[headerOn ? header : ""][info_links][stamps][footerOn ? footer : ""][interactions]</BODY></HTML>", "window=admin_fax_\ref[src];can_close=0")
+	show_browser(usr, "[passive_document_head(name)]<body>[headerOn ? header : ""][info_links][stamps][footerOn ? footer : ""][interactions]</body></html>", "window=admin_fax_\ref[src];can_close=0")
 
 /obj/item/paper/admin/proc/can_manage_draft(mob/user)
 	var/client/operator = user?.client
@@ -269,5 +269,6 @@
 	dat += "</div></div>"
 
 	var/datum/browser/panel = new(usr, "Fax Destinations", "Fax Destinations", 650, 720, src)
+	panel.add_head_content(passive_document_policy())
 	panel.set_content(dat.Join())
 	panel.open()

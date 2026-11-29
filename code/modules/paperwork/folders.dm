@@ -49,14 +49,14 @@
 	return ..()
 
 /obj/item/folder/attack_self(mob/user as mob)
-	var/dat = "<title>[name]</title>"
+	var/dat = "[passive_document_head(name)]<body>"
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=\ref[src];remove=\ref[P]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[P]'>Rename</A> - <a href='byond://?src=\ref[src];read=\ref[P]'>[P.name]</A><BR>"
+		dat += "<a href='byond://?src=\ref[src];remove=\ref[P]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[P]'>Rename</A> - <a href='byond://?src=\ref[src];read=\ref[P]'>[html_encode(html_decode(P.name))]</A><BR>"
 	for(var/obj/item/photo/Ph in src)
-		dat += "<a href='byond://?src=\ref[src];remove=\ref[Ph]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Ph]'>Rename</A> - <a href='byond://?src=\ref[src];look=\ref[Ph]'>[Ph.name]</A><BR>"
+		dat += "<a href='byond://?src=\ref[src];remove=\ref[Ph]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Ph]'>Rename</A> - <a href='byond://?src=\ref[src];look=\ref[Ph]'>[html_encode(html_decode(Ph.name))]</A><BR>"
 	for(var/obj/item/paper_bundle/Pb in src)
-		dat += "<a href='byond://?src=\ref[src];remove=\ref[Pb]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Pb]'>Rename</A> - <a href='byond://?src=\ref[src];browse=\ref[Pb]'>[Pb.name]</A><BR>"
-	show_browser(user, dat, "window=folder")
+		dat += "<a href='byond://?src=\ref[src];remove=\ref[Pb]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Pb]'>Rename</A> - <a href='byond://?src=\ref[src];browse=\ref[Pb]'>[html_encode(html_decode(Pb.name))]</A><BR>"
+	show_browser(user, dat + "</body></html>", "window=folder")
 	onclose(user, "folder")
 	add_fingerprint(usr)
 	return
@@ -75,13 +75,8 @@
 
 		else if(href_list["read"])
 			var/obj/item/paper/P = locate(href_list["read"])
-			if(P && (P.loc == src) && istype(P))
-				if(!(istype(usr, /mob/living/carbon/human) || isghost(usr) || istype(usr, /mob/living/silicon)))
-					show_browser(usr, "<HTML><HEAD><TITLE>[P.name]</TITLE></HEAD><BODY>[stars(P.show_info(usr))][P.stamps]</BODY></HTML>", "window=[P.name]")
-					onclose(usr, "[P.name]")
-				else
-					show_browser(usr, "<HTML><HEAD><TITLE>[P.name]</TITLE></HEAD><BODY>[P.show_info(usr)][P.stamps]</BODY></HTML>", "window=[P.name]")
-					onclose(usr, "[P.name]")
+			if(istype(P) && P.loc == src)
+				P.show_content(usr)
 		else if(href_list["look"])
 			var/obj/item/photo/P = locate(href_list["look"])
 			if(P && (P.loc == src) && istype(P))
@@ -90,7 +85,6 @@
 			var/obj/item/paper_bundle/P = locate(href_list["browse"])
 			if(P && (P.loc == src) && istype(P))
 				P.attack_self(usr)
-				onclose(usr, "[P.name]")
 		else if(href_list["rename"])
 			var/obj/item/O = locate(href_list["rename"])
 

@@ -172,13 +172,15 @@
 	. = ..()
 	var/list/dat = list("<table>")
 	for(var/thing in notices)
-		LAZYADD(dat, "<tr><td>[thing]</td><td>")
+		LAZYADD(dat, "<tr><td>[html_encode(html_decode("[thing]"))]</td><td>")
 		if(istype(thing, /obj/item/paper))
 			LAZYADD(dat, "<a href='byond://?src=\ref[src];read=\ref[thing]'>Read</a><a href='byond://?src=\ref[src];write=\ref[thing]'>Write</a>")
 		else if(istype(thing, /obj/item/photo))
 			LAZYADD(dat, "<a href='byond://?src=\ref[src];look=\ref[thing]'>Look</a>")
 		LAZYADD(dat, "<a href='byond://?src=\ref[src];remove=\ref[thing]'>Remove</a></td></tr>")
+	dat += "</table>"
 	var/datum/browser/popup = new(user, "noticeboard-\ref[src]", "Noticeboard")
+	popup.add_head_content(passive_document_policy())
 	popup.set_content(jointext(dat, null))
 	popup.open()
 
@@ -186,19 +188,19 @@
 
 	if(href_list["read"])
 		var/obj/item/paper/P = locate(href_list["read"])
-		if(P && P.loc == src)
+		if(istype(P) && P.loc == src && LAZYISIN(notices, P))
 			P.show_content(user)
 		. = TOPIC_HANDLED
 
 	if(href_list["look"])
 		var/obj/item/photo/P = locate(href_list["look"])
-		if(P && P.loc == src)
+		if(istype(P) && P.loc == src && LAZYISIN(notices, P))
 			P.show(user)
 		. = TOPIC_HANDLED
 
 	if(href_list["remove"])
 		var/obj/item/paper = locate(href_list["remove"])
-		if (paper)
+		if(istype(paper) && paper.loc == src && LAZYISIN(notices, paper))
 			remove_paper(paper)
 			user.put_in_any_hand_if_possible(paper)
 			paper.add_fingerprint(user)
@@ -206,8 +208,8 @@
 		. = TOPIC_REFRESH
 
 	if(href_list["write"])
-		var/obj/item/P = locate(href_list["write"])
-		if(!P)
+		var/obj/item/paper/P = locate(href_list["write"])
+		if(!istype(P) || P.loc != src || !LAZYISIN(notices, P))
 			return
 		var/obj/item/pen/pen = user.IsHolding(/obj/item/pen)
 		if(istype(pen))

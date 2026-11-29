@@ -72,9 +72,9 @@
 	user.set_machine(src)
 	var/dat = list("<center><table>")
 	for(var/obj/item/P in src)
-		dat += "<tr><td><a href='byond://?src=\ref[src];retrieve=\ref[P]'>[P.name]</a></td></tr>"
+		dat += "<tr><td><a href='byond://?src=\ref[src];retrieve=\ref[P]'>[html_encode(html_decode(P.name))]</a></td></tr>"
 	dat += "</table></center>"
-	show_browser(user, "<html><head><title>[name]</title></head><body>[jointext(dat,null)]</body></html>", "window=filingcabinet;size=350x300")
+	show_browser(user, "[passive_document_head(name)]<body>[jointext(dat,null)]</body></html>", "window=filingcabinet;size=350x300")
 
 /obj/structure/filingcabinet/Topic(href, href_list)
 	if(href_list["retrieve"])

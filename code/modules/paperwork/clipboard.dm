@@ -69,18 +69,18 @@
 	return ..()
 
 /obj/item/material/clipboard/attack_self(mob/user as mob)
-	var/dat = "<title>Clipboard</title>"
+	var/dat = "[passive_document_head("Clipboard")]<body>"
 	if(haspen)
 		dat += "<a href='byond://?src=\ref[src];pen=1'>Remove Pen</A><BR><HR>"
 	else
 		dat += "<a href='byond://?src=\ref[src];addpen=1'>Add Pen</A><BR><HR>"
 
 	for(var/obj/item/paper/P in src)
-		dat += "<a href='byond://?src=\ref[src];write=\ref[P]'>Write</A> <a href='byond://?src=\ref[src];remove=\ref[P]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[P]'>Rename</A> - <a href='byond://?src=\ref[src];read=\ref[P]'>[P.name]</A><BR>"
+		dat += "<a href='byond://?src=\ref[src];write=\ref[P]'>Write</A> <a href='byond://?src=\ref[src];remove=\ref[P]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[P]'>Rename</A> - <a href='byond://?src=\ref[src];read=\ref[P]'>[html_encode(html_decode(P.name))]</A><BR>"
 	for(var/obj/item/photo/Ph in src)
-		dat += "<a href='byond://?src=\ref[src];remove=\ref[Ph]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Ph]'>Rename</A> - <a href='byond://?src=\ref[src];look=\ref[Ph]'>[Ph.name]</A><BR>"
+		dat += "<a href='byond://?src=\ref[src];remove=\ref[Ph]'>Remove</A> <a href='byond://?src=\ref[src];rename=\ref[Ph]'>Rename</A> - <a href='byond://?src=\ref[src];look=\ref[Ph]'>[html_encode(html_decode(Ph.name))]</A><BR>"
 
-	show_browser(user, dat, "window=clipboard")
+	show_browser(user, dat + "</body></html>", "window=clipboard")
 	onclose(user, "clipboard")
 	add_fingerprint(usr)
 	return
@@ -145,14 +145,8 @@
 		else if(href_list["read"])
 			var/obj/item/paper/P = locate(href_list["read"])
 
-			if(P && (P.loc == src) && istype(P, /obj/item/paper) )
-
-				if(!(istype(usr, /mob/living/carbon/human) || isghost(usr) || istype(usr, /mob/living/silicon)))
-					show_browser(usr, "<HTML><HEAD><TITLE>[P.name]</TITLE></HEAD><BODY>[stars(P.info)][P.stamps]</BODY></HTML>", "window=[P.name]")
-					onclose(usr, "[P.name]")
-				else
-					show_browser(usr, "<HTML><HEAD><TITLE>[P.name]</TITLE></HEAD><BODY>[P.info][P.stamps]</BODY></HTML>", "window=[P.name]")
-					onclose(usr, "[P.name]")
+			if(istype(P) && P.loc == src)
+				P.show_content(usr)
 
 		else if(href_list["look"])
 			var/obj/item/photo/P = locate(href_list["look"])
@@ -163,7 +157,7 @@
 			var/obj/item/P = locate(href_list["top"])
 			if(P && (P.loc == src) && istype(P, /obj/item/paper) )
 				toppaper = P
-				to_chat(usr, SPAN_NOTICE("You move [P.name] to the top."))
+				to_chat(usr, SPAN_NOTICE("You move [html_encode(html_decode(P.name))] to the top."))
 
 		//Update everything
 		attack_self(usr)

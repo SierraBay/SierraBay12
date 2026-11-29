@@ -127,6 +127,13 @@
 /datum/browser/proc/close()
 	close_browser(user, "window=[window_id]")
 
+/// Preserve document formatting, images and links while disabling active content.
+/proc/passive_document_policy()
+	return {"<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">"}
+
+/proc/passive_document_head(title)
+	return "<!DOCTYPE html><html><head><meta charset='UTF-8'>[passive_document_policy()]<title>[html_encode(html_decode(title))]</title></head>"
+
 // This will allow you to show an icon in the browse window
 // This is added to mob so that it can be used without a reference to the browser object
 // There is probably a better place for this...

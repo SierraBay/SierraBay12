@@ -133,13 +133,14 @@
 
 /datum/persistent/Topic(href, href_list)
 	. = ..()
-	if(!.)
-		if(href_list["remove_entry"])
-			var/datum/value = locate(href_list["remove_entry"])
-			if(istype(value))
-				RemoveValue(value)
-				. = TRUE
-		if(.)
-			var/mob/user = locate(href_list["caller"])
-			if(user)
-				SSpersistence.show_info(user)
+	if(. || !href_list["remove_entry"])
+		return
+	var/mob/user = usr
+	if(!user?.client || !check_rights(R_INVESTIGATE, FALSE, user.client) || !check_rights(R_ADMIN, FALSE, user.client))
+		return
+	var/atom/value = locate(href_list["remove_entry"])
+	if(!istype(value) || !(value in SSpersistence.tracking_values[type]))
+		return
+	RemoveValue(value)
+	SSpersistence.show_info(user)
+	return TOPIC_HANDLED
