@@ -1,4 +1,5 @@
 /mob/living/exosuit/Destroy()
+	SSai.special_targets -= src // [SIERRA-ADD]
 
 	selected_system = null
 
