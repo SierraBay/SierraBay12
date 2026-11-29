@@ -407,14 +407,20 @@ GLOBAL_VAR_AS(world_topic_last, world.timeofday)
 		if(!C)
 			return "No client with that name on server"
 
+		var/sender = input["sender"]
+		var/body = input["msg"]
+		if(!istext(sender) || !length(sender) || !istext(body))
+			return "Invalid Message"
+
 		var/rank = input["rank"]
-		if(!rank)
+		if(!istext(rank) || !length(rank))
 			rank = "Admin"
 		if(rank == "Unknown")
 			rank = "Staff"
 
-		var/message =	SPAN_CLASS("pm", "[rank] PM from <b><a href='byond://?irc_msg=[input["sender"]]'>[input["sender"]]</a></b>: [input["msg"]]")
-		var/amessage =  SPAN_CLASS("staff_pm", "[rank] PM from <a href='byond://?irc_msg=[input["sender"]]'>[input["sender"]]</a> to <b>[key_name(C)]</b> : [input["msg"]]")
+		var/sender_link = "<a href=\"byond://?[html_encode(list2params(list("irc_msg" = sender)))]\">[html_encode(sender)]</a>"
+		var/message = SPAN_CLASS("pm", "[html_encode(rank)] PM from <b>[sender_link]</b>: [html_encode(body)]")
+		var/amessage = SPAN_CLASS("staff_pm", "[html_encode(rank)] PM from [sender_link] to <b>[key_name(C, html_safe = TRUE)]</b>: [html_encode(body)]")
 
 		LAZYINITLIST(C.recent_irc_pm_senders)
 		for(var/previous_sender in C.recent_irc_pm_senders.Copy())
@@ -426,7 +432,7 @@ GLOBAL_VAR_AS(world_topic_last, world.timeofday)
 		to_chat(C, message)
 
 		for(var/client/A as anything in GLOB.admins)
-			if(A != C)
+			if(A != C && (A.holder?.rights & R_INVESTIGATE))
 				to_chat(A, amessage)
 		return "Message Successful"
 

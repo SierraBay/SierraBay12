@@ -173,13 +173,13 @@
 //		return
 
 	send_to_admin_discord(EXCOM_MSG_AHELP, "PM: [key_name(src, highlight_special_characters = FALSE)]->DISC-[sender]:[html_decode(msg)]")
-	msg = sanitize(msg)
 	log_admin("PM: [key_name(src)]->IRC-[sender]: [msg]")
 	admin_pm_repository.store_pm(src, "IRC-[sender]", msg)
 
-	to_chat(src, "[SPAN_CLASS("pm", "[SPAN_CLASS("out", create_text_tag("pm_out_alt", "PM", src) + " to [SPAN_CLASS("name", sender)]: [SPAN_CLASS("message linkify", msg)]")]")]")
+	var/display_sender = html_encode(sender)
+	to_chat(src, "[SPAN_CLASS("pm", "[SPAN_CLASS("out", create_text_tag("pm_out_alt", "PM", src) + " to [SPAN_CLASS("name", display_sender)]: [SPAN_CLASS("message linkify", msg)]")]")]")
 	for(var/client/X as anything in GLOB.admins)
 		if(X == src)
 			continue
-		if(X.holder.rights & R_ADMIN|R_MOD)
-			to_chat(X, "[SPAN_CLASS("pm", "[SPAN_CLASS("other", create_text_tag("pm_other", "PM:", X) + " [SPAN_CLASS("name", key_name(src, X, 0))] to [SPAN_CLASS("name", sender)]: [SPAN_CLASS("message linkify", msg)]")]")]")
+		if(X.holder?.rights & R_INVESTIGATE)
+			to_chat(X, "[SPAN_CLASS("pm", "[SPAN_CLASS("other", create_text_tag("pm_other", "PM:", X) + " [SPAN_CLASS("name", key_name(src, X, 0))] to [SPAN_CLASS("name", display_sender)]: [SPAN_CLASS("message linkify", msg)]")]")]")
