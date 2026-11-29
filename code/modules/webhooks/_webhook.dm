@@ -14,12 +14,11 @@
 
 	result = json_decode(result)
 	if (result["error_code"])
-		log_debug("byhttp error: [result["error"]] ([result["error_code"]])")
+		log_debug("Webhook [id]: HTTP transport error ([result["error_code"]]).")
 		return result["error_code"]
 
 	return list(
-		"status_code" = result["status_code"],
-		"body" = result["body"]
+		"status_code" = result["status_code"]
 	)
 
 /singleton/webhook/proc/send(list/data)
@@ -41,7 +40,7 @@
 				if (200 to 299)
 					continue
 				if (400 to 599)
-					log_debug("Webhooks: HTTP error code while sending to '[target_url]': [httpresponse["status_code"]]. Data: [httpresponse["body"]].")
+					log_debug("Webhook [id]: HTTP error [httpresponse["status_code"]].")
 				else
-					log_debug("Webhooks: unknown HTTP code while sending to '[target_url]': [httpresponse["status_code"]]. Data: [httpresponse["body"]].")
+					log_debug("Webhook [id]: unexpected HTTP status [httpresponse["status_code"]].")
 			. = FALSE
