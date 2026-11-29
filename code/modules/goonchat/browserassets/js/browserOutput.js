@@ -89,7 +89,7 @@ if (typeof String.prototype.trim !== 'function') {
 function linkify(parent, insertBefore, text) {
 	var start = 0;
 	var match;
-	var regex = /(?:(?:https?:\/\/)|(?:www\.))(?:[^ ]*?\.[^ ]*?)+[-A-Za-z0-9+&@#\/%?=~_|$!:,.;()]+/ig;
+	var regex = /(?:https?:\/\/|www\.)[^\s<>"'.]+\.[^\s<>"']*[-A-Za-z0-9+&@#\/%?=~_|$!:,.;()]/ig;
 	while ((match = regex.exec(text)) !== null) {
 		// add the unmatched text
 		parent.insertBefore(document.createTextNode(text.substring(start, match.index)), insertBefore);
@@ -120,27 +120,14 @@ function linkify_node(node) {
 	// work backwards to avoid the risk of looping forever on our own output
 	for (var i = children.length - 1; i >= 0; --i) {
 		var child = children[i];
-		if (child.nodeType == Node.TEXT_NODE) {
+		if (child.nodeType === 3) { // TEXT_NODE, including legacy IE without Node.
 			// text is to be linkified
-			linkify(node, child, child.textContent);
-		} else if (child.nodeName != "A" && child.nodeName != "a") {
+			linkify(node, child, child.nodeValue);
+		} else if (child.nodeType === 1 && child.nodeName.toLowerCase() !== "a") {
 			// do not linkify existing links
 			linkify_node(child);
 		}
 	}
-}
-
-//Shit fucking piece of crap that doesn't work god fuckin damn it
-function linkify_fallback(text) {
-	var rex = /((?:<a|<iframe|<img)(?:.*?(?:src="|href=").*?))?(?:(?:https?:\/\/)|(?:www\.))+(?:[^ ]*?\.[^ ]*?)+[-A-Za-z0-9+&@#\/%?=~_|$!:,.;]+/ig;
-	return text.replace(rex, function ($0, $1) {
-		if(/^https?:\/\/.+/i.test($0)) {
-			return $1 ? $0: '<a href="'+$0+'">'+$0+'</a>';
-		}
-		else {
-			return $1 ? $0: '<a href="http://'+$0+'">'+$0+'</a>';
-		}
-	});
 }
 
 function byondDecode(message) {
@@ -371,6 +358,10 @@ function output(message, flag) {
 	var entry = document.createElement('div');
 	entry.innerHTML = message;
 	var trimmed_message = entry.textContent || entry.innerText || "";
+	var to_linkify = $(entry).find(".linkify");
+	for (var i = 0; i < to_linkify.length; ++i) {
+		linkify_node(to_linkify[i]);
+	}
 
 	var handled = false;
 	if (opts.messageCombining) {
@@ -383,7 +374,13 @@ function output(message, flag) {
 			} else {
 				badge = $('<span/>', {'class': 'r', 'text': 2});
 			}
-			lastmessages.html(message.replace(/<br\s*\/?>\s*$/g,'&ensp;'));
+			if (entry.lastChild && entry.lastChild.nodeName.toLowerCase() === 'br') {
+				entry.replaceChild(document.createTextNode('\u2002'), entry.lastChild);
+			}
+			lastmessages.empty();
+			while (entry.firstChild) {
+				lastmessages[0].appendChild(entry.firstChild);
+			}
 			lastmessages.find('[replaceRegex]').each(replaceRegex);
 			lastmessages.append(badge);
 			badge.animate({
@@ -415,19 +412,6 @@ function output(message, flag) {
 		updateIconsSize(entry);
 
 		$(entry).find("img.icon").error(iconError);
-
-		var to_linkify = $(entry).find(".linkify");
-		if (typeof Node === 'undefined') {
-			// Linkify fallback for old IE
-			for(var i = 0; i < to_linkify.length; ++i) {
-				to_linkify[i].innerHTML = linkify_fallback(to_linkify[i].innerHTML);
-			}
-		} else {
-			// Linkify for modern IE versions
-			for(var i = 0; i < to_linkify.length; ++i) {
-				linkify_node(to_linkify[i]);
-			}
-		}
 
 		//Actually do the snap
 		//Stuff we can do after the message shows can go here, in the interests of responsiveness
