@@ -133,6 +133,11 @@
 	var/static/regex/invalid_name_character = regex(@"[<>\x00-\x1f]")
 	return istext(new_name) && length(trimtext(new_name)) && !invalid_name_character.Find(new_name)
 
+/// External browser actions accept an absolute HTTP(S) URL with a nonempty authority.
+/proc/is_external_web_link(url)
+	var/static/regex/web_url = regex(@"^https?://[^\x00-\x20\x7f\\/?#]+(?:[/?#][^\x00-\x20\x7f\\]*)?$", "i")
+	return istext(url) && web_url.Find(url) && web_url.match == url
+
 //Used to strip text of everything but letters and numbers, make letters lowercase, and turn spaces into .'s.
 //Make sure the text hasn't been encoded if using this.
 /proc/sanitize_for_email(text)
