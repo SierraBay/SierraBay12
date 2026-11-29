@@ -111,7 +111,6 @@
 	var/last_env_o2
 	var/last_env_co2
 	var/last_env_n2
-	var/last_env_other_moles
 	// [/SIERRA-ADD]
 
 /obj/machinery/alarm/cold
@@ -230,7 +229,6 @@
 		last_env_o2 = sig_o2
 		last_env_co2 = sig_co2
 		last_env_n2 = sig_n2
-		last_env_other_moles = sig_other_moles
 
 		var/old_level = danger_level
 		danger_level = overall_danger_level(environment, env_pressure, sig_other_moles)

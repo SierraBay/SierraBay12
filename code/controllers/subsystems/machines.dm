@@ -253,14 +253,30 @@ SUBSYSTEM_DEF(machines)
 	var/list/processing_list = src.processing
 	var/list/aborted = src.aborted_queue
 	var/list/p_queue = src.queue_parts
+	var/list/processing_parts_list = src.processing_parts
 	var/wait = src.wait
 	var/datum/D
 
 	if (no_mc_tick)
+		if (queue_parts_index)
+			var/list/aborted_p = src.aborted_parts
+			var/obj/item/stock_parts/part
+			for (var/i = queue_parts_index to 1 step -1)
+				part = p_queue[i]
+				if (part && !part.gc_destroyed && (!has_aborted_parts || !aborted_p[part]))
+					var/obj/machinery/owner = p_queue[part]
+					if (owner && !owner.gc_destroyed && processing_parts_list[part] == owner)
+						current_part = part
+						if (part.machine_process(owner) == PROCESS_KILL)
+							part.stop_processing(owner)
+				CHECK_TICK
+			current_part = null
+			queue_parts_index = 0
+			p_queue.Cut()
 		if (queue_index)
 			for (var/i = queue_index to 1 step -1)
 				D = m_queue[i]
-				if (D && (!has_aborted || !aborted[D]))
+				if (D && !D.gc_destroyed && (!has_aborted || !aborted[D]))
 					current_machine = D
 					if (D.Process(wait) == PROCESS_KILL)
 						var/obj/machinery/M = D
@@ -272,27 +288,32 @@ SUBSYSTEM_DEF(machines)
 			current_machine = null
 			queue_index = 0
 			m_queue.Cut()
-		if (queue_parts_index)
-			var/list/aborted_p = src.aborted_parts
-			var/obj/item/stock_parts/part
-			for (var/i = queue_parts_index to 1 step -1)
-				part = p_queue[i]
-				if (part && (!has_aborted_parts || !aborted_p[part]))
-					var/obj/machinery/owner = p_queue[part]
-					if (owner && !owner.gc_destroyed)
-						current_part = part
-						if (part.machine_process(owner) == PROCESS_KILL)
-							part.stop_processing(owner)
-				CHECK_TICK
-			current_part = null
-			queue_parts_index = 0
-			p_queue.Cut()
 		return
+
+	if (queue_parts_index)
+		var/list/aborted_p = src.aborted_parts
+		var/obj/item/stock_parts/part
+		for (var/i = queue_parts_index to 1 step -1)
+			part = p_queue[i]
+			if (part && !part.gc_destroyed && (!has_aborted_parts || !aborted_p[part]))
+				var/obj/machinery/owner = p_queue[part]
+				if (owner && !owner.gc_destroyed && processing_parts_list[part] == owner)
+					current_part = part
+					if (part.machine_process(owner) == PROCESS_KILL)
+						part.stop_processing(owner)
+			if (!(i & 15) && (TICK_USAGE > Master.current_ticklimit || state != SS_RUNNING))
+				pause()
+				queue_parts_index = i - 1
+				current_part = null
+				return
+		current_part = null
+		queue_parts_index = 0
+		p_queue.Cut()
 
 	if (queue_index)
 		for (var/i = queue_index to 1 step -1)
 			D = m_queue[i]
-			if (D && (!has_aborted || !aborted[D]))
+			if (D && !D.gc_destroyed && (!has_aborted || !aborted[D]))
 				current_machine = D
 				if (D.Process(wait) == PROCESS_KILL)
 					var/obj/machinery/M = D
@@ -308,26 +329,6 @@ SUBSYSTEM_DEF(machines)
 		current_machine = null
 		queue_index = 0
 		m_queue.Cut()
-
-	if (queue_parts_index)
-		var/list/aborted_p = src.aborted_parts
-		var/obj/item/stock_parts/part
-		for (var/i = queue_parts_index to 1 step -1)
-			part = p_queue[i]
-			if (part && (!has_aborted_parts || !aborted_p[part]))
-				var/obj/machinery/owner = p_queue[part]
-				if (owner && !owner.gc_destroyed)
-					current_part = part
-					if (part.machine_process(owner) == PROCESS_KILL)
-						part.stop_processing(owner)
-			if (!(i & 15) && (TICK_USAGE > Master.current_ticklimit || state != SS_RUNNING))
-				pause()
-				queue_parts_index = i - 1
-				current_part = null
-				return
-		current_part = null
-		queue_parts_index = 0
-		p_queue.Cut()
 	// [/SIERRA-EDIT]
 
 
