@@ -19,13 +19,12 @@
 	if(!state)
 		return
 
-	if(isobserver(user))
-		// Admins can always interact.
-		if(check_rights(R_ADMIN, 0, src))
-			. = max(., STATUS_INTERACTIVE)
+	if(state == GLOB.tgui_admin_state)
+		return state.can_use_topic(src_object, user)
 
+	if(isobserver(user))
 		// Regular ghosts can always at least view if in range.
-		if(user.client)
+		if(user.client && istype(src_object, /atom))
 			if(get_dist(src_object, user) < get_greater_view_size_component(user.client.view))
 				. = max(., STATUS_UPDATE)
 

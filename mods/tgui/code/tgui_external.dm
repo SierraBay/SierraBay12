@@ -216,6 +216,8 @@
 	if(!href_list["tgui"])
 		return FALSE
 	var/type = href_list["type"]
+	if(!istext(type) || !length(type) || length(type) > 64)
+		return TRUE
 	// Unconditionally collect tgui logs
 	if(type == "log")
 		log_tgui(usr, href_list["message"])
@@ -234,15 +236,11 @@
 		return TRUE
 	// Locate window
 	var/window_id = href_list["window_id"]
-	var/datum/tgui_window/window
-	if(window_id)
-		window = usr.client.tgui_windows[window_id]
-		if(!window)
-			// #ifdef TGUI_DEBUGGING // Always going to log these
-			log_tgui(usr, "Error: Couldn't find the window datum, force closing.")
-			// #endif
-			SStgui.force_close_window(usr, window_id)
-			return TRUE
+	if(!istext(window_id) || !length(window_id))
+		return TRUE
+	var/datum/tgui_window/window = usr.client.tgui_windows[window_id]
+	if(!window || window.status == TGUI_WINDOW_CLOSED)
+		return TRUE
 	// Decode payload
 	var/payload
 	if(href_list["payload"])
@@ -258,6 +256,5 @@
 	if(copytext(type, 1, 5) == "act/" && !islist(payload))
 		return TRUE
 	// Pass message to window
-	if(window)
-		window.on_message(type, payload, href_list)
+	window.on_message(type, payload, href_list)
 	return TRUE

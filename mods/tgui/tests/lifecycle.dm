@@ -62,8 +62,9 @@
 	parent.window.acquire_lock(parent)
 	windows += parent.window
 	SStgui.on_open(parent)
+	var/datum/tgui_test_host/child_host = new
 	for(var/i = 1 to 3)
-		var/datum/tgui/child = new(old_user, host, "AlertModal", parent_ui = parent)
+		var/datum/tgui/child = new(old_user, child_host, "AlertModal", parent_ui = parent)
 		child.window = new /datum/tgui_window/tgui_test
 		child.window.acquire_lock(child)
 		windows += child.window
@@ -72,7 +73,6 @@
 	if(parent.status != STATUS_INTERACTIVE)
 		fail("An allowed UI did not become interactive.")
 	host.access_status = STATUS_UPDATE
-	parent.process_status()
 	for(var/datum/tgui/child in parent.children)
 		child.process_status()
 		if(child.status != STATUS_UPDATE)
@@ -84,8 +84,9 @@
 	if(!SStgui.on_transfer(old_user, new_user) || length(old_user.tgui_open_uis) || length(new_user.tgui_open_uis) != 4)
 		fail("Transfer lost or duplicated a UI.")
 	SStgui.on_logout(new_user)
-	if(length(new_user.tgui_open_uis) || length(SStgui.open_uis) != initial_count || host.closed != 4 || SStgui.open_uis_by_src[TGUI_REF(host)])
+	if(length(new_user.tgui_open_uis) || length(SStgui.open_uis) != initial_count || host.closed != 1 || child_host.closed != 3 || SStgui.open_uis_by_src[TGUI_REF(host)] || SStgui.open_uis_by_src[TGUI_REF(child_host)])
 		fail("Closing parent and children left a UI registered.")
+	qdel(child_host)
 	for(var/datum/tgui_window/window in windows)
 		if(window.locked || window.locked_by)
 			fail("A closed UI kept its pooled window locked.")

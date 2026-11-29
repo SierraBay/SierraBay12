@@ -35,7 +35,9 @@
 	if(href_list["asset_cache_preload_data"])
 		asset_cache_preload_data(href_list["asset_cache_preload_data"])
 		return
-	if(href_list["tgui"] && user_acted(src) && tgui_Topic(href_list))
+	if(href_list["tgui"])
+		if(user_acted(src))
+			tgui_Topic(href_list)
 		return
 	return ..()
 

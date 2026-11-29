@@ -312,10 +312,15 @@
  */
 /datum/tgui/proc/process_status()
 	var/prev_status = status
-	status = src_object.tgui_status(user, state)
-	if(parent_ui)
-		status = min(status, parent_ui.status)
+	status = get_current_status()
 	return prev_status != status
+
+/datum/tgui/proc/get_current_status()
+	if(closing || QDELETED(src_object) || !state)
+		return STATUS_CLOSE
+	. = src_object.tgui_status(user, state)
+	if(parent_ui)
+		. = min(., parent_ui.get_current_status())
 
 /datum/tgui/proc/set_map_z_level(nz)
 	map_z_level = nz
@@ -332,11 +337,13 @@
 		return TRUE
 	// Pass act type messages to tgui_act
 	if(type && copytext(type, 1, 5) == "act/")
+		process_status()
+		if(status != STATUS_INTERACTIVE || !initialized || !islist(payload))
+			return TRUE
 		var/act_type = copytext(type, 5)
 		#ifdef TGUI_DEBUGGING
 		log_tgui(user, "Action: [act_type] [href_list["payload"]], Window: [window.id], Source: [src_object]")
 		#endif
-		process_status()
 		if(src_object.tgui_act(act_type, payload, src, state))
 			SStgui.update_uis(src_object)
 		return FALSE
@@ -360,12 +367,20 @@
 			if(status != STATUS_INTERACTIVE)
 				return
 			var/key = href_list["key"]
-			if(!istext(key) || !length(key))
+			var/value = href_list["value"]
+			if(!istext(key) || !length(key) || length(key) > 64 || key == "__proto__")
+				return
+			if(!istext(value) || length(value) > 2048 || (length(value) && !rustg_json_is_valid(value)))
+				return
+			if(length(src_object.tgui_shared_states) >= 64 && !(key in src_object.tgui_shared_states))
 				return
 			LAZYINITLIST(src_object.tgui_shared_states)
-			src_object.tgui_shared_states[key] = href_list["value"]
+			src_object.tgui_shared_states[key] = value
 			SStgui.update_uis(src_object)
 		if("fallback")
+			process_status()
+			if(status != STATUS_INTERACTIVE)
+				return TRUE
 			#ifdef TGUI_DEBUGGING
 			log_tgui(user, "Fallback Triggered: [href_list["payload"]], Window: [window.id], Source: [src_object]")
 			#endif
