@@ -28,3 +28,28 @@
 	. = . && start.x == T.x
 	. = . && start.y + 1 == T.y
 	. = . && start.z == T.z
+
+/datum/unit_test/foundation/stored_document_formatting
+	name = "FOUNDATION: Stored documents preserve approved formatting"
+
+/datum/unit_test/foundation/stored_document_formatting/start_test()
+	var/allowed = "<B>Проверка &amp; запись</B><BR><span class=\"paper_field\"></span><img src = ntlogo.png>"
+	var/unsupported = "<label title='note'>"
+	var/source = "[allowed][unsupported]text</label>"
+	var/expected = "[allowed][html_encode(unsupported)]text[html_encode("</label>")]"
+	var/filtered = sanitize_stored_document(source)
+	if(filtered != expected || sanitize_stored_document(filtered) != expected)
+		fail("Stored document markup was not filtered consistently.")
+	else
+		pass("Approved formatting survives and unsupported markup is displayed as text.")
+	return 1
+
+/datum/unit_test/foundation/character_name_boundary
+	name = "FOUNDATION: Character name boundary preserves plain text"
+
+/datum/unit_test/foundation/character_name_boundary/start_test()
+	if(!is_valid_character_name("Анна O'Connor-12") || is_valid_character_name("Anna <label>") || is_valid_character_name("Anna\nBob"))
+		fail("Unexpected character name validation result.")
+	else
+		pass("Plain names keep international letters and ordinary punctuation.")
+	return 1
