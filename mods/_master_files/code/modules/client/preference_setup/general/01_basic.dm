@@ -25,5 +25,7 @@
 		if(!choice || !spawntypes()[choice] || !CanUseTopic(user))	return TOPIC_NOACTION
 		pref.spawnpoint = choice
 		return TOPIC_REFRESH
+	else
+		return ..()
 
-	return ..()
+	return TOPIC_NOACTION

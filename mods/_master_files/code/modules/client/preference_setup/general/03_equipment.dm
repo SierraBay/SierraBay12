@@ -45,5 +45,7 @@
 	else if(href_list["toggle_sensors_locked"])
 		pref.sensors_locked = !pref.sensors_locked
 		return TOPIC_REFRESH
+	else
+		return ..()
 
-	return ..()
+	return TOPIC_NOACTION
