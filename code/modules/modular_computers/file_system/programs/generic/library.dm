@@ -176,8 +176,8 @@ The answer was five and a half years -ZeroBits
 		return 1
 
 /datum/nano_module/program/library/proc/view_book(id)
-	var/static/regex/valid_book_id = regex(@"\A[0-9]{1,10}\z")
-	if(current_book || !istext(id) || !valid_book_id.Find(id))
+	var/static/regex/valid_book_id = regex(@"^[0-9]{1,10}$")
+	if(current_book || !istext(id) || !valid_book_id.Find(id) || valid_book_id.match != id)
 		return 0
 
 	establish_old_db_connection()
