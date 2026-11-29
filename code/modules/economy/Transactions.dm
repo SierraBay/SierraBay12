@@ -2,6 +2,10 @@
 	Regular transactions between accounts
 */
 
+/// Account names and transaction text may already be HTML-encoded in older records.
+/proc/account_text_html(value)
+	return html_encode(html_decode("[value]"))
+
 /datum/transaction
 	var/purpose = ""
 	var/amount = 0
