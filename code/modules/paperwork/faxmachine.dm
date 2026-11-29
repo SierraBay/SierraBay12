@@ -2,6 +2,7 @@ GLOBAL_LIST_EMPTY(allfaxes)
 GLOBAL_LIST_EMPTY(alldepartments)
 
 GLOBAL_LIST_EMPTY(adminfaxes)	//cache for faxes that have been sent to admins
+GLOBAL_LIST_EMPTY(admin_fax_reply_contexts)
 GLOBAL_LIST_EMPTY(admin_departments)
 
 /obj/machinery/photocopier/faxmachine
@@ -63,7 +64,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	if(isid(O))
 		if(!user.unEquip(O, src))
 			return TRUE
+		if(scan)
+			scan.dropInto(loc)
 		scan = O
+		authenticated = FALSE
 		to_chat(user, SPAN_NOTICE("You insert \the [O] into \the [src]."))
 		return TRUE
 
@@ -77,7 +81,7 @@ GLOBAL_LIST_EMPTY(admin_departments)
 		if (!new_department || new_department == department || new_department == "(Cancel)" || !CanUseTopic(user) || !Adjacent(user))
 			return TRUE
 		if (new_department == "(Custom)")
-			new_department = input(user, "Which department do you want to tag this fax machine as?", "Fax Machine Department Tag", department) as text|null
+			new_department = sanitizeSafe(input(user, "Which department do you want to tag this fax machine as?", "Fax Machine Department Tag", html_decode(department)) as text|null, MAX_NAME_LEN)
 			if (!new_department || new_department == department || !CanUseTopic(user) || !Adjacent(user))
 				return TRUE
 		if (new_department == "Unknown" || new_department == "(Custom)" || new_department == "(Cancel)")
@@ -172,13 +176,17 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	onclose(user, "copier")
 	return
 
+/obj/machinery/photocopier/faxmachine/proc/can_transmit()
+	return authenticated && scan && scan.loc == src && has_access(send_access, scan.GetAccess())
+
 /obj/machinery/photocopier/faxmachine/OnTopic(mob/user, href_list, state)
 	if(href_list["send"])
-		if(copyitem)
-			if (destination in GLOB.admin_departments)
-				send_admin_fax(user, destination)
-			else
-				sendfax(destination)
+		if(!can_transmit() || !copyitem)
+			return TOPIC_REFRESH
+		if(destination in GLOB.admin_departments)
+			send_admin_fax(user, destination)
+		else if(destination in GLOB.alldepartments)
+			sendfax(destination)
 		return TOPIC_REFRESH
 
 	if(href_list["remove"])
@@ -201,7 +209,7 @@ GLOBAL_LIST_EMPTY(admin_departments)
 
 	if(href_list["dept"])
 		var/desired_destination = input(user, "Which department?", "Choose a department", "") as null|anything in (GLOB.alldepartments + GLOB.admin_departments)
-		if(desired_destination && CanInteract(user, state))
+		if(desired_destination && CanInteract(user, state) && can_transmit())
 			destination = desired_destination
 		return TOPIC_REFRESH
 
@@ -300,9 +308,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 
 
 /obj/machinery/photocopier/faxmachine/proc/message_admins(mob/sender, faxname, obj/item/sent, reply_type)
-	var/msg = "<b>[SPAN_COLOR("#006100", "[faxname]: ")][get_options_bar(sender, 2,1,1)]"
-	msg += "(<a href='byond://?_src_=holder;take_ic=\ref[sender]'>TAKE</a>) (<a href='byond://?_src_=holder;FaxReply=\ref[sender];originfax=\ref[src];replyorigin=[reply_type]'>REPLY</a>)</b>: "
-	msg += "Receiving '[sent.name]' via secure connection ... <a href='byond://?_src_=holder;AdminFaxView=\ref[sent]'>view message</a>"
+	GLOB.admin_fax_reply_contexts[sent] = list("sender" = sender, "machine" = src, "origin" = reply_type)
+	var/msg = "<b>[SPAN_COLOR("#006100", "[html_encode(html_decode(faxname))]: ")][get_options_bar(sender, 2,1,1)]"
+	msg += "(<a href='byond://?_src_=holder;take_ic=\ref[sender]'>TAKE</a>) (<a href='byond://?_src_=holder;FaxReply=\ref[sent]'>REPLY</a>)</b>: "
+	msg += "Receiving '[html_encode(html_decode(sent.name))]' via secure connection ... <a href='byond://?_src_=holder;AdminFaxView=\ref[sent]'>view message</a>"
 	msg = SPAN_NOTICE(msg)
 
 	for(var/client/C as anything in GLOB.admins)

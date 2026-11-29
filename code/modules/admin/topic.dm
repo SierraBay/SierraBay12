@@ -1609,7 +1609,11 @@
 		to_chat(H, "You hear something crackle in your headset for a moment before a voice speaks.  \"Please stand by for a message from your benefactor.  Message as follows, agent. <b>\"[input]\"</b>  Message ends.\"")
 
 	else if(href_list["AdminFaxView"])
+		if(!check_rights(R_ADMIN | R_MOD | R_INVESTIGATE))
+			return
 		var/obj/item/fax = locate(href_list["AdminFaxView"])
+		if(!(fax in GLOB.adminfaxes))
+			return
 		if (istype(fax, /obj/item/paper))
 			var/obj/item/paper/P = fax
 			P.show_content(usr, TRUE)
@@ -1624,16 +1628,19 @@
 
 			for (var/page = 1 to length(B.pages))
 				var/obj/pageobj = B.pages[page]
-				data += "<a href='byond://?src=\ref[src];AdminFaxViewPage=[page];paper_bundle=\ref[B]'>Page [page] - [pageobj.name]</A><BR>"
+				data += "<a href='byond://?src=\ref[src];AdminFaxViewPage=[page];paper_bundle=\ref[B]'>Page [page] - [html_encode(html_decode(pageobj.name))]</A><BR>"
 
-			show_browser(usr, data, "window=[B.name]")
+			show_browser(usr, data, "window=admin_fax_bundle_\ref[B]")
 		else
 			to_chat(usr, SPAN_WARNING("The faxed item is not viewable. This is probably a bug, and should be reported on the tracker. Fax type: [fax ? fax.type : "null"]"))
 	else if (href_list["AdminFaxViewPage"])
+		if(!check_rights(R_ADMIN | R_MOD | R_INVESTIGATE))
+			return
 		var/page = text2num(href_list["AdminFaxViewPage"])
 		var/obj/item/paper_bundle/bundle = locate(href_list["paper_bundle"])
 
-		if (!bundle) return
+		if(!istype(bundle) || !(bundle in GLOB.adminfaxes) || !is_valid_index(page, bundle.pages))
+			return
 
 		if (istype(bundle.pages[page], /obj/item/paper))
 			var/obj/item/paper/P = bundle.pages[page]
@@ -1644,19 +1651,28 @@
 		return
 
 	else if(href_list["FaxReply"])
-		var/mob/sender = locate(href_list["FaxReply"])
-		var/obj/machinery/photocopier/faxmachine/fax = locate(href_list["originfax"])
-		var/replyorigin = href_list["replyorigin"]
-
+		if(!check_rights(R_ADMIN | R_MOD))
+			return
+		var/obj/item/received_fax = locate(href_list["FaxReply"])
+		if(!(received_fax in GLOB.adminfaxes))
+			return
+		var/list/context = GLOB.admin_fax_reply_contexts[received_fax]
+		if(!context)
+			return
+		var/obj/machinery/photocopier/faxmachine/fax = context["machine"]
+		if(QDELETED(fax) || !fax.department)
+			return
 
 		var/obj/item/paper/admin/P = new /obj/item/paper/admin( null ) //hopefully the null loc won't cause trouble for us
 		faxreply = P
 
 		P.admindatum = src
-		P.origin = replyorigin
+		P.origin = html_decode(context["origin"])
 
 		P.destinations += fax.department
-		P.sender = sender
+		var/mob/sender = context["sender"]
+		if(!QDELETED(sender))
+			P.sender = sender
 
 		P.generateInteractions()
 		P.adminbrowse()

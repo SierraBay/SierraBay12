@@ -10,11 +10,12 @@
 		return TRUE
 
 	if(href_list["send"])
-		if(copyitem)
-			if (destination in GLOB.admin_departments)
-				send_admin_fax(user, destination)
-			else
-				sendfax(destination)
+		if(!can_transmit() || !copyitem)
+			return TOPIC_REFRESH
+		if(destination in GLOB.admin_departments)
+			send_admin_fax(user, destination)
+		else if(destination in GLOB.alldepartments)
+			sendfax(destination)
 		return TOPIC_REFRESH
 
 	if(href_list["remove"])
@@ -39,7 +40,7 @@
 
 	if(href_list["dept"])
 		var/desired_destination = input(user, "Which department?", "Choose a department", "") as null|anything in (GLOB.alldepartments + GLOB.admin_departments)
-		if(desired_destination && CanInteract(user, state))
+		if(desired_destination && CanInteract(user, state) && can_transmit())
 			destination = desired_destination
 		return TOPIC_REFRESH
 

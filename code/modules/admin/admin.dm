@@ -1785,11 +1785,7 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	set name = "Send Fax"
 	set desc = "Sends a fax to this machine"
 
-	// Admin status checks
-	if (!istype(src,/datum/admins))
-		src = usr.client.holder
-	if (!istype(src,/datum/admins))
-		to_chat(usr, "Error: you are not an admin!")
+	if(!usr?.client || usr.client != owner || usr.client.holder != src || !check_rights(R_ADMIN | R_MOD))
 		return
 
 	// Origin
@@ -1798,11 +1794,13 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	if (!replyorigin || replyorigin == "(Cancel)")
 		return
 	if (replyorigin == "(Custom)")
-		replyorigin = input(owner, "Please specify who the fax is coming from.", "Fax Machine Department Tag") as text|null
+		replyorigin = sanitizeSafe(input(owner, "Please specify who the fax is coming from.", "Fax Machine Department Tag") as text|null, MAX_NAME_LEN)
 		if (!replyorigin)
 			return
 	if (replyorigin == "Unknown" || replyorigin == "(Custom)" || replyorigin == "(Cancel)")
 		to_chat(owner, SPAN_WARNING("Invalid origin selected."))
+		return
+	if(!usr?.client || usr.client != owner || usr.client.holder != src || !check_rights(R_ADMIN | R_MOD))
 		return
 
 	// Generate the fax

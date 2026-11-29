@@ -23,6 +23,7 @@
 	var/logo = ""
 
 	var/unformatedText = ""
+	var/sending = FALSE
 
 /obj/item/paper/admin/New()
 	..()
@@ -66,7 +67,7 @@
 	var/text = null
 	//TODO change logo based on who you're contacting.
 	text = "<center><img src = [logo]></br>"
-	text += "<b>[origin] Quantum Uplink Signed Message</b><br>"
+	text += "<b>[html_encode(origin)] Quantum Uplink Signed Message</b><br>"
 	text += "<span style='font-size: 10px'>Encryption key: [originhash]<br>"
 	text += "Challenge: [challengehash]<br></span></center><hr>"
 
@@ -91,39 +92,55 @@
 	updateDisplay()
 
 /obj/item/paper/admin/proc/updateDisplay()
-	show_browser(usr, "<HTML><HEAD><TITLE>[name]</TITLE></HEAD><BODY>[headerOn ? header : ""][info_links][stamps][footerOn ? footer : ""][interactions]</BODY></HTML>", "window=[name];can_close=0")
+	show_browser(usr, "<HTML><HEAD><TITLE>[html_encode(html_decode(name))]</TITLE></HEAD><BODY>[headerOn ? header : ""][info_links][stamps][footerOn ? footer : ""][interactions]</BODY></HTML>", "window=admin_fax_\ref[src];can_close=0")
+
+/obj/item/paper/admin/proc/can_manage_draft(mob/user)
+	var/client/operator = user?.client
+	return !QDELETED(src) && operator && operator.holder == admindatum && admindatum?.owner == operator && admindatum.faxreply == src && (operator.holder.rights & (R_ADMIN | R_MOD))
 
 /obj/item/paper/admin/Topic(href, href_list)
+	var/mob/user = usr
+	if(!can_manage_draft(user) || sending)
+		return
+
 	if(href_list["write"])
 		var/id = href_list["write"]
+		var/field_id
+		if(id != "end")
+			field_id = text2num(id)
+			if(!isnum(field_id) || field_id != round(field_id) || field_id < 1 || field_id > fields)
+				return
 
-		var/t =  sanitize(input("Enter what you want to write:", "Write", unformatedText, null) as message, MAX_PAPER_MESSAGE_LEN, extra = 0)
+		var/text = input(user, "Enter what you want to write:", "Write", unformatedText) as message|null
+		if(!can_manage_draft(user) || sending)
+			return
+		var/t = sanitize(text, MAX_PAPER_MESSAGE_LEN, extra = FALSE)
 
 		if(!t)
 			return
 
 		var/last_fields_value = fields
+		if(!field_id)
+			fields = 0
 
-		unformatedText = t
+		t = parsepencode(t, null, null, isCrayon, null, TRUE)
 
-		//t = html_encode(t)
-		t = replacetext(t, "\n", "<BR>")
-		t = parsepencode(t, null, null, isCrayon, null, TRUE) // Encode everything from pencode to html
-
-
-		if(fields > 50)//large amount of fields creates a heavy load on the server, see updateinfolinks() and addtofield()
-			to_chat(usr, SPAN_WARNING("Too many fields. Sorry, you can't do this."))
+		if(fields > max_paper_fields)
+			to_chat(user, SPAN_WARNING("Too many fields. Sorry, you can't do this."))
 			fields = last_fields_value
 			return
 
-		if(id!="end")
-			addtofield(text2num(id), t) // He wants to edit a field, let him.
+		if(field_id)
+			if(field_id > last_fields_value || !addtofield(field_id, t))
+				fields = last_fields_value
+				return
 		else
-			info = t // set the file to the new text
+			unformatedText = text
+			info = t
 			updateinfolinks()
 
-		//manualy set freespace
-		free_space = MAX_PAPER_MESSAGE_LEN - length(strip_html_properly(t))
+		free_space = MAX_PAPER_MESSAGE_LEN
+		update_space(info)
 
 		updateDisplay()
 
@@ -131,15 +148,19 @@
 		return
 
 	if(href_list["confirm"])
-		switch(alert("Are you sure you want to send the fax as is?",, "Yes", "No"))
-			if("Yes")
-				if(headerOn)
-					info = header + info
-				if(footerOn)
-					info += footer
-				updateinfolinks()
-				close_browser(usr, "window=[name]")
-				admindatum.faxCallback(src)
+		if(!length(destinations))
+			return
+		sending = TRUE
+		if(alert(user, "Are you sure you want to send the fax as is?", null, "Yes", "No") != "Yes" || !can_manage_draft(user))
+			sending = FALSE
+			return
+		if(headerOn)
+			info = header + info
+		if(footerOn)
+			info += footer
+		updateinfolinks()
+		close_browser(user, "window=admin_fax_\ref[src]")
+		admindatum.faxCallback(src)
 		return
 
 	if(href_list["penmode"])
@@ -149,12 +170,14 @@
 		return
 
 	if(href_list["cancel"])
-		close_browser(usr, "window=[name]")
+		close_browser(user, "window=admin_fax_\ref[src]")
+		admindatum.faxreply = null
 		qdel(src)
 		return
 
 	if(href_list["clear"])
 		clearpaper()
+		unformatedText = ""
 		updateDisplay()
 		return
 
@@ -169,13 +192,18 @@
 		return
 
 	if(href_list["changelogo"])
-		logo = input(usr, "What logo?", "Choose a logo", "") as null|anything in (logo_list)
+		var/selected_logo = input(user, "What logo?", "Choose a logo", "") as null|anything in logo_list
+		if(!can_manage_draft(user) || sending || !(selected_logo in logo_list))
+			return
+		logo = selected_logo
 		generateHeader()
 		updateDisplay()
 		return
 
 	if (href_list["changelanguage"])
-		choose_language(usr, TRUE)
+		choose_language(user, TRUE)
+		if(!can_manage_draft(user) || sending)
+			return
 		generateInteractions()
 		updateDisplay()
 		return
@@ -185,8 +213,8 @@
 
 	if (href_list["adddest"])
 		var/resolved_dest = locate(href_list["adddest"])
-		if (resolved_dest)
-			destinations += resolved_dest
+		if (resolved_dest in GLOB.alldepartments)
+			destinations |= resolved_dest
 		show_destinations_window()
 		generateInteractions()
 		updateDisplay()
@@ -194,7 +222,7 @@
 
 	if (href_list["remdest"])
 		var/resolved_dest = locate(href_list["remdest"])
-		if (resolved_dest)
+		if (resolved_dest in destinations)
 			destinations -= resolved_dest
 		show_destinations_window()
 		generateInteractions()
