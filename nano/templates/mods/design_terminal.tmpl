@@ -922,7 +922,7 @@ Used In File(s): \mods\RnD\code\machinery\design_terminal.dm
 						{{/for}}
 						{{for data.corp_nodes}}
 							<div style="position:absolute;left:{{:value.x}}%;bottom:{{:value.y}}%;margin-left:-20px;margin-bottom:-20px;">
-								{{:helper.link("<div class='sciTechTreeIcon icon-"+value.icon+"'></div>", '', {'select_corp_node':value.id}, null, "link sciTechTreeIconBox "+((value.isresearched==1)?'sciTechResearched':((value.canunlock==1)?'sciTechAvailable':'sciTechCantResearch'))+" "+((value.id==data.selected_node_id)?'sciTechSelected':''))}}
+								{{:helper.linkHtml("<div class='sciTechTreeIcon icon-"+helper.escapeHtml(value.icon)+"'></div>", '', {'select_corp_node':value.id}, null, "link sciTechTreeIconBox "+((value.isresearched==1)?'sciTechResearched':((value.canunlock==1)?'sciTechAvailable':'sciTechCantResearch'))+" "+((value.id==data.selected_node_id)?'sciTechSelected':''))}}
 							</div>
 						{{/for}}
 					</div>

@@ -12,14 +12,14 @@ var NanoUtility = function () {
         if (_urlParameters.hasOwnProperty(key)) {
           if (queryString !== '?')
             queryString += ';'
-          queryString += key + '=' + _urlParameters[key]
+          queryString += encodeURIComponent(key) + '=' + encodeURIComponent(_urlParameters[key])
         }
       }
       for (var key in parameters) {
         if (parameters.hasOwnProperty(key)) {
           if (queryString !== '?')
             queryString += ';'
-          queryString += key + '=' + parameters[key]
+          queryString += encodeURIComponent(key) + '=' + encodeURIComponent(parameters[key])
         }
       }
       return queryString

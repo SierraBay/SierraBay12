@@ -45,7 +45,7 @@ code/modules/mob/living/silicon/pai/software_modules.dm
 			Selected PDA:
 		</div>
 		<div class="itemContent">
-			<div style="float: left; width: 80px; text-align: center;">{{:data.current_name}}</div>
+			<div style="float: left; width: 80px; text-align: center;">{{>data.current_name}}</div>
 			{{:helper.link("Send Message", '', {"stopic":"messenger", "target":data.current_ref})}}
 		</div>
 	</div>
@@ -55,7 +55,7 @@ code/modules/mob/living/silicon/pai/software_modules.dm
 			Selected PDA:
 		</div>
 		<div class="itemContent">
-			{{:data.current_name}} (Cannot send!)
+			{{>data.current_name}} (Cannot send!)
 		</div>
 	</div>
 {{/if}}
@@ -70,7 +70,7 @@ code/modules/mob/living/silicon/pai/software_modules.dm
 		{{/if}}
 	</div>
 	<div class="itemContent">
-		{{:value.message}}
+		{{>value.message}}
 	</div>
 </div>
 {{/for}}

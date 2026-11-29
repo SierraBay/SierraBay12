@@ -66,21 +66,31 @@ NanoBaseHelpers = function () {
 			},
 			////[/SIERRA-ADD] - DAIS
     link: function (text, icon, parameters, status, elementClass, elementId) {
+      return _baseHelpers.linkHtml(_baseHelpers.escapeHtml(text), icon, parameters, status, elementClass, elementId)
+    },
+
+    escapeHtml: function (value) {
+      return value == null ? '' : String(value).encodeHTML()
+    },
+
+    // Use only for HTML assembled by the template from trusted markup and escaped text.
+    linkHtml: function (html, icon, parameters, status, elementClass, elementId) {
       var iconHtml = ''
       var iconClass = 'noIcon'
       if (typeof icon !== 'undefined' && icon) {
-        iconHtml = '<div class="uiLinkPendingIcon"></div><div class="uiIcon16 icon-' + icon + '"></div>'
+        iconHtml = '<div class="uiLinkPendingIcon"></div><div class="uiIcon16 icon-' + _baseHelpers.escapeHtml(icon) + '"></div>'
         iconClass = 'hasIcon'
       }
       if (typeof elementClass === 'undefined' || !elementClass)
         elementClass = 'link'
+      elementClass = _baseHelpers.escapeHtml(elementClass)
       var elementIdHtml = ''
       if (typeof elementId !== 'undefined' && elementId) {
-        elementIdHtml = 'id="' + elementId + '"'
+        elementIdHtml = 'id="' + _baseHelpers.escapeHtml(elementId) + '"'
       }
       if (typeof status !== 'undefined' && status)
-        return '<div unselectable="on" class="link ' + iconClass + ' ' + elementClass + ' ' + status + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>'
-      return '<div unselectable="on" class="linkActive ' + iconClass + ' ' + elementClass + '" data-href="' + NanoUtility.generateHref(parameters) + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>'
+        return '<div unselectable="on" class="link ' + iconClass + ' ' + elementClass + ' ' + _baseHelpers.escapeHtml(status) + '" ' + elementIdHtml + '>' + iconHtml + html + '</div>'
+      return '<div unselectable="on" class="linkActive ' + iconClass + ' ' + elementClass + '" data-href="' + NanoUtility.generateHref(parameters) + '" ' + elementIdHtml + '>' + iconHtml + html + '</div>'
     },
 
     round: function (number) {

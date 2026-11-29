@@ -51,6 +51,9 @@ GLOBAL_TYPED_NEW(default_state, /datum/topic_state/default)
 
 	// If we're installed in a chassi, rather than transfered to an inteliCard or other container, then check if we have camera view
 	if(is_in_chassis())
+		// Powered machinery applies its own restrictions before the default state is reached.
+		if(istype(src_object, /obj/machinery))
+			return STATUS_INTERACTIVE
 		//stop AIs from leaving windows open and using then after they lose vision
 		if(cameranet && !cameranet.is_turf_visible(get_turf(src_object)))
 			return STATUS_CLOSE

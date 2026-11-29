@@ -9,7 +9,7 @@
 			{{/for}}
 		</td></tr>
 		<tr><td>
-			{{:helper.link('<div class="uiIcon16 icon-minus"></div>' , 'minus', {'adjust' : -600}, data.timing ? 'disabled' : null, null)}}
+			{{:helper.linkHtml('<div class="uiIcon16 icon-minus"></div>' , 'minus', {'adjust' : -600}, data.timing ? 'disabled' : null, null)}}
 			{{:helper.link('' , 'minus', {'adjust' : -100}, data.timing ? 'disabled' : null, null)}}
 			</td>
 			<td style='width:30%;'>
@@ -17,6 +17,6 @@
 			</td>
 			<td>
 			{{:helper.link('' , 'plus', {'adjust' : 100}, data.timing ? 'disabled' : null, null)}}
-			{{:helper.link('<div class="uiIcon16 icon-plus"></div>' , 'plus', {'adjust' : 600}, data.timing ? 'disabled' : null, null)}}
+			{{:helper.linkHtml('<div class="uiIcon16 icon-plus"></div>' , 'plus', {'adjust' : 600}, data.timing ? 'disabled' : null, null)}}
 			</td></tr>
 	</table>

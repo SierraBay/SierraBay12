@@ -153,29 +153,23 @@ nanoui is used to open and update nano browser uis
   * @return 1 if closed, null otherwise.
   */
 /datum/nanoui/proc/update_status(push_update = 0)
-	var/atom/host = src_object && src_object.nano_host()
-	if(!host)
-		close()
-		return 1
-	var/new_status = host.CanUseTopic(user, state)
-	if(master_ui)
-		new_status = min(new_status, master_ui.status)
-	//[SIERRA-ADD] - AI-UPDATE
-	//Здесь мы будем овверрайдить решение кода свыше. Давайте проверим, есть ли у нас доступ проводом?
-	//(Технически это костыль, вместо того чтоб вмешиваться в CanUseTopic и глубже в код, мы перебьём)
-	//Значение на нужное нам. ИИ сможет взаимодействовать с обьектами, если они вне доступа камер
-	if(isAI(user))
-		if(istype(host, /obj/machinery/door/airlock))
-			var/obj/machinery/door/airlock/door = host
-			if(door.CanUseTopic(user))
-				new_status = 2
-		else
-			new_status = 2
-	//[SIERRA-ADD]
+	var/new_status = get_current_status()
 	if(new_status == STATUS_CLOSE)
 		close()
 		return 1
 	set_status(new_status, push_update)
+
+/datum/nanoui/proc/get_current_status()
+	var/datum/host = src_object?.nano_host()
+	if(QDELETED(host) || !user?.client || !state)
+		return STATUS_CLOSE
+
+	var/new_status = host.CanUseTopic(user, state)
+	if(state != GLOB.default_state)
+		new_status = min(new_status, state.can_use_topic(host, user))
+	if(master_ui)
+		new_status = min(new_status, master_ui.get_current_status())
+	return new_status
 
  /**
   * Set the ui to auto update (every master_controller tick)
@@ -383,12 +377,12 @@ nanoui is used to open and update nano browser uis
 
 	var/template_data_json = "{}" // An empty JSON object
 	if (length(templates) > 0)
-		template_data_json = strip_improper(json_encode(templates))
+		template_data_json = html_encode(strip_improper(json_encode(templates)))
 
 	var/list/send_data = get_send_data(initial_data)
 	var/initial_data_json = html_encode(strip_improper(json_encode(send_data)))
 
-	var/url_parameters_json = json_encode(list("src" = "\ref[src]"))
+	var/url_parameters_json = html_encode(json_encode(list("src" = "\ref[src]")))
 
 	return {"
 <!DOCTYPE html>
@@ -527,8 +521,9 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/Topic(href, href_list)
-	update_status(0) // update the status
-	if (status != STATUS_INTERACTIVE || user != usr) // If UI is not interactive or usr calling Topic is not the UI user
+	if(user != usr || !user?.client)
+		return
+	if(update_status(0) || status != STATUS_INTERACTIVE)
 		return
 
 	// This is used to toggle the nano map ui
