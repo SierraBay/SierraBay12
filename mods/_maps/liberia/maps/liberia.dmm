@@ -2048,7 +2048,6 @@
 /obj/machinery/suit_storage_unit/standard_unit{
 	req_access = list("ACCESS_MERCHANT")
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/borderfloor{
 	dir = 1

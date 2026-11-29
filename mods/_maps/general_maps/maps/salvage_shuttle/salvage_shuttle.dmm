@@ -354,6 +354,9 @@
 /obj/decal/cleanable/blood/splatter,
 /obj/structure/catwalk,
 /obj/structure/railing/mapped,
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -850,6 +853,9 @@
 /area/derelict_cargo_ship/cargo)
 "jW" = (
 /obj/random/tool,
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 6
+	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -2396,6 +2402,7 @@
 	dir = 8
 	},
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid{
 	initial_gas = null
 	},
@@ -3437,6 +3444,9 @@
 	},
 /area/derelict_cargo_ship/maintenance)
 "Rb" = (
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 8
+	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -3578,6 +3588,7 @@
 	dir = 4;
 	spawn_broken = 1
 	},
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /turf/simulated/floor/tiled/techfloor{
 	spawn_broken = 1;
 	initial_gas = null
@@ -3726,12 +3737,12 @@
 /turf/space,
 /area/space)
 "Ue" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 5
-	},
 /obj/machinery/power/apc/near_empty{
 	initial_health_percent = 60;
 	req_access = list()
+	},
+/obj/machinery/atmospherics/binary/pump{
+	dir = 8
 	},
 /turf/simulated/floor/plating{
 	initial_gas = null
