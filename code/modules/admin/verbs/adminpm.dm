@@ -157,10 +157,13 @@
 	if(prefs.muted & MUTE_ADMINHELP)
 		to_chat(src, SPAN_WARNING("Error: Private-Message: You are unable to use PM-s (muted)."))
 		return
+	if(!can_reply_irc_pm(sender))
+		to_chat(src, SPAN_WARNING("This IRC reply link is no longer available."))
+		return
 
-	var/msg = input(src,"Message:", "Reply private message to [sender] on IRC / 400 character limit") as text|null
+	var/msg = sanitize(input(src, "Message:", "Reply private message to [sender] on IRC / 400 character limit") as text|null)
 
-	if(!msg)
+	if(!msg || (prefs.muted & MUTE_ADMINHELP) || !can_reply_irc_pm(sender))
 		return
 
 	// Handled on Bot32's end, unsure about other bots

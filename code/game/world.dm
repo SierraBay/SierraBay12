@@ -419,7 +419,11 @@ GLOBAL_VAR_AS(world_topic_last, world.timeofday)
 		var/message =	SPAN_CLASS("pm", "[rank] PM from <b><a href='byond://?irc_msg=[input["sender"]]'>[input["sender"]]</a></b>: [input["msg"]]")
 		var/amessage =  SPAN_CLASS("staff_pm", "[rank] PM from <a href='byond://?irc_msg=[input["sender"]]'>[input["sender"]]</a> to <b>[key_name(C)]</b> : [input["msg"]]")
 
-		C.received_irc_pm = world.time
+		LAZYINITLIST(C.recent_irc_pm_senders)
+		for(var/previous_sender in C.recent_irc_pm_senders.Copy())
+			if(C.recent_irc_pm_senders[previous_sender] <= world.time)
+				C.recent_irc_pm_senders -= previous_sender
+		C.recent_irc_pm_senders[sender] = world.time + 10 MINUTES
 
 		sound_to(C, sound('sound/ui/pm-notify.ogg', volume = 40))
 		to_chat(C, message)

@@ -36,8 +36,8 @@
 	/// The next threshold time for the client to be able to play basic ambience sounds
 	var/next_ambience_time = 0
 
-	/// The last time this client was messaged from IRC. Prevents responses after 10 minutes
-	var/received_irc_pm = -99999
+	/// IRC senders this client can still reply to, mapped to reply expiry times.
+	var/list/recent_irc_pm_senders
 
 	/// Prevents people from being spammed about multikeying every time their mob changes
 	var/warned_about_multikeying = TRUE
