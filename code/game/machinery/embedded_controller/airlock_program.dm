@@ -31,6 +31,7 @@
 	var/tag_pump_out_scrubber
 
 	var/tag_air_alarm
+	var/next_pump_shutdown = 0 // [SIERRA-ADD] - Cooldown for idle pump shutdown retries
 
 /datum/computer/file/embedded_program/airlock/New(obj/machinery/embedded_controller/M)
 	..(M)
@@ -96,6 +97,7 @@
 			memory["pump_status"] = signal.data["direction"]
 		else
 			memory["pump_status"] = "off"
+		next_pump_shutdown = 0 // [SIERRA-ADD]
 
 	else if(receive_tag==id_tag)
 		if(istype(master, /obj/machinery/embedded_controller/radio/airlock/access_controller))
@@ -204,8 +206,8 @@
 			state = STATE_PREPARE
 		else
 			//make sure to return to a sane idle state
-			if(memory["pump_status"] != "off")	//send a signal to stop pumping
-				memory["pump_status"] = "off" // [SIERRA-ADD] - Avoid spamming radio every tick if pump is absent/unpowered
+			if(memory["pump_status"] != "off" && world.time >= next_pump_shutdown)	//send a signal to stop pumping // [SIERRA-EDIT]
+				next_pump_shutdown = world.time + 10 SECONDS // [SIERRA-ADD] - Rate-limit retries until pump confirms off
 				signalPump(tag_airpump, 0)
 				if(cycle_to_external_air)
 					signalPump(tag_pump_out_internal, 0)
@@ -316,6 +318,7 @@
 /datum/computer/file/embedded_program/airlock/proc/stop_cycling()
 	state = STATE_IDLE
 	target_state = TARGET_NONE
+	next_pump_shutdown = 0 // [SIERRA-ADD]
 
 /datum/computer/file/embedded_program/airlock/proc/done_cycling()
 	return (state == STATE_IDLE && target_state == TARGET_NONE)

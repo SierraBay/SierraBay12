@@ -207,6 +207,7 @@ SUBSYSTEM_DEF(machines)
 		Queues: \
 		Pipes [length(pipenets)] \
 		Machines [length(processing)] \
+		Parts [length(processing_parts)] \
 		Networks [length(powernets)] \
 		Objects [length(power_objects)]\n\
 		Costs: \
@@ -214,7 +215,7 @@ SUBSYSTEM_DEF(machines)
 		Machines [Round(cost_machinery)] \
 		Networks [Round(cost_powernets)] \
 		Objects [Round(cost_power_objects)]\n\
-		Overall [Roundm(cost ? length(processing) / cost : 0, 0.1)]
+		Overall [Roundm(cost ? (length(processing) + length(processing_parts)) / cost : 0, 0.1)]
 	"})
 
 

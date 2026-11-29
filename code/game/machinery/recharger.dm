@@ -81,6 +81,11 @@
 	if(charging && !inoperable() && anchored)
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
+/obj/machinery/recharger/set_broken(new_state, cause) // [SIERRA-ADD]
+	. = ..()
+	if(. && !new_state && charging && !inoperable() && anchored)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
 /obj/machinery/recharger/Process()
 	// [SIERRA-EDIT] - Stop processing when empty, unanchored, or inoperable
 	if(inoperable() || !anchored)

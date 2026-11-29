@@ -111,6 +111,7 @@
 	var/last_env_o2
 	var/last_env_co2
 	var/last_env_n2
+	var/last_env_other
 	// [/SIERRA-ADD]
 
 /obj/machinery/alarm/cold
@@ -221,14 +222,16 @@
 		sig_co2 = env_gas[GAS_CO2] || 0
 		sig_n2 = env_gas[GAS_NITROGEN] || 0
 
-	if(sig_temp != last_env_temp || sig_moles != last_env_moles || env_vol != last_env_vol || sig_o2 != last_env_o2 || sig_co2 != last_env_co2 || sig_n2 != last_env_n2)
-		var/sig_other_moles = (abs(sig_moles - (sig_o2 + sig_co2 + sig_n2)) > 0.001) ? get_other_moles(env_gas) : 0
+	var/sig_other_moles = (abs(sig_moles - (sig_o2 + sig_co2 + sig_n2)) > 0.001) ? get_other_moles(env_gas) : 0
+
+	if(sig_temp != last_env_temp || sig_moles != last_env_moles || env_vol != last_env_vol || sig_o2 != last_env_o2 || sig_co2 != last_env_co2 || sig_n2 != last_env_n2 || sig_other_moles != last_env_other)
 		last_env_temp = sig_temp
 		last_env_moles = sig_moles
 		last_env_vol = env_vol
 		last_env_o2 = sig_o2
 		last_env_co2 = sig_co2
 		last_env_n2 = sig_n2
+		last_env_other = sig_other_moles
 
 		var/old_level = danger_level
 		danger_level = overall_danger_level(environment, env_pressure, sig_other_moles)
@@ -1027,7 +1030,8 @@ FIRE ALARM
 
 /obj/machinery/firealarm/fire_act(datum/gas_mixture/air, exposed_temperature, exposed_volume)
 	if(src.detecting)
-		if(exposed_temperature > T0C+200)
+		var/turf/T = loc
+		if(exposed_temperature > T0C+200 || (istype(T) && T.hotspot)) // [SIERRA-EDIT] - Keep hotspot detection when Process() is idle
 			src.alarm()			// added check of detector status here
 	return
 

@@ -46,6 +46,11 @@
 	..()
 	if(use_power && !inoperable())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/unary/outlet_injector/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	// [/SIERRA-ADD]
 
 
