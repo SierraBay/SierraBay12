@@ -10,6 +10,7 @@ import { globalEvents } from './events';
 import { createLogger } from './logging';
 
 const logger = createLogger('drag');
+const GEOMETRY_LOOKUP_TIMEOUT = 100;
 // Window geometry uses display pixels; browser coordinates use CSS pixels.
 const pixelRatio = window.devicePixelRatio ?? 1;
 const requestFrame = window.requestAnimationFrame
@@ -159,22 +160,42 @@ export const recallWindowGeometry = async (
   options = {},
   isCurrent = () => true
 ) => {
-  // Only recall geometry in fancy mode
-  const geometry = options.fancy && (await storage.get(windowKey));
+  // Native window queries and storage are optional inputs to window opening.
+  let geometry;
+  const storedGeometry =
+    options.fancy &&
+    storage.get(windowKey).then(
+      (stored) => {
+        geometry = stored;
+      },
+      () => undefined
+    );
+  let timeout;
+  await Promise.race([
+    Promise.all([storedGeometry, screenOffsetPromise]),
+    new Promise((resolve) => {
+      timeout = setTimeout(resolve, GEOMETRY_LOOKUP_TIMEOUT);
+    }),
+  ]);
+  clearTimeout(timeout);
+  if (!isCurrent()) {
+    return;
+  }
   if (geometry) {
     logger.log('recalled geometry:', geometry);
   }
-  let pos = geometry?.pos || options.pos;
+  const storedPosition = geometry?.pos;
+  let pos =
+    Array.isArray(storedPosition) &&
+    storedPosition.length === 2 &&
+    storedPosition.every(Number.isFinite)
+      ? storedPosition
+      : options.pos;
   let size = options.size;
   // Ported from tgstation #65686: default dimensions arrive in CSS pixels.
   const scale = options.scale !== false;
   if (scale && size) {
     size = vecScale(size, pixelRatio);
-  }
-  // Wait until screen offset gets resolved
-  await screenOffsetPromise;
-  if (!isCurrent()) {
-    return;
   }
   // Aurora #20734: allow physical-size windows independently of Windows DPI.
   document.body.style.setProperty('zoom', scale ? '' : `${100 / pixelRatio}%`);
@@ -211,15 +232,25 @@ export const recallWindowGeometry = async (
   }
 };
 
-export const setupDrag = async () => {
+export const setupDrag = () => {
   // Calculate screen offset caused by the windows taskbar
   const windowPosition = getWindowPosition();
-  screenOffsetPromise = Byond.winget(Byond.windowId, 'pos').then((pos) => [
-    pos.x - windowPosition[0],
-    pos.y - windowPosition[1],
-  ]);
-  screenOffset = await screenOffsetPromise;
-  logger.debug('screen offset', screenOffset);
+  const lookup = Promise.resolve()
+    .then(() => Byond.winget(Byond.windowId, 'pos'))
+    .then(
+      (pos) => {
+        const offset = [pos?.x - windowPosition[0], pos?.y - windowPosition[1]];
+        return offset.every(Number.isFinite) ? offset : screenOffset;
+      },
+      () => screenOffset
+    );
+  screenOffsetPromise = lookup;
+  lookup.then((offset) => {
+    if (screenOffsetPromise === lookup) {
+      screenOffset = offset;
+      logger.debug('screen offset', screenOffset);
+    }
+  });
 };
 
 /**
