@@ -76,7 +76,7 @@
 	if(href_list["close_ticket"])
 		var/datum/ticket/ticket = locate(href_list["close_ticket"])
 
-		if(isnull(ticket))
+		if(!istype(ticket) || !ticket.can_view(src))
 			return
 
 		ticket.close(client_repository.get_lite_client(usr.client))
