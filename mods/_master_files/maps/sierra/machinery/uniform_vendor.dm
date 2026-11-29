@@ -48,13 +48,11 @@
 /obj/machinery/uniform_vendor/proc/find_uniform_piece_by_path(path_text)
 	if(!istext(path_text) || !islist(uniforms))
 		return null
-	var/target_path = text2path(path_text)
-	if(!ispath(target_path))
-		return null
 	for(var/category_name in uniforms)
 		var/list/uniform = uniforms[category_name]
-		if(target_path in uniform)
-			return target_path
+		for(var/piece in uniform)
+			if(ispath(piece) && "[piece]" == path_text)
+				return piece
 	return null
 
 /obj/machinery/uniform_vendor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

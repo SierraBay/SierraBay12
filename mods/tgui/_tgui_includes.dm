@@ -58,7 +58,6 @@
 #include "../_master_files/code/datums/wires/wires.dm"
 #include "../_master_files/code/game/machinery/suit_storage.dm"
 #include "../_master_files/code/game/machinery/suit_cycler.dm"
-#include "../_master_files/maps/sierra/machinery/uniform_vendor.dm"
 #include "../_master_files/code/game/machinery/newscaster.dm"
 #include "../_master_files/code/game/machinery/requests_console.dm"
 #include "../_master_files/code/modules/nano/modules/human_appearance.dm"

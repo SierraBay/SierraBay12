@@ -1,5 +1,5 @@
 /datum/wires
-	var/tmp/tgui_collecting_status = FALSE
+	var/tgui_collecting_status = FALSE
 	var/list/tgui_wire_orders
 
 /datum/wires/Destroy()
