@@ -77,6 +77,7 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 	//clean the input msg
 	if(!msg)
 		return
+	var/raw_msg = msg
 	msg = sanitize(msg)
 	if(!msg)
 		return
@@ -99,9 +100,9 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 		var/admin_found = 0
 		for(var/datum/client_lite/admin in ticket.assigned_admins)
 			var/client/admin_client = client_by_ckey(admin.ckey)
-			if(admin_client)
+			if(admin_client?.holder?.rights & R_INVESTIGATE)
 				admin_found = 1
-				src.cmd_admin_pm(admin_client, original_msg, ticket)
+				src.cmd_admin_pm(admin_client, raw_msg, ticket)
 				break
 		if(!admin_found)
 			to_chat(src, SPAN_WARNING("Error: Private-Message: Client not found. They may have lost connection, so please be patient!"))
@@ -118,17 +119,19 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 	msg = SPAN_NOTICE("<b>[SPAN_COLOR("red", "HELP: ")][get_options_bar(mob, 2, 1, 1, 1, ticket)] (<a href='byond://?_src_=holder;take_ticket=\ref[ticket]'>[(ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN"]</a>) (<a href='byond://?src=\ref[usr];close_ticket=\ref[ticket]'>CLOSE</a>):</b> [msg]")
 
 	var/admin_number_afk = 0
+	var/admin_number_present = 0
 
 	for(var/client/X as anything in GLOB.admins)
-		if((R_ADMIN|R_MOD) & X.holder.rights)
+		if(X.holder?.rights & R_INVESTIGATE)
 			if(X.is_afk())
 				admin_number_afk++
+			else
+				admin_number_present++
 			if(X.get_preference_value(/datum/client_preference/staff/play_adminhelp_ping) == GLOB.PREF_HEAR)
 				sound_to(X, sound('sound/ui/pm-notify.ogg', volume = 40))
 			to_chat(X, msg)
 	//show it to the person adminhelping too
 	to_chat(src, SPAN_CLASS("staff_pm", "PM to-<b>Staff</b> (<a href='byond://?src=\ref[usr];close_ticket=\ref[ticket]'>CLOSE</a>): [original_msg]"))
-	var/admin_number_present = length(GLOB.admins) - admin_number_afk
 	log_admin("HELP: [key_name(src)]: [original_msg] - heard by [admin_number_present] non-AFK admins.")
 	if(admin_number_present <= 0)
 		adminmsg2adminirc(src, null, "[html_decode(original_msg)] - !![admin_number_afk ? "All admins AFK ([admin_number_afk])" : "No admins online"]!!")

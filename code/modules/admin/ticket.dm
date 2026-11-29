@@ -26,7 +26,7 @@ var/global/list/ticket_panels = list()
 		addtimer(new Callback(src, PROC_REF(timeoutchecklast)), 5 MINUTES, TIMER_STOPPABLE)
 
 /datum/ticket/proc/can_view(client/user)
-	return user.holder || lowertext(owner.ckey) == lowertext(user.ckey)
+	return user && ((user.holder?.rights & R_INVESTIGATE) || owner.ckey == user.ckey)
 
 /datum/ticket/proc/timeoutchecklast()
 	if (status == TICKET_OPEN)
@@ -47,13 +47,20 @@ var/global/list/ticket_panels = list()
 	if(status == TICKET_CLOSED)
 		return
 
-	if(status == TICKET_ASSIGNED && !((closed_by.ckey in assigned_admin_ckeys()) || owner.ckey == closed_by.ckey) && alert(client_by_ckey(closed_by.ckey), "You are not assigned to this ticket. Are you sure you want to close it?",  "Close ticket?" , "Yes" , "No") != "Yes")
-		return
-
-	if(timeout == FALSE)
-		var/client/real_client = client_by_ckey(closed_by.ckey)
-		if(status == TICKET_ASSIGNED && (!real_client || !real_client.holder)) // non-admins can only close a ticket if no admin has taken it
+	if(!timeout)
+		if(!closed_by)
 			return
+		var/client/closing_client = client_by_ckey(closed_by.ckey)
+		if(!can_view(closing_client))
+			return
+		if(status == TICKET_ASSIGNED)
+			if(!(closing_client.holder?.rights & R_INVESTIGATE))
+				return
+			if(!(closed_by.ckey in assigned_admin_ckeys()) && closed_by.ckey != owner.ckey)
+				if(alert(closing_client, "You are not assigned to this ticket. Are you sure you want to close it?", "Close ticket?", "Yes", "No") != "Yes")
+					return
+				if(status == TICKET_CLOSED || !(closing_client?.holder?.rights & R_INVESTIGATE))
+					return
 
 	src.status = TICKET_CLOSED
 
@@ -70,14 +77,20 @@ var/global/list/ticket_panels = list()
 	return 1
 
 /datum/ticket/proc/take(datum/client_lite/assigned_admin)
-	if(status == TICKET_CLOSED)
+	if(status == TICKET_CLOSED || !assigned_admin)
 		return
 
+	var/client/staff_client = client_by_ckey(assigned_admin.ckey)
+	if(!(staff_client?.holder?.rights & R_INVESTIGATE))
+		return
 	if(assigned_admin.ckey == owner.ckey)
 		return
 
-	if(status == TICKET_ASSIGNED && ((assigned_admin.ckey in assigned_admin_ckeys()) || alert(client_by_ckey(assigned_admin.ckey), "This ticket is already assigned. Do you want to add yourself to the ticket?",  "Join ticket?" , "Yes" , "No") != "Yes"))
-		return
+	if(status == TICKET_ASSIGNED)
+		if((assigned_admin in assigned_admins) || alert(staff_client, "This ticket is already assigned. Do you want to add yourself to the ticket?", "Join ticket?", "Yes", "No") != "Yes")
+			return
+		if(status == TICKET_CLOSED || !(staff_client?.holder?.rights & R_INVESTIGATE) || (assigned_admin in assigned_admins))
+			return
 
 	assigned_admins |= assigned_admin
 	src.status = TICKET_ASSIGNED
@@ -144,13 +157,16 @@ var/global/list/ticket_panels = list()
 	var/client/C = ticket_panel_window.user.client
 	if(!C)
 		return
+	var/staff = C.holder?.rights & R_INVESTIGATE
+	if(open_ticket && !open_ticket.can_view(C))
+		open_ticket = null
 
 	var/list/dat = list()
 
 	var/list/ticket_dat = list()
 	for(var/id = length(tickets), id >= 1, id--)
 		var/datum/ticket/ticket = tickets[id]
-		if(C.holder || ticket.owner.ckey == C.ckey)
+		if(ticket.can_view(C))
 			var/client/owner_client = client_by_ckey(ticket.owner.ckey)
 			var/open = 0
 			var/status = "Unknown status"
@@ -175,11 +191,11 @@ var/global/list/ticket_panels = list()
 			ticket_dat += "Ticket #[id] - [ticket.owner.key_name(0)] [owner_client ? "" : "(DC)"]<br />[status]<br /><a href='byond://?src=\ref[src];action=view;ticket=\ref[ticket]'>VIEW</a>"
 			if(open)
 				ticket_dat += " - <a href='byond://?src=\ref[src];action=pm;ticket=\ref[ticket]'>PM</a>"
-				if(C.holder)
+				if(staff)
 					ticket_dat += " - <a href='byond://?src=\ref[src];action=take;ticket=\ref[ticket]'>[(open == 1) ? "TAKE" : "JOIN"]</a>"
-				if(ticket.status != TICKET_CLOSED && (C.holder || ticket.status == TICKET_OPEN))
-					ticket_dat += " - <a href='byond://?src=\ref[src];action=close;ticket=\ref[ticket]'>CLOSE</a>"
-			if(C.holder)
+			if(ticket.status != TICKET_CLOSED && (staff || ticket.status == TICKET_OPEN))
+				ticket_dat += " - <a href='byond://?src=\ref[src];action=close;ticket=\ref[ticket]'>CLOSE</a>"
+			if(staff)
 				var/ref_mob = ""
 				if(owner_client)
 					ref_mob = "\ref[owner_client.mob]"
@@ -197,7 +213,7 @@ var/global/list/ticket_panels = list()
 			var/list/msg_dat = list()
 			for(var/datum/ticket_msg/msg in open_ticket.msgs)
 				var/msg_to = msg.msg_to ? msg.msg_to : "Adminhelp"
-				msg_dat += "<li>\[[msg.time_stamp]\] [msg.msg_from] -> [msg_to]: [C.holder ? generate_ahelp_key_words(C.mob, msg.msg) : msg.msg]</li>"
+				msg_dat += "<li>\[[msg.time_stamp]\] [msg.msg_from] -> [msg_to]: [staff ? generate_ahelp_key_words(C.mob, msg.msg) : msg.msg]</li>"
 
 			if(length(msg_dat))
 				dat += "<ul>[jointext(msg_dat, null)]</ul></div>"
@@ -210,20 +226,21 @@ var/global/list/ticket_panels = list()
 	return jointext(dat, null)
 
 /datum/ticket_panel/Topic(href, href_list)
-	if(usr && usr.client && usr != ticket_panel_window.user)
-		if(href_list["close"]) // catch the case where a user switches mobs, then closes the window that was linked to the old mob
-			ticket_panels -= usr.client
-		else
-			usr.client.view_tickets()
-			var/datum/ticket_panel/new_panel = ticket_panels[usr.client]
+	var/client/viewer = usr?.client
+	if(!viewer || ticket_panels[viewer] != src)
+		return
+	if(href_list["close"])
+		ticket_panels -= viewer
+		return
+	if(usr != ticket_panel_window.user)
+		viewer.view_tickets()
+		var/datum/ticket_panel/new_panel = ticket_panels[viewer]
+		if(open_ticket?.can_view(viewer))
 			new_panel.open_ticket = open_ticket
-			new_panel.Topic(href, href_list)
-			return
+		new_panel.Topic(href, href_list)
+		return
 
 	..()
-
-	if(href_list["close"])
-		ticket_panels -= usr.client
 
 	switch(href_list["action"])
 		if("unview")
@@ -232,7 +249,7 @@ var/global/list/ticket_panels = list()
 			ticket_panel_window.update()
 
 	var/datum/ticket/ticket = locate(href_list["ticket"])
-	if(!ticket || !ticket.can_view(usr.client))
+	if(!istype(ticket) || !ticket.can_view(viewer))
 		return
 
 	switch(href_list["action"])
@@ -241,26 +258,25 @@ var/global/list/ticket_panels = list()
 			ticket_panel_window.set_content(get_dat())
 			ticket_panel_window.update()
 		if("take")
-			ticket.take(client_repository.get_lite_client(usr.client))
+			ticket.take(client_repository.get_lite_client(viewer))
 		if("close")
-			ticket.close(client_repository.get_lite_client(usr.client))
+			ticket.close(client_repository.get_lite_client(viewer))
 		if("pm")
-			ticket.take(client_repository.get_lite_client(usr.client))
-			if(usr.client.holder && ticket.owner.ckey != usr.ckey)
-				usr.client.cmd_admin_pm(client_by_ckey(ticket.owner.ckey), ticket = ticket)
+			if((viewer.holder?.rights & R_INVESTIGATE) && ticket.owner.ckey != viewer.ckey)
+				viewer.cmd_admin_pm(client_by_ckey(ticket.owner.ckey), ticket = ticket)
 			else if(ticket.status == TICKET_ASSIGNED)
 				// manually check that the target client exists here as to not spam the usr for each logged out admin on the ticket
 				var/admin_found = 0
 				for(var/datum/client_lite/admin in ticket.assigned_admins)
 					var/client/admin_client = client_by_ckey(admin.ckey)
-					if(admin_client)
+					if(admin_client?.holder?.rights & R_INVESTIGATE)
 						admin_found = 1
-						usr.client.cmd_admin_pm(admin_client, ticket = ticket)
+						viewer.cmd_admin_pm(admin_client, ticket = ticket)
 						break
 				if(!admin_found)
 					to_chat(usr, SPAN_WARNING("Error: Private-Message: Client not found. They may have lost connection, so please be patient!"))
 			else
-				usr.client.adminhelp(input(usr,"", "adminhelp \"text\"") as text)
+				viewer.adminhelp(input(usr,"", "adminhelp \"text\"") as text)
 
 /client/verb/view_tickets()
 	set name = "View Tickets"
