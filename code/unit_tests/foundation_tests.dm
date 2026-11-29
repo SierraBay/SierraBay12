@@ -53,3 +53,57 @@
 	else
 		pass("Plain names keep international letters and ordinary punctuation.")
 	return 1
+
+/datum/unit_test/foundation/server_log_paths
+	name = "FOUNDATION: Server log paths stay below the log root"
+
+/datum/unit_test/foundation/server_log_paths/start_test()
+	var/list/valid_paths = list("data/logs/", "data/logs/2026/11/round-1/", "data/logs/2026/11/29 hrefs.log", "data/logs/Журнал.LOG")
+	for(var/path in valid_paths)
+		if(!is_server_log_path(path))
+			fail("Log path rejected: [path]")
+			return 1
+	var/list/invalid_paths = list("data/logbook/game.log", "data/logs/archive./game.log", "data/logs/round//game.log", "data/logs/round /game.log")
+	for(var/path in invalid_paths)
+		if(is_server_log_path(path))
+			fail("Invalid log path accepted: [path]")
+			return 1
+	if(!is_server_log_file("data/logs/round-1/notes.txt") || !is_server_log_file("data/logs/hrefs.HTM") || is_server_log_file("data/logs/round-1/") || is_server_log_file("data/logs/round.json"))
+		fail("Unexpected server log extension validation result.")
+	else
+		pass("Canonical log paths and existing log extensions are accepted.")
+	return 1
+
+/datum/unit_test/foundation/external_web_links
+	name = "FOUNDATION: External browser links require HTTP or HTTPS"
+
+/datum/unit_test/foundation/external_web_links/start_test()
+	if(!is_external_web_link("HTTPS://example.invalid/path?a=1&b=2") || !is_external_web_link("http://example.invalid:8080/пример"))
+		fail("An absolute web URL was rejected.")
+	else if(is_external_web_link("https:///notes") || is_external_web_link("https://example.invalid/with space") || is_external_web_link("https://example.invalid/\n") || is_external_web_link("byond://example.invalid") || is_external_web_link(list("https://example.invalid")))
+		fail("A non-web or malformed link was accepted.")
+	else
+		pass("External browser links require an absolute web URL.")
+	return 1
+
+/datum/unit_test/foundation/atm_transaction_html
+	name = "FOUNDATION: ATM history displays stored text safely"
+
+/datum/unit_test/foundation/atm_transaction_html/start_test()
+	var/datum/money_account/account = new
+	var/datum/money_account/recipient = new
+	var/purpose = "Оплата <материалы> & доставка"
+	recipient.account_name = "Магазин <центр>"
+	var/datum/transaction/transaction = new(account, recipient, 1, purpose)
+	account.transaction_log += transaction
+	var/history = account.atm_transaction_history()
+	if(!findtextEx(history, "<td>[html_encode(purpose)]</td>") || !findtextEx(history, "<td>[html_encode(recipient.account_name)]</td>") || findtextEx(history, purpose))
+		fail("Transaction data was not displayed as plain text.")
+	else if(account_text_html(html_encode(purpose)) != html_encode(purpose))
+		fail("A previously escaped transaction value was encoded twice.")
+	else
+		pass("Both current and legacy transaction text render safely.")
+	qdel(transaction)
+	qdel(recipient)
+	qdel(account)
+	return 1
