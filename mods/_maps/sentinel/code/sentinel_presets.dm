@@ -123,25 +123,3 @@
 	_input_on = TRUE
 	_output_on = TRUE
 	_fully_charged = TRUE
-
-		//////////
-		//HEATER//
-		//////////
-
-// Fuel line heater with super parts: 90 kW and 3149 K instead of 20 kW and 1109 K.
-// One extra capacitor over the board's two; 9 of 10 part slots are used.
-/obj/machinery/atmospherics/unary/heater/patrol
-	uncreated_component_parts = list(
-		/obj/item/stack/cable_coil = 5,
-		/obj/item/stock_parts/matter_bin/super = 1,
-		/obj/item/stock_parts/capacitor/super = 3,
-		/obj/item/stock_parts/console_screen = 1,
-		/obj/item/stock_parts/keyboard = 1,
-		/obj/item/stock_parts/power/apc/buildable = 1
-	)
-
-// The default full populate would add the board's basic parts on top of the list above.
-/obj/machinery/atmospherics/unary/heater/patrol/populate_parts(full_populate)
-	if(full_populate)
-		install_component(/obj/item/stock_parts/circuitboard/unary_atmos/heater, refresh_parts = FALSE)
-	..(FALSE)
