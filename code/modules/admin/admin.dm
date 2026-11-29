@@ -659,7 +659,7 @@ var/global/floorIsLava = 0
 			remove_button = {"<a href="?src=\ref[handler];remove_player_info=[target];remove_index=[i]">Remove</a>"}
 		body += {"\
 			<div style="text-align: right; margin-bottom: 8px;">\
-				<div style="text-align: left; border: 1px dashed #808080; padding: 2px;">[comment.content]</div>\
+				<div style="text-align: left; border: 1px dashed #808080; padding: 2px;">[content]</div>\
 				<div style="text-align: right;">\
 					<b>[html_encode(comment.author || "(not recorded)")]</b>, \
 					<b>[html_encode(comment.rank || "(not recorded)")]</b>, \
