@@ -1,54 +1,74 @@
+#define SERVER_LOG_ROOT "data/logs/"
+
+/// Require a canonical relative log path on both Windows and Linux.
+/proc/is_server_log_path(path)
+	if(!istext(path))
+		return FALSE
+	var/static/regex/log_path = regex(@{"^data/logs/(?:[^/\\:\x00-\x1f\x7f<>"|?*]+(?<![. ])(?:/|$))*$"})
+	return log_path.Find(path) && log_path.match == path
+
+/proc/is_server_log_file(path)
+	var/static/regex/log_extension = regex(@"\.(?:txt|log|htm)$", "i")
+	return is_server_log_path(path) && !!log_extension.Find(path)
+
+/client/proc/can_download_server_logs(datum/admins/requesting_holder)
+	if(usr?.client != src || !requesting_holder || holder != requesting_holder || holder.owner != src || admin_datums[ckey] != holder)
+		return FALSE
+	return check_rights(R_ADMIN|R_DEBUG, FALSE, src)
+
 /client/proc/getserverlog()
 	set name = "Get Server Logs"
 	set desc = "Fetch logfiles from data/logs"
 	set category = "Admin"
-	// [SIERRA-EDIT]
-	// if(!check_rights(R_ADMIN)) // SIERRA-EDIT - ORIGINAL
-	if(!check_rights(R_ADMIN|R_DEBUG))
-	// [/SIERRA-EDIT]
+	var/datum/admins/requesting_holder = holder
+	if(!can_download_server_logs(requesting_holder))
 		return
 
-	var/path = browse_files("data/logs/")
-	if(!path)
+	var/path = browse_files(requesting_holder)
+	if(!can_download_server_logs(requesting_holder) || !is_server_log_file(path) || !fexists(path))
 		return
 
 	if(file_spam_check())
 		return
 
-	message_admins("[key_name_admin(src)] accessed file: [path]")
-	log_admin("[key_name_admin(src)] accessed file: [path]")
+	message_admins("[key_name_admin(src)] accessed file: [html_encode(path)]")
+	log_admin("[ckey] accessed file: [json_encode(path)]")
 	to_target(src, ftp(file(path)))
 	to_chat(src, "Attempting to send file, this may take a fair few minutes if the file is very large.")
 	return
 
-// FILE BROWSING THINGS
-/client/proc/browse_files(root="data/logs/", max_iterations=10, list/valid_extensions=list(".txt",".log",".htm"))
-	var/path = root
-
-	for(var/i=0, i<max_iterations, i++)
-		var/list/choices = sortList(flist(path))
-		if(path != root)
-			choices.Insert(1,"/")
-
-		var/choice = input(src,"Choose a file to access:","Download",null) as null|anything in choices
-		switch(choice)
-			if(null)
-				return
-			if("/")
-				path = root
-				continue
-		path += choice
-
-		if(copytext(path,-1,0) != "/")		//didn't choose a directory, no need to iterate again
-			break
-
-	var/extension = copytext(path,-4,0)
-	if( !fexists(path) || !(extension in valid_extensions) )
-		to_chat(src, "<font color='red'>Error: browse_files(): File not found/Invalid file([path]).</font>")
+/// Browse one directory at a time and only return an offered log file.
+/client/proc/browse_files(datum/admins/requesting_holder)
+	if(!can_download_server_logs(requesting_holder))
 		return
+	var/path = SERVER_LOG_ROOT
+	for(var/i in 1 to 10)
+		var/list/choices = list()
+		for(var/entry in flist(path))
+			var/slash = findtext(entry, "/")
+			if(slash && slash != length(entry))
+				continue
+			var/candidate = "[path][entry]"
+			if(slash ? is_server_log_path(candidate) : is_server_log_file(candidate))
+				choices += entry
+		choices = sortList(choices)
+		if(path != SERVER_LOG_ROOT)
+			choices.Insert(1, "/")
+		if(!length(choices))
+			to_chat(src, SPAN_WARNING("No log files are available."))
+			return
 
-	return path
+		var/choice = input(src, "Choose a file to access:", "Download", null) as null|anything in choices
+		if(!can_download_server_logs(requesting_holder) || !(choice in choices))
+			return
+		if(choice == "/")
+			path = SERVER_LOG_ROOT
+			continue
+		path += choice
+		if(!text_ends_with(choice, "/"))
+			return path
 
+#undef SERVER_LOG_ROOT
 
 #define FTPDELAY 200	//200 tick delay to discourage spam
 /*	This proc is a failsafe to prevent spamming of file requests.
