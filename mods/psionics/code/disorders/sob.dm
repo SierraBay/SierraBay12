@@ -24,5 +24,4 @@
 		state["next"] = world.time + rand(20 MINUTES, 60 MINUTES)
 
 	state["mode"] = pick("hot", "cold")
-	to_chat(owner, SPAN_WARNING(state["mode"]))
 	state["episode_until"] = state["next"] + rand(3 MINUTES, 15 MINUTES)
