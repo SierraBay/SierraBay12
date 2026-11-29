@@ -40,15 +40,15 @@ The answer was five and a half years -ZeroBits
 		if(!dbcon_old.IsConnected())
 			error_message = "Unable to contact External Archive. Please contact your system administrator for assistance."
 		else
-			var/DBQuery/query = dbcon_old.NewQuery("SELECT id, author, title, category FROM library ORDER BY "+sanitizeSQL(sort_by))
+			var/DBQuery/query = dbcon_old.NewQuery("SELECT id, author, title, category FROM library ORDER BY [sort_by]")
 			query.Execute()
 
 			while(query.NextRow())
 				all_entries.Add(list(list(
 				"id" = query.item[1],
-				"author" = query.item[2],
-				"title" = query.item[3],
-				"category" = query.item[4]
+				"author" = html_encode(html_decode(query.item[2])),
+				"title" = html_encode(html_decode(query.item[3])),
+				"category" = html_encode(query.item[4])
 			)))
 		data["book_list"] = all_entries
 		data["scanner"] = istype(scanner)
@@ -67,7 +67,7 @@ The answer was five and a half years -ZeroBits
 		view_book(href_list["viewbook"])
 		return 1
 	if(href_list["viewid"])
-		view_book(sanitizeSQL(input("Enter USBN:") as num|null))
+		view_book(input("Enter USBN:") as text|null)
 		return 1
 	if(href_list["closebook"])
 		current_book = null
@@ -95,39 +95,44 @@ The answer was five and a half years -ZeroBits
 			error_message = "Interface Error: Cached book is copy-protected."
 			return 1
 
-		B.SetName(input(usr, "Enter Book Title", "Title", B.name) as text|null)
-		B.author = input(usr, "Enter Author Name", "Author", B.author) as text|null
+		var/title = sanitizeSafe(input(usr, "Enter Book Title", "Title", html_decode(B.name)) as text|null, MAX_NAME_LEN)
+		var/author = sanitizeSafe(input(usr, "Enter Author Name", "Author", html_decode(B.author)) as text|null, MAX_NAME_LEN)
 
-		if(!B.author)
-			B.author = "Anonymous"
-		else if(lowertext(B.author) == "edgar allen poe" || lowertext(B.author) == "edgar allan poe")
+		if(!author)
+			author = "Anonymous"
+		else if(lowertext(author) == "edgar allen poe" || lowertext(author) == "edgar allan poe")
 			error_message = "User Error: Upload something original."
 			return 1
 
-		if(!B.title)
-			B.title = "Untitled"
+		if(!title)
+			title = "Untitled"
 
-		var/choice = input(usr, "Upload [B.name] by [B.author] to the External Archive?") in list("Yes", "No")
+		var/choice = input(usr, "Upload [html_decode(title)] by [html_decode(author)] to the External Archive?") in list("Yes", "No")
 		if(choice == "Yes")
 			establish_old_db_connection()
 			if(!dbcon_old.IsConnected())
 				error_message = "Network Error: Connection to the Archive has been severed."
 				return 1
 
-			var/upload_category = input(usr, "Upload to which category?") in list("Fiction", "Non-Fiction", "Reference", "Religion")
-
-			var/sqltitle = sanitizeSQL(B.name)
-			var/sqlauthor = sanitizeSQL(B.author)
-			var/sqlcontent = sanitizeSQL(B.dat)
-			var/sqlcategory = sanitizeSQL(upload_category)
-			var/DBQuery/query = dbcon_old.NewQuery("INSERT INTO library (author, title, content, category) VALUES ('[sqlauthor]', '[sqltitle]', '[sqlcontent]', '[sqlcategory]')")
+			var/list/categories = list("Fiction", "Non-Fiction", "Reference", "Religion")
+			var/upload_category = input(usr, "Upload to which category?") as null|anything in categories
+			if(!(upload_category in categories) || !can_still_topic() || QDELETED(B) || scanner?.cache != B || !scanner.anchored || !scanner.Adjacent(nano_host()))
+				return 1
+			var/sqltitle = dbcon_old.Quote(title)
+			var/sqlauthor = dbcon_old.Quote(author)
+			var/sqlcontent = dbcon_old.Quote(sanitize_stored_document(B.dat))
+			var/sqlcategory = dbcon_old.Quote(upload_category)
+			var/DBQuery/query = dbcon_old.NewQuery("INSERT INTO library (author, title, content, category) VALUES ([sqlauthor], [sqltitle], [sqlcontent], [sqlcategory])")
 			if(!query.Execute())
-				to_chat(usr, query.ErrorMsg())
 				error_message = "Network Error: Unable to upload to the Archive. Contact your system Administrator for assistance."
 				return 1
 			else
-				log_and_message_admins("has uploaded the book titled [B.name], [length(B.dat)] signs")
-				log_game("[usr.name]/[usr.key] has uploaded the book titled [B.name], [length(B.dat)] signs")
+				if(B.loc == scanner)
+					B.SetName(title)
+					B.title = title
+					B.author = author
+				log_and_message_admins("has uploaded the book titled [title], [length(B.dat)] signs")
+				log_game("[usr.name]/[usr.key] has uploaded the book titled [title], [length(B.dat)] signs")
 				alert("Upload Complete.")
 			return 1
 
@@ -158,7 +163,9 @@ The answer was five and a half years -ZeroBits
 		print_text("<i>Author: [current_book["author"]]<br>USBN: [current_book["id"]]</i><br><h3>[current_book["title"]]</h3><br>[current_book["content"]]", usr)
 		return 1
 	if(href_list["sortby"])
-		sort_by = href_list["sortby"]
+		var/requested_sort = href_list["sortby"]
+		if(requested_sort in list("author", "title", "category", "id"))
+			sort_by = requested_sort
 		return 1
 	if(href_list["reseterror"])
 		if(error_message)
@@ -169,25 +176,25 @@ The answer was five and a half years -ZeroBits
 		return 1
 
 /datum/nano_module/program/library/proc/view_book(id)
-	if(current_book || !id)
+	var/static/regex/valid_book_id = regex(@"\A[0-9]{1,10}\z")
+	if(current_book || !istext(id) || !valid_book_id.Find(id))
 		return 0
 
-	var/sqlid = sanitizeSQL(id)
 	establish_old_db_connection()
 	if(!dbcon_old.IsConnected())
 		error_message = "Network Error: Connection to the Archive has been severed."
 		return 1
 
-	var/DBQuery/query = dbcon_old.NewQuery("SELECT id, category, title, author, content FROM library WHERE id=[sqlid]") // please work ;-; ~Vipo24
+	var/DBQuery/query = dbcon_old.NewQuery("SELECT id, category, title, author, content FROM library WHERE id=[id]")
 	query.Execute()
 
 	while(query.NextRow())
 		current_book = list(
 			"id" = query.item[1],
-			"category" = query.item[2],
-			"title" = query.item[3],
-			"author" = query.item[4],
-			"content" = query.item[5]
+			"category" = html_encode(query.item[2]),
+			"title" = html_encode(html_decode(query.item[3])),
+			"author" = html_encode(html_decode(query.item[4])),
+			"content" = sanitize_stored_document(query.item[5])
 			)
 		break
 	return 1

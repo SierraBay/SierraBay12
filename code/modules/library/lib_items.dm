@@ -209,10 +209,14 @@
 		if(unique)
 			to_chat(user, SPAN_WARNING("These pages don't seem to take the ink well. Looks like you can't modify it."))
 			return TRUE
-		var/choice = input("What would you like to change?") in list("Title", "Contents", "Author", "Cancel")
+		var/choice = input(user, "What would you like to change?") in list("Title", "Contents", "Author", "Cancel")
+		if(!user.use_sanity_check(src, W))
+			return TRUE
 		switch(choice)
 			if("Title")
-				var/newtitle = reject_bad_text(sanitizeSafe(input("Write a new title:")))
+				var/newtitle = reject_bad_text(sanitizeSafe(input(user, "Write a new title:") as text|null))
+				if(!user.use_sanity_check(src, W))
+					return TRUE
 				if(!newtitle)
 					to_chat(user, SPAN_WARNING("The title is invalid."))
 					return TRUE
@@ -221,7 +225,9 @@
 					title = newtitle
 					return TRUE
 			if("Contents")
-				var/content = sanitize(input("Write your book's contents (HTML NOT allowed):") as message|null, MAX_BOOK_MESSAGE_LEN)
+				var/content = sanitize(input(user, "Write your book's contents (HTML NOT allowed):") as message|null, MAX_BOOK_MESSAGE_LEN)
+				if(!user.use_sanity_check(src, W))
+					return TRUE
 				if(!content)
 					to_chat(user, SPAN_WARNING("The content is invalid."))
 					return TRUE
@@ -229,7 +235,9 @@
 					dat += content
 					return TRUE
 			if("Author")
-				var/newauthor = sanitize(input(usr, "Write the author's name:"))
+				var/newauthor = sanitize(input(user, "Write the author's name:") as text|null)
+				if(!user.use_sanity_check(src, W))
+					return TRUE
 				if(!newauthor)
 					to_chat(user, SPAN_WARNING("The name is invalid."))
 					return TRUE
@@ -256,7 +264,7 @@
 	if (istype(M) && user.a_intent == I_HELP && user.zone_sel.selecting == BP_EYES)
 		user.visible_message(SPAN_NOTICE("You open up the book and show it to [M]. "), \
 			SPAN_NOTICE(" [user] opens up a book and shows it to [M]. "))
-		show_browser(M, "<i>Author: [author].</i><br><br>" + "[dat]", "window=book;size=1000x550")
+		show_browser(M, "<i>Author: [html_encode(html_decode(author))].</i><br><br>" + "[dat]", "window=book;size=1000x550")
 		user.setClickCooldown(DEFAULT_QUICK_COOLDOWN) //to prevent spam
 		return TRUE
 
