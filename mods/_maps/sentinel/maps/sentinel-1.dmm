@@ -299,40 +299,42 @@
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "aC" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide,
 /obj/structure/sign/warning/compressed_gas{
 	pixel_y = 32
 	},
 /obj/floor_decal/industrial/outline/grey,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/ship/patrol/maintenance/atmos)
-"aD" = (
 /obj/machinery/atmospherics/unary/tank/hydrogen{
 	start_pressure = 6000
 	},
+/turf/simulated/floor/tiled/techfloor/grid,
+/area/ship/patrol/maintenance/atmos)
+"aD" = (
 /obj/structure/railing/mapped{
 	dir = 8
 	},
 /obj/floor_decal/industrial/outline/orange,
+/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+	start_pressure = 20000
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/patrol/maintenance/atmos)
 "aF" = (
-/obj/machinery/atmospherics/unary/tank/hydrogen{
-	start_pressure = 6000
-	},
 /obj/floor_decal/industrial/outline/orange,
+/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+	start_pressure = 20000
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/patrol/maintenance/atmos)
 "aG" = (
 /obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/hydrogen{
-	start_pressure = 6000
-	},
 /obj/machinery/light{
 	dir = 1;
 	icon_state = "tube1"
 	},
 /obj/floor_decal/industrial/outline/orange,
+/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+	start_pressure = 20000
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/patrol/maintenance/atmos)
 "aH" = (
@@ -961,6 +963,9 @@
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "bW" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
+	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "bX" = (
@@ -1011,9 +1016,9 @@
 "cb" = (
 /obj/machinery/atmospherics/omni/filter{
 	tag_east = 2;
-	tag_north = 8;
+	tag_north = 5;
 	tag_south = 1;
-	tag_west = 5
+	tag_west = 8
 	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
@@ -1034,6 +1039,10 @@
 /obj/machinery/atmospherics/pipe/simple/visible/black{
 	dir = 4
 	},
+/obj/machinery/atmospherics/binary/pump/high_power/on{
+	target_pressure = 3500;
+	name = "Engine CO2 Supply"
+	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "cf" = (
@@ -1045,7 +1054,8 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/binary/pump/high_power/on{
-	target_pressure = 3500
+	target_pressure = 3500;
+	name = "Engine CO2 Supply"
 	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
@@ -1413,10 +1423,10 @@
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "cM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 6
-	},
 /obj/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
+	dir = 8
+	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
@@ -9428,8 +9438,8 @@
 /obj/machinery/atmospherics/unary/vent_pump/high_volume{
 	controlled = 0;
 	dir = 8;
-	internal_pressure_bound = 35000;
-	internal_pressure_bound_default = 35000;
+	internal_pressure_bound = 17000;
+	internal_pressure_bound_default = 17000;
 	pressure_checks = 2;
 	pressure_checks_default = 2;
 	use_power = 1
@@ -10209,8 +10219,10 @@
 /turf/simulated/wall/r_wall,
 /area/ship/patrol/command/hangar)
 "OC" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide,
 /obj/floor_decal/industrial/outline/grey,
+/obj/machinery/atmospherics/unary/tank/hydrogen{
+	start_pressure = 6000
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/patrol/maintenance/atmos)
 "OI" = (
@@ -20362,7 +20374,7 @@ aj
 Uk
 aF
 cc
-bW
+bA
 Na
 Rl
 Uk
@@ -20484,7 +20496,7 @@ aj
 Uk
 aF
 bc
-bA
+bB
 cd
 cJ
 du
@@ -20606,7 +20618,7 @@ aj
 Uk
 aF
 di
-bB
+bW
 ce
 cM
 dv
@@ -21953,22 +21965,22 @@ aa
 aa
 aa
 aa
-FI
+LP
 tu
+EO
+EO
+EO
+EO
+EO
+EO
+EO
+EO
+EO
+EO
+EO
+EO
 tu
-EO
-EO
-EO
-EO
-EO
-EO
-EO
-EO
-EO
-EO
-tu
-tu
-FI
+dq
 aa
 aa
 aa
@@ -22075,22 +22087,22 @@ aa
 aa
 aa
 aa
-FI
-aa
-aa
-OA
+LP
+tu
+EO
 Db
 Db
 Db
 Db
+EO
+EO
 Db
 Db
 Db
 Db
-OA
-aa
-aa
-FI
+EO
+tu
+dq
 aa
 aa
 aa
@@ -22197,7 +22209,9 @@ aa
 aa
 aa
 aa
-MC
+FI
+tu
+OA
 aa
 aa
 aa
@@ -22208,11 +22222,9 @@ aa
 aa
 aa
 aa
-aa
-aa
-aa
-aa
-MC
+OA
+tu
+FI
 aa
 aa
 aa
@@ -22319,6 +22331,7 @@ aa
 aa
 aa
 aa
+FI
 aa
 aa
 aa
@@ -22333,8 +22346,7 @@ aa
 aa
 aa
 aa
-aa
-aa
+FI
 aa
 aa
 aa
@@ -22441,6 +22453,7 @@ aa
 aa
 aa
 aa
+MC
 aa
 aa
 aa
@@ -22455,8 +22468,7 @@ aa
 aa
 aa
 aa
-aa
-aa
+MC
 aa
 aa
 aa

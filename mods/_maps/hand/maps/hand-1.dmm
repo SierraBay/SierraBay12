@@ -1933,8 +1933,8 @@
 	tag_north = 1;
 	tag_west = 2;
 	tag_south = 1;
-	tag_north_con = 0.50;
-	tag_south_con = 0.50
+	tag_north_con = 0.40;
+	tag_south_con = 0.60
 	},
 /obj/floor_decal/industrial/warning/full,
 /turf/simulated/floor/tiled/techmaint,
@@ -8971,7 +8971,7 @@
 /obj/machinery/atmospherics/valve/shutoff/fuel{
 	dir = 8
 	},
-/obj/structure/catwalk,
+/obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/atmos/fuel)
 "Sv" = (
