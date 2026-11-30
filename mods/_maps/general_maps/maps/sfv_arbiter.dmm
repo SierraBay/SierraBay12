@@ -374,8 +374,8 @@
 /area/map_template/sfv_arbiter)
 "lO" = (
 /obj/machinery/portable_atmospherics/canister/oxygen{
-	maximum_pressure = 15000.00;
-	start_pressure = 12000.00
+	maximum_pressure = 15000;
+	start_pressure = 12000
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark/monotile,

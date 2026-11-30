@@ -3660,9 +3660,11 @@
 /area/ship/reaper)
 "gS" = (
 /obj/machinery/atmospherics/portables_connector,
-/obj/machinery/portable_atmospherics/canister/air/airlock,
 /obj/machinery/door/window/westright,
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/portable_atmospherics/canister/air{
+	start_pressure = 2000
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/reaper)
 "gT" = (

@@ -144,8 +144,8 @@
 /obj/machinery/atmospherics/omni/mixer{
 	tag_north = 2;
 	tag_east = 1;
-	tag_east_con = 0.29;
-	tag_west_con = 0.71;
+	tag_east_con = 0.6;
+	tag_west_con = 0.4;
 	tag_west = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -3741,9 +3741,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "lu" = (
 /obj/floor_decal/iccglogo/top_right,
@@ -3811,9 +3809,6 @@
 /area/ship/farfleet/medbay/surgery)
 "lC" = (
 /obj/structure/window/reinforced,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
 /obj/machinery/reagentgrinder{
 	pixel_y = -1;
 	pixel_x = -1
@@ -4575,9 +4570,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 5
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "on" = (
 /obj/machinery/optable,
@@ -4990,14 +4983,12 @@
 /obj/machinery/smartfridge/secure/medbay{
 	req_access = list("ACCESS_ICCGN")
 	},
-/obj/machinery/door/window/brigdoor/northright{
-	dir = 2
-	},
 /obj/structure/wall_frame/standard,
 /obj/paint/dark_gunmetal,
 /obj/machinery/door/firedoor{
 	req_access = list("ACCESS_ICCGN")
 	},
+/obj/machinery/door/window/brigdoor/northright,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/medbay)
 "pV" = (
@@ -5458,9 +5449,7 @@
 	use_power = 1;
 	injecting = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "sv" = (
 /obj/paint/dark_gunmetal,
@@ -5497,9 +5486,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 6
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "sH" = (
 /obj/machinery/door/airlock/highsecurity{
@@ -5909,9 +5896,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "uG" = (
 /obj/floor_decal/industrial/outline/yellow,
@@ -6209,9 +6194,6 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/crew/hallway)
 "vK" = (
-/obj/machinery/door/window{
-	dir = 8
-	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "vW" = (
@@ -7538,9 +7520,7 @@
 	id_tag = "FarFleet_Eng";
 	name = "Sensor"
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "Dl" = (
 /obj/structure/catwalk,
@@ -9482,9 +9462,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 9
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "NF" = (
 /obj/structure/cable/yellow{
@@ -10662,14 +10640,14 @@
 /obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /obj/machinery/button/blast_door{
 	id_tag = "farfleet_fusion";
-	name = "Chamber Vent Control";
+	name = "Chamber Vent control";
 	pixel_y = 24;
 	pixel_x = 6;
 	req_access = list("ACCESS_ICCGN")
 	},
 /obj/machinery/button/blast_door{
 	id_tag = "farfleet_engineview";
-	name = "Chamber viewing port control";
+	name = "Chamber Viewing Port control";
 	pixel_x = -6;
 	pixel_y = 24;
 	req_access = list("ACCESS_ICCGN")
@@ -11449,9 +11427,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 10
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "Yi" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,

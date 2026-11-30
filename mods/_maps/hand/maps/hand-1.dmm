@@ -1935,8 +1935,8 @@
 	tag_north = 1;
 	tag_west = 2;
 	tag_south = 1;
-	tag_north_con = 0.40;
-	tag_south_con = 0.60
+	tag_north_con = 0.4;
+	tag_south_con = 0.6
 	},
 /obj/floor_decal/industrial/warning/full,
 /turf/simulated/floor/tiled/techmaint,
@@ -2356,6 +2356,10 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/hand/shuttle/tug_one)
+"jB" = (
+/obj/machinery/atmospherics/pipe/simple/visible/fuel,
+/turf/simulated/floor/tiled/techmaint,
+/area/ship/hand/maintenance/atmos/fuel)
 "jC" = (
 /obj/structure/cable{
 	d1 = 2;
@@ -2727,6 +2731,13 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/crew/hallway/lower)
+"lo" = (
+/obj/machinery/atmospherics/valve{
+	dir = 4;
+	name = "Shuttles CO2 Supply"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ship/hand/maintenance/atmos/fuel)
 "lp" = (
 /obj/floor_decal/industrial/loading{
 	dir = 1
@@ -4176,10 +4187,8 @@
 	name = "Combustion Chamber Status Indicator"
 	},
 /obj/structure/railing/mapped,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 9
-	},
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "sX" = (
@@ -5469,7 +5478,6 @@
 	d2 = 8;
 	icon_state = "1-8"
 	},
-/obj/item/paper/hand/engineer,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
 	},
@@ -5894,6 +5902,8 @@
 	icon_state = "2-4"
 	},
 /obj/item/sealgen_case,
+/obj/item/clamp,
+/obj/item/clamp,
 /obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/engineering/starboard)
@@ -5995,6 +6005,10 @@
 /obj/machinery/computer/air_control{
 	input_tag = "hand_teg_in_fuel";
 	sensor_tag = "Hand_Eng"
+	},
+/obj/item/paper/hand/combustion{
+	pixel_x = 4;
+	pixel_y = 6
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -6761,8 +6775,8 @@
 /area/ship/hand/shuttle/tug_two)
 "Gf" = (
 /obj/machinery/meter,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 4
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -7844,7 +7858,6 @@
 	dir = 4
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/item/paper/hand/pods,
 /obj/structure/sign/warning/vacuum{
 	pixel_y = 24
 	},
@@ -8261,7 +8274,6 @@
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/portable_atmospherics/canister/air/airlock,
-/obj/item/paper/hand/pods,
 /obj/structure/sign/warning/vacuum{
 	pixel_y = 24
 	},
@@ -9153,7 +9165,7 @@
 	pixel_x = 32
 	},
 /turf/simulated/floor/away,
-/area/space)
+/area/ship/hand/maintenance/atmos/fuel)
 "SY" = (
 /obj/machinery/suit_storage_unit/security{
 	name = "Red Voidsuit Storage Unit";
@@ -9353,7 +9365,6 @@
 	pixel_y = 9;
 	pixel_x = -2
 	},
-/obj/item/paper/hand/pods,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/hand/command/bridge)
 "TQ" = (
@@ -9880,8 +9891,10 @@
 /obj/structure/table/standard{
 	name = "plastic table frame"
 	},
-/obj/random/drinkbottle,
-/obj/item/paper/hand/pods,
+/obj/random/drinkbottle{
+	pixel_y = 10;
+	pixel_x = -8
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/hand/crew/miner_three)
 "WY" = (
@@ -9904,7 +9917,7 @@
 /area/ship/hand/shuttle/tug_one)
 "Xe" = (
 /obj/machinery/atmospherics/binary/pump/high_power{
-	name = "Shuttles CO2 Engine"
+	name = "Engine CO2 Supply"
 	},
 /obj/floor_decal/industrial/warning/corner{
 	dir = 1
@@ -10333,6 +10346,12 @@
 	map_airless = 1
 	},
 /area/ship/hand/maintenance/solarstarboard)
+"Za" = (
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ship/hand/maintenance/atmos/fuel)
 "Zb" = (
 /obj/paint/sun,
 /turf/simulated/wall/r_wall,
@@ -17101,7 +17120,7 @@ EU
 Bs
 pD
 AO
-AO
+lo
 At
 gZ
 AP
@@ -17222,8 +17241,8 @@ Bq
 nJ
 Jh
 Gf
-AO
-AO
+jB
+Za
 IU
 AO
 pm
