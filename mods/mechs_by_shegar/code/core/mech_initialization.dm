@@ -87,3 +87,5 @@
 		component.update_component_owner()
 	active_arm = L_arm
 	SSai.special_targets |= src // [SIERRA-ADD]
+	//Выдаём меху встроенную броню
+	set_extension(src, /datum/extension/armor/mech, mech_basic_armour)

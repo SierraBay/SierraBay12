@@ -641,3 +641,33 @@
 /datum/sprite_accessory/hair/modpack_hairs_port/short_ponytail
 	name = "Short Ponytail"
 	icon_state = "short_ponytail"
+
+
+
+/*
+////////////////////////////
+/  =--------------------=  /
+/  == Goobstation Hair Definitions ==  /
+/  =--------------------=  /
+////////////////////////////
+*/
+
+/datum/sprite_accessory/hair/modpack_hairs_port/frizzy_ponytail // by Renee | CC-BY-SA-3.0
+	name = "Frizzy Ponytail"
+	icon_state = "frizzy_ponytail"
+
+/datum/sprite_accessory/hair/modpack_hairs_port/long_curvy // by Bloomyex | CC-BY-SA-3.0
+	name = "Long Curvy"
+	icon_state = "long_curvy"
+
+/*
+////////////////////////////
+/  =--------------------=  /
+/  == ImpStation Hair Definitions ==  /
+/  =--------------------=  /
+////////////////////////////
+*/
+
+/datum/sprite_accessory/hair/modpack_hairs_port/messy_ponytail // CC-BY-SA-3.0
+	name = "Messy Ponytail"
+	icon_state = "messy_ponytail"
