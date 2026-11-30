@@ -1078,6 +1078,9 @@
 	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 6
+	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/starboard)
@@ -6824,6 +6827,9 @@
 	pixel_y = -24;
 	req_access = list("ACCESS_CAVALRY")
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 5
+	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/port)
@@ -7891,8 +7897,8 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 5
+/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
+	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -21224,7 +21230,7 @@ Cb
 ak
 ID
 ID
-ID
+ci
 ci
 ci
 ID
@@ -21247,7 +21253,7 @@ mj
 Lt
 np
 np
-Lt
+np
 Lt
 Lt
 pH
@@ -21346,7 +21352,7 @@ aa
 aa
 QH
 Vq
-Vq
+cj
 cj
 cj
 ID
@@ -21369,7 +21375,7 @@ mj
 Lt
 nq
 nq
-NY
+nq
 NY
 CW
 aa
@@ -22089,8 +22095,8 @@ EO
 Db
 Db
 Db
-EO
-EO
+Db
+Db
 Db
 Db
 Db
