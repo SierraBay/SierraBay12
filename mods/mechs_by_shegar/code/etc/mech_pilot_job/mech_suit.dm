@@ -9,3 +9,4 @@
 	icon_state = "mechpilot"
 	item_state = "mechpilot"
 	worn_state = "mechpilot"
+	gender_icons = 1
