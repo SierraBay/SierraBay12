@@ -1951,11 +1951,13 @@
 /turf/simulated/floor/tiled,
 /area/ship/hand/crew/hallway/lower/fore)
 "hh" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 9
+/obj/machinery/ion_engine{
+	dir = 1;
+	opacity = 1;
+	density = 1
 	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ship/hand/maintenance/atmos/fuel)
+/turf/simulated/floor/plating,
+/area/ship/hand/maintenance/engine/port)
 "hk" = (
 /obj/structure/bed/chair/padded/yellow,
 /obj/floor_decal/corner/b_green/diagonal,
@@ -4174,8 +4176,10 @@
 	name = "Combustion Chamber Status Indicator"
 	},
 /obj/structure/railing/mapped,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 9
+	},
 /obj/machinery/meter,
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "sX" = (
@@ -4587,7 +4591,12 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "uR" = (
@@ -4698,8 +4707,11 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 6
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -4989,12 +5001,12 @@
 	},
 /area/ship/hand/maintenance/atmos/fuel)
 "xq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10;
 	pixel_y = 0
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -5263,13 +5275,7 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -5787,10 +5793,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "Bs" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+/obj/machinery/atmospherics/binary/pump{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -6231,10 +6234,10 @@
 /turf/simulated/floor/lino,
 /area/ship/hand/command/medic)
 "Dx" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 4
-	},
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 9
+	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine/port)
@@ -6483,9 +6486,11 @@
 /obj/structure/extinguisher_cabinet{
 	pixel_y = 29
 	},
-/obj/machinery/atmospherics/binary/pump{
-	dir = 4;
-	name = "fuel input"
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -6755,10 +6760,10 @@
 	},
 /area/ship/hand/shuttle/tug_two)
 "Gf" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 1
-	},
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "Gg" = (
@@ -7827,8 +7832,7 @@
 "Lu" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/tank/carbon_dioxide{
-	dir = 1;
-	start_pressure = 20000
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -7968,10 +7972,10 @@
 /area/ship/hand/crew/miner_one)
 "Ml" = (
 /obj/machinery/atmospherics/pipe/simple/visible/fuel,
-/obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine/starboard)
 "Mo" = (
@@ -8240,16 +8244,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/hand/engineering/port)
-"NI" = (
-/obj/floor_decal/industrial/warning,
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ship/hand/maintenance/atmos/fuel)
 "NQ" = (
 /obj/structure/table/rack,
 /obj/item/grenade/chem_grenade/metalfoam,
@@ -8540,11 +8534,11 @@
 /area/ship/hand/maintenance/engine/port)
 "Pw" = (
 /obj/machinery/atmospherics/pipe/simple/visible/fuel,
-/obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9;
 	pixel_y = 0
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine/port)
 "Py" = (
@@ -8604,13 +8598,6 @@
 /obj/floor_decal/industrial/outline/blue,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/hand/maintenance/atmos)
-"PP" = (
-/obj/machinery/atmospherics/valve{
-	dir = 4;
-	name = "Shuttles CO2 Supply"
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ship/hand/maintenance/atmos/fuel)
 "PT" = (
 /obj/machinery/conveyor{
 	id = "hand_ore"
@@ -8814,12 +8801,6 @@
 /obj/floor_decal/industrial/warning,
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
 	},
 /obj/machinery/meter,
 /turf/simulated/floor/tiled/techmaint,
@@ -9410,10 +9391,10 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/ship/hand/crew/miner_four)
 "Uh" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 8
-	},
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 5
+	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/hand/maintenance/engine/starboard)
@@ -9614,8 +9595,7 @@
 "Vl" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/tank/carbon_dioxide{
-	dir = 4;
-	start_pressure = 20000
+	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
@@ -10225,7 +10205,9 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/maintenance/atmos/fuel)
 "Yq" = (
@@ -10288,9 +10270,13 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/hand/crew/hallway/lower/aft)
 "YD" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel,
-/turf/simulated/floor/tiled/techmaint,
-/area/ship/hand/maintenance/atmos/fuel)
+/obj/machinery/ion_engine{
+	dir = 1;
+	opacity = 1;
+	density = 1
+	},
+/turf/simulated/floor/plating,
+/area/ship/hand/maintenance/engine/starboard)
 "YI" = (
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 4
@@ -16746,7 +16732,7 @@ QD
 CU
 Kg
 Yp
-NI
+qs
 Lu
 Ep
 KC
@@ -17115,7 +17101,7 @@ EU
 Bs
 pD
 AO
-PP
+AO
 At
 gZ
 AP
@@ -17233,11 +17219,11 @@ LC
 QD
 Uu
 Bq
+nJ
 Jh
-Bs
 Gf
-YD
-hh
+AO
+AO
 IU
 AO
 pm
@@ -17246,9 +17232,9 @@ QJ
 SB
 PC
 dr
-vu
-Xs
-aH
+gX
+Iv
+hh
 aa
 aa
 aa
@@ -17355,8 +17341,8 @@ zm
 QD
 Ji
 AO
-AO
 xq
+ZW
 MM
 Vx
 ZW
@@ -17369,8 +17355,8 @@ KV
 Tj
 Pw
 Dx
-Xs
-aH
+Iv
+hh
 aa
 aa
 aa
@@ -18345,8 +18331,8 @@ Bk
 fK
 Ml
 Uh
-uG
-DC
+dz
+YD
 aa
 aa
 aa
@@ -18466,9 +18452,9 @@ DG
 Ew
 vW
 Ew
-Pc
-uG
-DC
+Fa
+dz
+YD
 aa
 aa
 aa

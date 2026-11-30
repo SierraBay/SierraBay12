@@ -1185,17 +1185,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/phobos/bridge)
 "dg" = (
-/obj/machinery/computer/modular/preset/helm{
-	dir = 4;
-	icon_state = "computer"
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/floor_decal/corner/blue/mono,
-/obj/floor_decal/industrial/outline/yellow,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ship/phobos/bridge)
+/obj/paint/red,
+/turf/simulated/wall/r_wall/hull,
+/area/ship/phobos/hallway/eva)
 "dh" = (
 /obj/floor_decal/scglogo{
 	icon_state = "top-left"
@@ -2580,6 +2572,18 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/ship/phobos/medbay)
+"iI" = (
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/floor_decal/corner/blue/mono,
+/obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/computer/modular/preset/helm{
+	dir = 4;
+	icon_state = "computer"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ship/phobos/bridge)
 "iJ" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -3194,9 +3198,6 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "lp" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 1
 	},
@@ -5847,9 +5848,9 @@
 	pixel_x = 0;
 	pixel_y = 26
 	},
-/obj/machinery/atmospherics/binary/pump/high_power/on{
-	dir = 4;
-	target_pressure = 15000
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -7301,11 +7302,11 @@
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/atmos)
 "Bl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -7969,7 +7970,7 @@
 	icon_state = "fire"
 	},
 /turf/simulated/wall/r_wall/hull,
-/area/ship/phobos/engine/thrusterport)
+/area/ship/phobos/hallway/eva)
 "EA" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -8870,9 +8871,6 @@
 	},
 /area/space)
 "IP" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 4
-	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -8882,7 +8880,10 @@
 	pixel_y = 24;
 	req_access = list("ACCESS_PHOBOS")
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/binary/pump/high_power/on{
+	dir = 4;
+	target_pressure = 15000
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterport)
 "IT" = (
@@ -19980,9 +19981,9 @@ bb
 ch
 cr
 jx
-dg
-dF
 vb
+dF
+iI
 xD
 Sg
 nP
@@ -27717,8 +27718,8 @@ aa
 aa
 bM
 aa
-aa
 bF
+Eu
 Eu
 pS
 mZ
@@ -27748,8 +27749,8 @@ vx
 Bl
 Ck
 FD
+FD
 bF
-aa
 aa
 bM
 aa
@@ -27869,8 +27870,8 @@ aa
 aa
 aa
 aa
-aa
 bF
+Eu
 Eu
 cH
 YZ
@@ -27900,8 +27901,8 @@ IP
 lp
 Ck
 FD
+FD
 bF
-aa
 aa
 aa
 aa
@@ -28020,9 +28021,9 @@ aa
 aa
 aa
 aa
-aa
 bP
 RD
+Hr
 Hr
 OI
 UJ
@@ -28052,9 +28053,9 @@ kC
 mG
 BO
 rd
+rd
 Nz
 bP
-aa
 aa
 aa
 aa
@@ -28172,9 +28173,9 @@ aa
 aa
 aa
 aa
-aa
 bP
 Yc
+bo
 bo
 Hx
 US
@@ -28204,9 +28205,9 @@ tH
 wp
 Zg
 Ep
+Ep
 de
 bP
-aa
 aa
 aa
 aa
@@ -28324,9 +28325,9 @@ aa
 aa
 aa
 aa
-aa
 bP
 PY
+Fw
 Fw
 fk
 fk
@@ -28334,7 +28335,7 @@ bo
 bo
 bo
 bo
-Eu
+bo
 UH
 YW
 tZ
@@ -28348,7 +28349,7 @@ mC
 KZ
 UH
 UH
-UH
+dg
 Ep
 Ep
 Ep
@@ -28356,9 +28357,9 @@ Ep
 bt
 bt
 yr
+yr
 dQ
 bP
-aa
 aa
 aa
 aa
@@ -28476,17 +28477,17 @@ aa
 aa
 aa
 aa
-aa
 bP
 yb
 aa
 aa
 aa
+aa
+Fw
 Fw
 Fw
 Fw
 tN
-Eu
 UH
 UH
 HX
@@ -28500,17 +28501,17 @@ Uc
 uY
 mI
 UH
-UH
 Ex
 yr
 yr
 yr
+yr
+aa
 aa
 aa
 aa
 yb
 bP
-aa
 aa
 aa
 aa
@@ -28629,8 +28630,8 @@ aa
 aa
 aa
 aa
-aa
 jl
+aa
 aa
 aa
 aa
@@ -28660,8 +28661,8 @@ aa
 aa
 aa
 aa
-jl
 aa
+jl
 aa
 aa
 aa

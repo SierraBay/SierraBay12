@@ -491,10 +491,7 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/command/launcher)
 "bn" = (
-/obj/machinery/atmospherics/binary/pump/high_power{
-	dir = 8;
-	name = "Hangar CO2 Supply"
-	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "bs" = (
@@ -536,9 +533,6 @@
 	name = "purple outline"
 	},
 /obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 10
-	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "by" = (
@@ -757,8 +751,9 @@
 	},
 /area/ship/farfleet/engineering/fussion/control)
 "bS" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 4
+/obj/machinery/atmospherics/binary/pump/high_power{
+	dir = 1;
+	name = "Hangar CO2 Supply"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -1520,9 +1515,11 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "dE" = (
-/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 5
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -2936,8 +2933,12 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "ij" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 4
+/obj/machinery/atmospherics/valve{
+	dir = 4;
+	name = "Hangar CO2 Supply"
+	},
+/obj/floor_decal/industrial/outline/grey{
+	color = "#b95a00"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -4505,8 +4506,8 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
 "nP" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 5
+/obj/machinery/atmospherics/binary/pump/high_power{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -4888,10 +4889,9 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "pz" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 8
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 10
 	},
-/obj/machinery/meter,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "pE" = (
@@ -7682,10 +7682,10 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "En" = (
-/obj/machinery/atmospherics/valve/open{
-	dir = 4;
-	name = "Hangar CO2 Supply"
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
 	},
+/obj/machinery/meter,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Eq" = (
@@ -8489,11 +8489,8 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/dock)
 "Ih" = (
-/obj/machinery/atmospherics/portables_connector{
-	dir = 4
-	},
-/obj/floor_decal/industrial/outline/grey{
-	color = "#b95a00"
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -11034,8 +11031,11 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/maintenance)
 "VN" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/portables_connector{
 	dir = 8
+	},
+/obj/floor_decal/industrial/outline/grey{
+	color = "#b95a00"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -22492,10 +22492,10 @@ Bd
 Bd
 bc
 Kt
-jJ
+pz
 dE
-xH
-xH
+Ih
+Ih
 SI
 uG
 fG
@@ -22615,9 +22615,9 @@ Ye
 aN
 Uc
 bx
-pz
+jJ
 nP
-Ih
+Pb
 ei
 uG
 fG
