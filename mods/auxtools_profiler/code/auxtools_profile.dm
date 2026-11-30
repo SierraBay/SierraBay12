@@ -65,12 +65,15 @@ GLOBAL_VAR(auxtools_profiling_active)
 	switch(world.system_type)
 		if(UNIX)
 			var/proc_arg = length(proc_path) ? " '[proc_path]'" : ""
-			return "nohup sh -c \"auxtools --pid $PPID profile[proc_arg] --for [duration] --html '[tmp_path]' > '[report_path].log' 2>&1 && mv -f '[tmp_path]' '[report_path]'\" >/dev/null 2>&1 &"
+			var/bin_expr = fexists("mods/auxtools_profiler/bin/linux/auxtools") ? "./mods/auxtools_profiler/bin/linux/auxtools" : "auxtools"
+			var/chmod_prefix = (bin_expr != "auxtools") ? "chmod +x '[bin_expr]' 2>/dev/null || true; " : ""
+			return "nohup sh -c \"[chmod_prefix][bin_expr] --pid $PPID profile[proc_arg] --for [duration] --html '[tmp_path]' > '[report_path].log' 2>&1 && mv -f '[tmp_path]' '[report_path]'\" >/dev/null 2>&1 &"
 		if(MS_WINDOWS)
 			var/win_report = replacetext(report_path, "/", "\\")
 			var/win_tmp = replacetext(tmp_path, "/", "\\")
 			var/proc_arg = length(proc_path) ? " [proc_path]" : ""
-			return "cmd /c start \"\" /B cmd /c \"auxtools profile[proc_arg] --for [duration] --html \"[win_tmp]\" > \"[win_report].log\" 2>&1 && move /Y \"[win_tmp]\" \"[win_report]\"\""
+			var/win_bin = fexists("mods/auxtools_profiler/bin/win32/auxtools.exe") ? "mods\\auxtools_profiler\\bin\\win32\\auxtools.exe" : "auxtools"
+			return "cmd /c start \"\" /B cmd /c \"[win_bin] profile[proc_arg] --for [duration] --html [win_tmp] > [win_report].log 2>&1 && move /Y [win_tmp] [win_report]\""
 	return null
 
 /proc/auxtools_profile_poll(weakref/caller_ref, report_path, attempts_left)
