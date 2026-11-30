@@ -5885,12 +5885,13 @@
 /area/ship/hand/shuttle/pod_hand_one)
 "BL" = (
 /obj/structure/table/rack,
-/obj/random/maintenance/clean,
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 4;
 	icon_state = "2-4"
 	},
+/obj/item/sealgen_case,
+/obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/hand/engineering/starboard)
 "BN" = (
