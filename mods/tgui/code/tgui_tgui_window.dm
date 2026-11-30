@@ -51,7 +51,7 @@
  * state. You can begin sending messages right after initializing. Messages
  * will be put into the queue until the window finishes loading.
  *
- * optional strict_mode bool - Enables strict error handling and BSOD.
+ * optional strict_mode bool - Enables strict error handling and the fatal error screen.
  * optional fancy bool - If TRUE and if this is NOT a panel, will hide the window titlebar.
  * optional assets list - List of assets to load during initialization.
  * optional inline_html string - Custom HTML to inject.
@@ -91,6 +91,7 @@
 	var/html = SStgui.basehtml
 	html = replacetextEx(html, "\[tgui:windowId]", id)
 	html = replacetextEx(html, "\[tgui:strictMode]", strict_mode)
+	html = replacetextEx(html, "\[tgui:gameYear]", GLOB.using_map?.game_year || "")
 	// Inject assets
 	var/inline_assets_str = ""
 	for(var/datum/asset/asset in assets)
