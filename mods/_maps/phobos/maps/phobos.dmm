@@ -3018,9 +3018,10 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 4
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
@@ -3193,11 +3194,11 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "lp" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 10
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -3398,10 +3399,6 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/interseptor)
 "lQ" = (
-/obj/machinery/atmospherics/binary/pump/high_power/on{
-	dir = 4;
-	target_pressure = 15000
-	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -3409,6 +3406,10 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
+	},
+/obj/machinery/atmospherics/valve/open{
+	dir = 4;
+	open = 0
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -3646,8 +3647,10 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 9
+	},
 /obj/structure/catwalk,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "mH" = (
@@ -5214,11 +5217,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/tiled,
 /area/ship/phobos/hallway)
-"sG" = (
-/obj/paint/red,
-/obj/machinery/atmospherics/pipe/manifold4w/visible/fuel,
-/turf/simulated/wall/r_wall/hull,
-/area/ship/phobos/engine/thrusterstarboard)
 "sH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
@@ -5431,7 +5429,9 @@
 /area/ship/phobos/ven)
 "tH" = (
 /obj/paint/red,
-/obj/machinery/atmospherics/pipe/manifold4w/visible/fuel,
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 10
+	},
 /turf/simulated/wall/r_wall/hull,
 /area/ship/phobos/engine/thrusterport)
 "tN" = (
@@ -5837,10 +5837,6 @@
 /turf/simulated/floor/steel_dirty,
 /area/ship/phobos/engine)
 "vx" = (
-/obj/machinery/atmospherics/valve/open{
-	dir = 4;
-	open = 0
-	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -5850,6 +5846,10 @@
 	desc = "A warning sign which reads 'NO SMOKING'. Someone has scratched a variety of crude words in gutter across the entire sign.";
 	pixel_x = 0;
 	pixel_y = 26
+	},
+/obj/machinery/atmospherics/binary/pump/high_power/on{
+	dir = 4;
+	target_pressure = 15000
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -6036,8 +6036,8 @@
 /area/ship/phobos/living/mess)
 "wp" = (
 /obj/paint/red,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 6
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 8
 	},
 /turf/simulated/wall/r_wall/hull,
 /area/ship/phobos/engine/thrusterport)
@@ -6218,9 +6218,6 @@
 /turf/simulated/floor/tiled/white,
 /area/ship/phobos/medbay)
 "wV" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 4
-	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -6243,7 +6240,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
-/turf/simulated/floor/tiled/techfloor,
+/obj/machinery/atmospherics/valve/shutoff/fuel{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "xa" = (
 /obj/structure/shuttle/engine/heater{
@@ -7429,9 +7430,6 @@
 	icon_state = "1-2"
 	},
 /obj/structure/catwalk,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 5
-	},
 /turf/simulated/floor/plating,
 /area/ship/phobos/engine/thrusterport)
 "BP" = (
@@ -10319,9 +10317,6 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 6
-	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterstarboard)
 "OM" = (
@@ -11620,7 +11615,7 @@
 	icon_state = "1-2"
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 9
+	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/engine/thrusterstarboard)
@@ -11666,9 +11661,7 @@
 /area/ship/phobos/hallway/eva)
 "US" = (
 /obj/paint/red,
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
 /turf/simulated/wall/r_wall/hull,
 /area/ship/phobos/engine/thrusterstarboard)
 "UT" = (
@@ -28182,8 +28175,8 @@ aa
 aa
 bP
 Yc
+bo
 Hx
-sG
 US
 bo
 sk
@@ -28207,10 +28200,10 @@ cw
 dK
 yI
 UV
-Ep
-wp
 tH
+wp
 Zg
+Ep
 de
 bP
 aa
@@ -28334,14 +28327,14 @@ aa
 aa
 bP
 PY
+Fw
 fk
 fk
-fk
 bo
 bo
 bo
 bo
-bo
+Eu
 UH
 YW
 tZ
@@ -28355,14 +28348,14 @@ mC
 KZ
 UH
 UH
-Ep
+UH
 Ep
 Ep
 Ep
 Ep
 bt
 bt
-bt
+yr
 dQ
 bP
 aa
@@ -28492,8 +28485,8 @@ aa
 Fw
 Fw
 Fw
-Fw
 tN
+Eu
 UH
 UH
 HX
@@ -28507,8 +28500,8 @@ Uc
 uY
 mI
 UH
+UH
 Ex
-yr
 yr
 yr
 yr

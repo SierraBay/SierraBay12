@@ -963,11 +963,10 @@
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "bW" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 1
-	},
-/turf/simulated/floor/plating,
-/area/ship/patrol/maintenance/atmos)
+/obj/paint/red,
+/obj/structure/sign/warning/hot_exhaust,
+/turf/simulated/wall/r_wall,
+/area/ship/patrol/maintenance/engine/starboard)
 "bX" = (
 /obj/machinery/door/firedoor,
 /obj/paint/dark_gunmetal,
@@ -1039,10 +1038,6 @@
 /obj/machinery/atmospherics/pipe/simple/visible/black{
 	dir = 4
 	},
-/obj/machinery/atmospherics/binary/pump/high_power/on{
-	target_pressure = 3500;
-	name = "Engine CO2 Supply"
-	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/atmos)
 "cf" = (
@@ -1082,10 +1077,8 @@
 	req_access = list("ACCESS_CAVALRY")
 	},
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/structure/catwalk,
-/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
-	dir = 8
-	},
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/starboard)
 "ci" = (
@@ -1424,8 +1417,8 @@
 /area/ship/patrol/maintenance/atmos)
 "cM" = (
 /obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
-	dir = 8
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 6
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -2006,9 +1999,6 @@
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
-	},
-/obj/structure/sign/warning/nosmoking_1{
-	pixel_x = 32
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /turf/simulated/floor/plating,
@@ -6819,7 +6809,6 @@
 	},
 /area/ship/patrol/engineering/fussion/control)
 "mg" = (
-/obj/structure/catwalk,
 /obj/structure/cable,
 /obj/machinery/light/small{
 	dir = 8;
@@ -6835,9 +6824,7 @@
 	pixel_y = -24;
 	req_access = list("ACCESS_CAVALRY")
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 5
-	},
+/obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ship/patrol/maintenance/engine/port)
 "mh" = (
@@ -7899,13 +7886,13 @@
 	},
 /area/ship/patrol/engineering/fussion/control)
 "nT" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
-	dir = 8
-	},
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 5
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -9160,6 +9147,9 @@
 	},
 /turf/simulated/wall/ocp_wall,
 /area/ship/patrol/engineering/fussion/control)
+"vM" = (
+/turf/simulated/floor/plating,
+/area/ship/patrol/maintenance/atmos)
 "vR" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -10067,6 +10057,11 @@
 	},
 /turf/simulated/wall/r_wall,
 /area/ship/patrol/dock)
+"Mi" = (
+/obj/paint/red,
+/obj/structure/sign/warning/hot_exhaust,
+/turf/simulated/wall/r_wall,
+/area/ship/patrol/maintenance/engine/port)
 "Mm" = (
 /obj/machinery/pointdefense{
 	initial_id_tag = "patrol_pd"
@@ -20374,7 +20369,7 @@ aj
 Uk
 aF
 cc
-bA
+vM
 Na
 Rl
 Uk
@@ -20496,7 +20491,7 @@ aj
 Uk
 aF
 bc
-bB
+bA
 cd
 cJ
 du
@@ -20618,7 +20613,7 @@ aj
 Uk
 aF
 di
-bW
+bB
 ce
 cM
 dv
@@ -21229,7 +21224,7 @@ Cb
 ak
 ID
 ID
-ci
+ID
 ci
 ci
 ID
@@ -21252,7 +21247,7 @@ mj
 Lt
 np
 np
-np
+Lt
 Lt
 Lt
 pH
@@ -21351,7 +21346,7 @@ aa
 aa
 QH
 Vq
-cj
+Vq
 cj
 cj
 ID
@@ -21374,7 +21369,7 @@ mj
 Lt
 nq
 nq
-nq
+NY
 NY
 CW
 aa
@@ -21598,7 +21593,7 @@ aa
 aa
 aa
 aa
-ID
+bW
 LP
 Ne
 fh
@@ -21615,7 +21610,7 @@ jO
 lq
 Wq
 ya
-Lt
+Mi
 aa
 aa
 aa
@@ -21967,6 +21962,7 @@ aa
 aa
 LP
 tu
+tu
 EO
 EO
 EO
@@ -21977,8 +21973,7 @@ EO
 EO
 EO
 EO
-EO
-EO
+tu
 tu
 dq
 aa
@@ -22087,22 +22082,22 @@ aa
 aa
 aa
 aa
-LP
+FI
+tu
 tu
 EO
 Db
 Db
 Db
-Db
 EO
 EO
-Db
 Db
 Db
 Db
 EO
 tu
-dq
+tu
+FI
 aa
 aa
 aa
@@ -22210,6 +22205,7 @@ aa
 aa
 aa
 FI
+aa
 tu
 OA
 aa
@@ -22220,10 +22216,9 @@ aa
 aa
 aa
 aa
-aa
-aa
 OA
 tu
+aa
 FI
 aa
 aa
@@ -22331,7 +22326,7 @@ aa
 aa
 aa
 aa
-FI
+MC
 aa
 aa
 aa
@@ -22346,7 +22341,7 @@ aa
 aa
 aa
 aa
-FI
+MC
 aa
 aa
 aa
@@ -22453,7 +22448,6 @@ aa
 aa
 aa
 aa
-MC
 aa
 aa
 aa
@@ -22468,7 +22462,8 @@ aa
 aa
 aa
 aa
-MC
+aa
+aa
 aa
 aa
 aa

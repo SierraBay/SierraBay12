@@ -3672,24 +3672,14 @@
 /turf/simulated/floor/plating,
 /area/ship/hand/crew/hallway/upper/fore)
 "Mb" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
 /obj/machinery/button/blast_door{
-	pixel_x = -24;
+	pixel_x = 24;
 	name = "Window Shields";
 	id_tag = "carrier_lock";
-	dir = 4;
-	pixel_y = -1
+	dir = 8
 	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ship/hand/crew/hallway/upper/fore)
+/turf/simulated/floor/tiled/techmaint,
+/area/ship/hand/crew/hallway/upper)
 "Me" = (
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/unary/vent_pump/on,
@@ -4726,6 +4716,15 @@
 	},
 /turf/space,
 /area/space)
+"Yl" = (
+/obj/machinery/button/blast_door{
+	pixel_x = 24;
+	name = "Window Shields";
+	id_tag = "carrier_lock";
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ship/hand/crew/hallway/upper/fore)
 "YF" = (
 /obj/structure/catwalk,
 /obj/structure/ladder,
@@ -12485,7 +12484,7 @@ eJ
 cF
 qm
 FS
-Mb
+wj
 wj
 Eq
 Bq
@@ -12608,7 +12607,7 @@ hZ
 Kr
 LA
 hZ
-gQ
+Yl
 xm
 ce
 gQ
@@ -12628,7 +12627,7 @@ zF
 fB
 Vl
 Vl
-Vl
+Mb
 wn
 DI
 hD
