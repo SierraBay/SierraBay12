@@ -231,7 +231,6 @@ var/global/const/access_verne = "ACCESS_VERNE"
 
 /obj/machinery/power/smes/buildable/preset/verne/shuttle
 	uncreated_component_parts = list(
-		/obj/item/stock_parts/smes_coil/super_capacity = 1,
 		/obj/item/stock_parts/smes_coil = 2
 	)
 	_input_maxed = TRUE

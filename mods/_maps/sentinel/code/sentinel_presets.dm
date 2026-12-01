@@ -87,8 +87,9 @@
 		////////
 
 /obj/machinery/power/smes/buildable/preset/patrol/engine_main
-	uncreated_component_parts = list(/obj/item/stock_parts/smes_coil/super_capacity = 1,
-									/obj/item/stock_parts/smes_coil = 2)
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 3
+	)
 	_input_maxed = TRUE
 	_output_maxed = TRUE
 	_input_on = TRUE
@@ -106,7 +107,6 @@
 
 /obj/machinery/power/smes/buildable/preset/patrol/shuttle
 	uncreated_component_parts = list(
-		/obj/item/stock_parts/smes_coil/super_capacity = 1,
 		/obj/item/stock_parts/smes_coil = 1
 	)
 	_input_maxed = TRUE

@@ -281,9 +281,9 @@ var/global/const/access_facolony = "ACCESS_FACOLONY"
 /obj/machinery/alarm/facolony
 	req_access = list(access_facolony)
 
-/obj/machinery/power/smes/buildable/preset/facolony
+/obj/machinery/power/smes/buildable/preset/facolony/shuttle_engine
+	name = "Shuttle Engine SMES"
 	uncreated_component_parts = list(
-		/obj/item/stock_parts/smes_coil/super_capacity = 1,
 		/obj/item/stock_parts/smes_coil = 1
 	)
 	_input_maxed = TRUE

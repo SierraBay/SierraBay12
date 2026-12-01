@@ -157,7 +157,7 @@
 "zJ" = (/obj/machinery/light{dir = 1},/obj/machinery/shipsensors,/turf/simulated/floor/plating,/area/map_template/transshipment/old_snz)
 "zY" = (/obj/machinery/door/blast/shutters/open{dir = 4; name = "Container Flaps"},/obj/structure/cable{d1 = 4; d2 = 8; icon_state = "4-8"},/turf/simulated/floor/plating,/area/map_template/transshipment/smes_crate)
 "Ae" = (/mob/living/simple_animal/hostile/voxslug,/obj/structure/cable{d2 = 4; icon_state = "0-4"},/obj/machinery/power/apc{dir = 1; name = "north bump"; pixel_y = 24; locked = 0},/obj/decal/cleanable/dirt,/turf/simulated/floor/tiled/dark,/area/map_template/transshipment/control_crate)
-"An" = (/obj/structure/cable/green{d2 = 4; icon_state = "0-4"},/obj/machinery/power/smes/buildable/power_shuttle,/turf/simulated/floor/tiled/techfloor/grid,/area/map_template/transshipment/old_snz)
+"An" = (/obj/structure/cable/green{d2 = 4; icon_state = "0-4"},/obj/machinery/power/smes/buildable/preset/old_snz,/turf/simulated/floor/tiled/techfloor/grid,/area/map_template/transshipment/old_snz)
 "Aq" = (/obj/structure/table/rack,/obj/random/tank,/turf/simulated/floor/tiled/techmaint,/area/map_template/transshipment/warehouse)
 "As" = (/obj/decal/cleanable/dirt,/obj/item/ammo_casing/pistol/used,/turf/simulated/floor/exoplanet/concrete,/area/map_template/transshipment/airstrip)
 "AC" = (/obj/floor_decal/industrial/warning,/turf/simulated/floor/tiled/techmaint,/area/map_template/transshipment/warehouse)

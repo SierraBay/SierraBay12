@@ -132,7 +132,7 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/obj/machinery/power/smes/buildable/preset/phobos,
+/obj/machinery/power/smes/buildable/preset/phobos/engine_main,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "aB" = (
@@ -451,7 +451,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/power/smes/buildable/preset/phobos,
+/obj/machinery/power/smes/buildable/preset/phobos/engine_main,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/phobos/engine/atmos)
 "bx" = (
@@ -1975,7 +1975,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/smes/buildable/preset/phobos,
+/obj/machinery/power/smes/buildable/max_cap_in_out,
 /turf/simulated/floor/tiled/techmaint,
 /area/ship/phobos/engine/atmos)
 "fR" = (
@@ -3728,7 +3728,6 @@
 /turf/simulated/floor/tiled,
 /area/ship/phobos/hallway)
 "mV" = (
-/obj/machinery/power/smes/buildable/preset/on_full,
 /obj/structure/cable,
 /obj/structure/cable{
 	d1 = 1;
@@ -3739,6 +3738,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/machinery/power/smes/buildable/preset/phobos/shuttle,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/interseptor)
 "mW" = (
@@ -11029,7 +11029,7 @@
 "RV" = (
 /obj/structure/cable/green,
 /obj/machinery/light/small,
-/obj/machinery/power/smes/buildable/preset/phobos,
+/obj/machinery/power/smes/buildable/max_cap_in_out,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/phobos/maint/port)
 "RX" = (

@@ -548,7 +548,6 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/hand/shuttle/tug_two)
 "bu" = (
-/obj/machinery/power/smes/buildable/preset/on_full,
 /obj/structure/cable/cyan{
 	d2 = 2;
 	icon_state = "0-2"
@@ -556,6 +555,7 @@
 /obj/floor_decal/techfloor/orange{
 	dir = 8
 	},
+/obj/machinery/power/smes/buildable/preset/hand/shuttle,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/hand/shuttle/pod_hand_two)
 "bv" = (
@@ -2022,7 +2022,6 @@
 /turf/simulated/floor/plating,
 /area/ship/hand/crew/miner_two)
 "hH" = (
-/obj/machinery/power/smes/buildable/preset/on_full,
 /obj/structure/cable/cyan{
 	d2 = 2;
 	icon_state = "0-2"
@@ -2030,6 +2029,7 @@
 /obj/floor_decal/techfloor/orange{
 	dir = 4
 	},
+/obj/machinery/power/smes/buildable/preset/hand/shuttle,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/hand/shuttle/pod_hand_one)
 "hM" = (
@@ -2785,11 +2785,11 @@
 	},
 /area/ship/hand/shuttle/tug_two)
 "lz" = (
-/obj/machinery/power/smes/buildable/preset/on_full,
 /obj/structure/cable/cyan{
 	d2 = 2;
 	icon_state = "0-2"
 	},
+/obj/machinery/power/smes/buildable/preset/hand/shuttle,
 /turf/simulated/floor/tiled/dark,
 /area/ship/hand/shuttle/tug_two)
 "lB" = (
@@ -4705,7 +4705,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/smes/buildable/preset/hand,
+/obj/machinery/power/smes/buildable,
 /turf/simulated/floor/plating,
 /area/ship/hand/engineering/port)
 "vp" = (
@@ -6324,7 +6324,7 @@
 /area/ship/hand/maintenance/atmos)
 "DV" = (
 /obj/structure/cable,
-/obj/machinery/power/smes/buildable/preset/hand,
+/obj/machinery/power/smes/buildable/preset/hand/engine_main,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/maintenance/engine)
@@ -8988,11 +8988,11 @@
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ship/hand/crew/hallway/lower)
 "RD" = (
-/obj/machinery/power/smes/buildable/preset/on_full,
 /obj/structure/cable/cyan{
 	d2 = 2;
 	icon_state = "0-2"
 	},
+/obj/machinery/power/smes/buildable/preset/hand/shuttle,
 /turf/simulated/floor/tiled/dark,
 /area/ship/hand/shuttle/tug_one)
 "RI" = (
@@ -10431,7 +10431,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/power/smes/buildable/preset/hand,
+/obj/machinery/power/smes/buildable,
 /turf/simulated/floor/plating,
 /area/ship/hand/engineering/starboard)
 "Zv" = (

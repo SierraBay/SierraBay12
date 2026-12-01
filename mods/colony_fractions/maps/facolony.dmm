@@ -31,16 +31,16 @@
 /area/map_template/facolony/airlock)
 "an" = (
 /obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/cable/yellow{
 	d1 = 2;
 	d2 = 8;
 	icon_state = "2-8"
 	},
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/exoplanet/concrete,
 /area/map_template/facolony/mineralprocessing)
 "ao" = (
@@ -70,6 +70,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
 "at" = (
@@ -298,7 +299,7 @@
 /obj/structure/closet/crate/hydroponics/prespawned,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "bq" = (
 /obj/structure/cable/yellow{
@@ -406,7 +407,7 @@
 /obj/structure/reagent_dispensers/fueltank,
 /obj/decal/cleanable/liquid_fuel,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "bG" = (
 /obj/machinery/atmospherics/valve/shutoff/supply{
@@ -750,11 +751,11 @@
 /area/map_template/facolony/cargohatch)
 "cW" = (
 /obj/decal/cleanable/dirt,
+/obj/decal/cleanable/blood/oil,
 /obj/machinery/door/blast/shutters{
-	name = "Aft Segment Cargo Shutters";
+	name = "Section Cargo Shutters";
 	id_tag = "facolony_aftsegment_blasts"
 	},
-/obj/decal/cleanable/blood/oil,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo2)
 "cZ" = (
@@ -766,6 +767,11 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
@@ -796,7 +802,7 @@
 "df" = (
 /obj/random/vendor/contraband/maintenance,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "dg" = (
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
@@ -836,8 +842,8 @@
 /area/map_template/facolony/cargo2)
 "dj" = (
 /obj/decal/cleanable/dirt,
-/obj/machinery/portable_atmospherics/canister/hydrogen,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/machinery/portable_atmospherics/powered/pump,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "dm" = (
 /obj/vehicle/train/cargo/engine,
@@ -854,6 +860,11 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/exoplanet/concrete,
 /area/map_template/facolony/mineralprocessing)
 "dq" = (
@@ -863,7 +874,7 @@
 /obj/machinery/portable_atmospherics/powered/scrubber,
 /obj/decal/cleanable/dirt,
 /obj/random/trash,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "dr" = (
 /obj/structure/table/steel_reinforced,
@@ -946,7 +957,7 @@
 	dir = 4;
 	icon_state = "railing0-1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "dD" = (
 /obj/paint/fleet/sfv_rook,
@@ -980,7 +991,7 @@
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "dW" = (
 /obj/floor_decal/industrial/warning{
@@ -1017,7 +1028,7 @@
 /obj/random/clothing,
 /obj/random/clothing,
 /obj/random/plushie,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "eh" = (
 /obj/paint/fleet/sfv_rook,
@@ -1182,7 +1193,8 @@
 /area/map_template/facolony/messhall)
 "eS" = (
 /obj/machinery/atmospherics/binary/pump{
-	dir = 8
+	dir = 8;
+	name = "CO2 Engine Waste"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
@@ -1287,6 +1299,11 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "fg" = (
@@ -1316,7 +1333,7 @@
 	},
 /obj/random/trash,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "fs" = (
 /obj/vehicle/train/cargo/trolley,
@@ -1350,6 +1367,11 @@
 	dir = 5
 	},
 /obj/catwalk_plated,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/atmospherics)
 "fC" = (
@@ -1391,6 +1413,11 @@
 "fI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "fL" = (
@@ -1433,6 +1460,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "fX" = (
@@ -1760,21 +1792,21 @@
 /obj/machinery/power/terminal{
 	dir = 4
 	},
-/obj/structure/cable/blue{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/obj/structure/cable/blue{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/floor_decal/industrial/hatch/yellow,
-/turf/simulated/floor/tiled/steel_grid,
+/obj/structure/cable/yellow{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/map_template/facolony/engineering)
 "hg" = (
 /obj/floor_decal/corner/b_green/bordercorner,
@@ -1824,6 +1856,11 @@
 /obj/machinery/door/blast/shutters{
 	id_tag = "facolony_aftport_blasts";
 	name = "Aft Cargo Shutters"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/atmospherics)
@@ -1880,16 +1917,16 @@
 	icon_state = "2-8"
 	},
 /obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 8;
 	icon_state = "1-8"
 	},
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/exoplanet/concrete,
 /area/map_template/facolony/mineralprocessing)
 "hE" = (
@@ -2006,6 +2043,20 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/medbay)
+"iv" = (
+/obj/structure/railing/mapped{
+	dir = 1;
+	icon_state = "railing0-1"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/away,
+/area/template_noop)
 "iw" = (
 /obj/machinery/suit_cycler{
 	req_access = list()
@@ -2076,9 +2127,9 @@
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/command)
 "iN" = (
-/obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/power/smes/buildable/preset/facolony,
 /obj/structure/cable/cyan,
+/obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/power/smes/buildable/preset/facolony/shuttle_engine,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
 "iO" = (
@@ -2087,6 +2138,19 @@
 /obj/structure/kitchenspike,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/machinery/button/blast_door{
+	dir = 1;
+	pixel_y = -24;
+	pixel_x = 6;
+	name = "Section Cargo Shutters";
+	id_tag = "facolony_aftsegment_blasts";
+	req_access = list("ACCESS_FACOLONY")
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
@@ -2188,6 +2252,11 @@
 /area/map_template/facolony/secondarywarehouse)
 "jn" = (
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "jo" = (
@@ -2328,7 +2397,7 @@
 	req_access = list()
 	},
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "jT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2372,6 +2441,11 @@
 	dir = 1
 	},
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "jZ" = (
@@ -2397,6 +2471,11 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
@@ -2428,6 +2507,11 @@
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics)
 "kk" = (
@@ -2562,7 +2646,7 @@
 /obj/decal/cleanable/dirt,
 /obj/random/snack,
 /obj/random/snack,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "kR" = (
 /obj/floor_decal/industrial/hatch/yellow,
@@ -2628,14 +2712,14 @@
 	dir = 4
 	},
 /obj/floor_decal/corner/yellow/diagonal,
+/obj/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 4
+	},
 /obj/structure/cable/cyan{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
-	},
-/obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/science)
@@ -2654,7 +2738,7 @@
 "lp" = (
 /obj/structure/largecrate/animal/cow,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "ls" = (
 /obj/paint/fleet/sfv_rook,
@@ -3015,7 +3099,7 @@
 /obj/random/masks,
 /obj/random/maintenance,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "mX" = (
 /obj/floor_decal/industrial/warning/dust{
@@ -3072,7 +3156,7 @@
 	dir = 1;
 	pixel_y = -24
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "nf" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden{
@@ -3177,7 +3261,7 @@
 /obj/decal/cleanable/dirt,
 /obj/random/loot,
 /obj/random/powercell,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "nz" = (
 /obj/floor_decal/industrial/warning/dust{
@@ -3233,12 +3317,18 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 9
 	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "nJ" = (
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/binary/pump{
-	dir = 4
+	dir = 4;
+	name = "CO2 Engine Supply"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
@@ -3266,12 +3356,12 @@
 /area/template_noop)
 "nL" = (
 /obj/floor_decal/industrial/warning/dust,
+/obj/structure/catwalk,
 /obj/structure/cable/yellow{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/mineralprocessing)
 "nN" = (
@@ -3352,6 +3442,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/catwalk,
 /obj/decal/cleanable/liquid_fuel,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "oa" = (
@@ -3502,12 +3597,12 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 6
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "ox" = (
 /obj/machinery/floodlight,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "oy" = (
 /obj/structure/railing/mapped{
@@ -3518,8 +3613,8 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/machinery/portable_atmospherics/canister/empty,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/machinery/portable_atmospherics/canister/hydrogen,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "oz" = (
 /obj/floor_decal/techfloor{
@@ -3597,7 +3692,7 @@
 	icon_state = "railing0-1"
 	},
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "oS" = (
 /obj/machinery/hologram/holopad/longrange,
@@ -3695,24 +3790,24 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics)
 "pn" = (
-/obj/structure/cable/cyan{
-	d2 = 8;
-	icon_state = "0-8"
-	},
 /obj/floor_decal/industrial/warning/dust,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 5
 	},
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/light,
-/obj/machinery/power/smes/buildable/preset/facolony,
+/obj/structure/cable/cyan{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/power/smes/buildable/max_cap_in_out,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
 "pq" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/decal/cleanable/dirt,
 /obj/machinery/door/blast/shutters{
-	name = "Aft Segment Cargo Shutters";
+	name = "Section Cargo Shutters";
 	id_tag = "facolony_aftsegment_blasts"
 	},
 /turf/simulated/floor/tiled/steel_grid,
@@ -3780,6 +3875,14 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
+"pF" = (
+/obj/structure/catwalk,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/away,
+/area/map_template/facolony/mineralprocessing)
 "pG" = (
 /obj/machinery/door/firedoor{
 	req_access = list()
@@ -3813,6 +3916,13 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/decal/cleanable/dirt,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 4
+	},
 /obj/structure/cable/cyan{
 	d1 = 4;
 	d2 = 8;
@@ -3822,13 +3932,6 @@
 	d1 = 1;
 	d2 = 8;
 	icon_state = "1-8"
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1
-	},
-/obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/science)
@@ -4074,6 +4177,11 @@
 	dir = 6
 	},
 /obj/catwalk_plated,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/atmospherics)
 "qw" = (
@@ -4166,7 +4274,7 @@
 	},
 /obj/decal/cleanable/fruit_smudge,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "qR" = (
 /obj/paint/brown,
@@ -4193,6 +4301,7 @@
 	dir = 1;
 	pixel_y = -24
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "qV" = (
@@ -4255,6 +4364,11 @@
 /obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 6
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
@@ -4381,7 +4495,7 @@
 /obj/structure/reagent_dispensers/watertank,
 /obj/decal/cleanable/generic,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "rD" = (
 /obj/machinery/chemical_dispenser/bar_alc/full{
@@ -4505,6 +4619,11 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "sm" = (
@@ -4739,6 +4858,11 @@
 /obj/decal/cleanable/ash,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
+"td" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/closet/crate/med_crate/toxin,
+/turf/simulated/floor/tiled/steel_grid,
+/area/map_template/facolony/cargo)
 "te" = (
 /obj/structure/railing/mapped{
 	dir = 4;
@@ -4748,7 +4872,7 @@
 	dir = 4
 	},
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "tg" = (
 /obj/floor_decal/corner/yellow/diagonal,
@@ -4878,14 +5002,6 @@
 	dir = 4
 	},
 /obj/structure/table/mag/facolony,
-/obj/machinery/button/blast_door{
-	dir = 8;
-	pixel_y = 6;
-	pixel_x = 24;
-	name = "Aft Cargo Shutters";
-	id_tag = "facolony_aftsegment_blasts";
-	req_access = list("ACCESS_FACOLONY")
-	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
 "tH" = (
@@ -4998,9 +5114,9 @@
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "uf" = (
-/obj/machinery/portable_atmospherics/powered/pump,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/machinery/portable_atmospherics/canister/empty,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "uj" = (
 /obj/floor_decal/industrial/hatch/yellow,
@@ -5179,12 +5295,12 @@
 	dir = 6
 	},
 /obj/floor_decal/corner/yellow/diagonal,
+/obj/decal/cleanable/dirt,
 /obj/structure/cable/cyan{
 	d1 = 2;
 	d2 = 4;
 	icon_state = "2-4"
 	},
-/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/science)
 "uN" = (
@@ -5314,17 +5430,6 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
 "vg" = (
-/obj/structure/cable/blue{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8";
-	color = "#3366cc"
-	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
@@ -5333,6 +5438,16 @@
 	},
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
@@ -5379,13 +5494,21 @@
 	},
 /obj/structure/catwalk,
 /obj/shuttle_landmark/facolony/celestehauler/start,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "vs" = (
 /obj/floor_decal/corner/b_green/border{
 	dir = 4
 	},
-/obj/structure/closet/crate/med_crate/toxin,
+/obj/machinery/recharge_station,
+/obj/machinery/light_construct{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
 "vw" = (
@@ -5470,6 +5593,11 @@
 	name = "Air Supply"
 	},
 /obj/catwalk_plated,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/atmospherics)
 "vK" = (
@@ -5532,6 +5660,9 @@
 /obj/structure/table/mag/facolony,
 /obj/random/hat{
 	pixel_y = 6
+	},
+/obj/machinery/light_construct{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
@@ -5799,7 +5930,6 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
 	},
-/obj/floor_decal/industrial/warning/dust,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/fuel_port{
 	pixel_x = -32
@@ -5875,17 +6005,16 @@
 /turf/simulated/floor/reinforced,
 /area/map_template/facolony/warehouse)
 "wU" = (
-/obj/decal/cleanable/dirt,
-/obj/decal/cleanable/dirt,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
+/obj/machinery/power/terminal,
+/obj/structure/cable/yellow{
+	d2 = 8;
+	icon_state = "0-8"
 	},
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
+/obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
@@ -5901,6 +6030,19 @@
 /obj/paint_stripe/gunmetal,
 /turf/simulated/wall/titanium,
 /area/map_template/facolony/cargo)
+"xi" = (
+/obj/structure/catwalk,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/away,
+/area/map_template/facolony/mineralprocessing)
 "xl" = (
 /obj/machinery/reagentgrinder/juicer{
 	pixel_y = 5
@@ -5931,18 +6073,23 @@
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "xs" = (
-/obj/machinery/power/terminal{
-	dir = 4
-	},
-/obj/structure/cable/blue{
-	d2 = 2;
-	icon_state = "0-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/window/brigdoor/northleft,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/floor_decal/industrial/hatch/yellow,
-/turf/simulated/floor/tiled/steel_grid,
+/obj/machinery/power/terminal{
+	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/catwalk_plated,
+/turf/simulated/floor/plating,
 /area/map_template/facolony/engineering)
 "xt" = (
 /obj/floor_decal/corner/b_green/mono,
@@ -6089,7 +6236,7 @@
 "yg" = (
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "yi" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -6296,11 +6443,6 @@
 /area/map_template/facolony/messhall)
 "yP" = (
 /obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 8;
 	icon_state = "1-8"
@@ -6311,6 +6453,11 @@
 	icon_state = "2-8"
 	},
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/exoplanet/concrete,
 /area/map_template/facolony/mineralprocessing)
 "yQ" = (
@@ -6320,17 +6467,17 @@
 	name = "Reactor"
 	},
 /obj/floor_decal/industrial/radiation/fulltile,
-/obj/structure/cable/blue{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/map_template/facolony/engineering)
 "yU" = (
@@ -6404,21 +6551,6 @@
 /area/map_template/facolony/surgery)
 "zo" = (
 /obj/decal/cleanable/dirt,
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -6427,6 +6559,16 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
@@ -6641,12 +6783,17 @@
 /obj/floor_decal/industrial/warning/dust{
 	dir = 4
 	},
-/obj/decal/cleanable/dirt,
-/obj/decal/cleanable/dirt,
 /obj/machinery/power/terminal,
-/obj/structure/cable/cyan{
+/obj/structure/cable/yellow{
 	d2 = 8;
 	icon_state = "0-8"
+	},
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
@@ -6702,17 +6849,17 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/cable/cyan{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/science)
@@ -6828,14 +6975,21 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/terminal{
-	dir = 4
-	},
 /obj/floor_decal/industrial/warning/dust,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 1
 	},
 /obj/floor_decal/industrial/outline/yellow,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
 "Bw" = (
@@ -6877,6 +7031,11 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "BH" = (
@@ -6896,6 +7055,11 @@
 	req_access = list()
 	},
 /obj/machinery/door/airlock/facolony/mining,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargo)
 "BP" = (
@@ -6924,7 +7088,7 @@
 /obj/random/maintenance,
 /obj/random/medical,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "BS" = (
 /obj/floor_decal/industrial/warning/dust{
@@ -7015,20 +7179,13 @@
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/command)
 "Ci" = (
-/obj/item/storage/mre/menu10,
-/obj/item/storage/mre/menu10,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/menu9,
-/obj/item/storage/mre/menu9,
-/obj/structure/closet/fridge/meat,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
 /obj/floor_decal/corner/b_green/border{
 	dir = 4
 	},
 /obj/decal/cleanable/dirt,
+/obj/structure/closet/crate,
+/obj/random/maintenance/clean,
+/obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
 "Cj" = (
@@ -7038,6 +7195,11 @@
 	dir = 10
 	},
 /obj/catwalk_plated,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/atmospherics)
 "Cl" = (
@@ -7079,6 +7241,7 @@
 /obj/machinery/mining/brace{
 	dir = 8
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
 "Cv" = (
@@ -7183,6 +7346,7 @@
 	dir = 4
 	},
 /obj/machinery/light,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
 "CJ" = (
@@ -7197,7 +7361,7 @@
 /obj/decal/cleanable/dirt,
 /obj/random/tool,
 /obj/random/tool,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "CM" = (
 /obj/item/stool/bar/padded,
@@ -7252,13 +7416,13 @@
 /area/map_template/facolony/cargohatch)
 "CZ" = (
 /obj/structure/catwalk,
-/obj/landmark/clear,
 /obj/structure/cable/cyan{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
 /obj/structure/railing/mapped,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "Da" = (
@@ -7295,7 +7459,6 @@
 /turf/simulated/wall/r_wall,
 /area/map_template/facolony/atmospherics2)
 "Dk" = (
-/obj/structure/cable/blue,
 /obj/machinery/power/port_gen/pacman/super/potato/reactor,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 10
@@ -7303,6 +7466,7 @@
 /obj/floor_decal/industrial/warning/dust{
 	dir = 5
 	},
+/obj/structure/cable/yellow,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
 "Dl" = (
@@ -7409,7 +7573,7 @@
 /obj/random/maintenance,
 /obj/decal/cleanable/dirt,
 /obj/random/loot,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "DB" = (
 /obj/wallframe_spawn/reinforced_phoron,
@@ -7539,7 +7703,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Eg" = (
 /obj/floor_decal/industrial/hatch/yellow,
@@ -7777,7 +7941,7 @@
 "FC" = (
 /obj/random/closet,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "FD" = (
 /turf/simulated/floor/tiled/steel_grid,
@@ -7953,6 +8117,11 @@
 /obj/machinery/portable_atmospherics/powered/pump,
 /obj/structure/catwalk,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "Gr" = (
@@ -8026,7 +8195,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "GH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -8120,7 +8289,7 @@
 	pixel_y = 24;
 	req_access = list("ACCESS_FACOLONY");
 	pixel_x = -6;
-	name = "Engineering Port Access Controller"
+	name = "Engineering Port Controller"
 	},
 /obj/machinery/vending/medical/colony{
 	dir = 8
@@ -8165,6 +8334,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/blue{
 	dir = 5
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
 /obj/catwalk_plated,
 /turf/simulated/floor/plating,
@@ -8340,11 +8514,18 @@
 /turf/simulated/floor/carpet/blue,
 /area/map_template/facolony/dorms)
 "HO" = (
+/obj/structure/table/mag/facolony,
+/obj/random/glasses,
+/obj/machinery/button/blast_door{
+	pixel_y = 24;
+	pixel_x = 6;
+	name = "Section Cargo Shutters";
+	id_tag = "facolony_aftsegment_blasts";
+	req_access = list("ACCESS_FACOLONY")
+	},
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/table/mag/facolony,
-/obj/random/glasses,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
 "HS" = (
@@ -8375,17 +8556,17 @@
 /turf/simulated/floor/away,
 /area/template_noop)
 "HU" = (
-/obj/structure/cable/blue{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 5
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
@@ -8519,12 +8700,12 @@
 "IC" = (
 /obj/paint_stripe/gunmetal,
 /obj/machinery/power/port_gen/pacman/mrs,
-/obj/structure/cable/blue{
-	d2 = 4;
-	icon_state = "0-4"
-	},
 /obj/floor_decal/industrial/warning/dust{
 	dir = 10
+	},
+/obj/structure/cable/yellow{
+	d2 = 4;
+	icon_state = "0-4"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
@@ -8550,7 +8731,7 @@
 	pixel_x = 22
 	},
 /mob/living/bot/farmbot,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "IF" = (
 /obj/machinery/organ_printer/flesh/mapped,
@@ -8855,12 +9036,26 @@
 	},
 /turf/simulated/floor/wood/maple,
 /area/map_template/facolony/messhall)
+"JX" = (
+/obj/structure/railing/mapped{
+	dir = 1;
+	icon_state = "railing0-1"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/away,
+/area/map_template/facolony/dockingarea)
 "JZ" = (
 /obj/decal/cleanable/dirt,
 /obj/machinery/seed_storage/garden{
 	dir = 1
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Kc" = (
 /obj/structure/table/rack,
@@ -9004,22 +9199,21 @@
 /turf/simulated/floor/plating,
 /area/map_template/facolony/airlock)
 "Kz" = (
-/obj/structure/cable/blue{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
-/obj/floor_decal/industrial/warning/dust,
-/obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/alarm/facolony{
 	pixel_x = 24;
 	dir = 8
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/catwalk_plated,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
 /area/map_template/facolony/engineering)
 "KI" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
@@ -9106,6 +9300,11 @@
 /obj/structure/catwalk,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "KW" = (
@@ -9130,18 +9329,40 @@
 /obj/floor_decal/corner/b_green/border{
 	dir = 4
 	},
-/obj/machinery/button/blast_door{
-	dir = 1;
-	pixel_y = -24;
-	pixel_x = -6;
-	name = "Aft Cargo Shutters";
-	id_tag = "facolony_aftsegment_blasts";
-	req_access = list("ACCESS_FACOLONY")
-	},
-/obj/machinery/recharge_station,
 /obj/decal/cleanable/cobweb{
 	dir = 1
 	},
+/obj/machinery/embedded_controller/radio/airlock/access_controller{
+	id_tag = "facolony_eng_port2";
+	pixel_y = -24;
+	req_access = list("ACCESS_FACOLONY");
+	pixel_x = 6;
+	name = "Engineering Port Controller";
+	dir = 1
+	},
+/obj/machinery/button/blast_door{
+	pixel_y = -24;
+	name = "Engineering Port Access";
+	id_tag = "facolony_eng_port_blast2";
+	req_access = list("ACCESS_FACOLONY");
+	pixel_x = -6;
+	dir = 1
+	},
+/obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/closet/fridge/meat,
+/obj/item/storage/mre/menu9,
+/obj/item/storage/mre/menu9,
+/obj/item/storage/mre/menu10,
+/obj/item/storage/mre/menu10,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
 "Lj" = (
@@ -9171,12 +9392,12 @@
 /obj/random/maintenance/clean,
 /obj/random/maintenance/clean,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Lq" = (
 /obj/structure/largecrate/animal/goose,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Lu" = (
 /obj/machinery/atmospherics/omni/mixer{
@@ -9199,7 +9420,7 @@
 /obj/machinery/light/spot{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "LC" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -9318,6 +9539,11 @@
 /obj/decal/cleanable/dirt,
 /obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "LW" = (
@@ -9482,7 +9708,7 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/machinery/door/blast/shutters{
-	name = "Aft Cargo Shutters";
+	name = "Section Cargo Shutters";
 	id_tag = "facolony_aftsegment_blasts"
 	},
 /turf/simulated/floor/tiled/steel_grid,
@@ -9583,7 +9809,6 @@
 /turf/simulated/wall/r_wall,
 /area/map_template/facolony/secondarywarehouse)
 "MV" = (
-/obj/landmark/clear,
 /obj/structure/catwalk,
 /obj/machinery/dummy_airlock_controller{
 	name = "Warehouse controller";
@@ -9652,18 +9877,17 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/armory)
 "Ng" = (
-/obj/structure/cable/cyan,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
 /obj/floor_decal/industrial/warning/dust,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 1
 	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/power/smes/buildable/preset/facolony,
+/obj/machinery/power/smes/buildable/max_cap_in_out,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "Ni" = (
@@ -9688,6 +9912,11 @@
 /obj/structure/barricade,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
@@ -9770,6 +9999,11 @@
 	},
 /obj/floor_decal/industrial/warning/dust/corner,
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/mineralprocessing)
 "NS" = (
@@ -9805,6 +10039,19 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
+"NU" = (
+/obj/structure/catwalk,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/away,
+/area/map_template/facolony/mineralprocessing)
 "NW" = (
 /obj/floor_decal/industrial/warning/dust,
 /obj/decal/cleanable/dirt,
@@ -9847,7 +10094,7 @@
 	icon_state = "railing0-1"
 	},
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "Om" = (
 /obj/structure/reagent_dispensers/coolanttank,
@@ -9955,7 +10202,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "OJ" = (
 /obj/machinery/light_switch{
@@ -10034,22 +10281,22 @@
 	dir = 4
 	},
 /obj/floor_decal/corner/yellow/diagonal,
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
+	},
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/science)
@@ -10691,6 +10938,18 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
+"RG" = (
+/obj/structure/catwalk,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/turf/simulated/floor/away,
+/area/map_template/facolony/mineralprocessing)
 "RI" = (
 /obj/floor_decal/industrial/warning/dust{
 	dir = 1
@@ -10896,7 +11155,7 @@
 /obj/structure/largecrate/animal/goat,
 /obj/decal/cleanable/generic,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Sv" = (
 /obj/machinery/atmospherics/omni/filter{
@@ -11000,6 +11259,11 @@
 /area/map_template/facolony/dorms)
 "SN" = (
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /obj/structure/bed/chair/office/dark{
 	dir = 4
 	},
@@ -11065,11 +11329,12 @@
 "Tf" = (
 /obj/structure/table/steel_reinforced,
 /obj/machinery/power/apc/facolony{
-	name = "external area power controller"
+	name = "external area power controller";
+	pixel_y = -4
 	},
 /obj/machinery/light_switch{
 	dir = 1;
-	pixel_x = -10;
+	pixel_x = -8;
 	pixel_y = 10;
 	name = "external light switch"
 	},
@@ -11079,6 +11344,11 @@
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/cable/cyan,
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/mineralprocessing)
 "Th" = (
@@ -11129,6 +11399,11 @@
 /obj/floor_decal/industrial/warning/dust,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "Ty" = (
@@ -11211,7 +11486,7 @@
 /obj/machinery/alarm/facolony{
 	pixel_y = 24
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "TK" = (
 /obj/floor_decal/industrial/warning/dust{
@@ -11261,7 +11536,7 @@
 /obj/machinery/alarm/facolony{
 	pixel_y = 24
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "TP" = (
 /obj/structure/cable/cyan{
@@ -11335,7 +11610,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "TT" = (
 /obj/structure/window/reinforced{
@@ -11381,7 +11656,7 @@
 "TX" = (
 /obj/random/vendor/contraband/maintenance,
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Uc" = (
 /obj/floor_decal/industrial/warning/dust,
@@ -11781,7 +12056,7 @@
 	target_pressure = 10000;
 	name = "CO2 Supply"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "VD" = (
 /obj/floor_decal/corner/yellow/bordercorner{
@@ -11803,7 +12078,7 @@
 	prices = list();
 	products = list(/obj/item/storage/fancy/smokable/transstellar=10,/obj/item/storage/fancy/matches/matchbox=10,/obj/item/flame/lighter/zippo/random=4,/obj/item/clothing/mask/smokable/cigarette/cigar/havana=2)
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "VH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -11919,6 +12194,11 @@
 	},
 /obj/structure/catwalk,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "Wd" = (
@@ -11944,6 +12224,32 @@
 /obj/structure/window/reinforced,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/mineralprocessing)
+"Wj" = (
+/obj/machinery/door/airlock/hatch{
+	locked = 1;
+	id_tag = "facolony_eng_port2_outer";
+	frequency = 1379;
+	name = "Engineering Port"
+	},
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
+/obj/machinery/door/blast/regular{
+	dir = 4;
+	id_tag = "facolony_eng_port_blast2";
+	name = "Engineering Port"
+	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/tiled/techfloor/grid,
+/area/map_template/facolony/cargo)
 "Wo" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony_pump_out_external";
@@ -11959,7 +12265,7 @@
 	icon_state = "railing0-1"
 	},
 /obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "Wq" = (
 /obj/floor_decal/corner/yellow/border{
@@ -12052,6 +12358,11 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "WJ" = (
@@ -12298,9 +12609,9 @@
 /obj/machinery/atmospherics/pipe/simple/visible/universal{
 	dir = 4
 	},
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
 /obj/structure/catwalk,
-/obj/decal/cleanable/dirt,
-/obj/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/airlock)
 "XL" = (
@@ -12332,14 +12643,16 @@
 /obj/structure/window/reinforced{
 	dir = 1
 	},
-/obj/floor_decal/industrial/outline/yellow,
+/obj/structure/cable/cyan,
 /obj/structure/cable/cyan{
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/power/smes/buildable/preset/facolony,
-/obj/structure/cable/cyan,
+/obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/power/smes/buildable{
+	name = "Secondary SMES"
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
 "XZ" = (
@@ -12401,7 +12714,6 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/science)
 "Yw" = (
-/obj/landmark/clear,
 /obj/structure/catwalk,
 /obj/machinery/button/blast_door{
 	pixel_y = 24;
@@ -12430,6 +12742,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/decal/cleanable/dirt,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "Yy" = (
@@ -12524,6 +12841,7 @@
 	d2 = 8;
 	icon_state = "1-8"
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
 "Zl" = (
@@ -12547,11 +12865,14 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "Zs" = (
-/obj/decal/cleanable/dirt,
-/obj/structure/closet/crate,
-/obj/random/maintenance/clean,
-/turf/simulated/floor/tiled/steel_grid,
-/area/map_template/facolony/cargo)
+/obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/exoplanet/concrete,
+/area/map_template/facolony/mineralprocessing)
 "Zt" = (
 /obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
@@ -12631,6 +12952,7 @@
 /obj/floor_decal/industrial/warning/dust{
 	dir = 1
 	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "ZH" = (
@@ -12690,6 +13012,11 @@
 	dir = 4
 	},
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "ZX" = (
@@ -13680,7 +14007,7 @@ Yp
 GP
 GP
 GP
-Zs
+GP
 jn
 cW
 Wx
@@ -13721,7 +14048,7 @@ Ed
 wm
 fC
 GP
-GP
+td
 fE
 gH
 SN
@@ -13809,8 +14136,8 @@ pt
 pt
 de
 de
-de
 pt
+Wj
 di
 yK
 jI
@@ -13853,7 +14180,7 @@ jI
 jI
 jI
 jI
-jI
+JX
 jI
 jI
 jI
@@ -13896,7 +14223,7 @@ uo
 uo
 uo
 uo
-uo
+iv
 uo
 uo
 uo
@@ -13936,11 +14263,11 @@ lB
 lB
 lB
 Bm
-Dx
+RG
 NM
-Dx
-Dx
-Dx
+NU
+xi
+pF
 Dx
 Dx
 Dx
@@ -13979,7 +14306,7 @@ Qx
 wb
 wd
 CD
-Qr
+Zs
 Qr
 tp
 VP
@@ -14022,7 +14349,7 @@ Dy
 up
 tu
 CD
-Qr
+Zs
 Sh
 wa
 tn

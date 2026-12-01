@@ -11,3 +11,8 @@
 	var/obj/overmap/visitable/sector = map_sectors["[z]"]
 	if(sector)
 		sector.add_landmark(src, "SNZ-210 Personnel Carrier")
+
+/obj/machinery/power/smes/buildable/preset/old_snz
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 1
+	)
