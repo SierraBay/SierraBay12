@@ -1076,8 +1076,6 @@
 	pixel_y = 23;
 	req_access = list("ACCESS_CAVALRY")
 	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 6
 	},

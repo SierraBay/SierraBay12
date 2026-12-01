@@ -256,9 +256,6 @@
 	dir = 8
 	},
 /obj/structure/cable{
-	icon_state = "2-8"
-	},
-/obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
@@ -1017,11 +1014,6 @@
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/left_engine)
 "dD" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/right_engine)
@@ -1202,32 +1194,12 @@
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/left_engine)
 "et" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/cyan{
 	dir = 9
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/left_engine)
 "eu" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
@@ -1293,9 +1265,7 @@
 /turf/simulated/wall/titanium,
 /area/playable_yacht/right_engine)
 "eN" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
+/obj/paint/red,
 /turf/simulated/wall/r_titanium,
 /area/playable_yacht/right_engine)
 "eV" = (
@@ -1391,6 +1361,14 @@
 	},
 /turf/simulated/floor/wood,
 /area/playable_yacht/relax_zone)
+"gh" = (
+/obj/machinery/ion_engine{
+	dir = 1
+	},
+/turf/simulated/floor/reinforced{
+	map_airless = 1
+	},
+/area/playable_yacht/right_engine)
 "gm" = (
 /obj/structure/hygiene/sink{
 	dir = 1;
@@ -1736,9 +1714,7 @@
 /turf/simulated/floor/tiled/freezer,
 /area/playable_yacht/living)
 "zz" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
+/obj/paint/red,
 /turf/simulated/wall/r_titanium,
 /area/playable_yacht/left_engine)
 "zJ" = (
@@ -1892,11 +1868,6 @@
 /turf/simulated/floor/wood,
 /area/playable_yacht/relax_zone)
 "FX" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/universal,
 /turf/simulated/floor/tiled/monotile,
@@ -1982,11 +1953,6 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/playable_yacht/main_corridor)
 "IZ" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/right_engine)
@@ -2067,11 +2033,6 @@
 "LB" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
 	},
 /obj/structure/cable{
 	d1 = 4;
@@ -2287,6 +2248,14 @@
 /obj/structure/hygiene/drain/bath,
 /turf/simulated/floor/pool,
 /area/playable_yacht/relax_zone)
+"SI" = (
+/obj/machinery/ion_engine{
+	dir = 1
+	},
+/turf/simulated/floor/reinforced{
+	map_airless = 1
+	},
+/area/playable_yacht/left_engine)
 "SS" = (
 /obj/structure/hygiene/faucet{
 	dir = 1
@@ -2294,11 +2263,6 @@
 /turf/simulated/floor/pool,
 /area/playable_yacht/relax_zone)
 "Td" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 1
 	},
@@ -2335,9 +2299,6 @@
 /turf/space,
 /area/space)
 "Vc" = (
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
 /turf/simulated/floor/tiled/monotile,
 /area/playable_yacht/left_engine)
 "Wk" = (
@@ -6966,8 +6927,8 @@ fd
 jV
 uO
 QI
-xZ
-xZ
+zz
+zz
 RY
 aa
 aa
@@ -7069,7 +7030,7 @@ FX
 Td
 et
 zz
-RY
+SI
 RY
 RY
 aa
@@ -7171,7 +7132,7 @@ eq
 al
 Vc
 zz
-RY
+SI
 RY
 RY
 aa
@@ -7272,8 +7233,8 @@ xZ
 xZ
 xZ
 xZ
-xZ
-xZ
+zz
+zz
 RY
 RY
 aa
@@ -7680,8 +7641,8 @@ cQ
 cQ
 cQ
 cQ
-cQ
-cQ
+eN
+eN
 RY
 RY
 aa
@@ -7783,7 +7744,7 @@ Dm
 Pe
 dD
 eN
-RY
+gh
 RY
 RY
 aa
@@ -7885,7 +7846,7 @@ IZ
 IZ
 eu
 eN
-RY
+gh
 RY
 RY
 aa
@@ -7986,8 +7947,8 @@ oN
 cb
 YH
 jx
-cQ
-cQ
+eN
+eN
 RY
 aa
 aa

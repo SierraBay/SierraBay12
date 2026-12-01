@@ -324,7 +324,6 @@
 /turf/space,
 /area/space)
 "fs" = (
-/obj/structure/lattice,
 /obj/structure/cable/yellow{
 	d1 = 2;
 	d2 = 4;
@@ -1653,7 +1652,6 @@
 /turf/space,
 /area/spy_station/engin)
 "wu" = (
-/obj/structure/lattice,
 /obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
@@ -2251,7 +2249,6 @@
 /turf/simulated/floor/tiled/dark,
 /area/spy_station/com)
 "Fn" = (
-/obj/structure/lattice,
 /obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
@@ -2560,9 +2557,16 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/spy_station/engin)
 "IY" = (
-/obj/structure/lattice,
-/turf/simulated/wall/r_wall,
-/area/spy_station/engin)
+/obj/floor_decal/solarpanel,
+/obj/machinery/power/solar{
+	id = "spy_solar"
+	},
+/obj/structure/cable/yellow{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/turf/simulated/floor/airless,
+/area/spy_station/solar)
 "Jd" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2941,6 +2945,7 @@
 /obj/machinery/power/solar{
 	id = "spy_solar"
 	},
+/obj/structure/cable/yellow,
 /turf/simulated/floor/airless,
 /area/spy_station/solar)
 "Pb" = (
@@ -3596,7 +3601,6 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/spy_station/engin)
 "Wz" = (
-/obj/structure/lattice,
 /obj/structure/cable/yellow{
 	d1 = 2;
 	d2 = 4;
@@ -9453,16 +9457,16 @@ dC
 dC
 CZ
 dC
-OY
+IY
 SB
 OY
-OY
+IY
 ja
 OY
-OY
+IY
 GV
-IY
-IY
+oE
+oE
 oE
 JK
 oG
@@ -10581,7 +10585,7 @@ Ur
 kt
 Hb
 fs
-Ur
+kt
 Wz
 rU
 rU

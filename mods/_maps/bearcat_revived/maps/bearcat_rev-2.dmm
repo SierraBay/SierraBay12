@@ -5826,6 +5826,17 @@
 /obj/item/device/radio/intercom,
 /turf/simulated/floor/tiled/usedup,
 /area/ship/scrap/shuttle/outgoing)
+"zI" = (
+/obj/machinery/door/airlock/autoname/bearcat,
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/usedup,
+/area/ship/scrap/dock)
 "zT" = (
 /obj/floor_decal/corner/blue/diagonal{
 	dir = 4
@@ -13816,7 +13827,7 @@ ba
 nS
 Ly
 Ly
-IL
+zI
 be
 be
 Ly

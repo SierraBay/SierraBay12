@@ -5050,11 +5050,6 @@
 /area/map_template/facolony/science)
 "tM" = (
 /obj/paint/fleet/sfv_rook,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/wallframe_spawn/reinforced_phoron,
 /obj/machinery/door/blast/regular{
 	dir = 4;
@@ -6790,11 +6785,6 @@
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "As" = (
@@ -12237,11 +12227,6 @@
 	dir = 4;
 	id_tag = "facolony_eng_port_blast2";
 	name = "Engineering Port"
-	},
-/obj/structure/cable/cyan{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
 	},
 /obj/structure/cable/yellow{
 	d1 = 4;

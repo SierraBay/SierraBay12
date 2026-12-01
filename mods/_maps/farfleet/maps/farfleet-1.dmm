@@ -11366,11 +11366,6 @@
 	dir = 9
 	},
 /obj/structure/catwalk,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance)
 "XN" = (

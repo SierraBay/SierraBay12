@@ -818,16 +818,14 @@
 /turf/simulated/floor/plating,
 /area/yacht/engine)
 "cp" = (
-/obj/structure/cable{
-	d1 = 16;
-	d2 = 0;
-	dir = 4;
-	icon_state = "0-2"
-	},
 /obj/decal/cleanable/ash,
 /obj/decal/cleanable/blood/oil/streak,
 /obj/decal/cleanable/generic,
 /obj/decal/cleanable/molten_item,
+/obj/structure/cable{
+	d2 = 4;
+	icon_state = "0-4"
+	},
 /turf/simulated/floor{
 	map_airless = 1
 	},

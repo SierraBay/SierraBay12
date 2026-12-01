@@ -6199,11 +6199,6 @@
 /obj/item/device/geiger,
 /obj/floor_decal/corner/b_green/mono,
 /obj/item/storage/firstaid/stab,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 1
 	},
