@@ -9878,6 +9878,10 @@
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/power/smes/buildable/max_cap_in_out,
+/obj/structure/cable/cyan{
+	d2 = 8;
+	icon_state = "0-8"
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "Ni" = (
