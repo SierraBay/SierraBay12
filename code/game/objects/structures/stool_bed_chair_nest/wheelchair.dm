@@ -13,10 +13,21 @@
 	. = ..()
 	movement_handlers = list(
 		/datum/movement_handler/deny_multiz,
-		/datum/movement_handler/delay = list(config.walk_delay),
+		/datum/movement_handler/delay/wheelchair = list(config.walk_delay),
 		/datum/movement_handler/move_relay_self
 	)
 
+
+/datum/movement_handler/delay/wheelchair/MayMove()
+	return (..() & MOVEMENT_STOP) ? (MOVEMENT_STOP | MOVEMENT_COOLDOWN) : MOVEMENT_PROCEED
+
+/obj/structure/bed/chair/wheelchair/input_move_on_cooldown()
+	var/datum/movement_handler/delay/move_delay = GetMovementHandler(/datum/movement_handler/delay/wheelchair)
+	return move_delay?.IsCoolingDown()
+
+/obj/structure/bed/chair/wheelchair/post_buckle_mob(mob/living/occupant)
+	. = ..()
+	occupant.client?.clear_move_buffer()
 
 /obj/structure/bed/chair/wheelchair/on_update_icon()
 	return
@@ -96,7 +107,7 @@
 			forceMove(buckled_mob.loc)
 		buckled_mob.set_glide_size(glide_size) // Re-sync after the step since obj/Move() was suppressed
 		//[/SIERA-ADD]
-		var/datum/movement_handler/delay/delay = GetMovementHandler(/datum/movement_handler/delay)
+		var/datum/movement_handler/delay/delay = GetMovementHandler(/datum/movement_handler/delay/wheelchair)
 		delay.SetDelay(buckled_mob.movement_delay(/singleton/move_intent/walk))
 	set_dir(direction)
 	if(pulling) // Driver

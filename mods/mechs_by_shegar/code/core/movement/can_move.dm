@@ -4,8 +4,8 @@
 		return MOVEMENT_STOP
 	if(LAZYLEN(exosuit.movement_blocked_by_shield))
 		exosuit.undeploy_all_shields()
-	if(!exosuit.L_leg && !exosuit.R_leg)
-		to_chat(mover, SPAN_WARNING("У \The [exosuit] нет ни одной конечности, движение невозможно."))
+	if(!exosuit.L_leg || !exosuit.R_leg)
+		to_chat(mover, SPAN_WARNING("У \The [exosuit] не хватает ходовых конечностей, движение невозможно."))
 		exosuit.SetMoveCooldown(3)
 		return MOVEMENT_STOP
 	if( (!exosuit.L_leg.motivator || !exosuit.L_leg.motivator.is_functional()) && (!exosuit.R_leg.motivator || !exosuit.R_leg.motivator.is_functional()))
@@ -26,6 +26,10 @@
 	var/mob/living/exosuit/exosuit = host
 	if(mover && (mover != exosuit) && (!(mover in exosuit.pilots)) && is_external)
 		return MOVEMENT_PROCEED
-	else if(world.time >= next_move)
+	if(!IsCoolingDown())
 		return MOVEMENT_PROCEED
-	return MOVEMENT_STOP
+	return MOVEMENT_STOP | MOVEMENT_COOLDOWN
+
+/mob/living/exosuit/input_move_on_cooldown()
+	var/datum/movement_handler/mob/delay/move_delay = GetMovementHandler(/datum/movement_handler/mob/delay/exosuit)
+	return move_delay?.IsCoolingDown()

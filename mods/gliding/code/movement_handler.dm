@@ -10,7 +10,9 @@
 	VAR_PROTECTED/carry_step_deadline = FALSE
 
 /datum/movement_handler/mob/delay/proc/GetStepDelay(is_diagonal)
-	return is_diagonal ? step_base_delay * UNIT_DIAGONAL : step_base_delay
+	if(!is_diagonal)
+		return step_base_delay
+	return max(1, floor(step_base_delay * UNIT_DIAGONAL / world.tick_lag)) * world.tick_lag
 
 /datum/movement_handler/mob/delay/proc/PrepareStep(is_diagonal)
 	if(!step_pending)

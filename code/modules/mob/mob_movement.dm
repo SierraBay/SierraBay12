@@ -1,8 +1,11 @@
 /mob
 	var/moving           = FALSE
 
-/mob/proc/SelfMove(direction)
-	if(DoMove(direction, src) & MOVEMENT_HANDLED)
+/mob/proc/SelfMove(direction, report_cooldown = FALSE)
+	var/result = DoMove(direction, src)
+	if(report_cooldown && (result & MOVEMENT_COOLDOWN))
+		return MOVEMENT_COOLDOWN
+	if(result & MOVEMENT_HANDLED)
 		return TRUE // Doesn't necessarily mean the mob physically moved
 
 /mob/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
@@ -169,7 +172,21 @@
 		inertia_next_move = world.time + inertia_move_delay
 		space_drift(direct ? direct : last_move)
 
-/client/Move(n, direction)
+/client/Move(n, direction, from_keyloop = FALSE)
+	var/report_cooldown = from_keyloop && (next_move_dir_add || next_move_dir_sub)
+	var/buffered_add
+	var/buffered_sub
+	var/buffer_revision
+	var/mob/input_mob
+	var/atom/movable/input_target
+	if(report_cooldown)
+		buffered_add = next_move_dir_add
+		buffered_sub = next_move_dir_sub
+		clear_move_buffer()
+		buffer_revision = move_buffer_revision
+		input_mob = mob
+		input_target = mob?.get_input_move_target()
+
 	if(!user_acted(src))
 		return
 	if(!mob)
@@ -178,7 +195,13 @@
 	if(SEND_SIGNAL(mob, COMSIG_MOB_CLIENT_PRE_LIVING_MOVE, n, direction))
 		return
 		//[/SIERRA-ADD]
-	return mob.SelfMove(direction)
+	. = mob.SelfMove(direction, report_cooldown)
+	if(. == MOVEMENT_COOLDOWN)
+		if(mob == input_mob && buffer_revision == move_buffer_revision && input_target == mob?.get_input_move_target())
+			next_move_dir_add = buffered_add
+			next_move_dir_sub = buffered_sub
+			move_buffer_target = input_target
+		return TRUE
 
 
 /mob/Process_Spacemove(allow_movement)

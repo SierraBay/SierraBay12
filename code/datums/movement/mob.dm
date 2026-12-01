@@ -110,9 +110,7 @@
 			DoFeedback(SPAN_WARNING("You need gravity to move!"))
 			return
 	if (istype(mob.pulledby, /obj/structure/bed/chair/wheelchair))
-		. = MOVEMENT_HANDLED
-		mob.pulledby.DoMove(direction, mob)
-		return
+		return MOVEMENT_HANDLED | (mob.pulledby.DoMove(direction, mob) & MOVEMENT_COOLDOWN)
 	if (istype(mob.buckled, /obj/structure/bed/chair/wheelchair))
 		. = MOVEMENT_HANDLED
 		if(ishuman(mob))
@@ -126,12 +124,15 @@
 				DoFeedback(SPAN_WARNING("You need at least one free hand to move!"))
 				return
 		direction = mob.AdjustMovementDirection(direction)
-		mob.buckled.DoMove(direction, mob)
+		return MOVEMENT_HANDLED | (mob.buckled.DoMove(direction, mob) & MOVEMENT_COOLDOWN)
 
 /datum/movement_handler/mob/buckle_relay/MayMove(mover)
-	if(mob.buckled)
-		return mob.buckled.MayMove(mover, FALSE) ? (MOVEMENT_PROCEED|MOVEMENT_HANDLED) : MOVEMENT_STOP
-	return MOVEMENT_PROCEED
+	if(!mob.buckled)
+		return MOVEMENT_PROCEED
+	var/result = mob.buckled.MayMove(mover, FALSE, TRUE)
+	if(result == MOVEMENT_COOLDOWN)
+		return MOVEMENT_STOP | MOVEMENT_COOLDOWN
+	return result ? (MOVEMENT_PROCEED | MOVEMENT_HANDLED) : MOVEMENT_STOP
 
 // Movement delay
 /datum/movement_handler/mob/delay
@@ -157,7 +158,10 @@
 /datum/movement_handler/mob/delay/MayMove(mover, is_external)
 	if(IS_NOT_SELF(mover) && is_external)
 		return MOVEMENT_PROCEED
-	return ((mover && mover != mob) ||  world.time >= next_move) ? MOVEMENT_PROCEED : MOVEMENT_STOP
+	return ((mover && mover != mob) || !IsCoolingDown()) ? MOVEMENT_PROCEED : (MOVEMENT_STOP | MOVEMENT_COOLDOWN)
+
+/datum/movement_handler/mob/delay/proc/IsCoolingDown()
+	return world.time < next_move
 
 /datum/movement_handler/mob/delay/proc/SetDelay(delay)
 	// [SIERRA-ADD] - GLIDING
@@ -306,7 +310,7 @@
 	var/partial_diagonal = FALSE
 	if(delay_handler && is_diagonal && !reached_target && isturf(mob.loc) && mob.loc != old_turf)
 		partial_diagonal = mob.loc == get_step(old_turf, vertical_direction) || mob.loc == get_step(old_turf, horizontal_direction)
-	if(!delay_handler?.FinishStep(reached_target || partial_diagonal, is_diagonal && !partial_diagonal, extra_delay))
+	if(!delay_handler?.FinishStep(reached_target || partial_diagonal, is_diagonal && reached_target, extra_delay))
 		mob.ExtraMoveCooldown(extra_delay)
 	// [/SIERRA-ADD]
 	HandleGrabs(direction, old_turf)

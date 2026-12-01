@@ -33,6 +33,8 @@
 					install_key_macro("personal-\ref[key]", key, "ooc")
 				if("Me")
 					install_key_macro("personal-\ref[key]", key, "me")
+	calculate_move_dir()
+	clear_move_buffer()
 
 
 /client/verb/ToggleHotkeyMode()
