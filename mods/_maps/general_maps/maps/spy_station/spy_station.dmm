@@ -295,14 +295,6 @@
 	},
 /turf/simulated/floor/tiled/freezer,
 /area/spy_station/toilet)
-"eX" = (
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/spy_station/engin)
 "eZ" = (
 /obj/structure/sign/warning/docking_area,
 /turf/simulated/wall/r_wall,
@@ -642,25 +634,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/spy_station/com)
-"ja" = (
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/airless,
-/area/spy_station/solar)
 "jb" = (
 /obj/structure/lattice,
 /obj/random/trash,
@@ -1137,12 +1110,6 @@
 /area/spy_station/dock)
 "po" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	dir = 1;
-	icon_state = "2-4"
-	},
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -1371,12 +1338,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
 	},
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	dir = 4;
-	icon_state = "4-8"
-	},
 /obj/floor_decal/techfloor{
 	dir = 1
 	},
@@ -1444,7 +1405,6 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/spy_station/barrack)
 "te" = (
-/obj/structure/lattice,
 /obj/structure/cable/yellow{
 	d1 = 2;
 	d2 = 4;
@@ -1468,12 +1428,6 @@
 	d1 = 1;
 	d2 = 4;
 	icon_state = "1-4"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	dir = 1;
-	icon_state = "2-4"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -2394,16 +2348,16 @@
 /area/spy_station/toilet)
 "GV" = (
 /obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/structure/cable/yellow{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
 /obj/structure/catwalk,
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /turf/simulated/floor/airless,
 /area/spy_station/solar)
 "Hb" = (
@@ -3237,27 +3191,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/spy_station/barrack)
-"SB" = (
-/obj/structure/lattice,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/catwalk,
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	dir = 1;
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/airless,
-/area/spy_station/solar)
 "SG" = (
 /obj/structure/mattress,
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -3601,13 +3534,12 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/spy_station/engin)
 "Wz" = (
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	dir = 1;
-	icon_state = "2-4"
-	},
 /obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
 /turf/simulated/floor/airless,
 /area/spy_station/solar)
 "Xe" = (
@@ -9264,7 +9196,7 @@ oE
 oE
 oE
 oE
-eX
+Cz
 sl
 po
 XR
@@ -9357,7 +9289,7 @@ QZ
 rU
 rU
 te
-Ur
+kt
 kt
 zX
 kt
@@ -9458,10 +9390,10 @@ dC
 CZ
 dC
 IY
-SB
+ku
 OY
 IY
-ja
+ku
 OY
 IY
 GV

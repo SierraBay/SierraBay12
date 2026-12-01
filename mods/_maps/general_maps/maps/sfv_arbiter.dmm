@@ -603,11 +603,7 @@
 	name = "Cockpit Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/paint/iccgn,
 /obj/structure/cable/cyan{
 	d1 = 1;
@@ -1041,11 +1037,7 @@
 	name = "Cockpit Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/wallframe_spawn/reinforced/polarized{
 	color = "#4c535b"
 	},
@@ -2054,11 +2046,7 @@
 	name = "Holding Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "Vz" = (
@@ -2243,11 +2231,7 @@
 /area/template_noop)
 "XJ" = (
 /obj/wallframe_spawn/reinforced/titanium,
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/paint/iccgn,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/tiled/dark,
