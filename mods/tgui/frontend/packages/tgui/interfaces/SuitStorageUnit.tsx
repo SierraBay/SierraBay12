@@ -27,11 +27,11 @@ type SuitStorageData = {
 };
 
 const slots = [
-  { key: 'suit', label: 'Suit', icon: 'user-astronaut' },
-  { key: 'helmet', label: 'Helmet', icon: 'hard-hat' },
-  { key: 'mask', label: 'Mask', icon: 'head-side-mask' },
-  { key: 'boots', label: 'Boots', icon: 'shoe-prints' },
-  { key: 'tank', label: 'Tank', icon: 'wind' },
+  { key: 'helmet', label: 'Helmet' },
+  { key: 'mask', label: 'Mask' },
+  { key: 'suit', label: 'Suit' },
+  { key: 'tank', label: 'Tank' },
+  { key: 'boots', label: 'Boots' },
 ] as const;
 
 export const SuitStorageUnit = (props, context) => {
@@ -48,8 +48,13 @@ export const SuitStorageUnit = (props, context) => {
     occupant_name,
   } = data;
 
+  const busy = !powered || Boolean(uv);
+  const baseHeight = panelopen ? 165 : open ? 260 : 125;
+  const alertHeight =
+    (powered ? 0 : 42) + (uv ? 42 : 0) + (has_occupant ? 48 : 0);
+
   return (
-    <Window width={366} height={open || has_occupant ? 350 : 220}>
+    <Window width={410} height={baseHeight + alertHeight}>
       <Window.Content scrollable>
         {!powered && <NoticeBox danger>Unit has no power.</NoticeBox>}
         {Boolean(uv) && <NoticeBox info>Sterilization in progress.</NoticeBox>}
@@ -63,10 +68,10 @@ export const SuitStorageUnit = (props, context) => {
                 <Stack.Item>
                   <Button
                     icon="eject"
-                    disabled={!powered || locked || uv}
+                    disabled={busy || locked}
                     onClick={() => act('eject_guy')}
                   >
-                    Eject occupant
+                    Eject
                   </Button>
                 </Stack.Item>
               )}
@@ -80,7 +85,7 @@ export const SuitStorageUnit = (props, context) => {
                 <Button
                   icon="sun"
                   selected={superuv}
-                  disabled={uv}
+                  disabled={Boolean(uv)}
                   onClick={() => act('toggleUV')}
                 >
                   {superuv ? '15 nm' : '185 nm'}
@@ -89,7 +94,7 @@ export const SuitStorageUnit = (props, context) => {
               <LabeledList.Item label="Occupant safety">
                 <Button.Checkbox
                   checked={safeties}
-                  disabled={uv}
+                  disabled={Boolean(uv)}
                   onClick={() => act('togglesafeties')}
                 >
                   Interlock
@@ -97,65 +102,92 @@ export const SuitStorageUnit = (props, context) => {
               </LabeledList.Item>
             </LabeledList>
           </Section>
-        ) : (
+        ) : open ? (
           <Section
-            title={locked ? 'Locked' : open ? 'Hatch open' : 'Hatch closed'}
-          >
-            {locked ? (
+            title="Equipment"
+            buttons={
               <Button
-                icon="unlock"
-                disabled={!powered || uv}
-                onClick={() => act('toggle_lock')}
+                icon="door-closed"
+                disabled={busy}
+                onClick={() => act('toggle_open')}
               >
-                Unlock
+                Close Hatch
               </Button>
-            ) : (
-              <>
-                <Button
-                  icon={open ? 'door-closed' : 'door-open'}
-                  disabled={!powered || uv}
-                  onClick={() => act('toggle_open')}
-                >
-                  {open ? 'Close Hatch' : 'Open Hatch'}
-                </Button>
-                {!open && (
-                  <>
+            }
+          >
+            <LabeledList>
+              {slots.map(({ key, label }) => {
+                const item = data[key];
+                return (
+                  <LabeledList.Item
+                    key={key}
+                    label={label}
+                    buttons={
+                      <Button
+                        icon="eject"
+                        disabled={busy || !item}
+                        tooltip={item ? `Eject ${label.toLowerCase()}` : null}
+                        onClick={() => act(`dispense_${key}`)}
+                      >
+                        Eject
+                      </Button>
+                    }
+                  >
+                    {item || (
+                      <Box inline color="label">
+                        Empty
+                      </Box>
+                    )}
+                  </LabeledList.Item>
+                );
+              })}
+            </LabeledList>
+          </Section>
+        ) : (
+          <Section title={locked ? 'Locked' : 'Hatch Closed'}>
+            <Stack>
+              {locked ? (
+                <Stack.Item>
+                  <Button
+                    icon="unlock"
+                    disabled={busy}
+                    onClick={() => act('toggle_lock')}
+                  >
+                    Unlock
+                  </Button>
+                </Stack.Item>
+              ) : (
+                <>
+                  <Stack.Item>
+                    <Button
+                      icon="door-open"
+                      disabled={busy}
+                      onClick={() => act('toggle_open')}
+                    >
+                      Open Hatch
+                    </Button>
+                  </Stack.Item>
+                  <Stack.Item>
                     <Button
                       icon="sun"
-                      disabled={!powered || uv}
+                      disabled={busy}
                       onClick={() => act('start_UV')}
                     >
                       Sterilize
                     </Button>
+                  </Stack.Item>
+                  <Stack.Item>
                     <Button
                       icon="lock"
-                      disabled={!powered || uv}
+                      disabled={busy}
                       onClick={() => act('toggle_lock')}
                     >
                       Lock
                     </Button>
-                  </>
-                )}
-              </>
-            )}
-          </Section>
-        )}
-        {!panelopen && Boolean(open) && (
-          <Section title="Equipment">
-            <LabeledList>
-              {slots.map(({ key, label, icon }) => (
-                <LabeledList.Item key={key} label={label}>
-                  <Button
-                    icon={icon}
-                    disabled={!powered || uv || !data[key]}
-                    tooltip={`Eject ${label.toLowerCase()}`}
-                    onClick={() => act(`dispense_${key}`)}
-                  >
-                    {data[key] || <Box color="label">Empty</Box>}
-                  </Button>
-                </LabeledList.Item>
-              ))}
-            </LabeledList>
+                  </Stack.Item>
+                </>
+              )}
+            </Stack>
           </Section>
         )}
       </Window.Content>

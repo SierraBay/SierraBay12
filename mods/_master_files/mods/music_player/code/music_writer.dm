@@ -33,6 +33,9 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/media/music_writer/interact(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/media/music_writer/tgui_state(mob/user)
 	return GLOB.tgui_physical_state
 

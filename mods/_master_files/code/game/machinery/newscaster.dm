@@ -8,6 +8,9 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/newscaster/interact(mob/user)
+	interface_interact(user)
+
 /obj/machinery/newscaster/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

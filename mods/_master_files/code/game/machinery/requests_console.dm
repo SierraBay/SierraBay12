@@ -100,7 +100,13 @@
 			var/target_dept = params["department"]
 			if(!reject_bad_text(target_dept) || target_dept == department)
 				return FALSE
-			if(!(target_dept in (req_console_assistance | req_console_supplies | req_console_information)))
+			var/valid_recipient = (target_dept in (req_console_assistance | req_console_supplies | req_console_information))
+			if(!valid_recipient)
+				for(var/obj/machinery/requests_console/Console as anything in allConsoles)
+					if(Console.department == target_dept)
+						valid_recipient = TRUE
+						break
+			if(!valid_recipient)
 				return FALSE
 			reset_message()
 			recipient = target_dept

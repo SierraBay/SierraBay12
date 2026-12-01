@@ -15,6 +15,9 @@
 		return min(..(), M.CanUseTopic(user))
 	return ..()
 
+/datum/jukebox/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui, force_open = TRUE, datum/topic_state/state = GLOB.default_state)
+	tgui_interact(user)
+
 /datum/jukebox/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

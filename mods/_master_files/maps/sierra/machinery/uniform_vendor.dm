@@ -2,6 +2,9 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/uniform_vendor/interact(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/uniform_vendor/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

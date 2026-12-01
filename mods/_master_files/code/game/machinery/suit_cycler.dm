@@ -2,6 +2,9 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/suit_cycler/interact(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/suit_cycler/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
