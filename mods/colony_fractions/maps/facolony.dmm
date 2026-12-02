@@ -526,14 +526,6 @@
 /area/map_template/facolony/airlock)
 "bW" = (
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
-/obj/structure/cable/cyan{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/obj/machinery/power/apc/facolony{
-	dir = 8;
-	pixel_x = -24
-	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "cb" = (
@@ -586,6 +578,9 @@
 	},
 /obj/structure/catwalk,
 /obj/decal/cleanable/dirt,
+/obj/structure/sign/poster/tjpost/tposter_10{
+	pixel_y = 32
+	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/airlock)
 "cq" = (
@@ -757,6 +752,9 @@
 	dir = 4
 	},
 /obj/decal/cleanable/dirt,
+/obj/structure/sign/poster/nyc/multipassport{
+	pixel_y = 32
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics2)
 "cW" = (
@@ -2571,11 +2569,6 @@
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo2)
 "ko" = (
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /obj/structure/cable/cyan{
 	d1 = 2;
 	d2 = 8;
@@ -5294,9 +5287,6 @@
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/bathroom)
 "uB" = (
-/obj/machinery/alarm/facolony{
-	pixel_y = 24
-	},
 /obj/floor_decal/industrial/warning,
 /obj/machinery/atmospherics/unary/tank/air{
 	start_pressure = 450
@@ -5497,6 +5487,9 @@
 	dir = 8;
 	pixel_x = 22;
 	pixel_y = -6
+	},
+/obj/structure/sign/poster/tjpost/tposter_17{
+	pixel_y = 32
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/dorms)
@@ -6215,6 +6208,11 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/catwalk_plated/dark,
+/obj/machinery/power/apc/facolony{
+	dir = 8;
+	pixel_x = -24
+	},
+/obj/structure/cable/cyan,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/atmospherics2)
 "xI" = (
@@ -6765,6 +6763,12 @@
 	icon_state = "2-4"
 	},
 /obj/decal/cleanable/dirt,
+/obj/structure/bed/chair/office/dark{
+	dir = 4
+	},
+/obj/item/clothing/mask/smokable/cigarette/carcinomas/mindbreaker{
+	pixel_y = 2
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics2)
 "zL" = (
@@ -11918,6 +11922,9 @@
 	},
 /obj/floor_decal/industrial/warning,
 /obj/floor_decal/industrial/outline/grey,
+/obj/machinery/alarm/facolony{
+	pixel_y = 24
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "Uj" = (
