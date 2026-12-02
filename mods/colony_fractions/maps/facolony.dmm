@@ -110,13 +110,6 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
-"ax" = (
-/obj/decal/cleanable/dirt,
-/obj/structure/bed/chair/office/dark{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/map_template/facolony/cargo)
 "az" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/door/airlock/external/glass{
@@ -426,13 +419,6 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/template_noop)
-"bH" = (
-/obj/decal/cleanable/dirt,
-/obj/decal/cleanable/dirt,
-/obj/structure/largecrate,
-/obj/random/maintenance/clean,
-/turf/simulated/floor/tiled/steel_grid,
-/area/map_template/facolony/cargo2)
 "bJ" = (
 /obj/machinery/door/firedoor{
 	req_access = list()
@@ -3342,6 +3328,13 @@
 /obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
+"nG" = (
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
+/obj/structure/largecrate,
+/obj/random/maintenance/clean,
+/turf/simulated/floor/tiled/steel_grid,
+/area/map_template/facolony/cargo2)
 "nJ" = (
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/binary/pump{
@@ -4994,13 +4987,12 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/airlock)
 "tw" = (
-/obj/structure/catwalk,
-/obj/machinery/light/spot{
-	dir = 1
+/obj/decal/cleanable/dirt,
+/obj/structure/bed/chair/office/dark{
+	dir = 4
 	},
-/obj/landmark/clear,
-/turf/template_noop,
-/area/template_noop)
+/turf/simulated/floor/tiled/steel_grid,
+/area/map_template/facolony/cargo)
 "tC" = (
 /obj/structure/hygiene/urinal{
 	pixel_y = 32
@@ -5948,6 +5940,8 @@
 	pixel_x = -32
 	},
 /obj/item/clamp,
+/obj/item/stack/material/uranium/ten,
+/obj/item/stack/material/tritium/ten,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
 "wG" = (
@@ -12655,9 +12649,7 @@
 	icon_state = "1-2"
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/power/smes/buildable{
-	name = "Secondary SMES"
-	},
+/obj/machinery/power/smes/buildable/max_cap_in_out,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/engineering)
 "XZ" = (
@@ -14011,14 +14003,14 @@ Yp
 GP
 GP
 GP
-ax
+tw
 jn
 cW
 Wx
 fY
 rr
 rr
-bH
+nG
 zh
 AH
 ip
@@ -15092,7 +15084,7 @@ rj
 uo
 uo
 aU
-tw
+pk
 uo
 uo
 uo
