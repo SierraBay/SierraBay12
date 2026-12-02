@@ -11277,13 +11277,13 @@
 /turf/simulated/floor/plating,
 /area/map_template/facolony/command)
 "Se" = (
-/obj/machinery/power/port_gen/pacman/mrs,
 /obj/floor_decal/industrial/warning/dust{
 	dir = 6
 	},
 /obj/structure/cable/yellow,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/decal/cleanable/dirt,
+/obj/machinery/power/port_gen/pacman/super,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics2)
 "Sh" = (
