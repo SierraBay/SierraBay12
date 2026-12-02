@@ -6967,7 +6967,6 @@
 	dir = 4;
 	req_access = list()
 	},
-/obj/item/paper/manifest/rnd_invoice/colony,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/science)
 "AU" = (
