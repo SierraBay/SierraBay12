@@ -9326,7 +9326,7 @@
 	id_tag = "facolony_eng_port2";
 	pixel_y = -24;
 	req_access = list("ACCESS_FACOLONY");
-	pixel_x = 6;
+	pixel_x = -6;
 	name = "Engineering Port Controller";
 	dir = 1
 	},
@@ -9335,7 +9335,7 @@
 	name = "Engineering Port Access";
 	id_tag = "facolony_eng_port_blast2";
 	req_access = list("ACCESS_FACOLONY");
-	pixel_x = -6;
+	pixel_x = 6;
 	dir = 1
 	},
 /obj/decal/cleanable/dirt,

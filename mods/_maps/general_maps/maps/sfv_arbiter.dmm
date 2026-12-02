@@ -369,9 +369,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
-"lE" = (
-/turf/simulated/wall/r_titanium,
-/area/map_template/sfv_arbiter)
 "lO" = (
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	maximum_pressure = 15000;
@@ -2786,7 +2783,7 @@ OJ
 "}
 (18,1,1) = {"
 aq
-lE
+aq
 jE
 nU
 tc
