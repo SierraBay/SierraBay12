@@ -2257,6 +2257,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "jo" = (
@@ -3322,6 +3323,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "nJ" = (
@@ -12799,7 +12801,6 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/fuel{
 	dir = 4
 	},
-/obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
 "Zb" = (
