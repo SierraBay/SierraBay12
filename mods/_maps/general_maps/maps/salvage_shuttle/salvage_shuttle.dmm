@@ -354,9 +354,6 @@
 /obj/decal/cleanable/blood/splatter,
 /obj/structure/catwalk,
 /obj/structure/railing/mapped,
-/obj/machinery/atmospherics/pipe/cap/hidden/supply{
-	dir = 4
-	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -853,9 +850,6 @@
 /area/derelict_cargo_ship/cargo)
 "jW" = (
 /obj/random/tool,
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 6
-	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -2417,12 +2411,6 @@
 	},
 /turf/simulated/floor/tiled,
 /area/derelict_cargo_ship/cockpit)
-"Ee" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
-/turf/simulated/floor/plating{
-	initial_gas = null
-	},
-/area/derelict_cargo_ship/maintenance)
 "Ek" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -2680,7 +2668,6 @@
 "Hi" = (
 /obj/structure/lattice,
 /obj/machinery/constructable_frame/machine_frame,
-/obj/machinery/atmospherics/pipe/cap/visible/fuel,
 /turf/space,
 /area/derelict_cargo_ship/maintenance)
 "Hn" = (
@@ -2764,6 +2751,9 @@
 	},
 /area/derelict_cargo_ship/maintenance)
 "HX" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 4
+	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "mayfly_dock_pump"
 	},
@@ -2776,9 +2766,6 @@
 	frequency = 1380;
 	id_tag = "mayfly_dock_sensor";
 	pixel_x = -24
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor/grid{
 	initial_gas = null
@@ -2888,13 +2875,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/derelict_cargo_ship/cargo)
-"Jj" = (
-/obj/paint/red,
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
-/turf/simulated/wall/titanium{
-	initial_health_percent = 66
-	},
-/area/derelict_cargo_ship/maintenance)
 "Jk" = (
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 6
@@ -3444,9 +3424,6 @@
 	},
 /area/derelict_cargo_ship/maintenance)
 "Rb" = (
-/obj/machinery/atmospherics/pipe/cap/hidden/supply{
-	dir = 8
-	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -3588,7 +3565,6 @@
 	dir = 4;
 	spawn_broken = 1
 	},
-/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /turf/simulated/floor/tiled/techfloor{
 	spawn_broken = 1;
 	initial_gas = null
@@ -3737,12 +3713,12 @@
 /turf/space,
 /area/space)
 "Ue" = (
+/obj/machinery/atmospherics/pipe/simple/visible/cyan{
+	dir = 5
+	},
 /obj/machinery/power/apc/near_empty{
 	initial_health_percent = 60;
 	req_access = list()
-	},
-/obj/machinery/atmospherics/binary/pump{
-	dir = 8
 	},
 /turf/simulated/floor/plating{
 	initial_gas = null
@@ -3816,9 +3792,6 @@
 /obj/item/stack/material/steel{
 	pixel_x = 8;
 	pixel_y = 7
-	},
-/obj/machinery/atmospherics/pipe/cap/visible/fuel{
-	dir = 4
 	},
 /turf/simulated/floor/plating{
 	initial_gas = null
@@ -3955,7 +3928,6 @@
 	dir = 1;
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/pipe/cap/visible/fuel,
 /turf/space,
 /area/derelict_cargo_ship/maintenance)
 "Xz" = (
@@ -4005,9 +3977,6 @@
 /area/derelict_cargo_ship/medbay)
 "XF" = (
 /obj/decal/cleanable/blood,
-/obj/machinery/atmospherics/pipe/cap/visible/fuel{
-	dir = 1
-	},
 /turf/simulated/floor/plating{
 	initial_gas = null
 	},
@@ -6181,7 +6150,7 @@ Qr
 rM
 Qr
 Hi
-Ee
+ol
 Ya
 BN
 HB
@@ -6385,7 +6354,7 @@ Qr
 Qr
 Qr
 Xo
-Jj
+sR
 PV
 Sv
 dH
