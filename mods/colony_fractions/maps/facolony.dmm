@@ -668,6 +668,10 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
 "cA" = (
@@ -1002,7 +1006,6 @@
 /obj/machinery/atmospherics/pipe/simple/visible/black,
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 8;
-	target_pressure = 400;
 	name = "Chamber Output"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -1718,10 +1721,6 @@
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/unspecified)
 "gK" = (
-/obj/floor_decal/industrial/warning{
-	dir = 8;
-	icon_state = "warning"
-	},
 /obj/machinery/atmospherics/omni/filter{
 	tag_north = 1;
 	tag_south = 2;
@@ -2366,7 +2365,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 8;
 	name = "Air to Supply";
-	target_pressure = 400
+	target_pressure = 200
 	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
@@ -2622,6 +2621,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/black,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "kG" = (
@@ -3328,13 +3328,6 @@
 /obj/catwalk_plated,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargo)
-"nG" = (
-/obj/decal/cleanable/dirt,
-/obj/decal/cleanable/dirt,
-/obj/structure/largecrate,
-/obj/random/maintenance/clean,
-/turf/simulated/floor/tiled/steel_grid,
-/area/map_template/facolony/cargo2)
 "nJ" = (
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/binary/pump{
@@ -3781,10 +3774,10 @@
 /turf/template_noop,
 /area/template_noop)
 "pl" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan{
-	dir = 10
-	},
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/manifold/visible/cyan{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
 "pm" = (
@@ -4988,11 +4981,11 @@
 /area/map_template/facolony/airlock)
 "tw" = (
 /obj/decal/cleanable/dirt,
-/obj/structure/bed/chair/office/dark{
-	dir = 4
-	},
+/obj/decal/cleanable/dirt,
+/obj/structure/largecrate,
+/obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/steel_grid,
-/area/map_template/facolony/cargo)
+/area/map_template/facolony/cargo2)
 "tC" = (
 /obj/structure/hygiene/urinal{
 	pixel_y = 32
@@ -5222,7 +5215,15 @@
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 4
 	},
-/obj/machinery/meter,
+/obj/machinery/computer/air_control{
+	input_tag = "cco2n";
+	name = "Carbon Dioxide Tank Control";
+	output_tag = "cco2o";
+	sensor_name = "Carbon Dioxide Tank";
+	sensor_tag = "c3"
+	},
+/obj/floor_decal/industrial/warning,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
 "uC" = (
@@ -6374,7 +6375,7 @@
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 4;
 	name = "Scrubber to Waste";
-	target_pressure = 400
+	target_pressure = 200
 	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
@@ -7219,14 +7220,10 @@
 /turf/simulated/floor/wood/bamboo,
 /area/map_template/facolony/messhall)
 "Cn" = (
-/obj/floor_decal/industrial/warning{
-	dir = 8;
-	icon_state = "warning"
-	},
 /obj/floor_decal/industrial/outline/grey,
 /obj/machinery/atmospherics/binary/pump/high_power/on{
 	dir = 8;
-	target_pressure = 15000;
+	target_pressure = 4559.62;
 	name = "Chamber Output"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -9502,14 +9499,6 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/room_three)
 "LN" = (
-/obj/machinery/computer/air_control{
-	input_tag = "cco2n";
-	name = "Carbon Dioxide Tank Control";
-	output_tag = "cco2o";
-	sensor_name = "Carbon Dioxide Tank";
-	sensor_tag = "c3";
-	dir = 8
-	},
 /obj/floor_decal/industrial/warning{
 	dir = 8;
 	icon_state = "warning"
@@ -9518,6 +9507,11 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/black,
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 8;
+	start_pressure = 450
+	},
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "LS" = (
@@ -9666,6 +9660,9 @@
 "Mo" = (
 /obj/machinery/atmospherics/portables_connector{
 	name = "Heat Exchanger Port"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
 	},
 /obj/floor_decal/industrial/outline/grey,
 /turf/simulated/floor/tiled/dark,
@@ -10039,7 +10036,6 @@
 /obj/machinery/atmospherics/pipe/simple/visible/black,
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 8;
-	target_pressure = 400;
 	name = "Chamber Output"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -10668,6 +10664,13 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
+"Qw" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/bed/chair/office/dark{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/map_template/facolony/cargo)
 "Qx" = (
 /obj/floor_decal/industrial/warning/dust{
 	dir = 9
@@ -11689,12 +11692,13 @@
 	dir = 8;
 	name = "Warehouse Supply / Oxygen Generator"
 	},
-/obj/floor_decal/industrial/outline/grey,
 /obj/machinery/light_switch{
 	pixel_x = -22;
 	dir = 4;
 	pixel_y = -6
 	},
+/obj/floor_decal/industrial/warning,
+/obj/floor_decal/industrial/outline/grey,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/atmospherics2)
 "Uj" = (
@@ -14003,14 +14007,14 @@ Yp
 GP
 GP
 GP
-tw
+Qw
 jn
 cW
 Wx
 fY
 rr
 rr
-nG
+tw
 zh
 AH
 ip
