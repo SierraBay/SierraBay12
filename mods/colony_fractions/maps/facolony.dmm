@@ -3188,6 +3188,9 @@
 	icon_state = "warning"
 	},
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "nb" = (
