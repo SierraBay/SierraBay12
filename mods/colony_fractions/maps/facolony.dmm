@@ -540,33 +540,6 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
-"cd" = (
-/obj/structure/catwalk,
-/obj/structure/railing/mapped{
-	dir = 1;
-	icon_state = "railing0-1"
-	},
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 10
-	},
-/obj/item/stack/material/rods,
-/turf/simulated/floor/away,
-/area/template_noop)
 "ci" = (
 /obj/paint/fleet/sfv_rook,
 /turf/simulated/wall/r_wall,
@@ -2472,12 +2445,6 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/storage)
-"jV" = (
-/obj/structure/grille/broken,
-/obj/decal/cleanable/dirt,
-/obj/item/stack/material/rods,
-/turf/simulated/floor/away,
-/area/template_noop)
 "jW" = (
 /obj/floor_decal/corner/black/half{
 	dir = 8
@@ -3185,11 +3152,11 @@
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller{
 	cycle_to_external_air = 1;
 	frequency = 1380;
-	id_tag = "facolony5";
+	id_tag = "facolony4";
 	tag_airpump = "facolony4_pump";
 	tag_chamber_sensor = "facolony4_sensor_chamber";
 	tag_exterior_door = "facolony4_exterior_door";
-	tag_exterior_sensor = "facolony5_sensor_external";
+	tag_exterior_sensor = "facolony4_sensor_external";
 	tag_interior_door = "facolony4_interior_door";
 	tag_interior_sensor = "facolony4_sensor_interior";
 	pixel_y = -24;
@@ -4308,13 +4275,6 @@
 	dir = 4
 	},
 /obj/structure/catwalk,
-/obj/machinery/dummy_airlock_controller{
-	name = "Warehouse controller";
-	pixel_y = -24;
-	id_tag = "facolony4";
-	req_access = list("ACCESS_FACOLONY");
-	dir = 1
-	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/warehouse)
 "qC" = (
@@ -5097,6 +5057,12 @@
 /obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
+"ty" = (
+/obj/structure/grille/broken,
+/obj/decal/cleanable/dirt,
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "tC" = (
 /obj/structure/hygiene/urinal{
 	pixel_y = 32
@@ -5696,11 +5662,6 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/warehouse)
-"vG" = (
-/obj/decal/cleanable/dirt,
-/obj/structure/catwalk,
-/turf/simulated/floor/away,
-/area/template_noop)
 "vJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -7649,6 +7610,33 @@
 	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/airlock)
+"Dt" = (
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 1;
+	icon_state = "railing0-1"
+	},
+/obj/structure/railing/mapped{
+	dir = 4;
+	icon_state = "railing0-1"
+	},
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 10
+	},
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "Du" = (
 /obj/floor_decal/corner/b_green/border{
 	dir = 1
@@ -10007,13 +9995,6 @@
 /area/map_template/facolony/secondarywarehouse)
 "MV" = (
 /obj/structure/catwalk,
-/obj/machinery/dummy_airlock_controller{
-	name = "Warehouse controller";
-	pixel_y = -24;
-	id_tag = "facolony4";
-	req_access = list("ACCESS_FACOLONY");
-	dir = 1
-	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/warehouse)
 "MW" = (
@@ -11351,6 +11332,11 @@
 /obj/random/trash,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
+"Sl" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/catwalk,
+/turf/simulated/floor/away,
+/area/template_noop)
 "Sn" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 8
@@ -13576,7 +13562,7 @@ Xt
 ct
 nz
 lF
-vG
+Sl
 uo
 QP
 QP
@@ -14358,7 +14344,7 @@ jI
 uo
 "}
 (25,1,1) = {"
-cd
+Dt
 sJ
 uo
 uo
@@ -15727,7 +15713,7 @@ nC
 aU
 YM
 nC
-jV
+ty
 QP
 QP
 QP
