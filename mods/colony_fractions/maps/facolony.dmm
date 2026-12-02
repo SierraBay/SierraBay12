@@ -306,10 +306,6 @@
 	dir = 4;
 	icon_state = "railing0-1"
 	},
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
 /obj/decal/cleanable/liquid_fuel,
 /obj/machinery/atmospherics/pipe/manifold4w/visible/fuel,
 /turf/simulated/floor/tiled/steel_grid,
@@ -1157,7 +1153,7 @@
 /area/map_template/facolony/warehouse)
 "eC" = (
 /obj/machinery/air_sensor{
-	id_tag = "c2"
+	id_tag = "facolony_c2"
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
 	dir = 9
@@ -1546,7 +1542,7 @@
 /area/map_template/facolony/secondarywarehouse)
 "gb" = (
 /obj/machinery/air_sensor{
-	id_tag = "c3"
+	id_tag = "facolony_c3"
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
 	dir = 9
@@ -2152,21 +2148,6 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/dorms)
-"iC" = (
-/obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	id_tag = "facolony_left_cargo_blasts";
-	name = "Port Cargo Hatch"
-	},
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	id_tag = "facolony_left_cargo_blasts";
-	name = "Port Cargo Hatch"
-	},
-/obj/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/map_template/facolony/cargohatch)
 "iJ" = (
 /obj/floor_decal/corner/b_green/three_quarters{
 	dir = 4
@@ -2217,7 +2198,7 @@
 "iR" = (
 /obj/machinery/atmospherics/unary/outlet_injector{
 	frequency = 1441;
-	id = "co2n";
+	id = "facolony_co2n";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -2404,7 +2385,7 @@
 "jK" = (
 /obj/paint/brown,
 /obj/wallframe_spawn/reinforced/polarized{
-	id = "colony_surgery1"
+	id = "facolony_surgery1"
 	},
 /obj/machinery/door/blast/shutters/open{
 	dir = 2;
@@ -2660,11 +2641,11 @@
 /area/map_template/facolony/armory)
 "kF" = (
 /obj/machinery/computer/air_control{
-	input_tag = "cn2n";
+	input_tag = "facolony_cn2n";
 	name = "Nitrogen Supply Control";
-	output_tag = "cn2o";
+	output_tag = "facolony_cn2o";
 	sensor_name = "Nitrogen Tank";
-	sensor_tag = "c1";
+	sensor_tag = "facolony_c1";
 	dir = 8
 	},
 /obj/floor_decal/industrial/warning{
@@ -3201,11 +3182,11 @@
 "mY" = (
 /obj/machinery/atmospherics/pipe/simple/visible/black,
 /obj/machinery/computer/air_control{
-	input_tag = "co2n";
+	input_tag = "facolony_co2n";
 	name = "Oxygen Supply Control";
-	output_tag = "co2o";
+	output_tag = "facolony_co2o";
 	sensor_name = "Oxygen Tank";
-	sensor_tag = "c2";
+	sensor_tag = "facolony_c2";
 	dir = 8
 	},
 /obj/floor_decal/industrial/warning{
@@ -4535,7 +4516,7 @@
 "rv" = (
 /obj/machinery/atmospherics/unary/outlet_injector{
 	frequency = 1441;
-	id = "cn2n";
+	id = "facolony_cn2n";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -4912,11 +4893,6 @@
 /obj/paint/facolony/commandblue,
 /obj/machinery/door/firedoor{
 	req_access = list()
-	},
-/obj/machinery/door/blast/regular{
-	dir = 4;
-	id_tag = "facolony_bridge_blasts";
-	name = "Fore Window Shield"
 	},
 /obj/machinery/door/blast/regular{
 	dir = 4;
@@ -5378,7 +5354,7 @@
 	},
 /obj/machinery/holosign/surgery{
 	dir = 1;
-	id_tag = "colony_surgery2"
+	id_tag = "facolony_surgery2"
 	},
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/door/blast/shutters/open{
@@ -5446,7 +5422,7 @@
 /area/map_template/facolony/airlock)
 "uT" = (
 /obj/machinery/atmospherics/unary/vent_pump/siphon/on/atmos/tank{
-	id_tag = "co2o";
+	id_tag = "facolony_co2o";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -6611,7 +6587,7 @@
 /area/map_template/facolony/armory)
 "yY" = (
 /obj/machinery/atmospherics/unary/vent_pump/siphon/on/atmos/tank{
-	id_tag = "cn2o";
+	id_tag = "facolony_cn2o";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -7626,14 +7602,6 @@
 	id_tag = "facolony3_pump_out_external"
 	},
 /obj/structure/catwalk,
-/obj/machinery/button/blast_door{
-	dir = 1;
-	pixel_y = -24;
-	pixel_x = 6;
-	name = "Fore-Starboard Cargo blast door-control";
-	id_tag = "facolony_forestar_blasts";
-	color = "#b88a3b"
-	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/airlock)
 "Du" = (
@@ -8048,7 +8016,7 @@
 	},
 /obj/paint/brown,
 /obj/wallframe_spawn/reinforced/polarized{
-	id = "colony_surgery1"
+	id = "facolony_surgery1"
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
@@ -9335,7 +9303,7 @@
 /area/map_template/facolony/airlock)
 "Kp" = (
 /obj/machinery/atmospherics/unary/vent_pump/siphon/on/atmos/tank{
-	id_tag = "cco2o";
+	id_tag = "facolony_cco2o";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -9462,7 +9430,7 @@
 /area/map_template/facolony/detention)
 "KQ" = (
 /obj/machinery/air_sensor{
-	id_tag = "c1"
+	id_tag = "facolony_c1"
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
 	dir = 9
@@ -9688,11 +9656,11 @@
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/pipe/simple/hidden/black,
 /obj/machinery/computer/air_control{
-	input_tag = "cco2n";
+	input_tag = "facolony_cco2n";
 	name = "Carbon Dioxide Tank Control";
-	output_tag = "cco2o";
+	output_tag = "facolony_cco2o";
 	sensor_name = "Carbon Dioxide Tank";
-	sensor_tag = "c3";
+	sensor_tag = "facolony_c3";
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -10868,12 +10836,12 @@
 "Qt" = (
 /obj/machinery/optable,
 /obj/machinery/button/holosign{
-	id_tag = "colony_surgery2";
+	id_tag = "facolony_surgery2";
 	pixel_y = 24;
 	pixel_x = 8
 	},
 /obj/machinery/button/windowtint{
-	id = "colony_surgery1";
+	id = "facolony_surgery1";
 	pixel_y = 24;
 	pixel_x = 1
 	},
@@ -11297,19 +11265,6 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/mineralprocessing)
-"Sc" = (
-/obj/wallframe_spawn/reinforced_phoron,
-/obj/paint/facolony/commandblue,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/door/blast/regular{
-	dir = 4;
-	id_tag = "facolony_bridge_blasts";
-	name = "Fore Window Shield"
-	},
-/turf/simulated/floor/plating,
-/area/map_template/facolony/command)
 "Se" = (
 /obj/floor_decal/industrial/warning/dust{
 	dir = 6
@@ -11915,14 +11870,6 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
-"Uc" = (
-/obj/floor_decal/industrial/warning/dust,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony3_pump_out_external"
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/away,
-/area/map_template/facolony/airlock)
 "Ue" = (
 /obj/floor_decal/industrial/warning/dust{
 	dir = 5
@@ -12938,7 +12885,7 @@
 "XZ" = (
 /obj/machinery/atmospherics/unary/outlet_injector{
 	frequency = 1441;
-	id = "cco2n";
+	id = "facolony_cco2n";
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging{
@@ -13761,7 +13708,7 @@ et
 et
 rT
 Wd
-iC
+Wd
 Wd
 Wd
 Wd
@@ -13831,8 +13778,8 @@ uo
 Hh
 uo
 uo
-Sc
-Sc
+sY
+sY
 PH
 Rq
 Ne
@@ -13874,7 +13821,7 @@ uo
 uC
 uo
 je
-Sc
+sY
 xt
 at
 Rq
@@ -14261,7 +14208,7 @@ jI
 TE
 uo
 je
-Sc
+sY
 Rr
 bL
 Sw
@@ -14305,8 +14252,8 @@ HT
 uo
 uo
 sY
-Sc
-Sc
+sY
+sY
 Sw
 dc
 zm
@@ -14573,7 +14520,7 @@ Gt
 Zi
 pk
 pk
-Uc
+Dr
 zU
 yF
 pu
