@@ -540,6 +540,33 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/away,
 /area/template_noop)
+"cd" = (
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 1;
+	icon_state = "railing0-1"
+	},
+/obj/structure/railing/mapped{
+	dir = 4;
+	icon_state = "railing0-1"
+	},
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 10
+	},
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "ci" = (
 /obj/paint/fleet/sfv_rook,
 /turf/simulated/wall/r_wall,
@@ -2445,6 +2472,12 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/storage)
+"jV" = (
+/obj/structure/grille/broken,
+/obj/decal/cleanable/dirt,
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "jW" = (
 /obj/floor_decal/corner/black/half{
 	dir = 8
@@ -5663,6 +5696,11 @@
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/map_template/facolony/warehouse)
+"vG" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/catwalk,
+/turf/simulated/floor/away,
+/area/template_noop)
 "vJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -8707,6 +8745,7 @@
 	id_tag = "facolony_main_windows";
 	name = "General Window Shields"
 	},
+/obj/paint/fleet/sfv_rook,
 /turf/simulated/floor/away,
 /area/map_template/facolony/atmospherics2)
 "HZ" = (
@@ -10016,6 +10055,7 @@
 	name = "General Window Shields";
 	dir = 4
 	},
+/obj/paint/fleet/sfv_rook,
 /turf/simulated/floor/away,
 /area/map_template/facolony/atmospherics2)
 "Nd" = (
@@ -10145,6 +10185,7 @@
 "NE" = (
 /obj/decal/cleanable/dirt,
 /obj/structure/cable/cyan,
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/template_noop)
 "NH" = (
@@ -12891,6 +12932,7 @@
 	name = "General Window Shields";
 	dir = 4
 	},
+/obj/paint/fleet/sfv_rook,
 /turf/simulated/floor/away,
 /area/map_template/facolony/atmospherics2)
 "XT" = (
@@ -13534,7 +13576,7 @@ Xt
 ct
 nz
 lF
-Yy
+vG
 uo
 QP
 QP
@@ -13617,7 +13659,7 @@ Zd
 Yw
 MV
 Zd
-uo
+uO
 uo
 nC
 Nd
@@ -14316,7 +14358,7 @@ jI
 uo
 "}
 (25,1,1) = {"
-zM
+cd
 sJ
 uo
 uo
@@ -15685,7 +15727,7 @@ nC
 aU
 YM
 nC
-Nd
+jV
 QP
 QP
 QP
