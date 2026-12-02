@@ -976,14 +976,13 @@
 	if (GET_BIT(hud_updateflag, HEALTH_HUD))
 		if (hud_list[HEALTH_HUD])
 			var/image/holder = hud_list[HEALTH_HUD]
-	//SIERRA-ADD VIRUSOLOGY
-		for (var/ID in virus2)
-			if (ID in virusDB)
-				foundVirus = 1
-				break
-
+//SIERRA-ADD VIRUSOLOGY
+			for (var/ID in virus2)
+				if (ID in virusDB)
+					foundVirus = 1
+					break
 //SIERRA-ADD
-		if(is_dead())
+			if(is_dead())
 				holder.icon_state = "0" 	// X_X
 			else if(is_asystole())
 				holder.icon_state = "flatline"
