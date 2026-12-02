@@ -3107,13 +3107,9 @@
 	pixel_y = 20;
 	pixel_x = 6
 	},
-/obj/item/reagent_containers/food/drinks/glass2/coffeecup/tall/black{
-	pixel_x = -8;
-	pixel_y = 18
-	},
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup/STC{
-	pixel_x = -13;
-	pixel_y = 1
+	pixel_x = -9;
+	pixel_y = 7
 	},
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup/STC{
 	pixel_x = -3;
