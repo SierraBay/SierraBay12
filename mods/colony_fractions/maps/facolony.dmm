@@ -265,6 +265,33 @@
 	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/airlock)
+"bh" = (
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 1;
+	icon_state = "railing0-1"
+	},
+/obj/structure/railing/mapped{
+	dir = 4;
+	icon_state = "railing0-1"
+	},
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 10
+	},
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "bj" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/catwalk,
@@ -416,6 +443,11 @@
 /obj/machinery/atmospherics/valve/shutoff/fuel{
 	dir = 4
 	},
+/obj/structure/catwalk,
+/turf/simulated/floor/away,
+/area/template_noop)
+"bI" = (
+/obj/decal/cleanable/dirt,
 /obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/template_noop)
@@ -5057,12 +5089,6 @@
 /obj/random/maintenance/clean,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
-"ty" = (
-/obj/structure/grille/broken,
-/obj/decal/cleanable/dirt,
-/obj/item/stack/material/rods,
-/turf/simulated/floor/away,
-/area/template_noop)
 "tC" = (
 /obj/structure/hygiene/urinal{
 	pixel_y = 32
@@ -7610,33 +7636,6 @@
 	},
 /turf/simulated/floor/away,
 /area/map_template/facolony/airlock)
-"Dt" = (
-/obj/structure/catwalk,
-/obj/structure/railing/mapped{
-	dir = 1;
-	icon_state = "railing0-1"
-	},
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/obj/structure/cable/cyan{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 10
-	},
-/obj/item/stack/material/rods,
-/turf/simulated/floor/away,
-/area/template_noop)
 "Du" = (
 /obj/floor_decal/corner/b_green/border{
 	dir = 1
@@ -7763,6 +7762,12 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/atmospherics)
+"DO" = (
+/obj/structure/grille/broken,
+/obj/decal/cleanable/dirt,
+/obj/item/stack/material/rods,
+/turf/simulated/floor/away,
+/area/template_noop)
 "DQ" = (
 /obj/floor_decal/industrial/warning/dust{
 	dir = 1
@@ -11332,11 +11337,6 @@
 /obj/random/trash,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/airlock)
-"Sl" = (
-/obj/decal/cleanable/dirt,
-/obj/structure/catwalk,
-/turf/simulated/floor/away,
-/area/template_noop)
 "Sn" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 8
@@ -13562,7 +13562,7 @@ Xt
 ct
 nz
 lF
-Sl
+bI
 uo
 QP
 QP
@@ -14344,7 +14344,7 @@ jI
 uo
 "}
 (25,1,1) = {"
-Dt
+bh
 sJ
 uo
 uo
@@ -15713,7 +15713,7 @@ nC
 aU
 YM
 nC
-ty
+DO
 QP
 QP
 QP
