@@ -9506,12 +9506,12 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/black,
 /obj/machinery/atmospherics/unary/tank/air{
 	dir = 8;
 	start_pressure = 450
 	},
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/atmospherics/pipe/simple/hidden/black,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "LS" = (
