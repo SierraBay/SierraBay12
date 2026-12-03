@@ -14,17 +14,17 @@
 		/singleton/species/machine = list(MACHINE_BLACKLISTED_JOBS),
 		/singleton/species/diona = list(
 			HUMAN_ONLY_JOBS, /datum/job/exploration_leader, /datum/job/explorer_pilot,
-			/datum/job/officer, /datum/job/warden, /datum/job/detective,
+			/datum/job/officer,/datum/job/security_mech_pilot,  /datum/job/warden, /datum/job/detective,
 			/datum/job/qm, /datum/job/explorer_medic,
 			/datum/job/senior_engineer, /datum/job/senior_doctor,
 			/datum/job/senior_scientist
 		),
 		/singleton/species/resomi = list(
-	 		HUMAN_ONLY_JOBS, /datum/job/officer, /datum/job/exploration_leader,
+	 		HUMAN_ONLY_JOBS, /datum/job/officer,/datum/job/security_mech_pilot, /datum/job/exploration_leader,
 	 		/datum/job/warden, /datum/job/chief_engineer, /datum/job/rd,
 	 		/datum/job/iaa
  		),
-		/singleton/species/human/mule = list(HUMAN_ONLY_JOBS, /datum/job/detective, /datum/job/psychiatrist)
+		/singleton/species/human/mule = list(HUMAN_ONLY_JOBS, /datum/job/security_mech_pilot, /datum/job/detective, /datum/job/psychiatrist)
 	)
 
 	allowed_jobs = list(
