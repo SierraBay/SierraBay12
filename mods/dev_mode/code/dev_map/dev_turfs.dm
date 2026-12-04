@@ -17,6 +17,9 @@
 /obj/machinery/door/airlock/multi_tile/research
 	stripe_color = COLOR_NT_RED
 
+/obj/machinery/door/airlock/multi_tile/glass/research
+	stripe_color = COLOR_NT_RED
+
 /turf/simulated/floor/shuttle_ceiling/sierra
 	color = COLOR_OFF_WHITE
 
