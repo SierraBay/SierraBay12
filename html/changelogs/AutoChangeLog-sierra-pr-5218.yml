@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: SecHUD корректно отображает иконки ERT (ЦК) и неизвестных карт ("?")
+delete-after: true
