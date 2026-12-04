@@ -280,3 +280,16 @@ GLOBAL_LIST_AS(default_onmob_icons, list(
 	slot_s_store_str = 'icons/mob/onmob/onmob_belt_mirror.dmi',\
 	slot_tie_str = 'icons/mob/onmob/onmob_accessories.dmi'\
 ))
+
+
+
+//SIERRA-ADD Модовые поиски. Смотрим в loadout-items
+
+GLOBAL_LIST_AS(moded_onmob_icons, list(
+	slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',\
+	slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',\
+	slot_head_str = 'mods/loadout_items/icons/onmob_head.dmi',\
+	slot_shoes_str = 'mods/loadout_items/icons/onmob_feet.dmi',\
+	slot_gloves_str = 'mods/loadout_items/icons/onmob_hands.dmi',\
+	slot_tie_str = 'mods/loadout_items/icons/onmob_accessory.dmi'\
+))
