@@ -1044,6 +1044,10 @@
 				var/datum/job/J = SSjobs.get_by_title(I.GetJobName())
 				if(J)
 					holder.icon_state = J.hud_icon
+				// [SIERRA-ADD] - Centcom cards get the NT logo instead of "?"
+				else if(I.GetJobName() == "Centcom")
+					holder.icon_state = "hudcentcom"
+				// [/SIERRA-ADD]
 
 		hud_list[ID_HUD] = holder
 
