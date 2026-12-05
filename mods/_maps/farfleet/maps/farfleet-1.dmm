@@ -105,7 +105,7 @@
 /obj/machinery/computer/air_control{
 	dir = 4;
 	frequency = 1442;
-	input_tag = "patrol_rust";
+	input_tag = "gkk_patrol_rust";
 	name = "RUST Injector Control Console";
 	output_tag = null
 	},
@@ -929,7 +929,7 @@
 /obj/machinery/atmospherics/unary/outlet_injector{
 	frequency = 1442;
 	icon_state = "map_injector";
-	id = "patrol_rust";
+	id = "gkk_patrol_rust";
 	use_power = 1;
 	dir = 1;
 	injecting = 1
