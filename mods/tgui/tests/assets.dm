@@ -4,12 +4,15 @@
 /datum/asset_transport/tgui_test
 	var/invalid_asset_names = 0
 	var/send_batches = 0
+	var/list/sent_names = list()
 
 /datum/asset_transport/tgui_test/send_assets(client/client, list/asset_list)
 	send_batches++
 	for(var/asset_name in asset_list)
 		if(!istext(asset_name) || !length(asset_name))
 			invalid_asset_names++
+		else
+			sent_names[asset_name] = TRUE
 	return FALSE
 
 /datum/unit_test/tgui_assets/start_test()
@@ -37,8 +40,11 @@
 	SSassets.transport = test_transport
 	get_asset_datum(/datum/asset/nanoui).send(null)
 	SSassets.transport = original_transport
-	if(test_transport.invalid_asset_names || test_transport.send_batches != 3)
-		fail("NanoUI without an optional asset sends an invalid name or loses shared resources.")
+	if(test_transport.invalid_asset_names || test_transport.send_batches != 1)
+		fail("NanoUI without an optional asset sends an invalid name or splits resources across batches.")
+	var/datum/asset/simple/designs = get_asset_datum(/datum/asset/simple/sierra_designs)
+	if(!test_transport.sent_names[common.assets[1]] || !test_transport.sent_names[templates.assets[1]] || (length(designs.assets) && !test_transport.sent_names[designs.assets[1]]))
+		fail("NanoUI single-batch send lost resources from one of its asset groups.")
 	qdel(test_transport)
 	var/datum/asset_cache_item/first = register_asset("tgui_unit_test.txt", 'mods/tgui/frontend/public/tgui.html')
 	var/datum/asset_cache_item/second = register_asset("tgui_unit_test.txt", 'mods/tgui/frontend/public/tgui.html')

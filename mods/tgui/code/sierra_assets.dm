@@ -64,18 +64,42 @@
 /datum/asset/nanoui
 	parent_type = /datum/asset/group
 	children = list(/datum/asset/simple/nanoui_common, /datum/asset/simple/nanoui_templates, /datum/asset/simple/sierra_designs)
+	var/list/combined_assets
+
+/datum/asset/nanoui/proc/get_combined_assets()
+	if(length(combined_assets))
+		return combined_assets
+	var/list/merged = list()
+	for(var/child_type in children)
+		var/datum/asset/simple/child = get_asset_datum(child_type)
+		for(var/asset_name in child.assets)
+			merged[asset_name] = child.assets[asset_name]
+	combined_assets = merged
+	return combined_assets
+
+/datum/asset/nanoui/unregister()
+	combined_assets = null
+	return ..()
 
 /datum/asset/nanoui/send(client, uncommon)
-	var/datum/asset/simple/common = get_asset_datum(/datum/asset/simple/nanoui_common)
-	var/datum/asset/simple/templates = get_asset_datum(/datum/asset/simple/nanoui_templates)
-	var/datum/asset/simple/designs = get_asset_datum(/datum/asset/simple/sierra_designs)
-	if(length(uncommon))
-		if(!islist(uncommon))
-			uncommon = list(uncommon)
-		SSassets.transport.send_assets(client, uncommon)
-	common.send(client)
-	templates.send(client)
-	designs.send(client)
+	var/list/combined = get_combined_assets()
+	var/list/batch = combined
+	if(uncommon)
+		var/list/extra = islist(uncommon) ? uncommon : list(uncommon)
+		for(var/asset_name in extra)
+			if(!istext(asset_name) || !length(asset_name) || (asset_name in batch))
+				continue
+			if(batch == combined)
+				batch = combined.Copy()
+			batch += asset_name
+	. = SSassets.transport.send_assets(client, batch)
+	if(.)
+		var/client/target_client = client
+		if(ismob(client))
+			var/mob/user = client
+			target_client = user.client
+		if(isclient(target_client))
+			target_client.browse_queue_flush()
 
 /datum/asset/simple/sierra_designs
 	legacy = TRUE
