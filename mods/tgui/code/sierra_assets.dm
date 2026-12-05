@@ -63,7 +63,7 @@
 
 /datum/asset/nanoui
 	parent_type = /datum/asset/group
-	children = list(/datum/asset/simple/nanoui_common, /datum/asset/simple/nanoui_templates, /datum/asset/simple/sierra_designs)
+	children = list(/datum/asset/simple/nanoui_common)
 	var/list/combined_assets
 
 /datum/asset/nanoui/proc/get_combined_assets()
@@ -104,6 +104,16 @@
 /datum/asset/simple/sierra_designs
 	legacy = TRUE
 	keep_local_name = TRUE
+
+/datum/asset/simple/sierra_designs/send(client)
+	. = ..()
+	if(.)
+		var/client/target_client = client
+		if(ismob(client))
+			var/mob/user = client
+			target_client = user.client
+		if(isclient(target_client))
+			target_client.browse_queue_flush()
 
 /// Map-only mappings avoid loading NanoUI's libraries into native TGUI pages.
 /datum/asset/simple/nanomaps

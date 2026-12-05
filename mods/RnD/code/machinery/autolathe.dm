@@ -267,6 +267,7 @@
 
 		// when the ui is first opened this is the data it will use
 		ui.set_initial_data(data)
+		get_asset_datum(/datum/asset/simple/sierra_designs).send(user)
 		// open the new ui window
 		ui.open()
 

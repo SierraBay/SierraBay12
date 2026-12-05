@@ -22,6 +22,20 @@
 		return asset_cache_job || TRUE
 
 
+/client/proc/accept_preloaded_asset(datum/asset_cache_item/item, list/preloaded_assets, is_webroot)
+	var/static/list/blocked_exts = list(".js", ".jsm", ".htm", ".html")
+	if(!istype(item))
+		return FALSE
+	if(is_webroot && !item.legacy)
+		return FALSE
+	if(lowertext(item.ext) in blocked_exts)
+		return FALSE
+	var/local_name = (item.legacy || item.keep_local_name || (item.namespace && !item.namespace_parent) || SSassets.transport.dont_mutate_filenames) ? item.name : "asset.[item.hash][item.ext]"
+	if(preloaded_assets[local_name] != item.hash)
+		return FALSE
+	sent_assets[local_name] = item.hash
+	return TRUE
+
 /// Process asset cache client topic calls for "asset_cache_preload_data=[HTML+JSON_STRING]
 /client/proc/asset_cache_preload_data(data)
 	if(!istext(data) || length(data) > 1048576)
@@ -34,16 +48,19 @@
 		return
 	if(!islist(preloaded_assets))
 		return
+	var/is_webroot = istype(SSassets.transport, /datum/asset_transport/webroot)
+	var/list/unmatched = list()
 	// Accept only cache entries known to this server; executable resources reload.
+	for(var/local_name in preloaded_assets)
+		var/datum/asset_cache_item/item = SSassets.cache[local_name]
+		if(item)
+			accept_preloaded_asset(item, preloaded_assets, is_webroot)
+		else
+			unmatched[local_name] = preloaded_assets[local_name]
+	if(!length(unmatched) || is_webroot)
+		return
 	for(var/asset_name in SSassets.cache)
-		var/datum/asset_cache_item/item = SSassets.cache[asset_name]
-		if(istype(SSassets.transport, /datum/asset_transport/webroot) && !item.legacy)
-			continue
-		if(lowertext(item.ext) in list(".js", ".jsm", ".htm", ".html"))
-			continue
-		var/local_name = (item.legacy || item.keep_local_name || (item.namespace && !item.namespace_parent) || SSassets.transport.dont_mutate_filenames) ? item.name : "asset.[item.hash][item.ext]"
-		if(preloaded_assets[local_name] == item.hash)
-			sent_assets[local_name] = item.hash
+		accept_preloaded_asset(SSassets.cache[asset_name], unmatched, FALSE)
 
 
 

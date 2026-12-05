@@ -99,8 +99,10 @@ nanoui is used to open and update nano browser uis
 		ref = nsrc_object
 
 	add_common_assets()
-	var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
-	assets.send(user, ntemplate_filename)
+	// [SIERRA-REMOVE] - Deferred to open() after layout and extra templates are registered.
+	// var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
+	// assets.send(user, ntemplate_filename)
+	// [/SIERRA-REMOVE]
 
 //Do not qdel nanouis. Use close() instead.
 /datum/nanoui/Destroy()
@@ -427,6 +429,17 @@ nanoui is used to open and update nano browser uis
 </html>
 	"}
 
+// [SIERRA-ADD]
+/datum/nanoui/proc/send_required_assets()
+	var/list/required_templates = list()
+	for(var/template_key in templates)
+		var/template_filename = templates[template_key]
+		if(istext(template_filename) && length(template_filename))
+			required_templates |= template_filename
+	var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
+	assets.send(user, required_templates)
+// [/SIERRA-ADD]
+
  /**
   * Open this UI
   *
@@ -452,7 +465,13 @@ nanoui is used to open and update nano browser uis
 	if(update_status(0))
 		return // Will be closed by update_status().
 
-	show_browser(user, get_html(), "window=[window_id];[window_size][window_options]")
+	// [SIERRA-EDIT] - Send common assets and only the templates used by this UI before showing the browser.
+	var/html = get_html()
+	send_required_assets()
+	if(QDELETED(src) || !user?.client || !src_object)
+		return
+	show_browser(user, html, "window=[window_id];[window_size][window_options]")
+	// [/SIERRA-EDIT]
 	winset(user, "mapwindow.map", "focus=true") // return keyboard focus to map
 	on_close_winset()
 	//onclose(user, window_id)

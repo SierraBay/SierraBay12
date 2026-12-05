@@ -6,11 +6,54 @@
 <body>
 	<script>
 		// This is used over window.location because window.location has a character limit in IE.
+		var MAX_PRELOAD_PARAM_LEN = 1500;
+		var CHUNK_SEND_DELAY_MS = 25;
+
 		function sendbyond(text) {
 			var xhr = new XMLHttpRequest();
-			xhr.open('GET', '?'+text, true);
+			xhr.open('GET', '?' + text, true);
 			xhr.send(null);
 		}
+
+		function buildEncodedChunks(data) {
+			var chunks = [];
+			var current = {};
+			var hasKeys = false;
+			for (var key in data) {
+				if (!Object.prototype.hasOwnProperty.call(data, key)) {
+					continue;
+				}
+				current[key] = data[key];
+				var encoded = encodeURIComponent(JSON.stringify(current));
+				if (hasKeys && encoded.length > MAX_PRELOAD_PARAM_LEN) {
+					delete current[key];
+					chunks.push(encodeURIComponent(JSON.stringify(current)));
+					current = {};
+					current[key] = data[key];
+				}
+				hasKeys = true;
+			}
+			if (hasKeys) {
+				chunks.push(encodeURIComponent(JSON.stringify(current)));
+			}
+			return chunks;
+		}
+
+		function sendChunks(chunks) {
+			var index = 0;
+			function sendNext() {
+				if (index >= chunks.length) {
+					return;
+				}
+				sendbyond('asset_cache_preload_data=' + chunks[index]);
+				index++;
+				if (index < chunks.length) {
+					setTimeout(sendNext, CHUNK_SEND_DELAY_MS);
+				}
+			}
+			sendNext();
+		}
+
 		var xhr = new XMLHttpRequest();
 		xhr.open('GET', 'asset_data.json', true);
 		xhr.responseType = 'text';
@@ -18,7 +61,19 @@
 			if (xhr.readyState === 4) {
 				var status = xhr.status;
 				if (status >= 200 && status < 400) {
-					sendbyond('asset_cache_preload_data=' + encodeURIComponent(xhr.responseText));
+					var parsed;
+					try {
+						parsed = JSON.parse(xhr.responseText);
+					} catch (e) {
+						return;
+					}
+					if (!parsed || typeof parsed !== 'object') {
+						return;
+					}
+					var chunks = buildEncodedChunks(parsed);
+					if (chunks.length > 0) {
+						sendChunks(chunks);
+					}
 				}
 			}
 		};
