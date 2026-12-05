@@ -2943,17 +2943,13 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "ik" = (
-/obj/machinery/atmospherics/omni/mixer{
-	tag_south = 1;
-	tag_east = 2;
-	tag_west = 1;
-	tag_south_con = 0.71;
-	tag_west_con = 0.29
-	},
-/obj/machinery/portable_atmospherics/canister/boron,
 /obj/machinery/light/spot{
 	dir = 1
 	},
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 1
+	},
+/obj/machinery/portable_atmospherics/canister/boron,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "il" = (
@@ -2985,15 +2981,18 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/eva)
 "iK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5;
-	icon_state = "intact"
-	},
 /obj/floor_decal/industrial/warning/corner,
 /obj/structure/cable/yellow{
 	d1 = 2;
 	d2 = 8;
 	icon_state = "2-8"
+	},
+/obj/machinery/atmospherics/omni/mixer{
+	tag_east = 1;
+	tag_west = 1;
+	tag_west_con = 0.29;
+	tag_north = 2;
+	tag_east_con = 0.71
 	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
@@ -5589,11 +5588,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "sV" = (
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/portables_connector{
 	dir = 8
 	},
 /obj/floor_decal/industrial/warning,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "sW" = (
@@ -10049,10 +10048,10 @@
 	},
 /area/ship/farfleet/engineering/fussion/control)
 "PV" = (
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/portables_connector{
 	dir = 4
 	},
+/obj/floor_decal/industrial/outline/green,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "PY" = (
@@ -10526,6 +10525,10 @@
 /obj/floor_decal/industrial/warning/corner{
 	dir = 8
 	},
+/obj/machinery/atmospherics/portables_connector{
+	dir = 4
+	},
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "Sv" = (
