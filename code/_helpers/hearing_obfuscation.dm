@@ -71,20 +71,34 @@ GLOBAL_ALIST_INIT(confusable_sounds)
 	confusable_sounds = alist()
 	var/list/groups = list(
 		list("s", "f", "th", "sh", "h"),
+		list("с", "ф", "ц", "х"),
 		list("z", "v"),
+		list("з", "в"),
 		list("ch", "sh", "j"),
+		list("ч", "ш", "щ", "ж"),
 		list("p", "t", "k"),
+		list("п", "т", "к"),
 		list("c", "t"),
+		list("ц", "т"),
 		list("ck", "t"),
+		list("т", "к"),
 		list("b", "d", "g"),
+		list("б", "д", "г"),
 		list("m", "n"),
+		list("м", "н"),
 		list("ng", "n"),
 		list("l", "r", "w"),
+		list("л", "р", "й"),
 		list("a", "e", "u"),
+		list("а", "е", "ю"),
 		list("idx", "e"),
+		list("е", "ё"),
 		list("o", "u"),
+		list("о", "у"),
 		list("oo", "u"),
-		list("ee", "idx")
+		list("ы", "и"),
+		list("ee", "idx"),
+		list("е", "я")
 	)
 	for (var/list/group as anything in groups)
 		for (var/unit in group)
@@ -126,7 +140,7 @@ GLOBAL_ALIST_AS(common_function_words, alist(
 /proc/obfuscate_hearing(message, severity = 0.5, line_of_sight = FALSE, list/familiar, seed = 0, list/segments)
 	// 1st group: HTML shit
 	// 2nd group: words with an HTML apostrophe
-	var/static/regex/token_regex = regex(@"(<[^>]*>|&(?!#39;)#?[A-Za-z0-9]+;)|((?:[A-Za-z']|&#39;)+)|[^A-Za-z'<&]+|[<&]", "g")
+	var/static/regex/token_regex = regex(@"(<[^>]*>|&(?!#39;)#?[A-Za-zА-Яа-я0-9]+;)|((?:[A-Za-zА-Яа-я']|&#39;)+)|[^A-Za-zА-Яа-я'<&]+|[<&]", "g")
 	var/static/regex/shout_regex = regex(@"!\s*(<[^>]*>\s*)*$")
 	var/static/regex/spaces_regex = regex(@"[ \t]{2,}", "g")
 	var/static/regex/punctuation_regex = regex(@"\s+([,!?;:]|\.(?!\.))", "g")
