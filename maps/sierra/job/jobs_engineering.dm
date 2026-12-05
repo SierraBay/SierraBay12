@@ -70,7 +70,7 @@
 		"Maintenance Technician" = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer/maints,
 		"Structural Integrity Specialist" = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer/maints,
 		"Electrician",
-		"Reactor Technician" = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer/maints,,
+		"Reactor Technician" = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer/maints,
 		"Atmospheric Technician" = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer/atmos)
 
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/engineering/engineer
