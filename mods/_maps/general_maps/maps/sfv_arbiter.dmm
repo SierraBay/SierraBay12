@@ -369,13 +369,10 @@
 	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
-"lE" = (
-/turf/simulated/wall/r_titanium,
-/area/map_template/sfv_arbiter)
 "lO" = (
 /obj/machinery/portable_atmospherics/canister/oxygen{
-	maximum_pressure = 15000.00;
-	start_pressure = 12000.00
+	maximum_pressure = 15000;
+	start_pressure = 12000
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark/monotile,
@@ -603,20 +600,18 @@
 	name = "Cockpit Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/cable/cyan{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/paint/iccgn,
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "uR" = (
@@ -689,8 +684,9 @@
 	opacity = 0
 	},
 /obj/structure/cable/cyan{
-	d2 = 2;
-	icon_state = "0-2"
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
@@ -714,14 +710,15 @@
 	opacity = 0
 	},
 /obj/structure/cable/cyan,
-/obj/structure/cable/cyan{
-	d2 = 2;
-	icon_state = "0-2"
-	},
 /obj/wallframe_spawn/reinforced/polarized{
 	color = "#4c535b"
 	},
 /obj/paint/iccgn,
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "wW" = (
@@ -1037,11 +1034,7 @@
 	name = "Cockpit Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/wallframe_spawn/reinforced/polarized{
 	color = "#4c535b"
 	},
@@ -1212,18 +1205,20 @@
 	opacity = 0
 	},
 /obj/structure/cable/cyan{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/cable/cyan{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/cable/cyan{
 	d2 = 2;
 	icon_state = "0-2"
 	},
 /obj/paint/iccgn,
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/obj/structure/cable/cyan{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "Jh" = (
@@ -1680,10 +1675,6 @@
 "Qy" = (
 /obj/wallframe_spawn/reinforced/titanium,
 /obj/structure/cable/cyan{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/cable/cyan{
 	d2 = 8;
 	icon_state = "0-8"
 	},
@@ -1694,6 +1685,11 @@
 	id_tag = "ert_brig";
 	name = "Holding Blast Shutters";
 	opacity = 0
+	},
+/obj/structure/cable/cyan{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
@@ -1829,8 +1825,9 @@
 	opacity = 0
 	},
 /obj/structure/cable/cyan{
-	d2 = 2;
-	icon_state = "0-2"
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
@@ -2046,11 +2043,7 @@
 	name = "Holding Blast Shutters";
 	opacity = 0
 	},
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "Vz" = (
@@ -2235,11 +2228,7 @@
 /area/template_noop)
 "XJ" = (
 /obj/wallframe_spawn/reinforced/titanium,
-/obj/structure/cable/cyan{
-	d2 = 2;
-	dir = 1;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/cyan,
 /obj/paint/iccgn,
 /obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/tiled/dark,
@@ -2295,9 +2284,29 @@
 /turf/simulated/floor/plating,
 /area/map_template/sfv_arbiter)
 "Yl" = (
+/obj/machinery/door/blast/regular{
+	density = 0;
+	dir = 4;
+	icon_state = "pdoor0";
+	id_tag = "rescuebridge";
+	name = "Cockpit Blast Shutters";
+	opacity = 0
+	},
+/obj/structure/cable/cyan{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/wallframe_spawn/reinforced/polarized{
+	color = "#4c535b"
+	},
 /obj/paint/iccgn,
-/turf/simulated/wall/r_titanium,
-/area/template_noop)
+/obj/structure/cable/cyan{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
+/area/map_template/sfv_arbiter)
 "Yn" = (
 /obj/floor_decal/corner/grey/mono,
 /obj/item/modular_computer/telescreen/preset/navigation{
@@ -2457,7 +2466,7 @@ XH
 OJ
 aq
 uR
-vY
+Yl
 da
 vY
 EP
@@ -2622,7 +2631,7 @@ XH
 "}
 (10,1,1) = {"
 XH
-Yl
+aq
 aq
 aq
 LU
@@ -2636,7 +2645,7 @@ VJ
 BE
 WV
 aq
-Yl
+aq
 XH
 "}
 (11,1,1) = {"
@@ -2774,7 +2783,7 @@ OJ
 "}
 (18,1,1) = {"
 aq
-lE
+aq
 jE
 nU
 tc

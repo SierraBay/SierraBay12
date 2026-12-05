@@ -2076,6 +2076,22 @@
 	},
 /turf/simulated/floor/tiled/freezer,
 /area/verne/common/kitchen/fridge)
+"oj" = (
+/obj/machinery/door/firedoor,
+/obj/wallframe_spawn/reinforced/hull/verne,
+/obj/machinery/door/blast/regular{
+	dir = 4;
+	id_tag = "verneblast";
+	name = "Verne Protective Blast Doors"
+	},
+/obj/paint_stripe/gunmetal,
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/plating,
+/area/verne/bridge)
 "or" = (
 /obj/structure/table/woodentable,
 /obj/random/clipboard,
@@ -14666,7 +14682,7 @@ vE
 oy
 Up
 kz
-kz
+oj
 gg
 gg
 gg
