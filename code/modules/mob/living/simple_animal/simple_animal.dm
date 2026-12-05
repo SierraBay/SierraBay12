@@ -337,6 +337,8 @@
 	var/turf/old_turf = get_turf(src)
 	var/old_dir = dir
 	. = ..()
+	if(. == MOVEMENT_COOLDOWN)
+		return
 	if(. && movement_shake_radius)
 		for(var/mob/living/L in range(movement_shake_radius, src))
 			shake_camera(L, 1, 1)

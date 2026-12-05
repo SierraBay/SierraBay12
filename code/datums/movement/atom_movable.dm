@@ -29,7 +29,7 @@
 	next_move = world.time + delay
 
 /datum/movement_handler/delay/MayMove()
-	return IsCoolingDown() ? MOVEMENT_STOP : MOVEMENT_PROCEED
+	return IsCoolingDown() ? (MOVEMENT_STOP | MOVEMENT_COOLDOWN) : MOVEMENT_PROCEED
 
 /datum/movement_handler/delay/proc/IsCoolingDown()
 	return world.time < next_move

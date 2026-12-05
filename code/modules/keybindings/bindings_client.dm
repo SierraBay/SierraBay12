@@ -38,10 +38,8 @@
 		validate_move_buffer_target()
 		calculate_move_dir()
 		move_buffer_revision++
-		if(!movement_locked)
-			next_move_dir_sub &= ~movement
+		if(!movement_locked && !(next_move_dir_sub & movement))
 			next_move_dir_add |= movement
-			last_move_dir_pressed = movement
 
 	// Client-level keybindings are ones anyone should be able to do at any time
 	// Things like taking screenshots, hitting tab, and adminhelps.
@@ -87,8 +85,8 @@
 	if(movement)
 		calculate_move_dir()
 		move_buffer_revision++
-		if(!movement_locked)
-			next_move_dir_sub |= movement & ~(next_move_dir_add | intended_direction)
+		if(!movement_locked && !((next_move_dir_add | intended_direction) & movement))
+			next_move_dir_sub |= movement
 
 	// We don't do full key for release, because for mod keys you
 	// can hold different keys and releasing any should be handled by the key binding specifically

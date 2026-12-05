@@ -18,8 +18,8 @@
 	)
 
 
-/datum/movement_handler/delay/wheelchair/MayMove()
-	return (..() & MOVEMENT_STOP) ? (MOVEMENT_STOP | MOVEMENT_COOLDOWN) : MOVEMENT_PROCEED
+/datum/movement_handler/delay/wheelchair/proc/GetDriverDelay(mob/living/driver)
+	return max(delay, driver.movement_delay(/singleton/move_intent/walk))
 
 /obj/structure/bed/chair/wheelchair/input_move_on_cooldown()
 	var/datum/movement_handler/delay/move_delay = GetMovementHandler(/datum/movement_handler/delay/wheelchair)
@@ -74,15 +74,18 @@
 	// Let's roll
 	driving = 1
 	var/turf/T = null
-	//[SIERA-ADD]
-	//--0---Sync glide size---0--//
+	// [SIERRA-ADD] - GLIDING
+	var/datum/movement_handler/delay/wheelchair/delay_handler
+	var/mob_delay
+	var/turf/diagonal_target
 	if(buckled_mob)
-		var/mob_delay = buckled_mob.movement_delay(/singleton/move_intent/walk)
-		if(direction & (direction - 1))
-			mob_delay *= sqrt(2)
-		set_glide_size(DELAY2GLIDESIZE(mob_delay))
-		buckled_mob.set_glide_size(glide_size)
-	//[/SIERA-ADD]
+		delay_handler = GetMovementHandler(/datum/movement_handler/delay/wheelchair)
+		mob_delay = delay_handler.GetDriverDelay(buckled_mob)
+		var/is_diagonal = (direction & (NORTH | SOUTH)) && (direction & (EAST | WEST))
+		if(is_diagonal)
+			diagonal_target = get_step(buckled_mob, direction)
+		set_glide_size(DELAY_TO_GLIDE_SIZE(is_diagonal ? DIAGONAL_MOVE_DELAY(mob_delay) : mob_delay))
+	// [/SIERRA-ADD]
 	//--1---Move occupant---1--//
 	if(buckled_mob)
 		buckled_mob.buckled = null
@@ -105,10 +108,11 @@
 		//[SIERA-ADD]
 		if(src.loc != buckled_mob.loc)
 			forceMove(buckled_mob.loc)
-		buckled_mob.set_glide_size(glide_size) // Re-sync after the step since obj/Move() was suppressed
-		//[/SIERA-ADD]
-		var/datum/movement_handler/delay/delay = GetMovementHandler(/datum/movement_handler/delay/wheelchair)
-		delay.SetDelay(buckled_mob.movement_delay(/singleton/move_intent/walk))
+		if(diagonal_target && buckled_mob.loc == diagonal_target)
+			mob_delay = DIAGONAL_MOVE_DELAY(mob_delay)
+		set_glide_size(DELAY_TO_GLIDE_SIZE(mob_delay))
+		delay_handler.SetDelay(mob_delay)
+		//[/SIERRA-ADD]
 	set_dir(direction)
 	if(pulling) // Driver
 		if(pulling.loc == src.loc) // We moved onto the wheelchair? Revert!

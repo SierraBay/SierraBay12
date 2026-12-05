@@ -560,6 +560,10 @@ default behaviour is:
 
 	if(pulling.loc == loc || pulling.loc == old_loc)
 		return
+	// [SIERRA-ADD] - GLIDING
+	if(moving_diagonally == SECOND_DIAG_STEP && get_dist(src, pulling) <= 1)
+		return
+	// [/SIERRA-ADD]
 
 	if (!isliving(pulling))
 		// [SIERRA-EDIT] - GLIDING

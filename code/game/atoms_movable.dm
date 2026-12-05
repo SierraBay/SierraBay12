@@ -12,6 +12,8 @@
 
 	/// Bitflag (Directionals). Direction of the last movement. Generally passed to `step()` as the `dir` parameter. Set during `Move()`.
 	var/last_move = FLAGS_OFF
+	/// The cardinal half of a diagonal move, cleared by forceMove() if interrupted.
+	var/moving_diagonally = NONE // [SIERRA-ADD] - GLIDING
 	/// Boolean. Whether or not the atom is considered anchored.
 	var/anchored = FALSE
 	/// Integer. The atom's current movement speed, calculated as the difference between `world.time` and `l_move_time`. Set during `Move()`.
@@ -287,6 +289,8 @@
 	return 1
 
 /atom/movable/forceMove(atom/dest)
+	if(dest != loc) // [SIERRA-ADD] - GLIDING
+		moving_diagonally = NONE // [SIERRA-ADD] - GLIDING
 	var/old_loc = loc
 	. = ..()
 	if (.)

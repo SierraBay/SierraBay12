@@ -139,21 +139,9 @@
 	VAR_PROTECTED/next_move
 
 /datum/movement_handler/mob/delay/DoMove(direction, mover, is_external)
-	if(is_external)
+	if(is_external || mob.moving)
 		return
-	// [SIERRA-EDIT] - GLIDING
-	var/now = world.time
-	step_anchor = now
-	if(carry_step_deadline && next_move <= now && now - next_move < world.tick_lag)
-		step_anchor = next_move
-	carry_step_deadline = FALSE
-	step_pending = TRUE
-	step_base_delay = max(1, mob.movement_delay())
-	// Keep a cooldown even if a later movement handler stops the attempt.
-	delay = GetStepDelay(direction & (direction - 1))
-	next_move = now + delay
-	UpdateGlideSize()
-	// [/SIERRA-EDIT]
+	ReserveStep() // [SIERRA-EDIT] - GLIDING
 
 /datum/movement_handler/mob/delay/MayMove(mover, is_external)
 	if(IS_NOT_SELF(mover) && is_external)
@@ -161,29 +149,22 @@
 	return ((mover && mover != mob) || !IsCoolingDown()) ? MOVEMENT_PROCEED : (MOVEMENT_STOP | MOVEMENT_COOLDOWN)
 
 /datum/movement_handler/mob/delay/proc/IsCoolingDown()
-	return world.time < next_move
+	return mob.moving || world.time < next_move
 
 /datum/movement_handler/mob/delay/proc/SetDelay(delay)
 	// [SIERRA-ADD] - GLIDING
 	step_pending = FALSE
-	carry_step_deadline = FALSE
-	src.delay = delay
 	// [/SIERRA-ADD]
 	next_move = max(next_move, world.time + delay)
-	// [SIERRA-ADD] - GLIDING
-	UpdateGlideSize()
-	// [/SIERRA-ADD]
 
 /datum/movement_handler/mob/delay/proc/AddDelay(delay)
-	// [SIERRA-ADD] - GLIDING
-	step_pending = FALSE
-	carry_step_deadline = FALSE
-	src.delay += delay
-	// [/SIERRA-ADD]
-	next_move += max(0, delay)
-	// [SIERRA-ADD] - GLIDING
-	UpdateGlideSize()
-	// [/SIERRA-ADD]
+	// [SIERRA-EDIT] - GLIDING
+	if(delay <= 0)
+		return
+	if(step_pending)
+		step_anchor += delay
+	next_move = max(next_move, world.time) + delay
+	// [/SIERRA-EDIT]
 
 // Stop effect
 /datum/movement_handler/mob/stop_effect/DoMove()
@@ -274,14 +255,15 @@
 	// [SIERRA-ADD] - GLIDING
 	var/datum/movement_handler/mob/delay/delay_handler
 	var/turf/step_target
-	var/vertical_direction = direction & (NORTH | SOUTH)
-	var/horizontal_direction = direction & (EAST | WEST)
-	var/is_diagonal = vertical_direction && horizontal_direction
-	if(!is_external && isturf(mob.loc) && (horizontal_direction || vertical_direction) && !(direction & (UP | DOWN)))
+	var/add_delay
+	if(!is_external)
 		delay_handler = mob.GetMovementHandler(/datum/movement_handler/mob/delay)
 		if(delay_handler)
-			step_target = get_step(old_turf, direction)
-			delay_handler.PrepareStep(is_diagonal)
+			add_delay = max(1, mob.movement_delay())
+			var/is_diagonal = (direction & (NORTH | SOUTH)) && (direction & (EAST | WEST))
+			if(is_diagonal)
+				step_target = get_step(mob, direction)
+			delay_handler.BeginStep(add_delay, is_diagonal)
 	// [/SIERRA-ADD]
 
 	if(direction & (UP|DOWN))
@@ -296,23 +278,19 @@
 		return
 
 	// Something with pulling things
-	// [SIERRA-EDIT] - SSINPUT
-	// var/extra_delay = HandleGrabs(direction, old_turf) // SIERRA-EDIT - ORIGINAL
-	// mob.ExtraMoveCooldown(extra_delay) // SIERRA-EDIT - ORIGINAL
+	// [SIERRA-EDIT] - GLIDING
 	var/extra_delay = 0
 	for (var/obj/item/grab/G in mob)
 		if(G.assailant == G.affecting)
 			continue
 		extra_delay = max(extra_delay, G.grab_slowdown())
 
-	// [SIERRA-ADD] - GLIDING
-	var/reached_target = step_target && mob.loc == step_target
-	var/partial_diagonal = FALSE
-	if(delay_handler && is_diagonal && !reached_target && isturf(mob.loc) && mob.loc != old_turf)
-		partial_diagonal = mob.loc == get_step(old_turf, vertical_direction) || mob.loc == get_step(old_turf, horizontal_direction)
-	if(!delay_handler?.FinishStep(reached_target || partial_diagonal, is_diagonal && reached_target, extra_delay))
+	if(delay_handler)
+		if(step_target && mob.loc == step_target) // Moved diagonally successfully.
+			add_delay = DIAGONAL_MOVE_DELAY(add_delay)
+		delay_handler.FinishStep(add_delay, extra_delay)
+	else if(extra_delay)
 		mob.ExtraMoveCooldown(extra_delay)
-	// [/SIERRA-ADD]
 	HandleGrabs(direction, old_turf)
 	// [/SIERRA-EDIT]
 
@@ -349,12 +327,10 @@
 	return config.minimum_sprint_cost + (config.skill_sprint_cost_range * mod)
 
 /datum/movement_handler/mob/movement/proc/HandleGrabs(direction, old_turf)
-	. = 0
 	// TODO: Look into making grabs use movement events instead, this is a mess.
 	for (var/obj/item/grab/G in mob)
 		if(G.assailant == G.affecting)
 			return
-		. = max(., G.grab_slowdown())
 		var/list/L = mob.ret_grab()
 		if(istype(L, /list))
 			if(length(L) == 2)

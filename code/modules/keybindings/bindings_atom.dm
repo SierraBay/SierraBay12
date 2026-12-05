@@ -9,7 +9,12 @@
 		return
 	if(user.move_buffer_target)
 		user.validate_move_buffer_target()
+		if(user.move_buffer_target?.input_move_on_cooldown())
+			return
 	var/movement_dir = user.intended_direction | user.next_move_dir_add
+	if(!movement_dir)
+		user.next_move_dir_sub = NONE
+		return
 	if(user.next_move_dir_sub)
 		movement_dir &= ~user.next_move_dir_sub
 	// Sanity checks in case you hold left and right and up to make sure you only go up
@@ -19,12 +24,14 @@
 		movement_dir &= ~(EAST|WEST)
 
 	if(!movement_dir)
-		if((user.next_move_dir_add & ~user.intended_direction) && !user.movement_locked)
+		if(world.time == user.last_movement_attempt)
+			return
+		if((user.next_move_dir_add || user.next_move_dir_sub) && !user.movement_locked)
 			var/atom/movable/target = user.mob?.get_input_move_target()
 			if(target?.input_move_on_cooldown())
 				user.move_buffer_target = target
 				return
-		if(user.next_move_dir_add || user.next_move_dir_sub)
+		if(user.next_move_dir_add || user.next_move_dir_sub || user.move_buffer_target)
 			user.clear_move_buffer()
 		return
 
@@ -34,7 +41,8 @@
 	if(user.movement_locked && !(SEND_SIGNAL(src, COMSIG_MOVABLE_KEYBIND_FACE_DIR, movement_dir) & COMSIG_IGNORE_MOVEMENT_LOCK))
 		keybind_face_direction(movement_dir)
 	else if(user)
-		user.Move(get_step(src, movement_dir), movement_dir, TRUE)
+		if(world.time != user.last_movement_attempt)
+			user.Move(get_step(src, movement_dir), movement_dir)
 
 /client/proc/calculate_move_dir()
 	var/movement_dir = NONE
@@ -54,7 +62,8 @@
 
 /// Read the input cooldown without invoking movement checks or relaying a step.
 /atom/movable/proc/input_move_on_cooldown()
-	return FALSE
+	var/datum/movement_handler/delay/move_delay = GetMovementHandler(/datum/movement_handler/delay)
+	return move_delay?.IsCoolingDown()
 
 /mob/proc/get_input_move_target()
 	if(control_object || eyeobj)
@@ -67,7 +76,7 @@
 
 /mob/input_move_on_cooldown()
 	var/datum/movement_handler/mob/delay/move_delay = GetMovementHandler(/datum/movement_handler/mob/delay)
-	return move_delay?.IsCoolingDown()
+	return move_delay ? move_delay.IsCoolingDown() : ..()
 
 
 /**

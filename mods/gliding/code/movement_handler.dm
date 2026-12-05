@@ -1,43 +1,27 @@
 /datum/movement_handler/mob/delay
-	VAR_PROTECTED/delay = 1
-	/// The unmodified movement delay for the current attempt.
-	VAR_PROTECTED/step_base_delay
-	/// Start time for the next cooldown, including any fractional time carried from the last step.
+	/// Start time for the next cooldown, including any fraction carried from the previous deadline.
 	VAR_PROTECTED/step_anchor
-	/// Explicit cooldowns clear this so completing a step cannot overwrite them.
+	/// A forced cooldown during a step must survive completion of that step.
 	VAR_PROTECTED/step_pending = FALSE
-	/// Only a completed step can carry its deadline to the next attempt.
-	VAR_PROTECTED/carry_step_deadline = FALSE
 
-/datum/movement_handler/mob/delay/proc/GetStepDelay(is_diagonal)
-	if(!is_diagonal)
-		return step_base_delay
-	return max(1, floor(step_base_delay * UNIT_DIAGONAL / world.tick_lag)) * world.tick_lag
+/datum/movement_handler/mob/delay/proc/ReserveStep()
+	var/old_move_delay = next_move
+	next_move = world.time + world.tick_lag // Move() can be called more than once per tick.
+	step_pending = TRUE
+	// If the move was recent, count using old_move_delay. We want fractional behavior and all.
+	if(old_move_delay <= world.time && old_move_delay + world.tick_lag > world.time)
+		step_anchor = old_move_delay
+	else
+		step_anchor = world.time
 
-/datum/movement_handler/mob/delay/proc/PrepareStep(is_diagonal)
-	if(!step_pending)
-		return
-	delay = GetStepDelay(is_diagonal)
-	next_move = step_anchor + delay
-	UpdateStepGlideSize()
+/datum/movement_handler/mob/delay/proc/BeginStep(add_delay, is_diagonal)
+	var/glide_delay = add_delay
+	if(is_diagonal)
+		glide_delay = DIAGONAL_MOVE_DELAY(glide_delay)
+	host.set_glide_size(DELAY_TO_GLIDE_SIZE(glide_delay)) // Set it now in case of pulled objects.
 
-/datum/movement_handler/mob/delay/proc/FinishStep(moved, is_diagonal, extra_delay)
-	if(!step_pending)
-		return FALSE
+/datum/movement_handler/mob/delay/proc/FinishStep(add_delay, extra_delay)
+	host.set_glide_size(DELAY_TO_GLIDE_SIZE(add_delay + extra_delay))
+	var/step_deadline = step_anchor + add_delay
+	next_move = (step_pending ? step_deadline : max(next_move, step_deadline)) + extra_delay
 	step_pending = FALSE
-	carry_step_deadline = moved
-	delay = GetStepDelay(is_diagonal) + extra_delay
-	next_move = (moved ? step_anchor : world.time) + delay
-	UpdateStepGlideSize()
-	return TRUE
-
-/datum/movement_handler/mob/delay/proc/UpdateStepGlideSize()
-	// Match the time to the next eligible server tick, rather than the nominal cooldown.
-	var/time_to_next_step = next_move - world.time
-	host.set_glide_size(DELAY2GLIDESIZE(time_to_next_step), min = 0, max = world.icon_size)
-
-/datum/movement_handler/mob/delay/proc/UpdateGlideSize()
-	host.set_glide_size(DELAY2GLIDESIZE(delay))
-
-/datum/movement_handler/delay/proc/UpdateGlideSize()
-	host.set_glide_size(DELAY2GLIDESIZE(delay))
