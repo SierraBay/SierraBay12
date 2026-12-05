@@ -130,13 +130,22 @@
 	program.computer.audible_notification("sound/machines/sensors/contact_lost.ogg")
 
 /datum/nano_module/program/ship/sensors/check_eye(mob/user as mob)
+	// [SIERRA-EDIT] - HELM_TGUI_VIEW_STATE
+	// if (!user) // SIERRA-EDIT - ORIGINAL
+	// 	return -1 // SIERRA-EDIT - ORIGINAL
+	// if (CanUseTopic(user, GLOB.default_state) != STATUS_INTERACTIVE || !linked) // SIERRA-EDIT - ORIGINAL
+	// 	unlook(user) // SIERRA-EDIT - ORIGINAL
+	// 	return -1 // SIERRA-EDIT - ORIGINAL
+	// else // SIERRA-EDIT - ORIGINAL
+	// 	return 0 // SIERRA-EDIT - ORIGINAL
 	if (!user)
 		return -1
-	if (CanUseTopic(user, GLOB.default_state) != STATUS_INTERACTIVE || !linked)
+	var/atom/host = program?.computer?.get_physical_host()
+	if (!linked || !host || !user.Adjacent(host))
 		unlook(user)
 		return -1
-	else
-		return 0
+	return 0
+	// [/SIERRA-EDIT]
 
 /datum/nano_module/program/ship/sensors/proc/can_modify(mob/user)
 	return program.computer.get_component(/obj/item/stock_parts/computer/ship_interface) && check_access(user, modify_access_req) && program.computer.get_hardware_flag() == PROGRAM_CONSOLE
