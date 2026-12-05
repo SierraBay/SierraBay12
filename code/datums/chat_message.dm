@@ -149,8 +149,12 @@ GLOBAL_LIST_EMPTY(runechat_image_cache)
 	// [SIERRA-EDIT] - Colorized runechat
 	var/mob/living/carbon/human/H = target
 	if (!target.chat_color || target.chat_color_name != target.name)
-		target.chat_color = H.client.prefs.chat_color || colorize_string(target.name)
-		target.chat_color_darkened = H.client.prefs.chat_color || colorize_string(target.name, 0.85, 0.85)
+		if(istype(H) && H.client.prefs.chat_color)
+			target.chat_color = H.client.prefs.chat_color
+			target.chat_color_darkened = H.client.prefs.chat_color
+		else
+			target.chat_color = colorize_string(target.name)
+			target.chat_color_darkened = colorize_string(target.name, 0.85, 0.85)
 		target.chat_color_name = target.name
 	// [/SIERRA-EDIT]
 
@@ -187,7 +191,9 @@ GLOBAL_LIST_EMPTY(runechat_image_cache)
 	var/tgt_color = target.chat_color
 
 	// [SIERRA-EDIT] - Colorized runechat
-	var/list/check_gear = list(H.wear_mask, H.head)
+	var/list/check_gear
+	if(istype(H))
+		check_gear = list(H.wear_mask, H.head)
 	for(var/obj/item/gear in check_gear)
 		if(!gear)
 			continue
