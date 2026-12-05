@@ -70,4 +70,5 @@
 #include "code/tactical_gear.dm"
 #include "code/paper_space.dm"
 #include "code/custom_runechat.dm"
+#include "code/unit_tests.dm"
 #endif
