@@ -15,6 +15,9 @@ while ((match = scriptPattern.exec(html))) {
   scripts.push(match[1]);
 }
 const bootstrap = scripts[0];
+const fatalErrorSetup = scripts.find((script) =>
+  script.includes('FatalError__copy')
+);
 const ready = scripts.find((script) =>
   script.includes("Byond.sendMessage('ready')")
 );
@@ -90,6 +93,66 @@ test.each([
   const browser = loadPage(options);
   expect(browser.Byond.IS_BYOND).toBe(false);
   expect(browser.location.href).toBe('initial');
+});
+
+test('a fatal error before the body is parsed appears in the diagnostics', async () => {
+  const page = new DOMParser().parseFromString(
+    html
+      .replace('[tgui:windowId]', 'tgui-window-1')
+      .replace('[tgui:strictMode]', '1')
+      .replace('[tgui:gameYear]', '2314'),
+    'text/html'
+  );
+  let bodyParsed = false;
+  const bridge = jest.fn();
+  const browser = loadPage({
+    userAgent: 'Chrome/130.0.0.0',
+    window: { cef_to_byond: bridge },
+    document: {
+      getElementById: (id) =>
+        bodyParsed || id.startsWith('tgui:') ? page.getElementById(id) : null,
+      createTextNode: (value) => page.createTextNode(value),
+    },
+  });
+  browser.setInterval = jest.fn();
+  browser.window.onerror('Failed <script>', 'bundle.js', 42, 7);
+  bodyParsed = true;
+  vm.runInContext(fatalErrorSetup, browser);
+  browser.window.onerror('Follow-up failure', 'bundle.js', 45, 3);
+
+  expect(page.getElementById('FatalError').className).toContain(
+    'FatalError--visible'
+  );
+  expect(page.getElementById('FatalError__year').textContent).toContain('2314');
+  const report = page.getElementById('FatalError__report');
+  expect(report.value).toContain('Window: tgui-window-1');
+  expect(report.value).toContain('Time (UTC):');
+  expect(report.value).toContain('Failed <script>\n   at bundle.js:42:7');
+  expect(report.value).toContain('Follow-up failure');
+  expect(report.value).toContain('User Agent: Chrome/130.0.0.0');
+  expect(browser.setInterval).toHaveBeenCalledTimes(1);
+  expect(bridge).toHaveBeenCalledWith(
+    expect.stringContaining('type=log&fatal=1')
+  );
+  expect(browser.window.update.listeners).toBeUndefined();
+
+  const copy = page.getElementById('FatalError__copy');
+  copy.click();
+  expect(report.selectionStart).toBe(0);
+  expect(report.selectionEnd).toBe(report.value.length);
+  browser.navigator.clipboard = { writeText: jest.fn().mockResolvedValue() };
+  copy.click();
+  await Promise.resolve();
+  expect(browser.navigator.clipboard.writeText).toHaveBeenCalledWith(
+    report.value
+  );
+
+  page.getElementById('FatalError__issues').click();
+  expect(bridge).toHaveBeenCalledWith(
+    expect.stringContaining(
+      'type=openLink&url=https%3A%2F%2Fgithub.com%2FSierraBay%2FSierraBay12%2Fissues'
+    )
+  );
 });
 
 const loadStylesheet = (styleSheet, useDocumentStyleSheets = false) => {

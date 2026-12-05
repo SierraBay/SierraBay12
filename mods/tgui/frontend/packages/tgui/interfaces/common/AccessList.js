@@ -44,9 +44,8 @@ export const AccessList = (props, context) => {
     'accessName',
     accesses[0]?.name
   );
-  const selectedAccess = accesses.find(
-    (access) => access.name === selectedAccessName
-  );
+  const selectedAccess =
+    accesses.find((access) => access.name === selectedAccessName) || accesses[0];
   const selectedAccessEntries = sortBy((entry) => entry.desc)(
     selectedAccess?.accesses || []
   );

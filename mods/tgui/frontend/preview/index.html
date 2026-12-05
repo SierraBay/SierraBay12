@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TGUI Preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: #15191e;
+        color: #e5edf4;
+      }
+      body {
+        max-width: 1200px;
+        margin: auto;
+        padding: 24px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 12px 0 0;
+      }
+      select,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        background: #242d36;
+        border: 1px solid #526474;
+        border-radius: 4px;
+        padding: 5px 10px;
+      }
+      #status,
+      #hint {
+        color: #bcc9d6;
+      }
+      #errors {
+        color: #ffb4a8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      main {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      #viewport {
+        min-width: 0;
+        max-width: 100%;
+      }
+      iframe {
+        display: block;
+        box-sizing: border-box;
+        max-width: 100%;
+        border: 1px solid #526474;
+      }
+      aside {
+        box-sizing: border-box;
+        flex: 1 1 320px;
+        min-width: 0;
+        padding: 12px 16px;
+        border: 1px solid #3b4957;
+        border-radius: 4px;
+      }
+      h2 {
+        font-size: 1rem;
+        margin: 0;
+      }
+      #payload-form {
+        margin-bottom: 16px;
+      }
+      #payload {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 6px 0;
+        resize: vertical;
+        font-family: ui-monospace, monospace;
+      }
+      #payload-error {
+        color: #ffb4a8;
+      }
+      #messages {
+        max-height: 480px;
+        overflow: auto;
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+      #messages pre {
+        margin: 6px 0 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>TGUI Preview</h1>
+      <label for="previews">Preview</label>
+      <select id="previews" disabled></select>
+      <button id="reset" type="button" disabled>Reset</button>
+      <span id="status" role="status">Building TGUI…</span>
+    </header>
+    <pre id="errors" hidden></pre>
+    <p id="hint" hidden></p>
+    <main id="workspace" hidden>
+      <div id="viewport"></div>
+      <aside>
+        <form id="payload-form" hidden>
+          <label for="payload">Initial update (JSON)</label>
+          <textarea id="payload" rows="8" spellcheck="false"></textarea>
+          <button type="submit">Apply data</button>
+          <span id="payload-error" role="alert"></span>
+        </form>
+        <h2>Action and update log</h2>
+        <ol id="messages"></ol>
+      </aside>
+    </main>
+    <script>
+      // Wait for the first successful build before loading its script.
+      let loadedRevision;
+      const builds = new EventSource('/events');
+      builds.onmessage = ({ data }) => {
+        const { revision, error } = JSON.parse(data);
+        document.getElementById('errors').textContent = error;
+        document.getElementById('errors').hidden = !error;
+        document.getElementById('status').textContent = error
+          ? 'Build failed'
+          : revision
+            ? 'Ready'
+            : 'Building TGUI…';
+        if (!error && loadedRevision && loadedRevision !== revision) {
+          location.reload();
+        } else if (!error && revision && !loadedRevision) {
+          loadedRevision = revision;
+          const script = document.createElement('script');
+          script.src = '/preview.bundle.js?build=' + revision;
+          document.body.append(script);
+        }
+      };
+      builds.onerror = () => {
+        document.getElementById('status').textContent =
+          'Waiting for preview server…';
+      };
+    </script>
+  </body>
+</html>

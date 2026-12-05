@@ -71,3 +71,44 @@
 	host = null
 	return ..()
 
+/// Returns a base64-encoded PNG icon for an atom instance or typepath, or null if unavailable.
+/proc/tgui_item_icon_base64(item_or_path)
+	var/static/list/tgui_item_icon_cache = list()
+	var/icon_file = null
+	var/icon_state_name = null
+	var/item_color = null
+
+	if(istype(item_or_path, /atom))
+		var/atom/A = item_or_path
+		icon_file = A.icon
+		icon_state_name = A.icon_state
+		item_color = A.color
+		if(!icon_state_name && istype(A, /obj/item/reagent_containers/food/drinks/glass2))
+			var/obj/item/reagent_containers/food/drinks/glass2/G = A
+			icon_state_name = G.base_icon
+	else if(ispath(item_or_path, /atom))
+		var/atom/P = item_or_path
+		icon_file = initial(P.icon)
+		icon_state_name = initial(P.icon_state)
+		item_color = initial(P.color)
+		if(!icon_state_name && ispath(P, /obj/item/reagent_containers/food/drinks/glass2))
+			var/obj/item/reagent_containers/food/drinks/glass2/G = P
+			icon_state_name = initial(G.base_icon)
+
+	if(!icon_file || !icon_state_name)
+		return null
+
+	var/color_key = istext(item_color) ? item_color : ""
+	var/cache_key = "[icon_file]|[icon_state_name]|[color_key]"
+	if(!tgui_item_icon_cache[cache_key])
+		var/list/states = icon_states(icon_file)
+		if(!(icon_state_name in states))
+			return null
+		var/icon/I = icon(icon_file, icon_state_name, SOUTH, 1)
+		if(!isicon(I) || I.Width() <= 0)
+			return null
+		if(color_key)
+			I.Blend(color_key, ICON_MULTIPLY)
+		tgui_item_icon_cache[cache_key] = icon2base64(I, md5(cache_key))
+	return tgui_item_icon_cache[cache_key]
+

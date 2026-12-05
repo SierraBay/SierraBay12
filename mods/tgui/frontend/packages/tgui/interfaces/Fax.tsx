@@ -1,0 +1,148 @@
+import { useBackend } from '../backend';
+import {
+  Box,
+  Button,
+  Dropdown,
+  LabeledList,
+  Section,
+  Stack,
+} from '../components';
+import { Window } from '../layouts';
+
+type FaxData = {
+  name: string | null;
+  pdas: number;
+  authenticated: boolean;
+  scan: string | null;
+  network: string;
+  paper: string | null;
+  destination: string;
+  destinations: string[];
+};
+
+export const Fax = (props, context) => {
+  const { act, data } = useBackend<FaxData>(context);
+  const {
+    name,
+    pdas = 0,
+    authenticated,
+    scan,
+    network,
+    paper,
+    destination,
+    destinations = [],
+  } = data;
+
+  const isAuthenticated = Boolean(authenticated);
+  const canSend =
+    isAuthenticated &&
+    Boolean(paper) &&
+    Boolean(destination) &&
+    destination !== 'Nobody';
+
+  return (
+    <Window width={400} height={330}>
+      <Window.Content>
+        <Stack fill vertical>
+          <Stack.Item>
+            <Section title={network}>
+              <LabeledList>
+                <LabeledList.Item label="Department">
+                  <Box bold>{name || 'Unconfigured'}</Box>
+                </LabeledList.Item>
+                <LabeledList.Item label="Linked PDAs">{pdas}</LabeledList.Item>
+              </LabeledList>
+            </Section>
+          </Stack.Item>
+
+          <Stack.Item>
+            <Section
+              title="Authentication"
+              buttons={
+                <Button
+                  icon={scan ? 'eject' : 'credit-card'}
+                  content={scan ? 'Eject ID' : 'Insert ID'}
+                  onClick={() => act('scan_card')}
+                />
+              }
+            >
+              <LabeledList>
+                <LabeledList.Item label="ID Card">
+                  {scan || <Box color="label">No card inserted</Box>}
+                </LabeledList.Item>
+                <LabeledList.Item label="Status">
+                  {isAuthenticated ? (
+                    <Stack align="center">
+                      <Stack.Item>
+                        <Box bold color="good">
+                          Authenticated
+                        </Box>
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          icon="sign-out-alt"
+                          color="bad"
+                          content="Logout"
+                          onClick={() => act('logout')}
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  ) : (
+                    <Button
+                      icon="sign-in-alt"
+                      color="good"
+                      disabled={!scan}
+                      content="Authenticate"
+                      onClick={() => act('auth')}
+                    />
+                  )}
+                </LabeledList.Item>
+              </LabeledList>
+            </Section>
+          </Stack.Item>
+
+          <Stack.Item grow>
+            <Section fill title="Transmission">
+              <LabeledList>
+                <LabeledList.Item label="Document">
+                  {paper ? (
+                    <Stack align="center">
+                      <Stack.Item grow>{paper}</Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          icon="eject"
+                          content="Remove"
+                          onClick={() => act('remove')}
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  ) : (
+                    <Box color="label">No document inserted</Box>
+                  )}
+                </LabeledList.Item>
+                <LabeledList.Item label="Destination">
+                  <Dropdown
+                    width="100%"
+                    selected={destination}
+                    options={destinations}
+                    onSelected={(val) => act('dept', { destination: val })}
+                  />
+                </LabeledList.Item>
+                <LabeledList.Item label="">
+                  <Button
+                    fluid
+                    icon="paper-plane"
+                    color="good"
+                    disabled={!canSend}
+                    content="Send Fax"
+                    onClick={() => act('send')}
+                  />
+                </LabeledList.Item>
+              </LabeledList>
+            </Section>
+          </Stack.Item>
+        </Stack>
+      </Window.Content>
+    </Window>
+  );
+};
