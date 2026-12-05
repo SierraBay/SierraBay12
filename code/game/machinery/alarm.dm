@@ -461,6 +461,13 @@
 	frequency = new_frequency
 	radio_connection = radio_controller.add_object(src, frequency, RADIO_TO_AIRALARM)
 
+// [SIERRA-ADD]
+/obj/machinery/alarm/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "area_uid")
+		radio_connection?.invalidate_receiver_index(RADIO_TO_AIRALARM)
+// [/SIERRA-ADD]
+
 /obj/machinery/alarm/proc/send_signal(target, list/command)//sends signal 'command' to 'target'. Returns 0 if no radio connection, 1 otherwise
 	if(!radio_connection)
 		return 0

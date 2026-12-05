@@ -1,7 +1,13 @@
+// [SIERRA-ADD]
+#define TRANSMITTER_TICK_HEARTBEAT (30 SECONDS)
+#define TRANSMITTER_TICK_HEARTBEAT_JITTER (10 SECONDS)
+// [/SIERRA-ADD]
+
 /obj/item/stock_parts/radio/transmitter
 	name = "radio transmitter"
 	desc = "A radio transmitter designed for use with machines."
 	icon_state = "subspace_transmitter"
+	registers_as_listener = FALSE // [SIERRA-ADD]
 	var/range = 60  // Limits transmit range
 	var/latency = 2 // Delay between event and transmission; doesn't apply to transmit on tick
 	var/buffer
@@ -18,6 +24,13 @@
 /obj/item/stock_parts/radio/transmitter/proc/transmit()
 	if(!LAZYLEN(buffer))
 		return
+	// [SIERRA-ADD] - Re-acquire frequency datum if it was pruned while no listeners were attached.
+	if(!radio || QDELETED(radio) || radio.frequency != frequency)
+		radio = frequency ? radio_controller.return_frequency(frequency) : null
+	if(!radio)
+		buffer = null
+		return
+	// [/SIERRA-ADD]
 	var/datum/signal/signal = new()
 	signal.source = src
 	signal.transmission_method = TRANSMISSION_RADIO
@@ -32,6 +45,10 @@
 	multitool_extension = /datum/extension/interactive/multitool/radio/transmitter
 	var/list/transmit_on_change
 	var/list/transmit_on_tick
+	// [SIERRA-ADD]
+	var/last_tick_signature
+	var/next_tick_heartbeat = 0
+	// [/SIERRA-ADD]
 
 /obj/item/stock_parts/radio/transmitter/basic/proc/var_changed(singleton/public_access/public_variable/variable, obj/machinery/machine, old_value, new_value)
 	var/list/L = list()
@@ -42,6 +59,7 @@
 
 /obj/item/stock_parts/radio/transmitter/basic/on_install(obj/machinery/machine)
 	..()
+	reset_tick_cache() // [SIERRA-ADD]
 	sanitize_events(machine, transmit_on_change)
 	sanitize_events(machine, transmit_on_tick)
 	if(LAZYLEN(transmit_on_tick))
@@ -51,24 +69,54 @@
 		variable.register_listener(src, machine, PROC_REF(var_changed))
 
 /obj/item/stock_parts/radio/transmitter/basic/on_uninstall(obj/machinery/machine)
+	reset_tick_cache() // [SIERRA-ADD]
 	for(var/thing in transmit_on_change)
 		var/singleton/public_access/public_variable/variable = transmit_on_change[thing]
 		variable.unregister_listener(src, machine)
 	..()
 
 /obj/item/stock_parts/radio/transmitter/basic/Destroy()
+	last_tick_signature = null // [SIERRA-ADD]
 	if(istype(loc, /obj/machinery))
 		for(var/thing in transmit_on_change)
 			var/singleton/public_access/public_variable/variable = transmit_on_change[thing]
 			variable.unregister_listener(src, loc)
 	. = ..()
 
+// [SIERRA-ADD]
+/obj/item/stock_parts/radio/transmitter/basic/proc/reset_tick_cache()
+	last_tick_signature = null
+	next_tick_heartbeat = 0
+
+/obj/item/stock_parts/radio/transmitter/basic/set_id_tag(new_tag, reconnect = TRUE)
+	reset_tick_cache()
+	return ..()
+
+/obj/item/stock_parts/radio/transmitter/basic/set_frequency(new_frequency, new_filter)
+	reset_tick_cache()
+	return ..()
+
+/obj/item/stock_parts/radio/transmitter/basic/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "id_tag" || varname == "frequency" || varname == "filter" || varname == "encryption" || varname == "transmit_on_tick")
+		reset_tick_cache()
+// [/SIERRA-ADD]
+
 /obj/item/stock_parts/radio/transmitter/basic/machine_process(obj/machinery/machine)
+	// [SIERRA-EDIT] - Skip tick transmission when readings are unchanged until the periodic heartbeat.
+	if(!LAZYLEN(transmit_on_tick))
+		return
 	var/list/L = list()
 	for(var/thing in transmit_on_tick)
 		var/singleton/public_access/public_variable/variable = transmit_on_tick[thing]
 		L[thing] = variable.access_var(machine)
+	var/signature = json_encode(L)
+	if(signature == last_tick_signature && world.time < next_tick_heartbeat)
+		return
+	last_tick_signature = signature
+	next_tick_heartbeat = world.time + TRANSMITTER_TICK_HEARTBEAT + rand(0, TRANSMITTER_TICK_HEARTBEAT_JITTER)
 	queue_transmit(L)
+	// [/SIERRA-EDIT]
 
 // This is a variant that waits for an event (a public var set), and then transmits everything in the list.
 
@@ -120,3 +168,8 @@
 	desc = "A radio transmitter machine component which transmits when activated by an event."
 	color = COLOR_ORANGE
 	matter = list(MATERIAL_STEEL = 400)
+
+// [SIERRA-ADD]
+#undef TRANSMITTER_TICK_HEARTBEAT
+#undef TRANSMITTER_TICK_HEARTBEAT_JITTER
+// [/SIERRA-ADD]

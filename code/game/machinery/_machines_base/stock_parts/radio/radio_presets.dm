@@ -13,7 +13,7 @@
 	if(encryption)
 		part.encryption = encryption
 	if(id_tag_modifier)
-		part.id_tag += id_tag_modifier
+		part.set_id_tag("[part.id_tag][id_tag_modifier]", reconnect = FALSE) // [SIERRA-EDIT]
 
 /singleton/stock_part_preset/radio/basic_transmitter
 	expected_part_type = /obj/item/stock_parts/radio/transmitter/basic
@@ -31,6 +31,7 @@
 		part.transmit_on_tick = list()
 		for(var/key in transmit_on_tick)
 			part.transmit_on_tick[key] = GET_SINGLETON(transmit_on_tick[key])
+	part.reset_tick_cache() // [SIERRA-ADD]
 
 /singleton/stock_part_preset/radio/event_transmitter
 	expected_part_type = /obj/item/stock_parts/radio/transmitter/on_event
