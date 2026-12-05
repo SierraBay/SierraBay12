@@ -554,6 +554,10 @@
 /area/map_template/facolony/airlock)
 "bW" = (
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
+/obj/item/device/radio/intercom{
+	dir = 4;
+	pixel_x = -22
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "cb" = (
@@ -819,6 +823,9 @@
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/item/device/radio/intercom{
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
@@ -1114,6 +1121,10 @@
 	icon_state = "1-2"
 	},
 /obj/decal/cleanable/dirt,
+/obj/item/device/radio/intercom{
+	dir = 4;
+	pixel_x = -22
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/science)
 "ey" = (
@@ -3652,6 +3663,10 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 6
 	},
+/obj/item/device/radio/intercom{
+	dir = 4;
+	pixel_x = -22
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
 "ox" = (
@@ -4202,6 +4217,10 @@
 /obj/structure/railing/mapped{
 	dir = 4;
 	icon_state = "railing0-1"
+	},
+/obj/machinery/alarm/facolony{
+	pixel_x = -24;
+	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics)
@@ -5594,7 +5613,7 @@
 /area/map_template/facolony/cargo)
 "vw" = (
 /obj/machinery/door/window/brigdoor/eastleft,
-/obj/item/device/radio/intercom/map_preset/facolony{
+/obj/item/device/radio/intercom{
 	dir = 4;
 	pixel_x = -22
 	},
@@ -7555,6 +7574,9 @@
 /area/map_template/facolony/room_two)
 "Dc" = (
 /obj/machinery/appliance/cooker/oven,
+/obj/item/device/radio/intercom{
+	pixel_y = 24
+	},
 /turf/simulated/floor/wood/maple,
 /area/map_template/facolony/messhall)
 "Df" = (
@@ -8065,6 +8087,10 @@
 "FC" = (
 /obj/random/closet,
 /obj/decal/cleanable/dirt,
+/obj/item/device/radio/intercom{
+	dir = 8;
+	pixel_x = 22
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/secondarywarehouse)
 "FD" = (
@@ -8321,6 +8347,9 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/light{
 	dir = 1
+	},
+/obj/item/device/radio/intercom{
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/warehouse)
@@ -8962,6 +8991,9 @@
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 10
+	},
+/obj/item/device/radio/intercom{
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo)
@@ -11025,6 +11057,10 @@
 	},
 /obj/decal/cleanable/dirt,
 /obj/structure/table/mag/facolony,
+/obj/item/device/radio/intercom{
+	dir = 8;
+	pixel_x = 22
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/cargo2)
 "Ri" = (
@@ -11830,10 +11866,6 @@
 	},
 /obj/structure/table/rack,
 /obj/floor_decal/industrial/outline/yellow,
-/obj/item/device/radio/intercom{
-	dir = 4;
-	pixel_x = -22
-	},
 /obj/machinery/light,
 /obj/item/ammo_magazine/iclipr,
 /obj/item/ammo_casing/shotgun/beanbag,
@@ -11852,16 +11884,16 @@
 	dir = 8
 	},
 /obj/floor_decal/industrial/outline,
-/obj/machinery/alarm/facolony{
-	pixel_x = -24;
-	dir = 4
-	},
 /obj/structure/railing/mapped{
 	dir = 4;
 	icon_state = "railing0-1"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow{
 	dir = 4
+	},
+/obj/item/device/radio/intercom{
+	dir = 4;
+	pixel_x = -22
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/atmospherics)
@@ -12087,6 +12119,10 @@
 	},
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/item/device/radio/intercom{
+	dir = 8;
+	pixel_x = 22
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/medbay)
@@ -13146,6 +13182,9 @@
 /obj/floor_decal/corner/b_green/border{
 	dir = 1
 	},
+/obj/item/device/radio/intercom{
+	pixel_y = 24
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/dorms)
 "Zy" = (
@@ -13179,6 +13218,10 @@
 	dir = 1
 	},
 /obj/decal/cleanable/dirt,
+/obj/item/device/radio/intercom{
+	dir = 4;
+	pixel_x = -22
+	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/airlock)
 "ZH" = (
