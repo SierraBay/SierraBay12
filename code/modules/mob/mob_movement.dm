@@ -1,8 +1,11 @@
 /mob
 	var/moving           = FALSE
 
-/mob/proc/SelfMove(direction)
-	if(DoMove(direction, src) & MOVEMENT_HANDLED)
+/mob/proc/SelfMove(direction, report_cooldown = FALSE)
+	var/result = DoMove(direction, src)
+	if(report_cooldown && (result & MOVEMENT_COOLDOWN))
+		return MOVEMENT_COOLDOWN
+	if(result & MOVEMENT_HANDLED)
 		return TRUE // Doesn't necessarily mean the mob physically moved
 
 /mob/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
@@ -29,11 +32,6 @@
 	var/datum/movement_handler/mob/delay/delay = GetMovementHandler(/datum/movement_handler/mob/delay)
 	if(delay)
 		delay.AddDelay(timeout)
-
-/mob/proc/checkMoveCooldown()
-	if(world.time < next_move)
-		return FALSE // Need to wait more.
-	return TRUE
 
 /client/proc/client_dir(input, direction=-1)
 	return turn(input, direction*dir2angle(dir))
@@ -121,49 +119,27 @@
 
 //This proc should never be overridden elsewhere at /atom/movable to keep directions sane.
 /atom/movable/Move(newloc, direct)
-	if (direct & (direct - 1))
-		if (direct & 1)
-			if (direct & 4)
-				if (step(src, NORTH))
-					step(src, EAST)
-				else
-					if (step(src, EAST))
-						step(src, NORTH)
-			else
-				if (direct & 8)
-					if (step(src, NORTH))
-						step(src, WEST)
-					else
-						if (step(src, WEST))
-							step(src, NORTH)
-		else
-			if (direct & 2)
-				if (direct & 4)
-					if (step(src, SOUTH))
-						step(src, EAST)
-					else
-						if (step(src, EAST))
-							step(src, SOUTH)
-				else
-					if (direct & 8)
-						if (step(src, SOUTH))
-							step(src, WEST)
-						else
-							if (step(src, WEST))
-								step(src, SOUTH)
-	else
-		var/atom/A = src.loc
+	// [SIERRA-EDIT] - GLIDING
+	var/vertical_dir = direct & (NORTH | SOUTH)
+	var/horizontal_dir = direct & (EAST | WEST)
+	if(vertical_dir && horizontal_dir && !(direct & (UP | DOWN)))
+		if(loc && newloc && loc != newloc)
+			MoveDiagonally(vertical_dir, horizontal_dir)
+		// Bay Move() overrides run their side effects on each cardinal step.
+		return FALSE
+	// [/SIERRA-EDIT]
+	var/atom/A = src.loc
 
-		var/olddir = dir //we can't override this without sacrificing the rest of movable/New()
-		. = ..()
-		if(direct != olddir)
-			dir = olddir
-			set_dir(direct)
+	var/olddir = dir //we can't override this without sacrificing the rest of movable/New()
+	. = ..()
+	if(direct != olddir)
+		dir = olddir
+		set_dir(direct)
 
-		src.move_speed = world.time - src.l_move_time
-		src.l_move_time = world.time
-		if ((A != src.loc && A && A.z == src.z))
-			src.last_move = get_dir(A, src.loc)
+	src.move_speed = world.time - src.l_move_time
+	src.l_move_time = world.time
+	if ((A != src.loc && A && A.z == src.z))
+		src.last_move = get_dir(A, src.loc)
 
 	if(!inertia_moving)
 		inertia_next_move = world.time + inertia_move_delay
@@ -171,14 +147,41 @@
 
 /client/Move(n, direction)
 	if(!user_acted(src))
-		return
-	if(!mob)
-		return // Moved here to avoid nullrefs below
+		return FALSE
+	if(world.time == last_movement_attempt)
+		return FALSE
+
+	var/report_cooldown = next_move_dir_add || next_move_dir_sub
+	var/mob/input_mob = mob
+	var/atom/movable/input_target = input_mob?.get_input_move_target()
+	if(input_target?.input_move_on_cooldown())
+		if(report_cooldown)
+			move_buffer_target = input_target
+		return FALSE
+	last_movement_attempt = world.time
+
+	var/buffered_add
+	var/buffered_sub
+	if(report_cooldown)
+		buffered_add = next_move_dir_add
+		buffered_sub = next_move_dir_sub
+	if(report_cooldown || move_buffer_target)
+		clear_move_buffer()
+	var/buffer_revision = move_buffer_revision
+
+	if(!direction || !mob?.loc) // Bay derives the destination from the movement handler's host.
+		return FALSE
 		//[SIERRA-ADD]
-	if(SEND_SIGNAL(mob, COMSIG_MOB_CLIENT_PRE_LIVING_MOVE, n, direction))
+	if(SEND_SIGNAL(mob, COMSIG_MOB_CLIENT_PRE_LIVING_MOVE, n, direction) & COMSIG_MOB_CLIENT_BLOCK_PRE_LIVING_MOVE)
 		return
 		//[/SIERRA-ADD]
-	return mob.SelfMove(direction)
+	. = mob.SelfMove(direction, TRUE)
+	if(. == MOVEMENT_COOLDOWN)
+		if(report_cooldown && mob == input_mob && buffer_revision == move_buffer_revision && input_target == mob?.get_input_move_target())
+			next_move_dir_add = buffered_add
+			next_move_dir_sub = buffered_sub
+			move_buffer_target = input_target
+		return FALSE
 
 
 /mob/Process_Spacemove(allow_movement)

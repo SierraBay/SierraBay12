@@ -416,6 +416,10 @@
 ///from base of atom/movable/Moved(): (atom/old_loc, forced)
 #define COMSIG_MOVABLE_MOVED "movable_moved"
 
+/// From atom/movable/keyLoop(): (direction)
+#define COMSIG_MOVABLE_KEYBIND_FACE_DIR "keybind_face_dir"
+	#define COMSIG_IGNORE_MOVEMENT_LOCK FLAG_01
+
 /// From base of /client/Move(): (list/move_args)
 #define COMSIG_MOB_CLIENT_PRE_LIVING_MOVE "mob_client_pre_living_move"
 	/// Should we stop the current living movement attempt
