@@ -56,3 +56,6 @@
 #define TGUI_REF(D) "\ref[D]"
 #define SS_INIT_ASSETS SS_INIT_EARLY
 #define FIRE_PRIORITY_TGUI 750
+#define FIRE_PRIORITY_ASSETS 20
+#define ASSET_CROSS_ROUND_CACHE_DIRECTORY "cache/assets"
+#define ASSET_CROSS_ROUND_SMART_CACHE_DIRECTORY "data/spritesheets/smart_cache"

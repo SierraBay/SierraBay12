@@ -4,12 +4,15 @@
 /datum/asset_transport/tgui_test
 	var/invalid_asset_names = 0
 	var/send_batches = 0
+	var/list/sent_names = list()
 
 /datum/asset_transport/tgui_test/send_assets(client/client, list/asset_list)
 	send_batches++
 	for(var/asset_name in asset_list)
 		if(!istext(asset_name) || !length(asset_name))
 			invalid_asset_names++
+		else
+			sent_names[asset_name] = TRUE
 	return FALSE
 
 /datum/unit_test/tgui_assets/start_test()
@@ -35,26 +38,148 @@
 	var/datum/asset_transport/original_transport = SSassets.transport
 	var/datum/asset_transport/tgui_test/test_transport = new
 	SSassets.transport = test_transport
-	get_asset_datum(/datum/asset/nanoui).send(null)
+	get_asset_datum(/datum/asset/nanoui).send(null, list(templates.assets[1]))
 	SSassets.transport = original_transport
-	if(test_transport.invalid_asset_names || test_transport.send_batches != 3)
-		fail("NanoUI without an optional asset sends an invalid name or loses shared resources.")
+	if(test_transport.invalid_asset_names || test_transport.send_batches != 1)
+		fail("NanoUI selective send sends an invalid name or splits resources across batches.")
+	var/datum/asset/simple/designs = get_asset_datum(/datum/asset/simple/sierra_designs)
+	if(!test_transport.sent_names[common.assets[1]] || !test_transport.sent_names[templates.assets[1]])
+		fail("NanoUI selective send lost common assets or the requested template.")
+	if((length(templates.assets) > 1 && test_transport.sent_names[templates.assets[2]]) || (length(designs.assets) && test_transport.sent_names[designs.assets[1]]))
+		fail("NanoUI selective send included unrelated templates or design icons.")
 	qdel(test_transport)
 	var/datum/asset_cache_item/first = register_asset("tgui_unit_test.txt", 'mods/tgui/frontend/public/tgui.html')
 	var/datum/asset_cache_item/second = register_asset("tgui_unit_test.txt", 'mods/tgui/frontend/public/tgui.html')
 	if(first != second || SSassets.cache["tgui_unit_test.txt"] != first)
 		fail("Compatibility registration created a second cache entry.")
-	if(!first.legacy || !first.keep_local_name || SSassets.transport.get_asset_url("tgui_unit_test.txt") != "tgui_unit_test.txt")
+	var/datum/asset_transport/simple = new
+	if(!first.legacy || !first.keep_local_name || simple.get_asset_url("tgui_unit_test.txt") != "tgui_unit_test.txt")
 		fail("Fixed-name browser assets lost their compatibility name.")
+	qdel(simple)
 	var/datum/asset_transport/webroot/cdn = new
-	if(cdn.get_asset_suffex(first) != "asset.[first.hash].txt")
+	if(cdn.get_asset_suffex(first) != "[copytext(first.hash, 1, 3)]/asset.[first.hash].txt")
 		fail("CDN URLs do not use the registered content hash.")
+	check_webroot(cdn, first)
 	qdel(cdn)
 	SSassets.cache -= "tgui_unit_test.txt"
 	qdel(first)
+	check_spritesheets()
 	if(!reported)
 		pass("TGUI, NanoUI and existing chat share registered assets.")
 	return TRUE
+
+/datum/asset/spritesheet/tgui_test
+	_abstract = /datum/asset/spritesheet/tgui_test
+	name = "tgui-unit-legacy"
+	var/color_override = "#ffffff"
+
+/datum/asset/spritesheet/tgui_test/create_spritesheets()
+	Insert("ash", 'icons/obj/ash.dmi', "ash")
+
+/datum/asset/spritesheet/tgui_test/ModifyInserted(icon/pre_asset)
+	pre_asset.Blend(color_override, ICON_MULTIPLY)
+	return pre_asset
+
+/datum/asset/spritesheet_batched/tgui_test
+	_abstract = /datum/asset/spritesheet_batched/tgui_test
+	name = "tgui-unit-batched"
+	force_cache = TRUE
+
+/datum/asset/spritesheet_batched/tgui_test/create_spritesheets()
+	insert_icon("ash", uni_icon(file("data/spritesheets/tgui-unit-input.dmi"), "ash"))
+
+/datum/unit_test/tgui_assets/proc/check_spritesheets()
+	var/was_caching = config.cache_assets
+	config.cache_assets = TRUE
+	var/datum/asset/spritesheet/tgui_test/legacy = new
+	var/first_mapping = legacy.get_serialized_url_mappings()
+	legacy.unregister()
+	var/datum/asset/spritesheet/tgui_test/legacy_cached = new
+	if(!legacy_cached.fully_generated || !length(legacy_cached.cached_spritesheets_needed))
+		fail("The legacy spritesheet did not load its generated cache.")
+	legacy_cached.color_override = "#ff0000"
+	legacy_cached.regenerate()
+	if(legacy_cached.get_serialized_url_mappings() == first_mapping)
+		fail("Legacy spritesheet regeneration did not update its URLs.")
+	legacy_cached.unregister()
+	fdel(legacy_cached.css_cache_filename())
+	fdel(legacy_cached.data_cache_filename())
+	for(var/size_id in legacy_cached.sizes)
+		fdel("[ASSET_CROSS_ROUND_CACHE_DIRECTORY]/spritesheet.[legacy_cached.name]_[size_id].png")
+	GLOB.asset_datums -= legacy_cached.type
+	qdel(legacy)
+	qdel(legacy_cached)
+	config.cache_assets = was_caching
+	check_batched_spritesheet()
+
+/datum/unit_test/tgui_assets/proc/check_batched_spritesheet()
+	var/input_path = "data/spritesheets/tgui-unit-input.dmi"
+	var/icon/source = icon('icons/obj/ash.dmi', "ash")
+	var/icon/input = icon()
+	input.Insert(source, "ash")
+	fdel(input_path)
+	fcopy(input, input_path)
+
+	var/datum/asset/spritesheet_batched/tgui_test/sheet = new
+	if(sheet.fully_generated || !(sheet in SSasset_loading.generate_queue))
+		fail("The batched spritesheet was not queued for deferred generation.")
+	sheet.queued_generation()
+	get_asset_datum(sheet.type)
+	var/list/first_mappings = sheet.get_url_mappings()
+	if(!sheet.fully_generated || length(first_mappings) != 2 || !sheet.icon_class_name("ash"))
+		fail("The first request did not receive the generated CSS and PNG.")
+	var/datum/asset/spritesheet_batched/tgui_test/cached = new
+	cached.ensure_ready()
+	if(isnull(cached.cache_result) || cached.cache_result || cached.css_filename() != sheet.css_filename())
+		fail("IconForge did not reuse the valid cache.")
+
+	for(var/asset_name in first_mappings)
+		SSassets.transport.unregister_asset(asset_name)
+	rustg_iconforge_cleanup()
+	var/icon/alternate = icon('icons/obj/ashtray.dmi', "ashtray")
+	input = icon()
+	input.Insert(alternate, "ash")
+	fdel(input_path)
+	fcopy(input, input_path)
+	var/datum/asset/spritesheet_batched/tgui_test/changed = new
+	changed.ensure_ready()
+	if(!changed.cache_result)
+		fail("Changing the source DMI did not invalidate the IconForge cache.")
+	if(changed.css_filename() == first_mappings["spritesheet_[sheet.name].css"])
+		fail("Changing the source DMI did not change the IconForge sheet's URL.")
+
+	var/list/changed_mappings = changed.get_url_mappings()
+	for(var/asset_name in changed_mappings)
+		SSassets.transport.unregister_asset(asset_name)
+	for(var/size_id in sheet.sizes | changed.sizes)
+		fdel("data/spritesheets/[sheet.name]_[size_id].png")
+	fdel("data/spritesheets/spritesheet_[sheet.name].css")
+	fdel("[ASSET_CROSS_ROUND_SMART_CACHE_DIRECTORY]/spritesheet_cache.[sheet.name].json")
+	fdel(input_path)
+	GLOB.asset_datums -= sheet.type
+	qdel(sheet)
+	qdel(cached)
+	qdel(changed)
+
+/datum/unit_test/tgui_assets/proc/check_webroot(datum/asset_transport/webroot/cdn, datum/asset_cache_item/item)
+	var/old_root = config.asset_cdn_webroot
+	var/old_url = config.asset_cdn_url
+	config.asset_cdn_webroot = "data/tgui-test-webroot/"
+	config.asset_cdn_url = "http://localhost/tgui-test/"
+	var/suffix = cdn.get_asset_suffex(item)
+	var/path = "[config.asset_cdn_webroot][suffix]"
+	fdel(path)
+	if(!cdn.save_asset_to_webroot(item) || rustg_hash_file(RUSTG_HASH_MD5, path) != item.hash)
+		fail("Webroot did not publish the asset at its sharded URL.")
+	rustg_file_write("stale", path)
+	cdn.verified_assets.Cut()
+	if(!cdn.save_asset_to_webroot(item) || rustg_hash_file(RUSTG_HASH_MD5, path) != item.hash)
+		fail("Webroot did not replace stale contents at its sharded URL.")
+	if(cdn.get_asset_url(asset_cache_item = item) != "[config.asset_cdn_url][suffix]")
+		fail("The webroot URL did not match the published file.")
+	fdel(path)
+	config.asset_cdn_webroot = old_root
+	config.asset_cdn_url = old_url
 
 /datum/unit_test/tgui_assets/proc/check_nanoui_sources()
 	var/list/paths = list(
