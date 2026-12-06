@@ -147,3 +147,8 @@
 	punk_jacket["classic leather jacket"] = /obj/item/clothing/suit/storage/punk_jacket
 	punk_jacket["punk jacket"] = /obj/item/clothing/suit/storage/punk_jacket/edgy
 	gear_tweaks += new/datum/gear_tweak/path(punk_jacket)
+
+/datum/gear/suit/great_coat
+	display_name = "coat, big, colorable"
+	path = /obj/item/clothing/suit/storage/piratecoat/padless
+	flags = GEAR_HAS_COLOR_SELECTION

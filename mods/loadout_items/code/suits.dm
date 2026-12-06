@@ -299,12 +299,20 @@
 	item_state = "furcoat_brown"
 
 /obj/item/clothing/suit/storage/piratecoat
-	name = "leather big coat"
+	name = "big leather coat"
 	desc = "Large coat with shoulder pads made of synthetic leather. Label says it was made in Iolaus"
 	icon = 'mods/loadout_items/icons/obj_suit.dmi'
 	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
 	icon_state = "elite_coat"
 	item_state = "elite_coat"
+
+/obj/item/clothing/suit/storage/piratecoat/padless
+	name = "big coat"
+	desc = "Large coat with shoulder pads made of synthetic leather. Label says it was made in Iolaus"
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	icon_state = "elite_coat_padless"
+	item_state = "elite_coat_padless"
 
 /obj/item/clothing/suit/storage/toggle/color/blazer
 	name = "blazer"
@@ -340,4 +348,3 @@
 	desc = "Embroidered with colorful patches, insignias, spikes and chains. It also reeks sharply of sweat."
 	icon_state = "punk_jacket_edgy"
 	item_state = "punk_jacket_edgy"
-
