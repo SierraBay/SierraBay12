@@ -56,6 +56,23 @@
 	)
 
 
+/obj/item/clothing/suit/space/rig/mech_pilot/get_icon_state(mob/user_mob, slot)
+	. = ..()
+	if(slot != slot_wear_suit_str || icon_override || (. != "mech_pilot" && . != "mech_pilot_sealed"))
+		return
+
+	var/mob/living/carbon/human/wearer = user_mob
+	if(istype(wearer) && wearer.gender == FEMALE && wearer.species?.get_bodytype(wearer) == SPECIES_HUMAN)
+		. += "_f"
+
+
+/obj/item/clothing/suit/space/rig/mech_pilot/get_mob_overlay(mob/user_mob, slot)
+	var/image/worn_overlay = ..()
+	if(slot == slot_wear_suit_str)
+		worn_overlay.icon_state = get_icon_state(user_mob, slot)
+	return worn_overlay
+
+
 /obj/item/clothing/gloves/rig/mech_pilot
 	icon = 'mods/hardsuits/icons/rigs/obj_hands.dmi'
 	icon_state = "mech_pilot"
