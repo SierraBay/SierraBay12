@@ -4206,8 +4206,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/verne/xenosci/workshop)
 "Bh" = (
-/obj/structure/dispenser/oxygen,
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/suit_cycler{
+	req_access = list()
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/verne/xenosci/equipment)
 "Bn" = (
@@ -6078,6 +6080,7 @@
 /obj/item/collector,
 /obj/item/collector,
 /obj/item/collector,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/verne/xenosci/equipment)
 "Rv" = (
@@ -6451,6 +6454,8 @@
 	dir = 1
 	},
 /obj/floor_decal/corner/b_green/diagonal,
+/obj/structure/dispenser/oxygen,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/verne/xenosci/equipment)
 "UB" = (
