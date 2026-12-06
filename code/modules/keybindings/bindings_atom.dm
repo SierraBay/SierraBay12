@@ -26,7 +26,7 @@
 	if(!movement_dir)
 		if(world.time == user.last_movement_attempt)
 			return
-		if((user.next_move_dir_add || user.next_move_dir_sub) && !user.movement_locked)
+		if((user.next_move_dir_add || user.next_move_dir_sub) && !user.movement_locked && !isghost(user.mob))
 			var/atom/movable/target = user.mob?.get_input_move_target()
 			if(target?.input_move_on_cooldown())
 				user.move_buffer_target = target

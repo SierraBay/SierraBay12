@@ -294,28 +294,42 @@
 	var/old_loc = loc
 	. = ..()
 	if (.)
-	//[SIERRA-ADD]
-		SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, old_loc, TRUE)
-		for(var/atom/atom in contents)
-			SEND_SIGNAL(atom, COMSIG_MOVABLE_MOVED, old_loc)
-		//[/SIERRA-ADD]
-		// observ
-		if(!loc)
-			GLOB.moved_event.raise_event(src, old_loc, null)
+		after_forced_move(old_loc)
 
-		// freelook
-		if(simulated && opacity)
-			updateVisibility(src)
+// [SIERRA-ADD] - Abstract movement skips collision and location entry/exit callbacks.
+/atom/movable/proc/abstract_move(atom/destination)
+	if((gc_destroyed && gc_destroyed != GC_CURRENTLY_BEING_QDELETED) && !isnull(destination))
+		CRASH("Attempted to abstract_move a QDELETED [src] out of nullspace!!!")
+	if(loc == destination)
+		return FALSE
 
-		// lighting
-		if (light_source_solo)
-			light_source_solo.source_atom.update_light()
-		else if (light_source_multi)
-			var/datum/light_source/L
-			var/thing
-			for (thing in light_source_multi)
-				L = thing
-				L.source_atom.update_light()
+	var/atom/old_loc = loc
+	moving_diagonally = NONE
+	if(ismovable(old_loc))
+		GLOB.moved_event.unregister(old_loc, src, TYPE_PROC_REF(/atom/movable, recursive_move))
+	loc = destination
+	if(ismovable(destination) && GLOB.moved_event.has_listeners(src))
+		GLOB.moved_event.register(destination, src, TYPE_PROC_REF(/atom/movable, recursive_move))
+	if(destination)
+		GLOB.moved_event.raise_event(src, old_loc, destination)
+	after_forced_move(old_loc, !destination)
+	return TRUE
+
+/atom/movable/proc/after_forced_move(atom/old_loc, notify_nullspace = TRUE)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, old_loc, TRUE)
+	for(var/atom/carried_atom in contents)
+		SEND_SIGNAL(carried_atom, COMSIG_MOVABLE_MOVED, old_loc)
+	if(notify_nullspace && !loc)
+		GLOB.moved_event.raise_event(src, old_loc, null)
+
+	if(simulated && opacity)
+		updateVisibility(src)
+	if(light_source_solo)
+		light_source_solo.source_atom.update_light()
+	else if(light_source_multi)
+		for(var/datum/light_source/light as anything in light_source_multi)
+			light.source_atom.update_light()
+// [/SIERRA-ADD]
 
 /atom/movable/Move(...)
 	var/old_loc = loc

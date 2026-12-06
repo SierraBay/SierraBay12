@@ -151,6 +151,17 @@
 	if(world.time == last_movement_attempt)
 		return FALSE
 
+	// [SIERRA-ADD] - Ghosts use the tick limit and Bay's relay handlers.
+	if(isghost(mob))
+		last_movement_attempt = world.time
+		clear_move_buffer()
+		if(!direction || !mob.loc)
+			return FALSE
+		if(SEND_SIGNAL(mob, COMSIG_MOB_CLIENT_PRE_NON_LIVING_MOVE, n, direction) & COMSIG_MOB_CLIENT_BLOCK_PRE_NON_LIVING_MOVE)
+			return FALSE
+		return mob.SelfMove(direction)
+	// [/SIERRA-ADD]
+
 	var/report_cooldown = next_move_dir_add || next_move_dir_sub
 	var/mob/input_mob = mob
 	var/atom/movable/input_target = input_mob?.get_input_move_target()
