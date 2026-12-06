@@ -137,6 +137,8 @@
 
 
 
+#define HAS_SECURITY_MECH_PILOT
+
 //Всё сложено сюда, ибо юниттест реально инфернальный и не пускает
 /datum/job/security_mech_pilot
 	title = "Mechanized Systems Operator"

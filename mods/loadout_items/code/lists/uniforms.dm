@@ -5,6 +5,9 @@
 
 /datum/gear/uniform/pmc/New()
 	..()
+#ifdef HAS_SECURITY_MECH_PILOT
+	allowed_roles += /datum/job/security_mech_pilot
+#endif
 	var/pmc = list()
 	pmc["SAARE utility uniform"]= /obj/item/clothing/under/saare
 	pmc["SAARE combat uniform"]= /obj/item/clothing/under/rank/security/saarecombat
