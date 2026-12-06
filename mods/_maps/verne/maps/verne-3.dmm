@@ -3195,6 +3195,11 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/item/music_player/boombox/custom_tape{
+	pixel_y = 7;
+	pixel_x = -2
+	},
+/obj/item/music_tape/custom,
 /turf/simulated/floor/carpet/blue2,
 /area/verne/common/professor)
 "xi" = (
