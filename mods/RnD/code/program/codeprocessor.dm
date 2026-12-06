@@ -1,4 +1,4 @@
-#define DAIS_MAX_FIELDS 50
+#define DAIS_MAX_FIELDS 10
 
 /datum/computer_file/program/codeprocessor
 	filename = "codeprocessor"
