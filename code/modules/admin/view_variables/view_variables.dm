@@ -27,6 +27,8 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 
 	send_rsc(usr,'code/js/view_variables.js', "view_variables.js")
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/html = {"
 		<html>
 		<head>
@@ -52,8 +54,8 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 					</td>
 					<td width='50%'>
 						<div align='center'>
-							<a href='byond://?_src_=vars;datumrefresh=\ref[D]'>Refresh</a>
-							[A ? "<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[A.x];Y=[A.y];Z=[A.z]'>Jump To</a>":""]
+							<a href='byond://?_src_=vars;[href_token];datumrefresh=\ref[D]'>Refresh</a>
+							[A ? "<a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[A.x];Y=[A.y];Z=[A.z]'>Jump To</a>":""]
 							<form>
 								<select name='file'
 								        size='1'
@@ -63,8 +65,8 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 								        style='background-color:#ffffff'>
 									<option>Select option</option>
 									<option />
-									<option value='?_src_=vars;mark_object=\ref[D]'>Mark Object</option>
-									<option value='?_src_=vars;call_proc=\ref[D]'>Call Proc</option>
+									<option value='?_src_=vars;[href_token];mark_object=\ref[D]'>Mark Object</option>
+									<option value='?_src_=vars;[href_token];call_proc=\ref[D]'>Call Proc</option>
 									[D.get_view_variables_options()]
 								</select>
 							</form>
@@ -105,6 +107,7 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 		</body>
 		</html>
 		"}
+	// [/SIERRA-EDIT]
 
 	show_browser(usr, html, "window=variables\ref[D];size=475x650")
 
@@ -132,7 +135,9 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 		dat += "<h1>[make_view_variables_value(D)]</h1>"
 		for(var/v in user.client.watched_variables[D])
 			dat += "<div class='var'>"
-			dat += "(<a href='byond://?_src_=vars;datumunwatch=\ref[D];varnameunwatch=[v]'>X</a>) "
+			// [SIERRA-EDIT] - HREF_SECURITY
+			dat += "(<a href='byond://?_src_=vars;[HrefToken()];datumunwatch=\ref[D];varnameunwatch=[v]'>X</a>) "
+			// [/SIERRA-EDIT]
 			dat += "[D.make_view_variables_variable_entry(v, D.get_variable_value(v), 1)] [v] = [make_view_variables_value(D.get_variable_value(v), v)]"
 			dat += "</div>"
 
@@ -170,15 +175,17 @@ var/global/list/view_variables_no_assoc = list("verbs", "contents","screen","ima
 		vtext = "[value]"
 	else if(isfile(value))
 		vtext = "'[value]'"
+	// [SIERRA-EDIT] - HREF_SECURITY
 	else if(istype(value, /datum))
 		var/datum/DA = value
 		if("[DA]" == "[DA.type]" || !"[DA]")
-			vtext = "<a href='byond://?_src_=vars;Vars=\ref[DA]'>\ref[DA]</a> - [DA.type]"
+			vtext = "<a href='byond://?_src_=vars;[HrefToken()];Vars=\ref[DA]'>\ref[DA]</a> - [DA.type]"
 		else
-			vtext = "<a href='byond://?_src_=vars;Vars=\ref[DA]'>\ref[DA]</a> - [DA] ([DA.type])"
+			vtext = "<a href='byond://?_src_=vars;[HrefToken()];Vars=\ref[DA]'>\ref[DA]</a> - [DA] ([DA.type])"
 	else if(istype(value, /client))
 		var/client/C = value
-		vtext = "<a href='byond://?_src_=vars;Vars=\ref[C]'>\ref[C]</a> - [C] ([C.type])"
+		vtext = "<a href='byond://?_src_=vars;[HrefToken()];Vars=\ref[C]'>\ref[C]</a> - [C] ([C.type])"
+	// [/SIERRA-EDIT]
 	else if(islist(value))
 		var/list/L = value
 		vtext = "/list ([length(L)])"

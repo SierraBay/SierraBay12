@@ -22,20 +22,23 @@
 	if(!current_antagonists || !length(current_antagonists))
 		return ""
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/dat = "<br><table cellspacing=5><tr><td><B>[role_text_plural]</B></td><td></td></tr>"
 	for(var/datum/mind/player in current_antagonists)
 		var/mob/M = player.current
 		dat += "<tr>"
 		if(M)
-			dat += "<td><a href='byond://?_src_=holder;adminplayeropts=\ref[M]'>[M.real_name]/([player.key])</a>"
+			dat += "<td><a href='byond://?_src_=holder;[href_token];adminplayeropts=\ref[M]'>[M.real_name]/([player.key])</a>"
 			if(!M.client)      dat += " <i>(logged out)</i>"
 			if(M.is_real_dead()) dat += " <b>[SPAN_COLOR("red", "(DEAD)")]</b>"
 			dat += "</td>"
-			dat += "<td>\[<A href='byond://?src=\ref[calling_admin];priv_msg=\ref[M]'>PM</A>\]\[<A href='byond://?src=\ref[calling_admin];traitor=\ref[M]'>TP</A>\]</td>"
+			dat += "<td>\[<A href='byond://?src=\ref[calling_admin];[href_token];priv_msg=\ref[M]'>PM</A>\]\[<A href='byond://?src=\ref[calling_admin];[href_token];traitor=\ref[M]'>TP</A>\]</td>"
 		else
 			dat += "<td><i>Mob not found/([player.key])!</i></td>"
 		dat += "</tr>"
 	dat += "</table>"
+	// [/SIERRA-EDIT]
 
 	dat += get_additional_check_antag_output(calling_admin)
 	dat += "<hr>"

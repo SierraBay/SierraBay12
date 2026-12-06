@@ -300,9 +300,12 @@ GLOBAL_LIST_EMPTY(admin_departments)
 
 
 /obj/machinery/photocopier/faxmachine/proc/message_admins(mob/sender, faxname, obj/item/sent, reply_type)
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken(TRUE)
 	var/msg = "<b>[SPAN_COLOR("#006100", "[faxname]: ")][get_options_bar(sender, 2,1,1)]"
-	msg += "(<a href='byond://?_src_=holder;take_ic=\ref[sender]'>TAKE</a>) (<a href='byond://?_src_=holder;FaxReply=\ref[sender];originfax=\ref[src];replyorigin=[reply_type]'>REPLY</a>)</b>: "
-	msg += "Receiving '[sent.name]' via secure connection ... <a href='byond://?_src_=holder;AdminFaxView=\ref[sent]'>view message</a>"
+	msg += "(<a href='byond://?_src_=holder;[href_token];take_ic=\ref[sender]'>TAKE</a>) (<a href='byond://?_src_=holder;[href_token];FaxReply=\ref[sender];originfax=\ref[src];replyorigin=[reply_type]'>REPLY</a>)</b>: "
+	msg += "Receiving '[sent.name]' via secure connection ... <a href='byond://?_src_=holder;[href_token];AdminFaxView=\ref[sent]'>view message</a>"
+	// [/SIERRA-EDIT]
 	msg = SPAN_NOTICE(msg)
 
 	for(var/client/C as anything in GLOB.admins)

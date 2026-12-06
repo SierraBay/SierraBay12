@@ -116,6 +116,10 @@ var/global/const/CHARACTER_PREFERENCE_INPUT_TITLE = "Character Preference"
 	var/mob/user = usr
 	if(!user.client)
 		return 1
+	// [SIERRA-ADD] - HREF_SECURITY
+	if(user.client.prefs != preferences && !check_rights(R_ADMIN, FALSE, user))
+		return 1
+	// [/SIERRA-ADD]
 
 	if(href_list["category"])
 		var/category = locate(href_list["category"])

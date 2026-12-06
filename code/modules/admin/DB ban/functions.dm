@@ -327,6 +327,9 @@
 
 	output += "<form method='GET' action='?src=\ref[src]'><b>Add custom ban:</b> (ONLY use this if you can't ban through any other method)"
 	output += "<input type='hidden' name='src' value='\ref[src]'>"
+	// [SIERRA-ADD] - HREF_SECURITY
+	output += HrefTokenFormField()
+	// [/SIERRA-ADD]
 	output += "<table width='100%'><tr>"
 	output += "<td width='50%' align='right'><b>Ban type:</b><select name='dbbanaddtype'>"
 	output += "<option value=''>--</option>"
@@ -362,7 +365,11 @@
 	output += "</table>"
 
 	output += "<form method='GET' action='?src=\ref[src]'><table width='60%'><tr><td colspan='2' align='left'><b>Search:</b>"
-	output += "<input type='hidden' name='src' value='\ref[src]'></td></tr>"
+	output += "<input type='hidden' name='src' value='\ref[src]'>"
+	// [SIERRA-ADD] - HREF_SECURITY
+	output += HrefTokenFormField()
+	// [/SIERRA-ADD]
+	output += "</td></tr>"
 	output += "<tr><td width='50%' align='right'><b>Ckey:</b> <input type='text' name='dbsearchckey' value='[playerckey]'></td>"
 	output += "<td width='50%' align='right'><b>Admin ckey:</b> <input type='text' name='dbsearchadmin' value='[adminckey]'></td></tr>"
 	output += "<tr><td width='50%' align='right'><b>IP:</b> <input type='text' name='dbsearchip' value='[playerip]'></td>"
@@ -477,12 +484,14 @@
 					lcolor = alcolor
 					dcolor = adcolor
 
+				// [SIERRA-EDIT] - HREF_SECURITY
+				var/href_token = HrefToken()
 				var/typedesc =""
 				switch(bantype)
 					if("PERMABAN")
 						typedesc = SPAN_COLOR("red", "<b>PERMABAN</b>")
 					if("TEMPBAN")
-						typedesc = "<b>TEMPBAN</b><br>[FONT_NORMAL("([time_to_readable(text2num(duration) MINUTES)]) [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];dbbanedit=duration;dbbanid=[banid]\">Edit</a>)"]<br>Expires [expiration]")]"
+						typedesc = "<b>TEMPBAN</b><br>[FONT_NORMAL("([time_to_readable(text2num(duration) MINUTES)]) [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];[href_token];dbbanedit=duration;dbbanid=[banid]\">Edit</a>)"]<br>Expires [expiration]")]"
 					if("JOB_PERMABAN")
 						typedesc = "<b>JOBBAN</b><br>[FONT_NORMAL("([job])")]"
 					if("JOB_TEMPBAN")
@@ -493,15 +502,16 @@
 				output += "<td align='center'><b>[ckey]</b></td>"
 				output += "<td align='center'>[bantime]</td>"
 				output += "<td align='center'><b>[ackey]</b></td>"
-				output += "<td align='center'>[(unbanned || auto) ? "" : "<b><a href=\"byond://?src=\ref[src];dbbanedit=unban;dbbanid=[banid]\">Unban</a></b>"]</td>"
+				output += "<td align='center'>[(unbanned || auto) ? "" : "<b><a href=\"byond://?src=\ref[src];[href_token];dbbanedit=unban;dbbanid=[banid]\">Unban</a></b>"]</td>"
 				output += "</tr>"
 				output += "<tr bgcolor='[dcolor]'>"
 				output += "<td align='center' colspan='2' bgcolor=''><b>IP:</b> [ip]</td>"
 				output += "<td align='center' colspan='3' bgcolor=''><b>CIP:</b> [cid]</td>"
 				output += "</tr>"
 				output += "<tr bgcolor='[lcolor]'>"
-				output += "<td align='center' colspan='5'><b>Reason: [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];dbbanedit=reason;dbbanid=[banid]\">Edit</a>)"]</b> <cite>\"[reason]\"</cite></td>"
+				output += "<td align='center' colspan='5'><b>Reason: [(unbanned || auto) ? "" : "(<a href=\"byond://?src=\ref[src];[href_token];dbbanedit=reason;dbbanid=[banid]\">Edit</a>)"]</b> <cite>\"[reason]\"</cite></td>"
 				output += "</tr>"
+				// [/SIERRA-EDIT]
 				if(edits)
 					output += "<tr bgcolor='[dcolor]'>"
 					output += "<td align='center' colspan='5'><b>EDITS</b></td>"

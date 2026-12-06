@@ -58,6 +58,10 @@ var/global/list/additional_antag_types = list()
 /datum/game_mode/Topic(href, href_list[])
 	if(..())
 		return
+	// [SIERRA-ADD] - HREF_SECURITY
+	if(!check_rights(R_ADMIN))
+		return
+	// [/SIERRA-ADD]
 	if(href_list["toggle"])
 		switch(href_list["toggle"])
 			if("respawn")

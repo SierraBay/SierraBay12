@@ -162,7 +162,9 @@
 	if(armed && href_list["activate"])
 		attached_device.activate()
 		visible_message(SPAN_WARNING("The [attached_device] blips!"), range = 3)
-		message_admins("[key_name_admin(usr)] triggered \the [src]. (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[src.loc.x];Y=[src.loc.y];Z=[src.loc.z]'>JMP</a>)")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		message_admins("[key_name_admin(usr)] triggered \the [src]. (<a href='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[src.loc.x];Y=[src.loc.y];Z=[src.loc.z]'>JMP</a>)")
+		// [/SIERRA-EDIT]
 	return TRUE // Returning 1 sends an update to attached UIs
 
 /obj/item/device/transfer_valve/process_activation(obj/item/device/D)
@@ -258,16 +260,19 @@
 		else
 			attacher_name = "[attacher.name]([attacher.ckey])"
 
-		var/log_str = "Bomb valve opened in <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[bombturf.x];Y=[bombturf.y];Z=[bombturf.z]'>[A.name]</a> "
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/href_token = HrefToken(TRUE)
+		var/log_str = "Bomb valve opened in <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[bombturf.x];Y=[bombturf.y];Z=[bombturf.z]'>[A.name]</a> "
 		log_str += "with [attached_device ? attached_device : "no device"] attacher: [attacher_name]"
 
 		if(attacher)
-			log_str += "(<a href='byond://?_src_=holder;adminmoreinfo=\ref[attacher]'>?</A>)"
+			log_str += "(<a href='byond://?_src_=holder;[href_token];adminmoreinfo=\ref[attacher]'>?</A>)"
 
 		var/mob/mob = get_mob_by_key(src.fingerprintslast)
 		var/last_touch_info = ""
 		if(mob)
-			last_touch_info = "(<a href='byond://?_src_=holder;adminmoreinfo=\ref[mob]'>?</A>)"
+			last_touch_info = "(<a href='byond://?_src_=holder;[href_token];adminmoreinfo=\ref[mob]'>?</A>)"
+		// [/SIERRA-EDIT]
 
 		log_str += " Last touched by: [src.fingerprintslast][last_touch_info]"
 		GLOB.bombers += log_str

@@ -49,12 +49,10 @@
 		// [/SIERRA-EDIT]
 		return
 
-	//search the href for script injection
-	if( findtext(href,"<script",1,0) )
-		to_world_log("Attempted use of scripts within a topic call, by [src]")
-		message_admins("Attempted use of scripts within a topic call, by [src]")
-		//qdel(usr)
+	// [SIERRA-EDIT] - HREF_SECURITY
+	if(!verify_client_topic(href, href_list, hsrc))
 		return
+	// [/SIERRA-EDIT]
 
 	//Admin PM
 	if(href_list["priv_msg"])
@@ -83,7 +81,9 @@
 		ticket.close(client_repository.get_lite_client(usr.client))
 
 	if (GLOB.href_logfile)
-		to_file(GLOB.href_logfile, "<small>[time2text(world.timeofday,"hh:mm")] [src] (usr:[usr])</small> || [hsrc ? "[hsrc] " : ""][html_encode(href)]<br>")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		to_file(GLOB.href_logfile, "<small>[time2text(world.timeofday,"hh:mm")] [src] (usr:[usr])</small> || [hsrc ? "[hsrc] " : ""][html_encode(RedactHrefToken(href))]<br>")
+		// [/SIERRA-EDIT]
 
 	switch(href_list["_src_"])
 		if("holder")	hsrc = holder

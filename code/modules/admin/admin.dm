@@ -47,7 +47,8 @@ var/global/floorIsLava = 0
 		to_chat(usr, "Error: you are not an admin!")
 		return
 
-	// [SIERRA-EDIT]
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/last_ckey = LAST_CKEY(M)
 	var/is_online = M.client ? 1 : 0
 	var/status_class = is_online ? "status-online" : "status-offline"
@@ -170,7 +171,7 @@ var/global/floorIsLava = 0
 	if(M.client)
 		var/rank_link = ""
 		if(M.client.holder)
-			rank_link = "<a href='byond://?src=\ref[src];editrights=show'>[M.client.holder.rank]</a>"
+			rank_link = "<a href='byond://?src=\ref[src];[href_token];editrights=show'>[M.client.holder.rank]</a>"
 		else
 			rank_link = "Player"
 		player_details = "played by <span style='font-weight: bold;'>[M.client]</span> \[[rank_link]\]"
@@ -190,7 +191,7 @@ var/global/floorIsLava = 0
 				<div>
 					<div class="hero-title" style="display: flex; align-items: center; gap: 8px;">
 						[player_name]
-						<a href='byond://?src=\ref[src];refresh_player_panel=\ref[M]' class='refresh-btn' title='Refresh Panel' style='text-decoration: none; font-size: 11px; color: #3498db; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: 4px; padding: 2px 6px; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;'>🔄 Refresh</a>
+						<a href='byond://?src=\ref[src];[href_token];refresh_player_panel=\ref[M]' class='refresh-btn' title='Refresh Panel' style='text-decoration: none; font-size: 11px; color: #3498db; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: 4px; padding: 2px 6px; font-weight: bold; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;'>🔄 Refresh</a>
 					</div>
 					<div class="hero-sub">[player_details]</div>
 				</div>
@@ -204,14 +205,14 @@ var/global/floorIsLava = 0
 	if(istype(M, /mob/new_player))
 		body += "<a href='#' class='qa-btn heal' style='opacity: 0.5; cursor: not-allowed;'>No Heal</a>"
 	else
-		body += "<a href='byond://?src=\ref[src];revive=\ref[M]' class='qa-btn heal'>Heal</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];revive=\ref[M]' class='qa-btn heal'>Heal</a>"
 
 	body += {"
-			<a href='byond://?_src_=vars;Vars=\ref[M]' class='qa-btn'>VV</a>
-			<a href='byond://?src=\ref[src];traitor=\ref[M]' class='qa-btn'>TP</a>
+			<a href='byond://?_src_=vars;[href_token];Vars=\ref[M]' class='qa-btn'>VV</a>
+			<a href='byond://?src=\ref[src];[href_token];traitor=\ref[M]' class='qa-btn'>TP</a>
 			<a href='byond://?src=\ref[usr];priv_msg=\ref[M]' class='qa-btn'>PM</a>
-			<a href='byond://?src=\ref[src];narrateto=\ref[M]' class='qa-btn'>DN</a>
-			<a href='byond://?src=\ref[src];jumpto=\ref[M]' class='qa-btn'>Jump</a>
+			<a href='byond://?src=\ref[src];[href_token];narrateto=\ref[M]' class='qa-btn'>DN</a>
+			<a href='byond://?src=\ref[src];[href_token];jumpto=\ref[M]' class='qa-btn'>Jump</a>
 		</div>
 	"}
 
@@ -224,7 +225,7 @@ var/global/floorIsLava = 0
 				<div class="action-buttons">
 		"}
 		for(var/mob/living/pilot in E.pilots)
-			body += "<a href='byond://?src=\ref[src];pilot=\ref[pilot]' class='action-btn'>[pilot] (link)</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];pilot=\ref[pilot]' class='action-btn'>[pilot] (link)</a>"
 		body += {"
 				</div>
 			</div>
@@ -252,8 +253,8 @@ var/global/floorIsLava = 0
 				<div class="card-title">Movement & Observation</div>
 				<div class="admin-jump-links">
 					[admin_jump_link(M, src)]
-					<a href='byond://?src=\ref[src];jumpto=\ref[M]'>Jump To</a>
-					<a href='byond://?src=\ref[src];getmob=\ref[M]'>Get Mob</a>
+					<a href='byond://?src=\ref[src];[href_token];jumpto=\ref[M]'>Jump To</a>
+					<a href='byond://?src=\ref[src];[href_token];getmob=\ref[M]'>Get Mob</a>
 				</div>
 			</div>
 	"}
@@ -267,16 +268,16 @@ var/global/floorIsLava = 0
 			<div class='control-card' style='grid-column: span 2;'>
 				<div class='card-title'>Communication Mutes</div>
 				<div class='mute-grid'>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_IC]' class='mute-btn [(muted & MUTE_IC) ? "on" : "off"]'>IC Chat</a>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_OOC]' class='mute-btn [(muted & MUTE_OOC) ? "on" : "off"]'>OOC Chat</a>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_AOOC]' class='mute-btn [(muted & MUTE_AOOC) ? "on" : "off"]'>AOOC Chat</a>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_PRAY]' class='mute-btn [(muted & MUTE_PRAY) ? "on" : "off"]'>Prayers</a>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_ADMINHELP]' class='mute-btn [(muted & MUTE_ADMINHELP) ? "on" : "off"]'>A-Help</a>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_DEADCHAT]' class='mute-btn [(muted & MUTE_DEADCHAT) ? "on" : "off"]'>Deadchat</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_IC]' class='mute-btn [(muted & MUTE_IC) ? "on" : "off"]'>IC Chat</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_OOC]' class='mute-btn [(muted & MUTE_OOC) ? "on" : "off"]'>OOC Chat</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_AOOC]' class='mute-btn [(muted & MUTE_AOOC) ? "on" : "off"]'>AOOC Chat</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_PRAY]' class='mute-btn [(muted & MUTE_PRAY) ? "on" : "off"]'>Prayers</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_ADMINHELP]' class='mute-btn [(muted & MUTE_ADMINHELP) ? "on" : "off"]'>A-Help</a>
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_DEADCHAT]' class='mute-btn [(muted & MUTE_DEADCHAT) ? "on" : "off"]'>Deadchat</a>
 				</div>
 				<div style='margin-top: 10px; display: flex; gap: 6px;'>
-					<a href='byond://?src=\ref[src];mute=\ref[M];mute_type=[MUTE_ALL]' class='action-btn' style='flex-grow: 1;'>Toggle All Channels</a>
-					[M.client.staffwarn ? "<a href='byond://?src=\ref[src];removestaffwarn=\ref[M]' class='action-btn danger' style='flex-grow: 1;'>Remove StaffWarn</a>" : "<a href='byond://?src=\ref[src];setstaffwarn=\ref[M]' class='action-btn warning' style='flex-grow: 1;'>Set StaffWarn</a>"]
+					<a href='byond://?src=\ref[src];[href_token];mute=\ref[M];mute_type=[MUTE_ALL]' class='action-btn' style='flex-grow: 1;'>Toggle All Channels</a>
+					[M.client.staffwarn ? "<a href='byond://?src=\ref[src];[href_token];removestaffwarn=\ref[M]' class='action-btn danger' style='flex-grow: 1;'>Remove StaffWarn</a>" : "<a href='byond://?src=\ref[src];[href_token];setstaffwarn=\ref[M]' class='action-btn warning' style='flex-grow: 1;'>Set StaffWarn</a>"]
 				</div>
 				<div style='margin-top: 8px; font-size: 11px; text-align: center; color: #888;'>
 					Staff Warning Status: <span style='font-weight: bold; color: [staffwarn_color]'>[staffwarn_text]</span>
@@ -291,30 +292,30 @@ var/global/floorIsLava = 0
 		<div class="control-card" style="margin-bottom: 12px;">
 			<div class="card-title">Core Administrative Actions</div>
 			<div class="action-buttons">
-				[is_paralyzed ? "<a href='byond://?src=\ref[src];paralyze=\ref[M]' class='action-btn danger' style='background: #e74c3c; color: #fff; box-shadow: 0 0 8px rgba(231, 76, 60, 0.6); border-color: #e74c3c;'>Unparalyze</a>" : "<a href='byond://?src=\ref[src];paralyze=\ref[M]' class='action-btn danger'>Paralyze</a>"]
-				<a href='byond://?src=\ref[src];boot2=\ref[M]' class='action-btn danger'>Kick Player</a>
-				<a href='byond://?_src_=holder;warn=[last_ckey]' class='action-btn danger'>Warn Player</a>
-				<a href='byond://?src=\ref[src];newban=\ref[M];last_key=[last_ckey]' class='action-btn danger'>Ban Player</a>
-				<a href='byond://?src=\ref[src];jobban2=\ref[M]' class='action-btn danger'>Job Ban</a>
-				<a href='byond://?src=\ref[src];notes=show;mob=\ref[M]' class='action-btn warning'>Player Notes</a>
-				<a href='byond://?src=\ref[src];connections=\ref[M]' class='action-btn'>Check Connections</a>
-				<a href='byond://?src=\ref[src];bans=\ref[M]' class='action-btn'>Check Bans</a>
+				[is_paralyzed ? "<a href='byond://?src=\ref[src];[href_token];paralyze=\ref[M]' class='action-btn danger' style='background: #e74c3c; color: #fff; box-shadow: 0 0 8px rgba(231, 76, 60, 0.6); border-color: #e74c3c;'>Unparalyze</a>" : "<a href='byond://?src=\ref[src];[href_token];paralyze=\ref[M]' class='action-btn danger'>Paralyze</a>"]
+				<a href='byond://?src=\ref[src];[href_token];boot2=\ref[M]' class='action-btn danger'>Kick Player</a>
+				<a href='byond://?_src_=holder;[href_token];warn=[last_ckey]' class='action-btn danger'>Warn Player</a>
+				<a href='byond://?src=\ref[src];[href_token];newban=\ref[M];last_key=[last_ckey]' class='action-btn danger'>Ban Player</a>
+				<a href='byond://?src=\ref[src];[href_token];jobban2=\ref[M]' class='action-btn danger'>Job Ban</a>
+				<a href='byond://?src=\ref[src];[href_token];notes=show;mob=\ref[M]' class='action-btn warning'>Player Notes</a>
+				<a href='byond://?src=\ref[src];[href_token];connections=\ref[M]' class='action-btn'>Check Connections</a>
+				<a href='byond://?src=\ref[src];[href_token];bans=\ref[M]' class='action-btn'>Check Bans</a>
 	"}
 	if (M.ckey)
 		body += "<a target='_blank' href='https://www.byond.com/members/[M.ckey]' class='action-btn'>View BYOND Account</a>"
 
 	if (!istype(M, /mob/new_player) && !istype(M, /mob/observer))
-		body += "<a href='byond://?src=\ref[src];cryo=\ref[M]' class='action-btn warning'>Cryo Character</a>"
-		body += "<a href='byond://?src=\ref[src];equip_loadout=\ref[M]' class='action-btn warning'>Equip Loadout</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];cryo=\ref[M]' class='action-btn warning'>Cryo Character</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];equip_loadout=\ref[M]' class='action-btn warning'>Equip Loadout</a>"
 
 	if(M.client)
-		body += "<a href='byond://?src=\ref[src];sendtoprison=\ref[M]' class='action-btn danger'>Prison</a>"
-		body += "<a href='byond://?src=\ref[src];reloadsave=\ref[M]' class='action-btn'>Reload Save</a>"
-		body += "<a href='byond://?src=\ref[src];reloadchar=\ref[M]' class='action-btn'>Reload Character</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];sendtoprison=\ref[M]' class='action-btn danger'>Prison</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];reloadsave=\ref[M]' class='action-btn'>Reload Save</a>"
+		body += "<a href='byond://?src=\ref[src];[href_token];reloadchar=\ref[M]' class='action-btn'>Reload Character</a>"
 
 	body += {"
-				[check_rights(R_ADMIN|R_MOD,0) ? "<a href='byond://?src=\ref[src];traitor=\ref[M]' class='action-btn warning'>Traitor Panel</a>" : "" ]
-				[check_rights(R_INVESTIGATE,0) ? "<a href='byond://?src=\ref[src];skillpanel=\ref[M]' class='action-btn'>Skill Panel</a>" : "" ]
+				[check_rights(R_ADMIN|R_MOD,0) ? "<a href='byond://?src=\ref[src];[href_token];traitor=\ref[M]' class='action-btn warning'>Traitor Panel</a>" : "" ]
+				[check_rights(R_INVESTIGATE,0) ? "<a href='byond://?src=\ref[src];[href_token];skillpanel=\ref[M]' class='action-btn'>Skill Panel</a>" : "" ]
 			</div>
 		</div>
 	"}
@@ -405,7 +406,7 @@ var/global/floorIsLava = 0
 				if(bname)
 					var/bstate=M.dna.GetSEState(block)
 					var/bstyle = bstate ? "background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3);" : "background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3);"
-					body += "<a href='byond://?src=\ref[src];togmutate=\ref[M];block=[block]' class='dna-link' style='[bstyle]'>[bname]<sub>[block]</sub></a>"
+					body += "<a href='byond://?src=\ref[src];[href_token];togmutate=\ref[M];block=[block]' class='dna-link' style='[bstyle]'>[bname]<sub>[block]</sub></a>"
 				else
 					body += "<span style='color: #555;'>[block]</span>"
 				body += "</td>"
@@ -419,58 +420,58 @@ var/global/floorIsLava = 0
 		if(issmall(M))
 			body += "<a href='#' class='action-btn' style='opacity: 0.5; cursor: not-allowed;'>Monkeyized</a>"
 		else
-			body += "<a href='byond://?src=\ref[src];monkeyone=\ref[M]' class='action-btn'>Monkeyize</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];monkeyone=\ref[M]' class='action-btn'>Monkeyize</a>"
 
 		if(iscorgi(M))
 			body += "<a href='#' class='action-btn' style='opacity: 0.5; cursor: not-allowed;'>Corgized</a>"
 		else
-			body += "<a href='byond://?src=\ref[src];corgione=\ref[M]' class='action-btn'>Corgize</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];corgione=\ref[M]' class='action-btn'>Corgize</a>"
 
 		if(isAI(M))
 			body += "<a href='#' class='action-btn' style='opacity: 0.5; cursor: not-allowed;'>Is an AI</a>"
 		else if(ishuman(M))
 			body += {"
-				<a href='byond://?src=\ref[src];makeai=\ref[M]' class='action-btn'>Make AI</a>
-				<a href='byond://?src=\ref[src];makerobot=\ref[M]' class='action-btn'>Make Robot</a>
-				<a href='byond://?src=\ref[src];makealien=\ref[M]' class='action-btn'>Make Alien</a>
-				<a href='byond://?src=\ref[src];makeslime=\ref[M]' class='action-btn'>Make Slime</a>
-				<a href='byond://?src=\ref[src];makezombie=\ref[M]' class='action-btn'>Make Zombie</a>
+				<a href='byond://?src=\ref[src];[href_token];makeai=\ref[M]' class='action-btn'>Make AI</a>
+				<a href='byond://?src=\ref[src];[href_token];makerobot=\ref[M]' class='action-btn'>Make Robot</a>
+				<a href='byond://?src=\ref[src];[href_token];makealien=\ref[M]' class='action-btn'>Make Alien</a>
+				<a href='byond://?src=\ref[src];[href_token];makeslime=\ref[M]' class='action-btn'>Make Slime</a>
+				<a href='byond://?src=\ref[src];[href_token];makezombie=\ref[M]' class='action-btn'>Make Zombie</a>
 			"}
 
 		if(isanimal(M))
-			body += "<a href='byond://?src=\ref[src];makeanimal=\ref[M]' class='action-btn'>Re-Animalize</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];makeanimal=\ref[M]' class='action-btn'>Re-Animalize</a>"
 		else
-			body += "<a href='byond://?src=\ref[src];makeanimal=\ref[M]' class='action-btn'>Animalize</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];makeanimal=\ref[M]' class='action-btn'>Animalize</a>"
 
 		body += {"
 			</div>
 
 			<div style='font-weight: bold; font-size: 11px; margin-bottom: 6px; color: #3498db;'>Rudimentary Transformations (Quick Switch):</div>
 			<div class='action-buttons'>
-				<a href='byond://?src=\ref[src];simplemake=observer;mob=\ref[M]' class='action-btn warning[is_ghost ? " active" : ""]'>Observer</a>
-				<a href='byond://?src=\ref[src];simplemake=larva;mob=\ref[M]' class='action-btn warning[is_larva ? " active" : ""]'>Xeno Larva</a>
-				<a href='byond://?src=\ref[src];simplemake=human;mob=\ref[M]' class='action-btn[is_human_base ? " active" : ""]'>Human Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Unathi;mob=\ref[M]' class='action-btn[is_unathi ? " active" : ""]'>Unathi Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Skrell;mob=\ref[M]' class='action-btn[is_skrell ? " active" : ""]'>Skrell Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Tajara;mob=\ref[M]' class='action-btn[is_tajara ? " active" : ""]'>Tajara Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Resomi;mob=\ref[M]' class='action-btn[is_resomi ? " active" : ""]'>Resomi Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Vox;mob=\ref[M]' class='action-btn[is_vox ? " active" : ""]'>Vox Crew</a>
-				<a href='byond://?src=\ref[src];simplemake=nymph;mob=\ref[M]' class='action-btn[is_nymph ? " active" : ""]'>Diona Nymph</a>
-				<a href='byond://?src=\ref[src];simplemake=human;species=Diona;mob=\ref[M]' class='action-btn[is_diona_adult ? " active" : ""]'>Diona Adult</a>
-				<a href='byond://?src=\ref[src];simplemake=slime;mob=\ref[M]' class='action-btn[is_slime && !is_adult_slime ? " active" : ""]'>Baby Slime</a>
-				<a href='byond://?src=\ref[src];simplemake=adultslime;mob=\ref[M]' class='action-btn[is_adult_slime ? " active" : ""]'>Adult Slime</a>
-				<a href='byond://?src=\ref[src];simplemake=monkey;mob=\ref[M]' class='action-btn[is_monkey ? " active" : ""]'>Monkey</a>
-				<a href='byond://?src=\ref[src];simplemake=robot;mob=\ref[M]' class='action-btn[is_cyborg ? " active" : ""]'>Cyborg</a>
-				<a href='byond://?src=\ref[src];simplemake=cat;mob=\ref[M]' class='action-btn[is_cat ? " active" : ""]'>Normal Cat</a>
-				<a href='byond://?src=\ref[src];simplemake=runtime;mob=\ref[M]' class='action-btn[is_runtime ? " active" : ""]'>Runtime Cat</a>
-				<a href='byond://?src=\ref[src];simplemake=corgi;mob=\ref[M]' class='action-btn[is_corgi ? " active" : ""]'>Normal Corgi</a>
-				<a href='byond://?src=\ref[src];simplemake=ian;mob=\ref[M]' class='action-btn[is_ian ? " active" : ""]'>Ian Corgi</a>
-				<a href='byond://?src=\ref[src];simplemake=crab;mob=\ref[M]' class='action-btn[is_crab ? " active" : ""]'>Crab</a>
-				<a href='byond://?src=\ref[src];simplemake=coffee;mob=\ref[M]' class='action-btn[is_coffee ? " active" : ""]'>Coffee Crab</a>
-				<a href='byond://?src=\ref[src];simplemake=constructarmoured;mob=\ref[M]' class='action-btn[is_constr_arm ? " active" : ""]'>Armoured Construct</a>
-				<a href='byond://?src=\ref[src];simplemake=constructbuilder;mob=\ref[M]' class='action-btn[is_constr_bld ? " active" : ""]'>Builder Construct</a>
-				<a href='byond://?src=\ref[src];simplemake=constructwraith;mob=\ref[M]' class='action-btn[is_constr_wrt ? " active" : ""]'>Wraith Construct</a>
-				<a href='byond://?src=\ref[src];simplemake=shade;mob=\ref[M]' class='action-btn[is_shade ? " active" : ""]'>Shade</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=observer;mob=\ref[M]' class='action-btn warning[is_ghost ? " active" : ""]'>Observer</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=larva;mob=\ref[M]' class='action-btn warning[is_larva ? " active" : ""]'>Xeno Larva</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;mob=\ref[M]' class='action-btn[is_human_base ? " active" : ""]'>Human Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Unathi;mob=\ref[M]' class='action-btn[is_unathi ? " active" : ""]'>Unathi Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Skrell;mob=\ref[M]' class='action-btn[is_skrell ? " active" : ""]'>Skrell Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Tajara;mob=\ref[M]' class='action-btn[is_tajara ? " active" : ""]'>Tajara Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Resomi;mob=\ref[M]' class='action-btn[is_resomi ? " active" : ""]'>Resomi Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Vox;mob=\ref[M]' class='action-btn[is_vox ? " active" : ""]'>Vox Crew</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=nymph;mob=\ref[M]' class='action-btn[is_nymph ? " active" : ""]'>Diona Nymph</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=human;species=Diona;mob=\ref[M]' class='action-btn[is_diona_adult ? " active" : ""]'>Diona Adult</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=slime;mob=\ref[M]' class='action-btn[is_slime && !is_adult_slime ? " active" : ""]'>Baby Slime</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=adultslime;mob=\ref[M]' class='action-btn[is_adult_slime ? " active" : ""]'>Adult Slime</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=monkey;mob=\ref[M]' class='action-btn[is_monkey ? " active" : ""]'>Monkey</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=robot;mob=\ref[M]' class='action-btn[is_cyborg ? " active" : ""]'>Cyborg</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=cat;mob=\ref[M]' class='action-btn[is_cat ? " active" : ""]'>Normal Cat</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=runtime;mob=\ref[M]' class='action-btn[is_runtime ? " active" : ""]'>Runtime Cat</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=corgi;mob=\ref[M]' class='action-btn[is_corgi ? " active" : ""]'>Normal Corgi</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=ian;mob=\ref[M]' class='action-btn[is_ian ? " active" : ""]'>Ian Corgi</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=crab;mob=\ref[M]' class='action-btn[is_crab ? " active" : ""]'>Crab</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=coffee;mob=\ref[M]' class='action-btn[is_coffee ? " active" : ""]'>Coffee Crab</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=constructarmoured;mob=\ref[M]' class='action-btn[is_constr_arm ? " active" : ""]'>Armoured Construct</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=constructbuilder;mob=\ref[M]' class='action-btn[is_constr_bld ? " active" : ""]'>Builder Construct</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=constructwraith;mob=\ref[M]' class='action-btn[is_constr_wrt ? " active" : ""]'>Wraith Construct</a>
+				<a href='byond://?src=\ref[src];[href_token];simplemake=shade;mob=\ref[M]' class='action-btn[is_shade ? " active" : ""]'>Shade</a>
 			</div>
 		</div></details>
 		"}
@@ -480,8 +481,8 @@ var/global/floorIsLava = 0
 	body += {"
 		<div style='font-weight: bold; font-size: 11px; margin-bottom: 6px; color: #3498db;'>Speech & Manipulation:</div>
 		<div class='action-buttons' style='margin-bottom: 12px;'>
-			<a href='byond://?src=\ref[src];forcespeech=\ref[M]' class='action-btn warning'>Forcesay Speech</a>
-			<a href='byond://?src=\ref[src];cloneother=\ref[M]' class='action-btn'>Clone Other Character</a>
+			<a href='byond://?src=\ref[src];[href_token];forcespeech=\ref[M]' class='action-btn warning'>Forcesay Speech</a>
+			<a href='byond://?src=\ref[src];[href_token];cloneother=\ref[M]' class='action-btn'>Clone Other Character</a>
 		</div>
 	"}
 
@@ -489,10 +490,10 @@ var/global/floorIsLava = 0
 		body += {"
 			<div style='font-weight: bold; font-size: 11px; margin-bottom: 6px; color: #3498db;'>Thunderdome Arenas:</div>
 			<div class='action-buttons' style='margin-bottom: 12px;'>
-				<a href='byond://?src=\ref[src];tdome1=\ref[M]' class='action-btn'>Thunderdome 1</a>
-				<a href='byond://?src=\ref[src];tdome2=\ref[M]' class='action-btn'>Thunderdome 2</a>
-				<a href='byond://?src=\ref[src];tdomeadmin=\ref[M]' class='action-btn warning'>Thunderdome Admin</a>
-				<a href='byond://?src=\ref[src];tdomeobserve=\ref[M]' class='action-btn'>Thunderdome Observe</a>
+				<a href='byond://?src=\ref[src];[href_token];tdome1=\ref[M]' class='action-btn'>Thunderdome 1</a>
+				<a href='byond://?src=\ref[src];[href_token];tdome2=\ref[M]' class='action-btn'>Thunderdome 2</a>
+				<a href='byond://?src=\ref[src];[href_token];tdomeadmin=\ref[M]' class='action-btn warning'>Thunderdome Admin</a>
+				<a href='byond://?src=\ref[src];[href_token];tdomeobserve=\ref[M]' class='action-btn'>Thunderdome Observe</a>
 			</div>
 		"}
 
@@ -508,7 +509,7 @@ var/global/floorIsLava = 0
 				lang_style = "background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3);"
 			else
 				lang_style = "background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3);"
-			body += "<a href='byond://?src=\ref[src];toglang=\ref[M];lang=[html_encode(k)]' class='action-btn' style='[lang_style]'>[k]</a>"
+			body += "<a href='byond://?src=\ref[src];[href_token];toglang=\ref[M];lang=[html_encode(k)]' class='action-btn' style='[lang_style]'>[k]</a>"
 	body += "</div></div></details>"
 
 // End container
@@ -582,7 +583,9 @@ var/global/floorIsLava = 0
 				continue
 			note_keys -= t
 
-	dat += "<center><b>Search term:</b> <a href='byond://?src=\ref[src];notes=set_filter'>[filter_term ? filter_term : "-----"]</a></center><hr>"
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
+	dat += "<center><b>Search term:</b> <a href='byond://?src=\ref[src];[href_token];notes=set_filter'>[filter_term ? filter_term : "-----"]</a></center><hr>"
 
 	if(!note_keys)
 		dat += "No notes found."
@@ -590,8 +593,9 @@ var/global/floorIsLava = 0
 		dat += "<table>"
 		note_keys = sortList(note_keys)
 		for(var/t in note_keys)
-			dat += "<tr><td><a href='byond://?src=\ref[src];notes=show;ckey=[t]'>[t]</a></td></tr>"
+			dat += "<tr><td><a href='byond://?src=\ref[src];[href_token];notes=show;ckey=[t]'>[t]</a></td></tr>"
 		dat += "</table><br>"
+	// [/SIERRA-EDIT]
 
 	var/datum/browser/popup = new(usr, "player_notes", "Player Notes", 400, 400)
 	popup.set_content(jointext(dat, null))
@@ -697,6 +701,8 @@ var/global/floorIsLava = 0
 
 	var/datum/feed_network/torch_network = news_network[1] //temp change until the UI can be updated to support switching networks.
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/dat = "<HEAD><TITLE>Admin Newscaster</TITLE></HEAD><H3>Admin Newscaster Unit</H3>"
 
 	switch(admincaster_screen)
@@ -706,11 +712,11 @@ var/global/floorIsLava = 0
 				<BR>Note that this panel allows full freedom over the news network, there are no constrictions except the few basic ones. Don't break things!
 			"}
 			if(torch_network.wanted_issue)
-				dat+= "<HR><a href='byond://?src=\ref[src];ac_view_wanted=1'>Read Wanted Issue</A>"
+				dat+= "<HR><a href='byond://?src=\ref[src];[href_token];ac_view_wanted=1'>Read Wanted Issue</A>"
 
-			dat+= {"<HR><BR><a href='byond://?src=\ref[src];ac_create_channel=1'>Create Feed Channel</A>
-				<BR><a href='byond://?src=\ref[src];ac_view=1'>View Feed Channels</A>
-				<BR><a href='byond://?src=\ref[src];ac_create_feed_story=1'>Submit new Feed story</A>
+			dat+= {"<HR><BR><a href='byond://?src=\ref[src];[href_token];ac_create_channel=1'>Create Feed Channel</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_view=1'>View Feed Channels</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_create_feed_story=1'>Submit new Feed story</A>
 				<BR><BR><a href='byond://?src=\ref[usr];mach_close=newscaster_main'>Exit</A>
 			"}
 
@@ -719,10 +725,10 @@ var/global/floorIsLava = 0
 				wanted_already = 1
 
 			dat+={"<HR><B>Feed Security functions:</B><BR>
-				<BR><a href='byond://?src=\ref[src];ac_menu_wanted=1'>[(wanted_already) ? ("Manage") : ("Publish")] \"Wanted\" Issue</A>
-				<BR><a href='byond://?src=\ref[src];ac_menu_censor_story=1'>Censor Feed Stories</A>
-				<BR><a href='byond://?src=\ref[src];ac_menu_censor_channel=1'>Mark Feed Channel with [GLOB.using_map.company_name] D-Notice (disables and locks the channel.</A>
-				<BR><HR><a href='byond://?src=\ref[src];ac_set_signature=1'>The newscaster recognises you as:<BR> [SPAN_COLOR("green", src.admincaster_signature)]</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_menu_wanted=1'>[(wanted_already) ? ("Manage") : ("Publish")] \"Wanted\" Issue</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_menu_censor_story=1'>Censor Feed Stories</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_menu_censor_channel=1'>Mark Feed Channel with [GLOB.using_map.company_name] D-Notice (disables and locks the channel.</A>
+				<BR><HR><a href='byond://?src=\ref[src];[href_token];ac_set_signature=1'>The newscaster recognises you as:<BR> [SPAN_COLOR("green", src.admincaster_signature)]</A>
 			"}
 		if(1)
 			dat+= "Feed Channels<HR>"
@@ -731,38 +737,38 @@ var/global/floorIsLava = 0
 			else
 				for(var/datum/feed_channel/CHANNEL in torch_network.network_channels)
 					if(CHANNEL.is_admin_channel)
-						dat+="<B><span style='background-color: LightGreen'><a href='byond://?src=\ref[src];ac_show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A></span></B><BR>"
+						dat+="<B><span style='background-color: LightGreen'><a href='byond://?src=\ref[src];[href_token];ac_show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A></span></B><BR>"
 					else
-						dat+="<B><a href='byond://?src=\ref[src];ac_show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR></B>"
-			dat+={"<BR><HR><a href='byond://?src=\ref[src];ac_refresh=1'>Refresh</A>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Back</A>
+						dat+="<B><a href='byond://?src=\ref[src];[href_token];ac_show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR></B>"
+			dat+={"<BR><HR><a href='byond://?src=\ref[src];[href_token];ac_refresh=1'>Refresh</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Back</A>
 			"}
 
 		if(2)
 			dat+={"
 				Creating new Feed Channel...
-				<HR><B><a href='byond://?src=\ref[src];ac_set_channel_name=1'>Channel Name</A>:</B> [src.admincaster_feed_channel.channel_name]<BR>
-				<B><a href='byond://?src=\ref[src];ac_set_signature=1'>Channel Author</A>:</B> [SPAN_COLOR("green", src.admincaster_signature)]<BR>
-				<B><a href='byond://?src=\ref[src];ac_set_channel_lock=1'>Will Accept Public Feeds</A>:</B> [(src.admincaster_feed_channel.locked) ? ("NO") : ("YES")]<BR><BR>
-				<BR><a href='byond://?src=\ref[src];ac_submit_new_channel=1'>Submit</A><BR><BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Cancel</A><BR>
+				<HR><B><a href='byond://?src=\ref[src];[href_token];ac_set_channel_name=1'>Channel Name</A>:</B> [src.admincaster_feed_channel.channel_name]<BR>
+				<B><a href='byond://?src=\ref[src];[href_token];ac_set_signature=1'>Channel Author</A>:</B> [SPAN_COLOR("green", src.admincaster_signature)]<BR>
+				<B><a href='byond://?src=\ref[src];[href_token];ac_set_channel_lock=1'>Will Accept Public Feeds</A>:</B> [(src.admincaster_feed_channel.locked) ? ("NO") : ("YES")]<BR><BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_submit_new_channel=1'>Submit</A><BR><BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Cancel</A><BR>
 			"}
 		if(3)
 			dat+={"
 				Creating new Feed Message...
-				<HR><B><a href='byond://?src=\ref[src];ac_set_channel_receiving=1'>Receiving Channel</A>:</B> [src.admincaster_feed_channel.channel_name]<BR>" //MARK
+				<HR><B><a href='byond://?src=\ref[src];[href_token];ac_set_channel_receiving=1'>Receiving Channel</A>:</B> [src.admincaster_feed_channel.channel_name]<BR>" //MARK
 				<B>Message Author:</B> [SPAN_COLOR("green", src.admincaster_signature)]<BR>
-				<B><a href='byond://?src=\ref[src];ac_set_new_message=1'>Message Body</A>:</B> [src.admincaster_feed_message.body] <BR>
-				<BR><a href='byond://?src=\ref[src];ac_submit_new_message=1'>Submit</A><BR><BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Cancel</A><BR>
+				<B><a href='byond://?src=\ref[src];[href_token];ac_set_new_message=1'>Message Body</A>:</B> [src.admincaster_feed_message.body] <BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_submit_new_message=1'>Submit</A><BR><BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Cancel</A><BR>
 			"}
 		if(4)
 			dat+={"
 					Feed story successfully submitted to [src.admincaster_feed_channel.channel_name].<BR><BR>
-					<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>
+					<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>
 				"}
 		if(5)
 			dat+={"
 				Feed Channel [src.admincaster_feed_channel.channel_name] created successfully.<BR><BR>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>
 			"}
 		if(6)
 			dat+="<B>[SPAN_COLOR("maroon", "ERROR: Could not submit Feed story to Network.</B>")]<HR><BR>"
@@ -770,7 +776,7 @@ var/global/floorIsLava = 0
 				dat+="[SPAN_COLOR("maroon", "Invalid receiving channel name.")]<BR>"
 			if(src.admincaster_feed_message.body == "" || src.admincaster_feed_message.body == "\[REDACTED\]")
 				dat+="[SPAN_COLOR("maroon", "Invalid message body.")]<BR>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[3]'>Return</A><BR>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[3]'>Return</A><BR>"
 		if(7)
 			dat+="<B>[SPAN_COLOR("maroon", "ERROR: Could not submit Feed Channel to Network.</B>")]<HR><BR>"
 			if(src.admincaster_feed_channel.channel_name =="" || src.admincaster_feed_channel.channel_name == "\[REDACTED\]")
@@ -782,7 +788,7 @@ var/global/floorIsLava = 0
 					break
 			if(check)
 				dat+="[SPAN_COLOR("maroon", "Channel name already in use.")]<BR>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[2]'>Return</A><BR>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[2]'>Return</A><BR>"
 		if(9)
 			dat+="<B>[src.admincaster_feed_channel.channel_name]: </B>[FONT_SMALL("\[created by: [SPAN_COLOR("maroon", src.admincaster_feed_channel.author)]\]")]<HR>"
 			if(src.admincaster_feed_channel.censored)
@@ -803,8 +809,8 @@ var/global/floorIsLava = 0
 							dat+="<img src='tmp_photo[i].png' width = '180'><BR><BR>"
 						dat+="[FONT_SMALL("\[Story by [SPAN_COLOR("maroon", MESSAGE.author)]\]")]<BR>"
 			dat+={"
-				<BR><HR><a href='byond://?src=\ref[src];ac_refresh=1'>Refresh</A>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[1]'>Back</A>
+				<BR><HR><a href='byond://?src=\ref[src];[href_token];ac_refresh=1'>Refresh</A>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[1]'>Back</A>
 			"}
 		if(10)
 			dat+={"
@@ -817,8 +823,8 @@ var/global/floorIsLava = 0
 				dat+="<I>No feed channels found active...</I><BR>"
 			else
 				for(var/datum/feed_channel/CHANNEL in torch_network.network_channels)
-					dat+="<a href='byond://?src=\ref[src];ac_pick_censor_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Cancel</A>"
+					dat+="<a href='byond://?src=\ref[src];[href_token];ac_pick_censor_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Cancel</A>"
 		if(11)
 			dat+={"
 				<B>[GLOB.using_map.company_name] D-Notice Handler</B><HR>
@@ -830,13 +836,13 @@ var/global/floorIsLava = 0
 				dat+="<I>No feed channels found active...</I><BR>"
 			else
 				for(var/datum/feed_channel/CHANNEL in torch_network.network_channels)
-					dat+="<a href='byond://?src=\ref[src];ac_pick_d_notice=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
+					dat+="<a href='byond://?src=\ref[src];[href_token];ac_pick_d_notice=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
 
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Back</A>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Back</A>"
 		if(12)
 			dat+={"
 				<B>[src.admincaster_feed_channel.channel_name]: </B>[FONT_SMALL("\[ created by: [SPAN_COLOR("maroon", src.admincaster_feed_channel.author)] \]")]<BR>
-				[FONT_NORMAL("<a href='byond://?src=\ref[src];ac_censor_channel_author=\ref[src.admincaster_feed_channel]'>[(src.admincaster_feed_channel.author=="\[REDACTED\]") ? ("Undo Author censorship") : ("Censor channel Author")]</A>")]<HR>
+				[FONT_NORMAL("<a href='byond://?src=\ref[src];[href_token];ac_censor_channel_author=\ref[src.admincaster_feed_channel]'>[(src.admincaster_feed_channel.author=="\[REDACTED\]") ? ("Undo Author censorship") : ("Censor channel Author")]</A>")]<HR>
 			"}
 			if( !length(admincaster_feed_channel.messages) )
 				dat+="<I>No feed messages found in channel...</I><BR>"
@@ -844,13 +850,13 @@ var/global/floorIsLava = 0
 				for(var/datum/feed_message/MESSAGE in src.admincaster_feed_channel.messages)
 					dat+={"
 						-[MESSAGE.body] <BR>[FONT_SMALL("\[Story by [SPAN_COLOR("maroon", MESSAGE.author)]\]")]<BR>
-						[FONT_NORMAL("<a href='byond://?src=\ref[src];ac_censor_channel_story_body=\ref[MESSAGE]'>[(MESSAGE.body == "\[REDACTED\]") ? ("Undo story censorship") : ("Censor story")]</A>  -  <a href='byond://?src=\ref[src];ac_censor_channel_story_author=\ref[MESSAGE]'>[(MESSAGE.author == "\[REDACTED\]") ? ("Undo Author Censorship") : ("Censor message Author")]</A>")]<BR>
+						[FONT_NORMAL("<a href='byond://?src=\ref[src];[href_token];ac_censor_channel_story_body=\ref[MESSAGE]'>[(MESSAGE.body == "\[REDACTED\]") ? ("Undo story censorship") : ("Censor story")]</A>  -  <a href='byond://?src=\ref[src];[href_token];ac_censor_channel_story_author=\ref[MESSAGE]'>[(MESSAGE.author == "\[REDACTED\]") ? ("Undo Author Censorship") : ("Censor message Author")]</A>")]<BR>
 					"}
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[10]'>Back</A>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[10]'>Back</A>"
 		if(13)
 			dat+={"
 				<B>[src.admincaster_feed_channel.channel_name]: </B>[FONT_SMALL("\[ created by: [SPAN_COLOR("maroon", src.admincaster_feed_channel.author)] \]")]<BR>
-				Channel messages listed below. If you deem them dangerous to the [station_name()], you can <a href='byond://?src=\ref[src];ac_toggle_d_notice=\ref[src.admincaster_feed_channel]'>Bestow a D-Notice upon the channel</A>.<HR>
+				Channel messages listed below. If you deem them dangerous to the [station_name()], you can <a href='byond://?src=\ref[src];[href_token];ac_toggle_d_notice=\ref[src.admincaster_feed_channel]'>Bestow a D-Notice upon the channel</A>.<HR>
 			"}
 			if(src.admincaster_feed_channel.censored)
 				dat+={"
@@ -864,7 +870,7 @@ var/global/floorIsLava = 0
 					for(var/datum/feed_message/MESSAGE in src.admincaster_feed_channel.messages)
 						dat+="-[MESSAGE.body] <BR>[FONT_SMALL("\[Story by [SPAN_COLOR("maroon", MESSAGE.author)]\]")]<BR>"
 
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[11]'>Back</A>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[11]'>Back</A>"
 		if(14)
 			dat+="<B>Wanted Issue Handler:</B>"
 			var/wanted_already = 0
@@ -876,21 +882,21 @@ var/global/floorIsLava = 0
 				dat+="[FONT_NORMAL("<BR><I>A wanted issue is already in Feed Circulation. You can edit or cancel it below.")]</I>"
 			dat+={"
 				<HR>
-				<a href='byond://?src=\ref[src];ac_set_wanted_name=1'>Criminal Name</A>: [src.admincaster_feed_message.author] <BR>
-				<a href='byond://?src=\ref[src];ac_set_wanted_desc=1'>Description</A>: [src.admincaster_feed_message.body] <BR>
+				<a href='byond://?src=\ref[src];[href_token];ac_set_wanted_name=1'>Criminal Name</A>: [src.admincaster_feed_message.author] <BR>
+				<a href='byond://?src=\ref[src];[href_token];ac_set_wanted_desc=1'>Description</A>: [src.admincaster_feed_message.body] <BR>
 			"}
 			if(wanted_already)
 				dat+="<B>Wanted Issue created by:</B>[SPAN_COLOR("green", " [torch_network.wanted_issue.backup_author]")]<BR>"
 			else
 				dat+="<B>Wanted Issue will be created under prosecutor:</B>[SPAN_COLOR("green", " [src.admincaster_signature]")]<BR>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_submit_wanted=[end_param]'>[(wanted_already) ? ("Edit Issue") : ("Submit")]</A>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_submit_wanted=[end_param]'>[(wanted_already) ? ("Edit Issue") : ("Submit")]</A>"
 			if(wanted_already)
-				dat+="<BR><a href='byond://?src=\ref[src];ac_cancel_wanted=1'>Take down Issue</A>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Cancel</A>"
+				dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_cancel_wanted=1'>Take down Issue</A>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Cancel</A>"
 		if(15)
 			dat+={"
 				[SPAN_COLOR("green", "Wanted issue for [src.admincaster_feed_message.author] is now in Network Circulation.")]<BR><BR>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>
 			"}
 		if(16)
 			dat+="<B>[SPAN_COLOR("maroon", "ERROR: Wanted Issue rejected by Network.</B>")]<HR><BR>"
@@ -898,11 +904,11 @@ var/global/floorIsLava = 0
 				dat+="[SPAN_COLOR("maroon", "Invalid name for person wanted.")]<BR>"
 			if(src.admincaster_feed_message.body == "" || src.admincaster_feed_message.body == "\[REDACTED\]")
 				dat+="[SPAN_COLOR("maroon", "Invalid description.")]<BR>"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>"
 		if(17)
 			dat+={"
 				<B>Wanted Issue successfully deleted from Circulation</B><BR>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>
 			"}
 		if(18)
 			dat+={"
@@ -916,14 +922,15 @@ var/global/floorIsLava = 0
 				dat+="<BR><img src='tmp_photow.png' width = '180'>"
 			else
 				dat+="None"
-			dat+="<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Back</A><BR>"
+			dat+="<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Back</A><BR>"
 		if(19)
 			dat+={"
 				[SPAN_COLOR("green", "Wanted issue for [src.admincaster_feed_message.author] successfully edited.")]<BR><BR>
-				<BR><a href='byond://?src=\ref[src];ac_setScreen=[0]'>Return</A><BR>
+				<BR><a href='byond://?src=\ref[src];[href_token];ac_setScreen=[0]'>Return</A><BR>
 			"}
 		else
 			dat+="I'm sorry to break your immersion. This shit's bugged. Report this bug to Agouri, polyxenitopalidou@gmail.com"
+	// [/SIERRA-EDIT]
 
 //	log_debug("Channelname: [src.admincaster_feed_channel.channel_name] [src.admincaster_feed_channel.author]")
 //	log_debug("Msg: [src.admincaster_feed_message.author] [src.admincaster_feed_message.body]")
@@ -936,33 +943,36 @@ var/global/floorIsLava = 0
 /datum/admins/proc/Jobbans()
 	if(!check_rights(R_BAN))	return
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/dat = "<B>Job Bans!</B><HR><table>"
 	for(var/t in jobban_keylist)
 		var/r = t
 		if( findtext(r,"##") )
 			r = copytext( r, 1, findtext(r,"##") )//removes the description
-		dat += "<tr><td>[t] (<A href='byond://?src=\ref[src];removejobban=[r]'>unban</A>)</td></tr>"
+		dat += "<tr><td>[t] (<A href='byond://?src=\ref[src];[href_token];removejobban=[r]'>unban</A>)</td></tr>"
 	dat += "</table>"
 	show_browser(usr, dat, "window=ban;size=400x400")
 
 /datum/admins/proc/Game()
 	if(!check_rights(0))	return
 
+	var/href_token = HrefToken()
 	var/dat = {"
 		<center><B>Game Panel</B></center><hr>\n
-		<a href='byond://?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
+		<a href='byond://?src=\ref[src];[href_token];c_mode=1'>Change Game Mode</A><br>
 		"}
 	if(SSticker.master_mode == "secret")
-		dat += "<a href='byond://?src=\ref[src];f_secret=1'>(Force Secret Mode)</A><br>"
+		dat += "<a href='byond://?src=\ref[src];[href_token];f_secret=1'>(Force Secret Mode)</A><br>"
 
 	dat += {"
 		<BR>
-		<a href='byond://?src=\ref[src];create_object=1'>Create Object</A><br>
-		<a href='byond://?src=\ref[src];create_turf=1'>Create Turf</A><br>
-		<a href='byond://?src=\ref[src];create_mob=1'>Create Mob</A><br>
-		<br><a href='byond://?src=\ref[src];vsc=airflow'>Edit Airflow Settings</A><br>
-		<a href='byond://?src=\ref[src];vsc=phoron'>Edit Phoron Settings</A><br>
-		<a href='byond://?src=\ref[src];vsc=default'>Choose a default ZAS setting</A><br>
+		<a href='byond://?src=\ref[src];[href_token];create_object=1'>Create Object</A><br>
+		<a href='byond://?src=\ref[src];[href_token];create_turf=1'>Create Turf</A><br>
+		<a href='byond://?src=\ref[src];[href_token];create_mob=1'>Create Mob</A><br>
+		<br><a href='byond://?src=\ref[src];[href_token];vsc=airflow'>Edit Airflow Settings</A><br>
+		<a href='byond://?src=\ref[src];[href_token];vsc=phoron'>Edit Phoron Settings</A><br>
+		<a href='byond://?src=\ref[src];[href_token];vsc=default'>Choose a default ZAS setting</A><br>
 		"}
 
 	show_browser(usr, dat, "window=admin2;size=210x280")
@@ -971,6 +981,7 @@ var/global/floorIsLava = 0
 /datum/admins/proc/Secrets(datum/admin_secret_category/active_category = null)
 	if(!check_rights(0))	return
 
+	var/href_token = HrefToken()
 	// Print the header with category selection buttons.
 	var/dat = "<B>The first rule of adminbuse is: you don't talk about the adminbuse.</B><HR>"
 	for(var/datum/admin_secret_category/category in admin_secrets.categories)
@@ -979,7 +990,7 @@ var/global/floorIsLava = 0
 		if(active_category == category)
 			dat += SPAN_CLASS("linkOn", category.name)
 		else
-			dat += "<a href='byond://?src=\ref[src];admin_secrets_panel=\ref[category]'>[category.name]</A> "
+			dat += "<a href='byond://?src=\ref[src];[href_token];admin_secrets_panel=\ref[category]'>[category.name]</A> "
 	dat += "<HR>"
 
 	// If a category is selected, print its description and then options
@@ -989,8 +1000,9 @@ var/global/floorIsLava = 0
 		for(var/datum/admin_secret_item/item in active_category.items)
 			if(!item.can_view(usr))
 				continue
-			dat += "<a href='byond://?src=\ref[src];admin_secrets=\ref[item]'>[item.name()]</A><BR>"
+			dat += "<a href='byond://?src=\ref[src];[href_token];admin_secrets=\ref[item]'>[item.name()]</A><BR>"
 		dat += "<BR>"
+	// [/SIERRA-EDIT]
 
 	var/datum/browser/popup = new(usr, "secrets", "Secrets", 550, 500)
 	popup.set_content(dat)
@@ -1669,20 +1681,23 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 		C = M.client
 	else
 		return "<b>(*not a mob*)</b>"
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken(TRUE)
 	switch(detail)
 		if(0)
 			return "<b>[key_name(C, link, name, highlight_special, ticket)]</b>"
 
 		if(1)	//Private Messages
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;adminmoreinfo=\ref[M]'>?</A>)</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;[href_token];adminmoreinfo=\ref[M]'>?</A>)</b>"
 
 		if(2)	//Admins
 			var/ref_mob = "\ref[M]"
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;adminmoreinfo=[ref_mob]'>?</A>) (<a href='byond://?_src_=holder;adminplayeropts=[ref_mob]'>PP</A>) (<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>) (<a href='byond://?_src_=holder;narrateto=[ref_mob]'>DN</A>) ([admin_jump_link(M)]) (<a href='byond://?_src_=holder;check_antagonist=1'>CA</A>)</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=holder;[href_token];adminmoreinfo=[ref_mob]'>?</A>) (<a href='byond://?_src_=holder;[href_token];adminplayeropts=[ref_mob]'>PP</A>) (<a href='byond://?_src_=vars;[href_token];Vars=[ref_mob]'>VV</A>) (<a href='byond://?_src_=holder;[href_token];narrateto=[ref_mob]'>DN</A>) ([admin_jump_link(M)]) (<a href='byond://?_src_=holder;[href_token];check_antagonist=1'>CA</A>)</b>"
 
 		if(3)	//Devs
 			var/ref_mob = "\ref[M]"
-			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A>)([admin_jump_link(M)])</b>"
+			return "<b>[key_name(C, link, name, highlight_special, ticket)](<a href='byond://?_src_=vars;[href_token];Vars=[ref_mob]'>VV</A>)([admin_jump_link(M)])</b>"
+	// [/SIERRA-EDIT]
 
 /proc/ishost(client/C)
 	return check_rights(R_HOST, 0, C)
@@ -1837,8 +1852,11 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 	var/data = "<center><b>Fax History:</b></center><br>"
 
 	if(GLOB.adminfaxes)
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/href_token = HrefToken()
 		for(var/obj/item/item in GLOB.adminfaxes)
-			data += "[item.name] - <a href='byond://?_src_=holder;AdminFaxView=\ref[item]'>view message</a><br>"
+			data += "[item.name] - <a href='byond://?_src_=holder;[href_token];AdminFaxView=\ref[item]'>view message</a><br>"
+		// [/SIERRA-EDIT]
 	else
 		data += "<center>No faxes yet.</center>"
 	show_browser(usr, "<HTML><HEAD><TITLE>Fax History</TITLE></HEAD><BODY>[data]</BODY></HTML>", "window=FaxHistory;size=450x400")
@@ -1886,14 +1904,20 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 		to_chat(src.owner, SPAN_NOTICE("Message reply to transmitted successfully."))
 		if(P.sender) // sent as a reply
 			log_admin("[key_name(src.owner)] replied to a fax message from [key_name(P.sender)]")
+			// [SIERRA-EDIT] - HREF_SECURITY
+			var/fax_token = HrefToken(TRUE)
 			for(var/client/C as anything in GLOB.admins)
 				if((R_INVESTIGATE) & C.holder.rights)
-					to_chat(C, SPAN_CLASS("log_message", "[SPAN_CLASS("prefix", "FAX LOG:")][key_name_admin(src.owner)] replied to a fax message from [key_name_admin(P.sender)] (<a href='byond://?_src_=holder;AdminFaxView=\ref[rcvdcopy]'>VIEW</a>)"))
+					to_chat(C, SPAN_CLASS("log_message", "[SPAN_CLASS("prefix", "FAX LOG:")][key_name_admin(src.owner)] replied to a fax message from [key_name_admin(P.sender)] (<a href='byond://?_src_=holder;[fax_token];AdminFaxView=\ref[rcvdcopy]'>VIEW</a>)"))
+			// [/SIERRA-EDIT]
 		else
 			log_admin("[key_name(src.owner)] has sent a fax message to [dests_string]")
+			// [SIERRA-EDIT] - HREF_SECURITY
+			var/fax_token = HrefToken(TRUE)
 			for(var/client/C as anything in GLOB.admins)
 				if((R_INVESTIGATE) & C.holder.rights)
-					to_chat(C, SPAN_CLASS("log_message", "[SPAN_CLASS("prefix", "FAX LOG:")][key_name_admin(src.owner)] has sent a fax message to [dests_string] (<a href='byond://?_src_=holder;AdminFaxView=\ref[rcvdcopy]'>VIEW</a>)"))
+					to_chat(C, SPAN_CLASS("log_message", "[SPAN_CLASS("prefix", "FAX LOG:")][key_name_admin(src.owner)] has sent a fax message to [dests_string] (<a href='byond://?_src_=holder;[fax_token];AdminFaxView=\ref[rcvdcopy]'>VIEW</a>)"))
+			// [/SIERRA-EDIT]
 	else
 		to_chat(src.owner, SPAN_WARNING("Message reply failed."))
 
