@@ -113,6 +113,9 @@ other types of metals and chemistry for reagents).
 
 /datum/design/ui_data()
 	RETURN_TYPE(/list)
+	if(ui_data && !("design_icon" in ui_data))
+		var/datum/asset/simple/sierra_designs/design_assets = load_asset_datum(/datum/asset/simple/sierra_designs)
+		ui_data["design_icon"] = design_assets.get_design_icon(build_path)
 	return ui_data
 
 /datum/design/proc/apply_material_efficiency(atom/A, mat_efficiency)

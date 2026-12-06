@@ -40,15 +40,6 @@
 
 	#endif
 
-	// asset_cache
-	if(href_list["asset_cache_confirm_arrival"])
-//		to_chat(src, "ASSET JOB [href_list["asset_cache_confirm_arrival"]] ARRIVED.")
-		var/job = text2num(href_list["asset_cache_confirm_arrival"])
-		// [SIERRA-EDIT] - TGUI - Donor validates job bounds and indexes jobs by text.
-		asset_cache_confirm_arrival("[job]")
-		// [/SIERRA-EDIT]
-		return
-
 	//search the href for script injection
 	if( findtext(href,"<script",1,0) )
 		to_world_log("Attempted use of scripts within a topic call, by [src]")
@@ -226,9 +217,6 @@
 		// [/SIERRA-EDIT]
 		if(config.aggressive_changelog)
 			src.changes()
-
-	if(!winexists(src, "asset_cache_browser")) // The client is using a custom skin, tell them.
-		to_chat(src, SPAN_WARNING("Unable to access asset cache browser, if you are using a custom skin file, please allow DS to download the updated version, if you are not, then make a bug report. This is not a critical issue but can cause issues with resource downloading, as it is impossible to know when extra resources arrived to you."))
 
 	if(!tooltips)
 		tooltips = new /datum/tooltip(src)
@@ -468,10 +456,8 @@
 
 
 /client/proc/after_send_resources()
-	// [SIERRA-EDIT] - TGUI - Validate cached assets before donor transport preload.
-	show_browser(src, 'mods/tgui/resources/validate_assets.html', "window=asset_cache_browser")
-	if(config.asset_simple_preload)
-		addtimer(new Callback(SSassets.transport, TYPE_PROC_REF(/datum/asset_transport, send_assets_slow), src, SSassets.transport.preload), 5 SECONDS)
+	// [SIERRA-EDIT] - Restore the manifest before starting background preload.
+	start_asset_cache_restore()
 	// [/SIERRA-EDIT]
 
 

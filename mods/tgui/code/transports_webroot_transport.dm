@@ -20,8 +20,8 @@
 /// We also save it to the CDN webroot at this step instead of waiting for send_assets()
 /// asset_name - the identifier of the asset
 /// asset - the actual asset file or an asset_cache_item datum.
-/datum/asset_transport/webroot/register_asset(asset_name, asset, file_hash, dmi_path)
-	. = ..()
+/datum/asset_transport/webroot/register_asset(asset_name, asset, file_hash, dmi_path, legacy, keep_local_name)
+	. = ..(asset_name, asset, file_hash, dmi_path, legacy, keep_local_name)
 	var/datum/asset_cache_item/ACI = .
 
 	if (istype(ACI) && ACI.hash)
@@ -78,23 +78,8 @@
 	return istext(component) && component != "." && component != ".." && safe_component.Find(component)
 
 
-/// webroot asset sending - does nothing unless passed legacy assets
-/datum/asset_transport/webroot/send_assets(client/client, list/asset_list)
-	. = FALSE
-	var/list/legacy_assets = list()
-	if (!islist(asset_list))
-		asset_list = list(asset_list)
-	for (var/asset_name in asset_list)
-		var/datum/asset_cache_item/ACI = asset_list[asset_name]
-		if (!istype(ACI))
-			ACI = SSassets.cache[asset_name]
-		if (!ACI)
-			legacy_assets += asset_name //pass it on to base send_assets so it can output an error
-			continue
-		if (ACI.legacy)
-			legacy_assets[asset_name] = ACI
-	if (length(legacy_assets))
-		. = ..(client, legacy_assets)
+/datum/asset_transport/webroot/uses_browse_rsc(datum/asset_cache_item/item)
+	return item.legacy
 
 
 /// webroot slow asset sending - does nothing.

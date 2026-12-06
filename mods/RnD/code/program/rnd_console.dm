@@ -2359,7 +2359,7 @@ those devices access via linked_console.
 		ui = new(user, src, ui_key, "mods-rdconsole.tmpl", "R&D Console", 1300, 800)
 		ui.auto_update_layout = 1
 		ui.set_initial_data(data)
-		get_asset_datum(/datum/asset/simple/sierra_designs).send(user)
+		ui.add_asset_group(/datum/asset/simple/sierra_designs, load_stylesheets = TRUE)
 		ui.open()
 		ui.set_auto_update(1)
 

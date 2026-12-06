@@ -9,6 +9,7 @@
 /datum/asset/spritesheet_batched
 	_abstract = /datum/asset/spritesheet_batched
 	var/name
+	var/legacy = FALSE
 	/// list("32x32")
 	var/list/sizes = list()
 	/// "foo_bar" -> list("32x32", 5, entry_obj)
@@ -227,7 +228,7 @@
 		var/png_name = "[name]_[size_id].png"
 		var/file_directory = "data/spritesheets/[png_name]"
 		var/file_hash = rustg_hash_file(RUSTG_HASH_MD5, file_directory)
-		SSassets.transport.register_asset(png_name, fcopy_rsc(file_directory), file_hash)
+		SSassets.transport.register_asset(png_name, fcopy_rsc(file_directory), file_hash, legacy = legacy, keep_local_name = legacy)
 		if(config.save_spritesheets)
 			save_to_logs(file_name = png_name, file_location = file_directory)
 	var/css_name = "spritesheet_[name].css"
@@ -237,7 +238,7 @@
 	var/css = generate_css()
 	rustg_file_write(css, file_directory)
 	var/css_hash = rustg_hash_string(RUSTG_HASH_MD5, css)
-	SSassets.transport.register_asset(css_name, fcopy_rsc(file_directory), file_hash=css_hash)
+	SSassets.transport.register_asset(css_name, fcopy_rsc(file_directory), file_hash = css_hash, legacy = legacy, keep_local_name = legacy)
 
 	if(config.save_spritesheets)
 		save_to_logs(file_name = css_name, file_location = file_directory)
@@ -314,14 +315,14 @@
 	for(var/size_id in sizes)
 		var/fname = "data/spritesheets/[name]_[size_id].png"
 		var/hash = rustg_hash_file(RUSTG_HASH_MD5, fname)
-		SSassets.transport.register_asset("[name]_[size_id].png", fcopy_rsc(fname), file_hash=hash)
+		SSassets.transport.register_asset("[name]_[size_id].png", fcopy_rsc(fname), file_hash = hash, legacy = legacy, keep_local_name = legacy)
 
 	// The cached PNGs are transport independent. Generate CSS with the active transport's URLs.
 	var/css = generate_css()
 	if(file2text(css_file_directory) != css)
 		rustg_file_write(css, css_file_directory)
 	var/css_hash = rustg_hash_string(RUSTG_HASH_MD5, css)
-	SSassets.transport.register_asset(css_name, fcopy_rsc(css_file_directory), file_hash=css_hash)
+	SSassets.transport.register_asset(css_name, fcopy_rsc(css_file_directory), file_hash = css_hash, legacy = legacy, keep_local_name = legacy)
 
 	if(config.save_spritesheets)
 		save_to_logs(file_name = css_name, file_location = css_file_directory)
@@ -380,6 +381,43 @@
 		return null
 	var/size_id = sprite[SPR_SIZE]
 	return "[name][size_id]"
+
+
+/// Fixed local URLs let both NanoUI browser engines resolve the same sheet on either transport.
+/datum/asset/spritesheet_batched/sierra_designs
+	_abstract = /datum/asset/spritesheet_batched/sierra_designs
+	legacy = TRUE
+	ignore_dir_errors = TRUE
+
+/datum/asset/spritesheet_batched/sierra_designs/New(sheet_name, list/inputs)
+	SHOULD_CALL_PARENT(FALSE)
+	name = sheet_name
+	for(var/sprite_id in inputs)
+		insert_icon(sprite_id, inputs[sprite_id])
+	register()
+
+/datum/asset/spritesheet_batched/sierra_designs/create_spritesheets()
+	return
+
+/datum/asset/spritesheet_batched/sierra_designs/get_background_url(asset)
+	return asset
+
+/datum/asset/spritesheet_batched/sierra_designs/generate_css()
+	var/list/counts = list()
+	for(var/sprite_id in sprites)
+		var/list/sprite = sprites[sprite_id]
+		var/size_id = sprite[SPR_SIZE]
+		counts[size_id] = max(counts[size_id], sprite[SPR_IDX] + 1)
+
+	var/list/rules = list()
+	for(var/display_size in list(20, 24, 36))
+		for(var/sprite_id in sprites)
+			var/list/sprite = sprites[sprite_id]
+			var/size_id = sprite[SPR_SIZE]
+			var/sheet_width = counts[size_id] * display_size
+			var/x = sprite[SPR_IDX] * display_size
+			rules += ".design-size-[display_size].[sprite_id]{display:inline-block;width:[display_size]px;height:[display_size]px;background:url('[name]_[size_id].png') -[x]px 0 no-repeat;background-size:[sheet_width]px [display_size]px;}"
+	return rules.Join("\n")
 
 #undef SPR_SIZE
 #undef SPR_IDX

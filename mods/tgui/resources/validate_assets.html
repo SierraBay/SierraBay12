@@ -5,80 +5,98 @@
 </head>
 <body>
 	<script>
-		// This is used over window.location because window.location has a character limit in IE.
-		var MAX_PRELOAD_PARAM_LEN = 1500;
-		var CHUNK_SEND_DELAY_MS = 25;
-
-		function sendbyond(text) {
-			var xhr = new XMLHttpRequest();
-			xhr.open('GET', '?' + text, true);
-			xhr.send(null);
-		}
+		var settings = ASSET_RESTORE_SETTINGS;
+		var maxUrlLength = 2000;
+		var prefix = '?asset_restore=' + settings.session + '&sequence=';
+		var dataParam = '&asset_cache_preload_data=';
+		var sequence = 1;
+		var chunks = [];
+		var request = null;
 
 		function buildEncodedChunks(data) {
-			var chunks = [];
-			var current = {};
-			var hasKeys = false;
+			var result = [];
+			var parts = [];
+			var bytes = 0;
+			var totalBytes = 0;
+			var totalEntries = 0;
+			// Reserve space for the longest possible sequence, including the final request.
+			var limit = Math.min(settings.packetBytes,
+				maxUrlLength - window.location.href.split(/[?#]/)[0].length - prefix.length
+				- String(settings.totalEntries + 1).length - dataParam.length);
+			var brackets = 6; // %7B and %7D
 			for (var key in data) {
-				if (!Object.prototype.hasOwnProperty.call(data, key)) {
+				if (!Object.prototype.hasOwnProperty.call(data, key) ||
+					typeof data[key] !== 'string' || !/^[a-f0-9]{32}$/i.test(data[key])) {
 					continue;
 				}
-				current[key] = data[key];
-				var encoded = encodeURIComponent(JSON.stringify(current));
-				if (hasKeys && encoded.length > MAX_PRELOAD_PARAM_LEN) {
-					delete current[key];
-					chunks.push(encodeURIComponent(JSON.stringify(current)));
-					current = {};
-					current[key] = data[key];
+				var entry = encodeURIComponent(JSON.stringify(key) + ":" + JSON.stringify(data[key]));
+				if (entry.length + brackets > limit) {
+					continue;
 				}
-				hasKeys = true;
+				var separator = parts.length ? 3 : 0; // %2C
+				if (parts.length && (bytes + separator + entry.length + brackets > limit ||
+					parts.length >= settings.packetEntries)) {
+					result.push('%7B' + parts.join('%2C') + '%7D');
+					totalBytes += bytes + brackets;
+					parts = [];
+					bytes = 0;
+					separator = 0;
+				}
+				if (totalEntries >= settings.totalEntries ||
+					totalBytes + bytes + separator + entry.length + brackets > settings.totalBytes) {
+					break;
+				}
+				parts.push(entry);
+				bytes += separator + entry.length;
+				totalEntries++;
 			}
-			if (hasKeys) {
-				chunks.push(encodeURIComponent(JSON.stringify(current)));
+			if (parts.length) {
+				result.push('%7B' + parts.join('%2C') + '%7D');
 			}
-			return chunks;
+			return result;
 		}
 
-		function sendChunks(chunks) {
-			var index = 0;
-			function sendNext() {
-				if (index >= chunks.length) {
-					return;
-				}
-				sendbyond('asset_cache_preload_data=' + chunks[index]);
-				index++;
-				if (index < chunks.length) {
-					setTimeout(sendNext, CHUNK_SEND_DELAY_MS);
+		function sendNext() {
+			var chunk = chunks[sequence - 1];
+			request = new XMLHttpRequest();
+			request.open('GET', prefix + sequence + (chunk ? dataParam + chunk : '&done=1'), true);
+			request.send(null);
+			if (!chunk) {
+				chunks = [];
+			}
+		}
+
+		function assetChunkAccepted(accepted) {
+			if (String(accepted) !== String(sequence) || !request) {
+				return;
+			}
+			// BYOND acknowledged the topic. Some browser versions leave the XHR open.
+			request.abort();
+			request = null;
+			sequence++;
+			setTimeout(sendNext, 0);
+		}
+
+		var manifest = new XMLHttpRequest();
+		manifest.open('GET', 'asset_data.json', true);
+		manifest.onreadystatechange = function () {
+			if (manifest.readyState !== 4) {
+				return;
+			}
+			if (manifest.status >= 200 && manifest.status < 400 &&
+				manifest.responseText.length <= settings.totalBytes) {
+				try {
+					var data = JSON.parse(manifest.responseText);
+					if (Object.prototype.toString.call(data) === '[object Object]') {
+						chunks = buildEncodedChunks(data);
+					}
+				} catch (error) {
+					// Missing or outdated manifests are handled as an empty cache.
 				}
 			}
 			sendNext();
-		}
-
-		var xhr = new XMLHttpRequest();
-		xhr.open('GET', 'asset_data.json', true);
-		xhr.responseType = 'text';
-		xhr.onreadystatechange = function () {
-			if (xhr.readyState === 4) {
-				var status = xhr.status;
-				if (status >= 200 && status < 400) {
-					var parsed;
-					try {
-						parsed = JSON.parse(xhr.responseText);
-					} catch (e) {
-						return;
-					}
-					if (!parsed || typeof parsed !== 'object') {
-						return;
-					}
-					var chunks = buildEncodedChunks(parsed);
-					if (chunks.length > 0) {
-						sendChunks(chunks);
-					}
-				}
-			}
 		};
-		xhr.send(null);
+		manifest.send(null);
 	</script>
 </body>
 </html>
-

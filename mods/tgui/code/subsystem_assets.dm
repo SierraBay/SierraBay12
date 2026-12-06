@@ -13,7 +13,9 @@ SUBSYSTEM_DEF(assets)
 	apply_configuration()
 	load_assets()
 	prepare_client_resources()
-	transport.Initialize(cache)
+	prepare_asset_preload()
+	for(var/client/player as anything in GLOB.clients)
+		player.schedule_asset_preload()
 	log_debug("Asset transport active: [transport.type] (requested: [config.asset_transport])")
 
 /datum/controller/subsystem/assets/Recover()
@@ -38,7 +40,13 @@ SUBSYSTEM_DEF(assets)
 	else
 		qdel(newtransport)
 
+	transport.rebuild_local_asset_index()
 	transport.Load()
+
+/datum/controller/subsystem/assets/proc/prepare_asset_preload()
+	var/datum/asset/simple/common = get_asset_datum(/datum/asset/simple/nanoui_common)
+	var/datum/asset/simple/tgui/frontend = get_asset_datum(/datum/asset/simple/tgui)
+	preload = common.assets + frontend.assets
 
 /datum/controller/subsystem/assets/proc/prepare_client_resources()
 	for(var/resource in client_resource_files() + changelog_resource_files())

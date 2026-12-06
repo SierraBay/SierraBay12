@@ -103,7 +103,9 @@
 	if(closing || !user?.client || QDELETED(src_object) || QDELETED(window))
 		close(can_be_suspended = FALSE)
 		return FALSE
-	send_assets()
+	if(!send_assets())
+		close(can_be_suspended = FALSE)
+		return FALSE
 	// Resource acknowledgements yield; access and ownership may change meanwhile.
 	if(closing || !user?.client || QDELETED(src_object) || QDELETED(window))
 		close(can_be_suspended = FALSE)
@@ -128,8 +130,7 @@
 	for(var/datum/asset/asset in src_object.ui_assets(user))
 		flushqueue |= window.send_asset(asset)
 
-	if(flushqueue)
-		user.client.browse_queue_flush()
+	return !flushqueue || user?.client?.browse_queue_flush()
 
 /**
  * public
