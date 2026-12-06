@@ -1,0 +1,4 @@
+author: Imjustkidik
+changes:
+  - bugfix: Экранирован HTML в DAIS редакторе, предпросмотре и печати.
+delete-after: true
