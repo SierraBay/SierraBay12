@@ -1026,6 +1026,9 @@
 /obj/structure/table/standard,
 /obj/floor_decal/corner/b_green/mono,
 /obj/item/storage/box/glasses/pint,
+/obj/machinery/media/music_writer{
+	pixel_x = -32
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/verne/common/messseating)
 "fv" = (
