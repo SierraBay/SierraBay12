@@ -1,6 +1,6 @@
 /client
-	var/tmp/last_href_security_alert = -100
-	var/tmp/suppressed_href_security_alerts = 0
+	var/last_href_security_alert = -100
+	var/suppressed_href_security_alerts = 0
 
 /**
  * Logs a blocked href/Topic attempt with redacted tokens and alerts admins with anti-flood throttling.
