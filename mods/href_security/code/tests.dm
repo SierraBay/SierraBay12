@@ -17,7 +17,7 @@
 	var/test_ckey = "href_sec_test_ckey"
 	var/datum/admins/test_holder = new /datum/admins("Test", 0, test_ckey)
 	if(!istext(test_holder.href_token) || length(test_holder.href_token) != 40)
-		fail("/datum/admins did not initialize a valid 40-char href_token.")
+		fail("datum/admins did not initialize a valid 40-char href_token.")
 	if(!("href_token" in test_holder.VV_hidden()))
 		fail("href_token is not hidden from View Variables on /datum/admins.")
 	admin_datums -= test_ckey
@@ -86,7 +86,7 @@
 	qdel(admin_target)
 	qdel(attacker)
 	if(!blocked_missing || !blocked_forged)
-		fail("/datum/admins/Topic() failed to abort unsigned or forged Topic call.")
+		fail("datum/admins/Topic() failed to abort unsigned or forged Topic call.")
 
 	if(!reported)
 		pass("All href security token, redaction, XSS, and Topic injection checks passed.")
