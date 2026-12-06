@@ -1,7 +1,7 @@
 {{:helper.DAISMode()}}
 {{if data.error}}
 <h2>An error has occurred:</h2>
-Additional information: {{:data.error}}<br>
+Additional information: {{>data.error}}<br>
 <i>Please try again. If the problem persists, contact your system administrator for assistance.</i>
 {{:helper.link('Back to menu', null, { "PRG_backtomenu" : 1 })}}
 {{else}}
@@ -12,9 +12,9 @@ Additional information: {{:data.error}}<br>
 		<tr><th>Name
 		<th>Size (GQ)
 		{{for data.files}}
-			<tr><td>{{:value.name}}
-			<td>{{:value.size}}GQ
-			<td>{{:helper.link('OPEN', null, { "PRG_openfile" : value.name })}}
+			<tr><td>{{>value.name}}
+			<td>{{>value.size}}GQ
+			<td>{{:helper.link('OPEN', null, { "PRG_openfile" : encodeURIComponent(value.name) })}}
 		{{/for}}
 	</table>
 	{{if data.usbconnected}}
@@ -23,19 +23,19 @@ Additional information: {{:data.error}}<br>
 			<tr><th>Name
 			<th>Size (GQ)
 			{{for data.usbfiles}}
-				<tr><td>{{:value.name}}
-				<td>{{:value.size}}GQ
-				<td>{{:helper.link('OPEN', null, { "PRG_openfile" : value.name })}}
+				<tr><td>{{>value.name}}
+				<td>{{>value.size}}GQ
+				<td>{{:helper.link('OPEN', null, { "PRG_openfile" : encodeURIComponent(value.name) })}}
 			{{/for}}
 		</table>
 	{{/if}}
 {{else}}
-	<h2>File: {{:data.filename}}<br>
-	File Type: {{:data.filetype}}</h2>
+	<h2>File: {{>data.filename}}<br>
+	File Type: {{>data.filetype}}</h2>
 	<div>
 		{{if data.filetype == "BAT"}}
-			Coding language of file: {{:data.code_lang}}.
-			<br>Language Description: {{:data.code_lang_desc}}.
+			Coding language of file: {{>data.code_lang}}.
+			<br>Language Description: {{>data.code_lang_desc}}.
 		{{/if}}
 	</div>
 	<div class='item'>
