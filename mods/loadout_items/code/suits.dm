@@ -298,7 +298,7 @@
 	icon_state = "furcoat_brown"
 	item_state = "furcoat_brown"
 
-/obj/item/clothing/suit/storage/piratecoat/padless
+/obj/item/clothing/suit/storage/piratecoat
 	name = "big leather coat"
 	desc = "Large coat with shoulder pads made of synthetic leather. Label says it was made in Iolaus"
 	icon = 'mods/loadout_items/icons/obj_suit.dmi'
