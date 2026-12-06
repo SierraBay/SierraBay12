@@ -484,6 +484,7 @@ nanoui is used to open and update nano browser uis
   */
 /datum/nanoui/proc/open()
 	// [SIERRA-EDIT] - Register pending opens so logout, source teardown and close can cancel them.
+	set waitfor = FALSE
 	if(opening || closing)
 		return
 	var/mob/opening_user = user
@@ -585,6 +586,7 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/proc/push_data(data, force_push = 0)
+	SHOULD_NOT_SLEEP(TRUE)
 	if(opening || closing || !opened)
 		return
 	if(update_status(0))
@@ -594,9 +596,12 @@ nanoui is used to open and update nano browser uis
 
 	// [SIERRA-ADD] - The map can be enabled after the initial page has opened.
 	var/revision = ++update_revision
-	if(show_map && !deliver_map_assets(revision))
+	if(show_map && defer_map_update(data, revision))
 		return
+	send_update_data(data)
 	// [/SIERRA-ADD]
+
+/datum/nanoui/proc/send_update_data(data)
 	var/list/send_data = get_send_data(data)
 
 //	to_chat(user, list2json_usecache(send_data))// used for debugging //NANO DEBUG HOOK
@@ -610,19 +615,32 @@ nanoui is used to open and update nano browser uis
 	var/datum/asset_cache_item/image = maps.assets[filename]
 	return image ? SSassets.transport.get_asset_url(filename, image) : null
 
-/datum/nanoui/proc/deliver_map_assets(revision)
+/datum/nanoui/proc/defer_map_update(data, revision)
 	var/mob/opening_user = user
 	var/client/target = user?.client
 	if(!can_continue_open(target, opening_user))
-		return FALSE
+		return TRUE
 	var/datum/asset/simple/nanomaps/maps = get_asset_datum(/datum/asset/simple/nanomaps)
-	var/delivered = deliver_asset_batch(target, maps.assets)
-	if(!can_continue_open(target, opening_user) || opening || revision != update_revision || update_status())
-		return FALSE
-	if(!delivered)
+	var/datum/asset_transport/transport = SSassets.transport
+	var/queued = transport.queue_assets(target, maps.assets, fail_if_missing = TRUE)
+	if(isnull(queued))
 		close()
+		return TRUE
+	if(!queued)
 		return FALSE
-	return revision == update_revision
+	// Updates also run from Initialize() and Destroy(), which cannot wait for the client.
+	invoke_async(src, PROC_REF(finish_map_update), data, revision, target, opening_user, transport, maps.assets)
+	return TRUE
+
+/datum/nanoui/proc/finish_map_update(data, revision, client/target, mob/opening_user, datum/asset_transport/transport, list/assets)
+	var/delivered = target.browse_queue_flush()
+	if(!can_continue_open(target, opening_user) || opening || revision != update_revision || update_status())
+		return
+	if(!delivered || transport != SSassets.transport || !transport.asset_batch_available(target, assets))
+		close()
+		return
+	if(revision == update_revision)
+		send_update_data(data)
 // [/SIERRA-ADD]
 
  /**
