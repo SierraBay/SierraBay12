@@ -41,7 +41,7 @@
 		/obj/item/reagent_containers/spray/waterflower = 10,
 		/obj/item/storage/box/snappops = 15,
 		/obj/structure/plushie/carp  = 10,
-		/obj/structure/plushie/beepsky = 10
+		/obj/structure/plushie/beepsky = 10,
 		/obj/item/storage/fancy/pokerchipbox = 10
 	)
 	products = list(
@@ -63,7 +63,7 @@
 		/obj/item/reagent_containers/spray/waterflower = 0,
 		/obj/item/storage/box/snappops = 0,
 		/obj/structure/plushie/carp = 0,
-		/obj/structure/plushie/beepsky = 0
+		/obj/structure/plushie/beepsky = 0,
 		/obj/item/storage/fancy/pokerchipbox = 0
 	)
 	rare_products = list(
