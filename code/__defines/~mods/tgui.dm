@@ -54,7 +54,8 @@
 
 // Sierra subsystem ordering and reference spelling.
 #define TGUI_REF(D) "\ref[D]"
-#define SS_INIT_ASSETS SS_INIT_EARLY
+#define SS_INIT_EARLY_ASSETS SS_INIT_EARLY
+#define SS_INIT_ASSETS SS_INIT_DEFAULT
 #define FIRE_PRIORITY_TGUI 750
 #define FIRE_PRIORITY_ASSETS 20
 #define ASSET_CROSS_ROUND_CACHE_DIRECTORY "cache/assets"

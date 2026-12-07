@@ -42,6 +42,11 @@ type ByondType = {
   windowId: string;
 
   /**
+   * Maps compiled .dmi paths to BYOND RSC refs (`[0xc...]`).
+   */
+  iconRefMap: Record<string, string>;
+
+  /**
    * True if javascript is running in BYOND.
    */
   IS_BYOND: boolean;

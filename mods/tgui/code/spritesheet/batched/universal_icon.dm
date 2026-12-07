@@ -449,7 +449,7 @@
 		curicon = file(file_path)
 
 	if(!icon_exists(curicon, curstate))
-		if("" in icon_states(curicon)) // BYOND defaulting functionality
+		if("" in icon_states_fast(curicon)) // BYOND defaulting functionality
 			curstate = ""
 		else
 			should_display = FALSE
@@ -462,7 +462,7 @@
 		if (curdir != SOUTH)
 			// icon states either have 1, 4 or 8 dirs. We only have to check
 			// one of NORTH, EAST or WEST to know that this isn't a 1-dir icon_state since they just have SOUTH.
-			var/list/metadata = rustg_dmi_read_metadata("[curicon]")
+			var/list/metadata = icon_metadata(curicon)
 			if(islist(metadata))
 				for(var/list/state_data as anything in metadata["states"])
 					var/name = state_data["name"]
@@ -503,7 +503,7 @@
 
 		var/datum/universal_icon/add // Icon of overlay being added
 
-		var/list/flat_dimensions = get_icon_dimensions(flat.to_icon())
+		var/list/flat_dimensions = get_icon_dimensions(length(flat.transform) ? flat.to_icon() : flat)
 		var/flatX1 = 1
 		var/flatX2 = flat_dimensions["width"]
 		var/flatY1 = 1
@@ -546,7 +546,7 @@
 				continue
 
 			// Find the new dimensions of the flat icon to fit the added overlay
-			var/list/add_dimensions = get_icon_dimensions(add.to_icon())
+			var/list/add_dimensions = get_icon_dimensions(length(add.transform) ? add.to_icon() : add)
 			addX1 = min(flatX1, layer_image.pixel_x + layer_image.pixel_w + 1)
 			addX2 = max(flatX2, layer_image.pixel_x + layer_image.pixel_w + add_dimensions["width"]) // assuming 32x32
 			addY1 = min(flatY1, layer_image.pixel_y + layer_image.pixel_z + 1)

@@ -2,6 +2,7 @@
 #ifdef TGUI_HEADLESS_TESTS
 /world/New()
 	SetupLogs()
+	SSearly_assets.Initialize(world.timeofday)
 	SSassets.Initialize(world.timeofday)
 	var/list/tests = list(/datum/unit_test/tgui_lifecycle, /datum/unit_test/tgui_inputs, /datum/unit_test/tgui_message, /datum/unit_test/tgui_assets)
 	for(var/test_type in tests)

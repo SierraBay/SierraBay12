@@ -64,6 +64,9 @@
 	SSassets.cache -= "tgui_unit_test.txt"
 	qdel(first)
 	check_spritesheets()
+	check_early_assets_and_icon_ref_map()
+	check_icon_and_rustg_helpers()
+	check_all_spritesheets()
 	if(!reported)
 		pass("TGUI, NanoUI and existing chat share registered assets.")
 	return TRUE
@@ -205,3 +208,75 @@
 			fail("Modular NanoUI template [filename] is missing or has incorrect content.")
 		if(!item?.legacy || !item.keep_local_name)
 			fail("Modular NanoUI template [filename] lost its mods- browser filename or CDN fallback.")
+
+/datum/unit_test/tgui_assets/proc/check_early_assets_and_icon_ref_map()
+	var/datum/asset/json/icon_ref_map/ref_map = GLOB.asset_datums[/datum/asset/json/icon_ref_map]
+	if(!istype(ref_map) || !ref_map.early)
+		fail("SSearly_assets did not initialize /datum/asset/json/icon_ref_map.")
+		return
+	var/datum/asset_cache_item/cache_item = SSassets.cache["icon_ref_map.json"]
+	if(!istype(cache_item) || !cache_item.resource || !cache_item.hash)
+		fail("icon_ref_map.json was not registered in SSassets.cache.")
+	if(!("hash" in cache_item.VV_static()) || cache_item.may_not_edit_var(cache_item, "hash", TRUE) != 3)
+		fail("asset_cache_item did not mark its fields as VV_static().")
+	var/list/mappings = ref_map.get_url_mappings()
+	if(!mappings["icon_ref_map.json"])
+		fail("icon_ref_map did not produce URL mappings.")
+	var/list/ref_data = ref_map.generate()
+	var/ash_ref = ref_data["icons/obj/ash.dmi"]
+	if(!ash_ref || "[locate(ash_ref)]" != "icons/obj/ash.dmi" || ash_ref != TGUI_REF('icons/obj/ash.dmi') || length(ref_data) < 100)
+		fail("icon_ref_map did not resolve icons/obj/ash.dmi cleanly (got '[ash_ref]', count=[length(ref_data)]).")
+
+/datum/unit_test/tgui_assets/proc/check_icon_and_rustg_helpers()
+	var/list/metadata = icon_metadata('icons/obj/ash.dmi')
+	if(!islist(metadata) || metadata["width"] != 32 || metadata["height"] != 32)
+		fail("icon_metadata() failed on icons/obj/ash.dmi.")
+	var/list/states = icon_states_fast('icons/obj/ash.dmi')
+	if(!islist(states) || !("ash" in states))
+		fail("icon_states_fast() failed on icons/obj/ash.dmi.")
+	if(!icon_exists('icons/obj/ash.dmi', "ash") || icon_exists('icons/obj/ash.dmi', "__nonexistent_state__"))
+		fail("Cached icon_exists() returned an incorrect result.")
+	var/list/dims = get_icon_dimensions('icons/obj/ash.dmi')
+	var/list/pure_dims = get_icon_dimensions_pure('icons/obj/ash.dmi')
+	if(dims["width"] != 32 || dims["height"] != 32 || pure_dims["width"] != 32 || pure_dims["height"] != 32)
+		fail("get_icon_dimensions() helpers returned unexpected size for ash.dmi.")
+	var/icon/runtime_ash = icon('icons/obj/ash.dmi')
+	if(!icon_exists(runtime_ash, "ash") || icon_exists(runtime_ash, "__nonexistent_state__"))
+		fail("icon_exists() failed on a runtime /icon object.")
+	if(get_icon_dmi_path('icons/obj/ash.dmi') != "icons/obj/ash.dmi" || !is_valid_dmi_file("icons/obj/ash.dmi") || is_valid_dmi_file("invalid.png"))
+		fail("get_icon_dmi_path() or is_valid_dmi_file() failed.")
+	if(sanitize_css_class_name("a b-c_1!") != "abc1")
+		fail("sanitize_css_class_name() did not strip non-alphanumerics.")
+	if(md5asfile('icons/obj/ash.dmi') != rustg_hash_file(RUSTG_HASH_MD5, "icons/obj/ash.dmi"))
+		fail("md5asfile() did not match rustg_hash_file(MD5).")
+	if(rustg_decode_base64(rustg_encode_base64("SierraBay12")) != "SierraBay12")
+		fail("rustg base64 round-trip failed.")
+	if(rustg_decode_base32(rustg_encode_base32("Sierra", TRUE), TRUE) != "Sierra")
+		fail("rustg base32 round-trip failed.")
+	var/headless_path
+	headless_path = "tmp/tgui-headless-test.dmi"
+	fdel(headless_path)
+	var/list/headless_sprites = list(
+		"ash" = list(
+			"icon_file" = "icons/obj/ash.dmi",
+			"icon_state" = "ash",
+			"dir" = SOUTH,
+			"frame" = 1,
+			"transform" = list(),
+		)
+	)
+	var/list/headless_result = rustg_iconforge_generate_headless(headless_path, json_encode(headless_sprites), TRUE)
+	if(!islist(headless_result) || headless_result["error"] || headless_result["width"] != 32 || !fexists(headless_path))
+		fail("rustg_iconforge_generate_headless() failed: [headless_result?["error"] || "invalid response"].")
+	fdel(headless_path)
+
+/datum/unit_test/tgui_assets/proc/check_all_spritesheets()
+	var/list/sheet_types = typesof(/datum/asset/spritesheet) + typesof(/datum/asset/spritesheet_batched)
+	for(var/datum/asset/asset_type as anything in sheet_types)
+		if(asset_type == initial(asset_type._abstract) || is_abstract(asset_type))
+			continue
+		if(asset_type == /datum/asset/spritesheet/tgui_test || asset_type == /datum/asset/spritesheet_batched/tgui_test)
+			continue
+		var/datum/asset/spritesheet/sheet = get_asset_datum(asset_type)
+		if(!istype(sheet) || !length(sheet.get_url_mappings()))
+			fail("Spritesheet [asset_type] failed to initialize or produce URL mappings.")

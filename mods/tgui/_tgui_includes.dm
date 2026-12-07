@@ -2,6 +2,7 @@
 #define MODPACK_TGUI
 #include "_tgui.dm"
 #include "code/helper_assets.dm"
+#include "code/subsystem_early_assets.dm"
 #include "code/subsystem_assets.dm"
 #include "code/subsystem_asset_loading.dm"
 #include "code/subsystem_tgui.dm"
@@ -12,6 +13,7 @@
 #include "code/spritesheet/batched/batched_spritesheet.dm"
 #include "code/spritesheet/batched/universal_icon.dm"
 #include "code/assets_asset_fontawesome.dm"
+#include "code/assets_asset_icon_ref_map.dm"
 #include "code/assets_asset_nanoui_common.dm"
 #include "code/assets_asset_nanoui_templates.dm"
 #include "code/assets_asset_paicard.dm"

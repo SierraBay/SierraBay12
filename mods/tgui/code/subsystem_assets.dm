@@ -58,7 +58,9 @@ SUBSYSTEM_DEF(assets)
 
 /datum/controller/subsystem/assets/proc/load_assets()
 	for(var/datum/asset/asset_type as anything in typesof(/datum/asset))
-		if(asset_type == initial(asset_type._abstract))
+		if(asset_type == initial(asset_type._abstract) || is_abstract(asset_type))
+			continue
+		if(initial(asset_type.early))
 			continue
 
 		load_asset_datum(asset_type)

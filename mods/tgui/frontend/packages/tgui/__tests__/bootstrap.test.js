@@ -51,6 +51,7 @@ test('WebView2 sends the ready handshake through the BYOND URL', () => {
     window: { chrome: { webview: {} } },
   });
   expect(browser.Byond.IS_BYOND).toBe(true);
+  expect(browser.Byond.iconRefMap).toEqual({});
   expect(browser.location.href).toBe(
     'byond://?type=ready&payload=&tgui=1&window_id=tgui-window-1'
   );
