@@ -433,7 +433,7 @@
 
 	access = list(
 		access_security, access_security_records, access_sec_doors, access_medical, access_medical_records,
-		access_iaa, access_research, access_xenoarch,
+		access_iaa, access_keycard_auth, access_tcomsat, access_research, access_xenoarch,
 		access_heads, access_bridge, access_hangar, access_employment_records,
 		access_petrov, access_commissary, access_maint_tunnels,
 		access_tox, access_tox_storage, access_xenobiology, access_research_storage, access_robotics,
