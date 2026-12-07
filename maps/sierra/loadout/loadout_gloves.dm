@@ -22,6 +22,12 @@
 	allowed_roles = ENGINEERING_ROLES
 	cost = 3
 
+//SIERRA-ADD у мехвода доступ к перчаточкам
+/datum/gear/gloves/insulated/New()
+	allowed_roles = ENGINEERING_ROLES + /datum/job/security_mech_pilot
+	..()
+//SIERRA-ADD
+
 /datum/gear/gloves/insulated/New()
 	..()
 	var/glovtype = list()
