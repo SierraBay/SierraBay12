@@ -4670,18 +4670,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
-"rV" = (
-/obj/paint/fleet/sfv_rook,
-/obj/item/paper/sticky{
-	language = "Spacer";
-	info = "Меня тоже можно толкнуть";
-	pixel_x = -10;
-	color = "#c97b1c"
-	},
-/turf/simulated/wall/r_wall{
-	can_open = 1
-	},
-/area/map_template/facolony/unspecified)
 "rW" = (
 /obj/paint/fleet/sfv_rook,
 /obj/wallframe_spawn/reinforced_phoron,
@@ -5368,22 +5356,23 @@
 /turf/simulated/floor/away,
 /area/template_noop)
 "uG" = (
-/obj/machinery/door/airlock/medical{
-	name = "Airlock"
-	},
 /obj/machinery/holosign/surgery{
 	dir = 1;
 	id_tag = "facolony_surgery2"
 	},
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/blast/shutters/open{
-	dir = 2;
-	id_tag = "facolony_shipmed"
-	},
 /obj/structure/cable/cyan{
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
+	},
+/obj/machinery/door/airlock/glass/polarized/medical{
+	tint_id = "facolony_surgery1";
+	name = "Airlock"
+	},
+/obj/machinery/door/blast/shutters/open{
+	dir = 2;
+	id_tag = "facolony_shipmed"
 	},
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
@@ -9304,6 +9293,13 @@
 /obj/item/device/radio/intercom/map_preset/facolony{
 	dir = 8;
 	pixel_x = 22
+	},
+/obj/item/paper/sticky{
+	language = "Spacer";
+	info = "Меня тоже можно толкнуть";
+	pixel_x = 24;
+	color = "#c97b1c";
+	pixel_y = -24
 	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/facolony/unspecified)
@@ -15680,7 +15676,7 @@ Ec
 Ec
 Ec
 Ec
-rV
+GO
 mo
 Es
 oz

@@ -472,7 +472,7 @@ var/global/const/access_facolony = "ACCESS_FACOLONY"
 	icon_state = "shipping"
 
 /area/map_template/facolony/unspecified
-	name = "\improper Unknown Base - Unspecified Compartment"
+	name = "\improper Unknown"
 	icon_state = "A"
 
 /area/map_template/facolony/tcomms
