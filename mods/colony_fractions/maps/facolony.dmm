@@ -10063,9 +10063,6 @@
 /obj/structure/fireaxecabinet{
 	pixel_y = 32
 	},
-/obj/random/cash,
-/obj/random/loot,
-/obj/random/loot,
 /turf/simulated/floor/tiled/steel_grid,
 /area/map_template/facolony/armory)
 "Ng" = (
