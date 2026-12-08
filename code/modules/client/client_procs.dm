@@ -49,6 +49,7 @@
 		// [/SIERRA-EDIT]
 		return
 
+	//search the href for script injection
 	// [SIERRA-EDIT] - HREF_SECURITY
 	if(!verify_client_topic(href, href_list, hsrc))
 		return
