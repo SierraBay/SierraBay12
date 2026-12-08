@@ -2,3 +2,10 @@
 	SStgui?.close_user_uis(src)
 	SSnano?.close_user_uis(src)
 	return ..()
+
+/mob/Login()
+	. = ..()
+	if(client?.stat_panel?.is_ready())
+		client.init_verbs()
+		SSstatpanels?.immediate_send_stat_data(client)
+		SSstatpanels?.sync_custom_tabs(client)

@@ -104,6 +104,7 @@
 #include "code\__defines\~mods\rust_g.dm"
 // [SIERRA-ADD] - TGUI - Shared defines must precede UI consumers.
 #include "code\__defines\~mods\tgui.dm"
+#include "code\__defines\~mods\tgui_chat.dm"
 // [/SIERRA-ADD]
 #include "code\__defines\~mods\tg_signals.dm"
 #include "code\__defines\~mods\ui_buttons.dm"
@@ -129,6 +130,7 @@
 #include "code\_helpers\areas.dm"
 #include "code\_helpers\atmospherics.dm"
 #include "code\_helpers\atom_movables.dm"
+#include "code\_helpers\bicon_procs.dm"
 #include "code\_helpers\bubble_effect.dm"
 #include "code\_helpers\builtin_proc_callers.dm"
 #include "code\_helpers\client.dm"
@@ -1635,7 +1637,6 @@
 #include "code\modules\client\client_helpers.dm"
 #include "code\modules\client\client_outline.dm"
 #include "code\modules\client\client_procs.dm"
-#include "code\modules\client\darkmode.dm"
 #include "code\modules\client\keybindings.dm"
 #include "code\modules\client\movement.dm"
 #include "code\modules\client\preferences.dm"
@@ -2061,8 +2062,6 @@
 #include "code\modules\goals\definitions\personal_achievement.dm"
 #include "code\modules\goals\definitions\personal_achievement_movement.dm"
 #include "code\modules\goals\definitions\personal_achievement_specific_object.dm"
-#include "code\modules\goonchat\_helpers.dm"
-#include "code\modules\goonchat\browserOutput.dm"
 #include "code\modules\holodeck\HolodeckControl.dm"
 #include "code\modules\holodeck\HolodeckObjects.dm"
 #include "code\modules\holodeck\HolodeckPrograms.dm"

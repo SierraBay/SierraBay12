@@ -65,7 +65,9 @@ var/global/log_end= world.system_type == UNIX ? ascii2text(13) : ""
 /proc/to_debug_listeners(text, prefix = "DEBUG")
 	for(var/client/C as anything in GLOB.admins)
 		if(C.get_preference_value(/datum/client_preference/staff/show_debug_logs) == GLOB.PREF_SHOW)
-			to_chat(C, SPAN_DEBUG("<b>[prefix]</b>: [text]"))
+			// [SIERRA-EDIT] - TGChat
+			to_chat(C, SPAN_DEBUG("<b>[prefix]</b>: [text]"), MESSAGE_TYPE_DEBUG)
+			// [/SIERRA-EDIT]
 
 /proc/log_game(text)
 	if (config.log_game)

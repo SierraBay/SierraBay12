@@ -307,21 +307,8 @@ var/global/list/_client_preferences_by_type
 		for (var/atom/movable/renderer/renderer as anything in preference_mob.renderer_plane_map)
 			renderer.GraphicsUpdate()
 
-/datum/client_preference/goonchat
-	description = "Use Goon Chat"
-	key = "USE_GOONCHAT"
-
-/datum/client_preference/goonchat/changed(mob/preference_mob, new_value)
-	if(preference_mob && preference_mob.client)
-		var/client/C = preference_mob.client
-		if(new_value == GLOB.PREF_YES)
-			C.chatOutput.loaded = FALSE
-			C.chatOutput.start()
-		else
-			C.force_white_theme()
-			// [SIERRA-EDIT] - TGUI - Select the legacy chat pane.
-			C.set_chat_output(FALSE)
-			// [/SIERRA-EDIT]
+// [SIERRA-REMOVE] - TGChat - GoonChat preference removed.
+// [/SIERRA-REMOVE]
 
 /datum/client_preference/notify_ghost_trap
 	description = "Notify when ghost-trap roles are available."

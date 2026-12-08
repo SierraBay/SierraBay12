@@ -53,13 +53,11 @@
 		// so that the visual focus indicator matches reality.
 		winset(src, "mapwindow.map", "focus=true")
 		winset(src, "outputwindow.hotkeytoggle", "is-checked=true")
-		if (prefs.dark_theme)
-			winset(src, "outputwindow.input", "background-color = #ffffff; background-color = [COLOR_DARKMODE_BACKGROUND]")
-			winset(src, "outputwindow.input", "text-color = #000000; text-color = [COLOR_DARKMODE_TEXT]")
-		else
-			winset(src, "outputwindow.input", "background-color = [COLOR_DARKMODE_BACKGROUND]; background-color = #ffffff")
-			winset(src, "outputwindow.input", "text-color = [COLOR_DARKMODE_TEXT]; text-color = #000000")
+		// [SIERRA-EDIT] - TGChat - Theme colors are managed by tgui-panel themes.js.
+		winset(src, "outputwindow.input", "border=line")
+		// [/SIERRA-EDIT]
 	else
 		winset(src, "outputwindow.hotkeytoggle", "is-checked=false")
-		winset(src, "outputwindow.input", "focus=true")
-		winset(src, "outputwindow.input", "text-color = #000000; background-color = #d3b5b5")
+		// [SIERRA-EDIT] - TGChat
+		winset(src, "outputwindow.input", "focus=true; border=sunken")
+		// [/SIERRA-EDIT]

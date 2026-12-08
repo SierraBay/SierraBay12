@@ -36,8 +36,8 @@
 /mob/new_player/proc/deferred_login()
 	if(client)
 		client.playtitlemusic()
-		if(client.get_preference_value(/datum/client_preference/goonchat) == GLOB.PREF_YES)
-			client.chatOutput.start()
+		// [SIERRA-REMOVE] - TGChat - tgui_panel initializes in /client/New().
+		// [/SIERRA-REMOVE]
 
 	var/singleton/security_state/security_state = GET_SINGLETON(GLOB.using_map.security_state)
 	var/singleton/security_level/SL = security_state.current_security_level

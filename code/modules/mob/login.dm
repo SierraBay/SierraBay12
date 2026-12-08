@@ -120,9 +120,8 @@
 	if(machine)
 		machine.on_user_login(src)
 
-	if (SScharacter_setup.initialized && SSchat.initialized && !isnull(client.chatOutput))
-		if(client.get_preference_value(/datum/client_preference/goonchat) == GLOB.PREF_YES)
-			client.chatOutput.start()
+	// [SIERRA-REMOVE] - TGChat - tgui_panel initializes in /client/New().
+	// [/SIERRA-REMOVE]
 
 	GLOB.logged_in_event.raise_event(src)
 

@@ -517,12 +517,13 @@ window "rpane"
 		inner-size = 640x499
 	elem "rpanewindow"
 		type = CHILD
-		pos = 0,0
-		size = 640x474
+		pos = 0,30
+		size = 640x444
 		anchor1 = 0,0
 		anchor2 = 100,100
 		background-color = none
 		saved-params = "splitter"
+		left = "infowindow"
 		right = "outputwindow"
 		is-vert = false
 	elem "textb"
@@ -534,11 +535,11 @@ window "rpane"
 		anchor1 = -1,-1
 		anchor2 = -1,-1
 		background-color = #ffffff
-		is-visible = false
+		is-visible = true
 		saved-params = "is-checked"
 		text = "Text"
 		command = ".winset \"rpanewindow.left=;\""
-		is-checked = true
+		is-checked = false
 		group = "rpanemode"
 		button-type = pushbox
 	elem "infob"
@@ -550,10 +551,11 @@ window "rpane"
 		anchor1 = -1,-1
 		anchor2 = -1,-1
 		background-color = #ffffff
-		is-visible = false
+		is-visible = true
 		saved-params = "is-checked"
 		text = "Info"
 		command = ".winset \"rpanewindow.left=infowindow\""
+		is-checked = true
 		group = "rpanemode"
 		button-type = pushbox
 	elem "linkrules"
@@ -666,18 +668,15 @@ window "infowindow"
 		is-pane = true
 		outer-size = 656x538
 		inner-size = 640x499
-	elem "info"
-		type = INFO
+	elem "statbrowser"
+		type = BROWSER
 		pos = 0,0
 		size = 638x477
 		anchor1 = 0,0
 		anchor2 = 100,100
 		is-default = true
 		saved-params = ""
-		highlight-color = #00aa00
-		tab-background-color = none
-		on-show = ".winset\"rpane.infob.is-visible=true;rpane.textb.is-visible=true rpane.infob.is-checked=true rpane.rpanewindow.pos=0,30 rpane.rpanewindow.size=0x0 rpane.rpanewindow.left=infowindow\""
-		on-hide = ".winset\"rpane.infob.is-visible=false;rpane.textb.is-visible=true rpane.rpanewindow.pos=0,30 rpane.rpanewindow.size=0x0 rpane.rpanewindow.left=;\""
+		on-show = ".winset \"rpane.infob.is-checked=true?rpane.rpanewindow.left=infowindow:rpane.rpanewindow.left=\""
 
 window "TelecommsIDE"
 	elem "TelecommsIDE"

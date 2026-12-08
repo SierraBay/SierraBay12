@@ -465,14 +465,12 @@ GLOBAL_VAR_AS(world_topic_last, world.timeofday)
 
 	Master.Shutdown()
 
-	var/datum/chatOutput/co
-	for(var/client/C in GLOB.clients)
-		co = C.chatOutput
-		if(co)
-			co.ehjax_send(data = "roundrestart")
-	if(config.server)	//if you set a server location in config.txt, it sends you there instead of trying to reconnect to the same world address. -- NeoFite
-		for(var/client/C in GLOB.clients)
+	// [SIERRA-EDIT] - TGChat
+	for(var/client/C as anything in GLOB.clients)
+		C?.tgui_panel?.send_roundrestart()
+		if(config.server)	//if you set a server location in config.txt, it sends you there instead of trying to reconnect to the same world address. -- NeoFite
 			send_link(C, "byond://[config.server]")
+	// [/SIERRA-EDIT]
 
 	// [SIERRA-ADD] - RUST_G - Past this point, no logging procs can be used, at risk of data loss.
 	rustg_log_close_all()

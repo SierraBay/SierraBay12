@@ -171,9 +171,10 @@
 	else
 		icon = initial(icon)
 
-/obj/item/clothing/get_examine_line()
-	. = ..()
+/obj/item/clothing/get_examine_line(suffix = "")
+	. = get_examine_name()
 	var/list/visible = get_visible_accessories()
+	var/has_hidden_accessories = FALSE
 	if (length(visible))
 		var/list/display = list()
 		for (var/obj/item/clothing/accessory/A in visible)
@@ -182,7 +183,10 @@
 		if (length(display))
 			. += " with [english_list(display)] attached"
 		if (length(visible) > length(display))
-			. += ". <a href='byond://?src=\ref[src];list_ungabunga=1'>\[See accessories\]</a>"
+			has_hidden_accessories = TRUE
+	. += "[suffix] [get_examine_links()]"
+	if (has_hidden_accessories)
+		. += " <a class='examine-link' href='byond://?src=\ref[src];list_ungabunga=1'>\[See accessories\]</a>"
 
 /obj/item/clothing/proc/get_visible_accessories()
 	var/list/result = list()

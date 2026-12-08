@@ -1,5 +1,6 @@
 /obj/item/clothing/glasses/sunglasses
 	name = "sunglasses"
+	gender = PLURAL
 	desc = "Glasses with treated lenses to prevent glare. They provide some rudamentary protection from dazzling attacks."
 	icon_state = "sun"
 	item_state = "sunglasses"

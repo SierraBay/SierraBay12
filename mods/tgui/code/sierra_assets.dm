@@ -14,13 +14,21 @@
 				client.sent_assets -= local_name
 	return send_asset_list(client, list(asset_name), verify)
 
-/proc/send_asset_list(client/client, list/asset_list, verify = TRUE)
+/// Queues an asset for delivery without blocking to verify arrival.
+/proc/queue_asset(client/client, asset_name)
+	return queue_asset_list(client, list(asset_name))
+
+/// Queues a list of assets for delivery without blocking to verify arrival.
+/proc/queue_asset_list(client/client, list/asset_list)
 	if(ismob(client))
 		var/mob/user = client
 		client = user.client
 	if(!isclient(client))
 		return FALSE
-	. = SSassets.transport.send_assets(client, asset_list)
+	return SSassets.transport.send_assets(client, asset_list)
+
+/proc/send_asset_list(client/client, list/asset_list, verify = TRUE)
+	. = queue_asset_list(client, asset_list)
 	if(. && verify)
 		. = client.browse_queue_flush()
 
@@ -29,25 +37,6 @@
 		for(var/name in files)
 			register_asset(name, files[name])
 	SSassets.transport.send_assets_slow(client, files)
-
-/// Preserve the existing chat's fixed JS/CSS filenames through the donor transport.
-/datum/asset/simple/jquery
-	legacy = TRUE
-	keep_local_name = TRUE
-	assets = list("jquery.min.js" = 'code/modules/goonchat/browserassets/js/jquery.min.js')
-
-/datum/asset/simple/goonchat
-	legacy = TRUE
-	keep_local_name = TRUE
-	assets = list(
-		"json2.min.js" = 'code/modules/goonchat/browserassets/js/json2.min.js',
-		"browserOutput.js" = 'code/modules/goonchat/browserassets/js/browserOutput.js',
-		"browserOutput.css" = 'code/modules/goonchat/browserassets/css/browserOutput.css',
-		"browserOutput_white.css" = 'code/modules/goonchat/browserassets/css/browserOutput_white.css'
-	)
-
-/datum/asset/group/goonchat
-	children = list(/datum/asset/simple/jquery, /datum/asset/simple/goonchat, /datum/asset/simple/namespaced/fontawesome)
 
 /datum/asset/simple/fontawesome
 	parent_type = /datum/asset/simple/namespaced/fontawesome

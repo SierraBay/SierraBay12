@@ -34,9 +34,9 @@
 			return TOPIC_HANDLED
 
 
-/obj/item/clothing/accessory/badge/get_examine_line()
+/obj/item/clothing/accessory/badge/get_examine_line(suffix = "")
 	. = ..()
-	. += "  <a href='byond://?src=\ref[src];look_at_me=1'>\[View\]</a>"
+	. += " <a class='examine-link' href='byond://?src=\ref[src];look_at_me=1'>\[View\]</a>"
 
 
 /obj/item/clothing/accessory/badge/examine(user)

@@ -1,57 +1,95 @@
+/**
+ * Copyright (c) 2020 Aleksej Komarov
+ * SPDX-License-Identifier: MIT
+ */
+
+// [SIERRA-EDIT] - TGChat
 SUBSYSTEM_DEF(chat)
 	name = "Chat"
+	flags = SS_TICKER | SS_NO_INIT
 	wait = 1
 	runlevels = RUNLEVELS_PREGAME | RUNLEVELS_GAME
 	priority = SS_PRIORITY_CHAT
 	init_order = SS_INIT_CHAT
-	var/static/list/payload = list()
 
+	/// Associates a ckey with a list of messages to send to them.
+	var/list/list/datum/chat_payload/client_to_payloads = list()
+
+	/// Associates a ckey with an associative list of their last CHAT_RELIABILITY_HISTORY_SIZE messages.
+	var/list/list/datum/chat_payload/client_to_reliability_history = list()
+
+	/// Associates a ckey with their next sequence number.
+	var/list/client_to_sequence_number = list()
 
 /datum/controller/subsystem/chat/UpdateStat(time)
 	return
 
+/datum/controller/subsystem/chat/proc/generate_payload(client/target, message_data)
+	var/sequence = client_to_sequence_number[target.ckey]
+	client_to_sequence_number[target.ckey] += 1
 
-/datum/controller/subsystem/chat/fire(resumed)
-	for (var/client/C as anything in payload)
-		send_output(C, payload[C], "browseroutput:output")
-		payload -= C
-		if (MC_TICK_CHECK)
+	var/datum/chat_payload/payload = new
+	payload.sequence = sequence
+	payload.content = message_data
+
+	if(!(target.ckey in client_to_reliability_history))
+		client_to_reliability_history[target.ckey] = list()
+	var/list/client_history = client_to_reliability_history[target.ckey]
+	client_history["[sequence]"] = payload
+
+	if(length(client_history) > CHAT_RELIABILITY_HISTORY_SIZE)
+		var/oldest = text2num(client_history[1])
+		for(var/index in 2 to length(client_history))
+			var/test = text2num(client_history[index])
+			if(test < oldest)
+				oldest = test
+		client_history -= "[oldest]"
+	return payload
+
+/datum/controller/subsystem/chat/proc/send_payload_to_client(client/target, datum/chat_payload/payload)
+	target.tgui_panel?.window?.send_message("chat/message", payload.into_message())
+	SEND_TEXT(target, payload.get_content_as_html())
+
+/datum/controller/subsystem/chat/fire()
+	for(var/ckey in client_to_payloads)
+		var/client/target = GLOB.ckey_directory[ckey]
+		if(isnull(target)) // verify client still exists
+			LAZYREMOVE(client_to_payloads, ckey)
+			continue
+
+		for(var/datum/chat_payload/payload as anything in client_to_payloads[ckey])
+			send_payload_to_client(target, payload)
+		LAZYREMOVE(client_to_payloads, ckey)
+
+		if(MC_TICK_CHECK)
 			return
 
+/datum/controller/subsystem/chat/proc/queue(queue_target, list/message_data)
+	var/list/targets = islist(queue_target) ? queue_target : list(queue_target)
+	for(var/target in targets)
+		var/client/client = CLIENT_FROM_VAR(target)
+		if(isnull(client))
+			continue
+		LAZYADDASSOCLIST(client_to_payloads, client.ckey, generate_payload(client, message_data))
 
-/datum/controller/subsystem/chat/proc/queue(target, message, handle_whitespace = TRUE, trailing_newline = TRUE)
-	if (!target || !message)
-		return
-	if (!istext(message))
-		CRASH("to_chat called with invalid input type")
-	if (target == world)
-		target = GLOB.clients
-	var/original_message = message //Some macros resist parsing elsewhere; strip them here
-	message = replacetext(message, "\improper", "")
-	message = replacetext(message, "\proper", "")
-	if (handle_whitespace)
-		message = replacetext(message, "\n", "<br>")
-		message = replacetext(message, "\t", "[FOURSPACES][FOURSPACES]")
-	if (trailing_newline)
-		message += "<br>"
-	var/twiceEncoded = url_encode(url_encode(message)) // Double encode so that JS can consume utf-8
-	if (islist(target))
-		for(var/I in target)
-			queuePartTwo(I, message, original_message, twiceEncoded)
-	else
-		queuePartTwo(target, message, original_message, twiceEncoded)
+/datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data)
+	var/list/targets = islist(send_target) ? send_target : list(send_target)
+	for(var/target in targets)
+		var/client/client = CLIENT_FROM_VAR(target)
+		if(isnull(client))
+			continue
+		send_payload_to_client(client, generate_payload(client, message_data))
 
+/datum/controller/subsystem/chat/proc/handle_resend(client/client, sequence)
+	var/list/client_history = client_to_reliability_history[client.ckey]
+	sequence = "[sequence]"
+	if(isnull(client_history) || !(sequence in client_history))
+		return
 
-/datum/controller/subsystem/chat/proc/queuePartTwo(client/C, message, original, encoded)
-	C = resolve_client(C)
-	if (!C)
-		return
-	legacy_chat(C, original)
-	if (C?.get_preference_value(/datum/client_preference/goonchat) != GLOB.PREF_YES)
-		return
-	if (!C.chatOutput || C.chatOutput.broken)
-		return
-	if (!C.chatOutput.loaded)
-		C.chatOutput.messageQueue += message
-		return
-	payload[C] += encoded
+	var/datum/chat_payload/payload = client_history[sequence]
+	if(payload.resends > CHAT_RELIABILITY_MAX_RESENDS)
+		return // we tried but byond said no
+
+	payload.resends += 1
+	send_payload_to_client(client, client_history[sequence])
+// [/SIERRA-EDIT]

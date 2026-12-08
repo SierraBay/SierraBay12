@@ -62,4 +62,8 @@ var/global/list/client_preference_stats_
 	to_chat(usr, "[client_preference.description]: [usr.get_preference_value(client_preference)]")
 
 /stat_client_preference/proc/update_name(mob/user)
+	// [SIERRA-EDIT] Guard against null usr when initialized from SSstatpanels.fire()
+	if(!user)
+		return
+	// [/SIERRA-EDIT]
 	name = user.get_preference_value(client_preference)

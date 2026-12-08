@@ -32,9 +32,12 @@
 	for(var/asset_name in maps.assets)
 		if(!text_ends_with(asset_name, ".png"))
 			fail("Native map mappings contain a legacy library instead of an image.")
-	var/datum/asset/simple/goonchat/chat = get_asset_datum(/datum/asset/simple/goonchat)
-	if(!chat.assets["browserOutput.js"] || !chat.legacy)
-		fail("The existing chat renderer lost its legacy browser resources.")
+	var/datum/asset/simple/tgui_panel/panel = get_asset_datum(/datum/asset/simple/tgui_panel)
+	var/list/panel_mappings = panel.get_url_mappings()
+	for(var/asset_name in list("tgui-panel.bundle.js", "tgui-panel.bundle.css"))
+		var/datum/asset_cache_item/item = SSassets.cache[asset_name]
+		if(!item?.resource || !item.hash || !panel_mappings[asset_name])
+			fail("Panel resource [asset_name] is missing from the shared cache.")
 	var/datum/asset_transport/original_transport = SSassets.transport
 	var/datum/asset_transport/tgui_test/test_transport = new
 	SSassets.transport = test_transport

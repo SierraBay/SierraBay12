@@ -31,7 +31,7 @@
 	if(distance > 3)
 		skipears = 1
 
-	var/list/msg = list("*---------*\nThis is ")
+	var/list/msg = list("<div class='examine-card'><div class='examine-header'>This is ")
 
 	var/datum/pronouns/P = choose_from_pronouns()
 	if((skipjumpsuit && skipface) || !(user.knows_target(src))) //big suits/masks/helmets make it hard to tell their gender
@@ -45,12 +45,12 @@
 		CRASH("Pronoun datum was null; key was '[(skipjumpsuit && skipface) ? PLURAL : pronouns]'")
 
 	if(!user.knows_target(src))
-		msg += "<EM>Unknown</EM>"
+		msg += "<b>Unknown</b>"
 	else
 		if(src.fake_name)
-			msg += "<EM>[src.fake_name]</EM>"
+			msg += "<b>[src.fake_name]</b>"
 		else
-			msg += "<EM>[src.name]</EM>"
+			msg += "<b>[src.name]</b>"
 
 	var/is_synth = isSynthetic()
 	if(!(skipjumpsuit && skipface))
@@ -59,76 +59,76 @@
 			species_name += "[species.cyborg_noun] [species.get_bodytype(src)]"
 		else
 			species_name += "[species.name]"
-		msg += ", <b>[SPAN_COLOR(species.get_flesh_colour(src), "\a [species_name]!")]</b>[(user.can_use_codex() && SScodex.get_codex_entry(get_codex_value())) ?  SPAN_NOTICE(" \[<a href='byond://?src=\ref[SScodex];show_examined_info=\ref[src];show_to=\ref[user]'>?</a>\]") : ""]"
+		msg += ", [SPAN_COLOR(species.get_flesh_colour(src), "\a [species_name]!")][(user.can_use_codex() && SScodex.get_codex_entry(get_codex_value())) ? "<a class='examine-link' href='byond://?src=\ref[SScodex];show_examined_info=\ref[src];show_to=\ref[user]'>\[?\]</a>" : ""]"
 
 	var/extra_species_text = species.get_additional_examine_text(src)
 	if(extra_species_text)
-		msg += "[extra_species_text]<br>"
+		msg += "[extra_species_text]"
 
-	msg += "<br>"
+	msg += "</div><hr class='examine-divider'>"
 
 	//uniform
 	if(w_uniform && !skipjumpsuit)
-		msg += "[P.He] [P.is] wearing [w_uniform.get_examine_line()].\n"
+		msg += "[P.He] [P.is] wearing [w_uniform.get_examine_line(".")]\n"
 
 	//head
 	if(head)
-		msg += "[P.He] [P.is] wearing [head.get_examine_line()] on [P.his] head.\n"
+		msg += "[P.He] [P.is] wearing [head.get_examine_line(" on [P.his] head.")]\n"
 
 	//suit/armour
 	if(wear_suit)
-		msg += "[P.He] [P.is] wearing [wear_suit.get_examine_line()].\n"
+		msg += "[P.He] [P.is] wearing [wear_suit.get_examine_line(".")]\n"
 		//suit/armour storage
 		if(s_store && !skipsuitstorage)
-			msg += "[P.He] [P.is] carrying [s_store.get_examine_line()] on [P.his] [wear_suit.name].\n"
+			msg += "[P.He] [P.is] carrying [s_store.get_examine_line(" on [P.his] [wear_suit.name].")]\n"
 
 	//back
 	if(back)
-		msg += "[P.He] [P.has] [back.get_examine_line()] on [P.his] back.\n"
+		msg += "[P.He] [P.has] [back.get_examine_line(" on [P.his] back.")]\n"
 
 	//left hand
 	if(l_hand)
-		msg += "[P.He] [P.is] holding [l_hand.get_examine_line()] in [P.his] left hand.\n"
+		msg += "[P.He] [P.is] holding [l_hand.get_examine_line(" in [P.his] left hand.")]\n"
 
 	//right hand
 	if(r_hand)
-		msg += "[P.He] [P.is] holding [r_hand.get_examine_line()] in [P.his] right hand.\n"
+		msg += "[P.He] [P.is] holding [r_hand.get_examine_line(" in [P.his] right hand.")]\n"
 
 	//gloves
 	if(gloves && !skipgloves)
-		msg += "[P.He] [P.has] [gloves.get_examine_line()] on [P.his] hands.\n"
+		msg += "[P.He] [P.has] [gloves.get_examine_line(" on [P.his] hands.")]\n"
 	else if(blood_DNA)
 		msg += "[SPAN_WARNING("[P.He] [P.has] [(hand_blood_color != SYNTH_BLOOD_COLOUR) ? "blood" : "oil"]-stained hands!")]\n"
 
 	//belt
 	if(belt)
-		msg += "[P.He] [P.has] [belt.get_examine_line()] about [P.his] waist.\n"
+		msg += "[P.He] [P.has] [belt.get_examine_line(" about [P.his] waist.")]\n"
 
 	//shoes
 	if(shoes && !skipshoes)
-		msg += "[P.He] [P.is] wearing [shoes.get_examine_line()] on [P.his] feet.\n"
+		msg += "[P.He] [P.is] wearing [shoes.get_examine_line(" on [P.his] feet.")]\n"
 	else if(feet_blood_color)
 		msg += "[SPAN_WARNING("[P.He] [P.has] [(feet_blood_color != SYNTH_BLOOD_COLOUR) ? "blood" : "oil"]-stained feet!")]\n"
 
 	//mask
 	if(wear_mask && !skipmask)
-		msg += "[P.He] [P.has] [wear_mask.get_examine_line()] on [P.his] face.\n"
+		msg += "[P.He] [P.has] [wear_mask.get_examine_line(" on [P.his] face.")]\n"
 
 	//eyes
 	if(glasses && !skipeyes)
-		msg += "[P.He] [P.has] [glasses.get_examine_line()] covering [P.his] eyes.\n"
+		msg += "[P.He] [P.has] [glasses.get_examine_line(" covering [P.his] eyes.")]\n"
 
 	//left ear
 	if(l_ear && !skipears)
-		msg += "[P.He] [P.has] [l_ear.get_examine_line()] on [P.his] left ear.\n"
+		msg += "[P.He] [P.has] [l_ear.get_examine_line(" on [P.his] left ear.")]\n"
 
 	//right ear
 	if(r_ear && !skipears)
-		msg += "[P.He] [P.has] [r_ear.get_examine_line()] on [P.his] right ear.\n"
+		msg += "[P.He] [P.has] [r_ear.get_examine_line(" on [P.his] right ear.")]\n"
 
 	//ID
 	if(wear_id)
-		msg += "[P.He] [P.is] wearing [wear_id.get_examine_line()].\n"
+		msg += "[P.He] [P.is] wearing [wear_id.get_examine_line(".")]\n"
 
 	//handcuffed?
 	if(handcuffed)
@@ -339,23 +339,29 @@
 		msg += "<span class = 'deptradio'>OOC Notes:</span> <a href='byond://?src=\ref[src];ooc_notes=1'>\[View\]</a>\n"
 	//[/SIERRA-ADD]
 
-	msg += "*---------*<br>"
+	msg += "<hr class='examine-divider'>"
 	msg += applying_pressure
 
 	if (pose)
 		if( findtext(pose,".",length(pose)) == 0 && findtext(pose,"!",length(pose)) == 0 && findtext(pose,"?",length(pose)) == 0 )
 			pose = addtext(pose,".") //Makes sure all emotes end with a period.
-		msg += "[P.He] [pose]\n"
+		msg += "<i>[P.He] [pose]</i>\n"
 
+	var/list/desc_lines = list()
 	var/show_descs = show_descriptors_to(user)
 	if(show_descs)
-		msg += SPAN_NOTICE("[jointext(show_descs, "<br>")]")
+		desc_lines += show_descs
 
 	var/age_diff = species.get_age_comparison_string(src, user)
 	if (age_diff)
-		msg += "<br />[SPAN_NOTICE(age_diff)]"
+		desc_lines += age_diff
 
-	to_chat(user, SPAN_INFO(jointext(msg, null)))
+	if(length(desc_lines))
+		msg += "<div class='examine-descriptors'>[jointext(desc_lines, "<br>")]</div>"
+
+	msg += "</div>"
+
+	to_chat(user, jointext(msg, null))
 
 //Helper procedure. Called by /mob/living/carbon/human/examine() and /mob/living/carbon/human/Topic() to determine HUD access to security and medical records.
 /proc/hasHUD(mob/M as mob, hudtype)

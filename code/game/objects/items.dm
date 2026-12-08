@@ -918,16 +918,19 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 		return user_human.species.get_offset_overlay_image(spritesheet, mob_icon, mob_state, color, slot)
 	return overlay_image(mob_icon, mob_state, color, RESET_COLOR)
 
-/obj/item/proc/get_examine_line()
+/obj/item/proc/get_examine_name()
 	if(blood_color)
-		. = SPAN_WARNING("[icon2html(src, viewers(get_turf(src)))] [gender==PLURAL?"some":"a"] [SPAN_COLOR(blood_color, "stained")] [src]")
-	else
-		. = "[icon2html(src, viewers(get_turf(src)))] \a [src]"
+		return SPAN_WARNING("[icon2html(src, viewers(get_turf(src)))] [gender == PLURAL ? "some" : "a"] [SPAN_COLOR(blood_color, "stained")] [src]")
+	return "[icon2html(src, viewers(get_turf(src)))] [gender == PLURAL ? "some [src]" : "\a [src]"]"
+
+/obj/item/proc/get_examine_links()
 	var/ID = GetIdCard()
 	if(ID)
-		. += "  <a href='byond://?src=\ref[ID];look_at_id=1'>\[Look at ID\]</a>"
-	else
-		. += "  <a href='byond://?src=\ref[src];examine=1'>\[?\]</a>"
+		return "<a class='examine-link' href='byond://?src=\ref[ID];look_at_id=1'>\[Look at ID\]</a>"
+	return "<a class='examine-link' href='byond://?src=\ref[src];examine=1'>\[?\]</a>"
+
+/obj/item/proc/get_examine_line(suffix = "")
+	return "[get_examine_name()][suffix] [get_examine_links()]"
 
 /obj/item/proc/on_active_hand(mob/M)
 

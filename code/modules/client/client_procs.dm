@@ -81,7 +81,6 @@
 		if("usr")		hsrc = mob
 		if("prefs")		return prefs.process_link(usr,href_list)
 		if("vars")		return view_var_Topic(href,href_list,hsrc)
-		if("chat")		return chatOutput.Topic(href, href_list)
 
 	switch(href_list["action"])
 		if("openLink")
@@ -111,6 +110,12 @@
 	///////////
 /client/New(TopicData)
 	TopicData = null							//Prevent calls to client.Topic from connect
+
+	// [SIERRA-ADD] - TGChat & StatPanel - Create panels before any to_chat() calls.
+	tgui_panel = new(src, "browseroutput")
+	stat_panel = new(src, "statbrowser")
+	stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
+	// [/SIERRA-ADD]
 
 	switch (connection)
 		if ("seeker", "web") // check for invalid connection type. do nothing if valid
@@ -228,6 +233,10 @@
 	if(SSinput.initialized)
 		set_macros()
 	// [/SIERRA-ADD]
+	// [SIERRA-ADD] - TGChat & StatPanel
+	tgui_panel.initialize()
+	initialize_stat_panel()
+	// [/SIERRA-ADD]
 	// This turns out to be a touch too much when a bunch of people are connecting at once from a restart during init.
 	if (GAME_STATE & RUNLEVELS_DEFAULT)
 		spawn()
@@ -266,7 +275,10 @@
 		GLOB.admins -= src
 	if (watched_variables_window)
 		STOP_PROCESSING(SSprocessing, watched_variables_window)
-	QDEL_NULL(chatOutput)
+	// [SIERRA-EDIT] - TGChat & StatPanel
+	QDEL_NULL(tgui_panel)
+	QDEL_NULL(stat_panel)
+	// [/SIERRA-EDIT]
 	GLOB.ckey_directory -= ckey
 	ticket_panels -= src
 	GLOB.clients -= src
@@ -373,13 +385,9 @@
 
 
 /client/Stat()
-	if (!usr)
-		return
-	// Add always-visible stat panel calls here, to define a consistent display order.
-	statpanel("Status")
-	..()
-	if (config.stat_delay > 0)
-		sleep(config.stat_delay)
+	// [SIERRA-EDIT] - StatPanel - Handled by SSstatpanels and browser statpanel.
+	return
+	// [/SIERRA-EDIT]
 
 
 //Sends resource files to client cache

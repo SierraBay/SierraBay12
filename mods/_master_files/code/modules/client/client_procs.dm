@@ -35,6 +35,12 @@
 		return
 	if(href_list["tgui"] && user_acted(src) && tgui_Topic(href_list))
 		return
+	if(href_list["reload_tguipanel"] && user_acted(src))
+		nuke_chat()
+		return
+	if(href_list["reload_statbrowser"] && user_acted(src))
+		stat_panel?.reinitialize()
+		return
 	return ..()
 
 /client/Del()

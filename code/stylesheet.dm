@@ -92,6 +92,14 @@ h1.alert, h2.alert		{color: #000080;}
 .boldannounce			{color: #ff0000; font-weight: bold;}
 .rose					{color: #ff5050;}
 .info					{color: #9b53c4; font-style: italic;}
+.examine-card			{display: block; border-left: 2px solid #9b53c4; background: rgba(155, 83, 196, 0.06); padding: 4px 8px; margin: 2px 0; color: #3a2b4a; font-style: normal;}
+.examine-header			{font-weight: bold; margin-bottom: 3px;}
+.examine-line			{display: block; line-height: 1.45;}
+.examine-card img.icon	{vertical-align: middle; margin-right: 2px;}
+.examine-divider		{border: 0; border-top: 1px solid rgba(155, 83, 196, 0.28); margin: 4px 0;}
+.examine-descriptors	{color: #2465b5; font-style: italic; font-size: 92%; margin-top: 2px;}
+a.examine-link			{font-style: normal; text-decoration: none; color: #1a66b8; background: rgba(26, 102, 184, 0.08); border: 1px solid rgba(26, 102, 184, 0.25); border-radius: 2px; padding: 0 3px; font-size: 85%; margin-left: 3px;}
+a.examine-link:hover	{background: rgba(26, 102, 184, 0.18);}
 .debug					{color: #ff00ff;}
 .notice					{color: #0d5ef3;}
 .subtle					{color: #919ca7; font-style: italic;}

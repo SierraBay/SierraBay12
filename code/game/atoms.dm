@@ -398,14 +398,19 @@
 			f_name = "a "
 		f_name += "[SPAN_COLOR(blood_color, "stained")] [name][infix]!"
 
-	to_chat(user, "[icon2html(src, user)] That's [f_name] [suffix]")
-	to_chat(user, desc)
-	if (get_max_health())
+	// [SIERRA-EDIT] - TGChat - Format examine header and description for examine card.
+	var/examine_info = "<div class='examine-header'>[icon2html(src, user)] That's [f_name][suffix ? " [suffix]" : ""]</div>"
+	if(desc)
+		examine_info += "<div class='examine-desc'>[desc]</div>"
+	to_chat(user, examine_info)
+	// [/SIERRA-EDIT]
+
+	if(get_max_health())
 		examine_damage_state(user)
 
-	if (IsFlameSource())
+	if(IsFlameSource())
 		to_chat(user, SPAN_DANGER("It has an open flame."))
-	else if (distance <= 1 && IsHeatSource())
+	else if(distance <= 1 && IsHeatSource())
 		to_chat(user, SPAN_WARNING("It's hot to the touch."))
 
 	return TRUE

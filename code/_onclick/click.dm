@@ -369,11 +369,9 @@
 /atom/proc/AltClick(mob/user)
 	var/turf/T = get_turf(src)
 	if(T && user.TurfAdjacent(T))
-		if(user.listed_turf == T)
-			user.listed_turf = null
-		else
-			user.listed_turf = T
-			user.client.statpanel = "Turf"
+		// [SIERRA-EDIT] - StatPanel
+		user.set_listed_turf(user.listed_turf == T ? null : T)
+		// [/SIERRA-EDIT]
 		return TRUE
 	return FALSE
 

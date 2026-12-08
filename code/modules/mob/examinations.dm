@@ -1,7 +1,11 @@
 
+/mob/var/tmp/list/_examine_chat_buffer
+
 /proc/examinate(mob/user, atom/A)
 	if ((is_blind(user) || user.stat) && !isobserver(user))
-		to_chat(user, SPAN_NOTICE("Something is there but you can't see it."))
+		// [SIERRA-EDIT] - TGChat
+		to_chat(user, "<div class='examine-card examine-atom'><div class='examine-line'>Something is there but you can't see it.</div></div>")
+		// [/SIERRA-EDIT]
 		return
 	user.face_atom(A)
 	if (user.simulated)
@@ -24,13 +28,58 @@
 		if (source_turf && source_turf.z == target_turf?.z)
 			distance = get_dist(source_turf, target_turf)
 		is_adjacent = user.Adjacent(A)
+	var/list/prev_buffer = user._examine_chat_buffer
+	user._examine_chat_buffer = list()
 	if (!A.examine(user, distance, is_adjacent))
 		crash_with("Improper /examine() override: [log_info_line(A)]")
 	if (!A.LateExamine(user, distance, is_adjacent))
 		crash_with("Improper /LateExamine() override: [log_info_line(A)]")
+	var/list/captured = user._examine_chat_buffer
+	user._examine_chat_buffer = prev_buffer
+	_flush_examine_card(user, captured)
 //[SIERRA-ADD]
 	if(user.is_species(SPECIES_IPC))
 		ecscamera(user, A)
+
+
+/proc/_flush_examine_card(mob/user, list/captured)
+	if(!length(captured))
+		return
+
+	if(findtext(captured[1], "class='examine-card'"))
+		to_chat(user, captured[1], handle_whitespace = FALSE)
+		if(length(captured) > 1)
+			var/list/extra = list("<div class='examine-card examine-atom'>")
+			for(var/i in 2 to length(captured))
+				var/line = captured[i]
+				if(length(line))
+					extra += "<div class='examine-line'>[line]</div>"
+			extra += "</div>"
+			if(length(extra) > 2)
+				to_chat(user, jointext(extra, null), handle_whitespace = FALSE)
+		return
+
+	var/list/body_lines = list()
+	var/list/codex_lines = list()
+	var/header_html = captured[1]
+
+	for(var/i in 2 to length(captured))
+		var/entry = captured[i]
+		if(!length(entry))
+			continue
+		if(findtext(entry, "class='examine-codex'"))
+			codex_lines += entry
+		else
+			body_lines += "<div class='examine-line'>[entry]</div>"
+
+	var/list/card = list("<div class='examine-card examine-atom'>", header_html)
+	if(length(body_lines))
+		card += "<hr class='examine-divider'>"
+		card += body_lines
+	if(length(codex_lines))
+		card += codex_lines
+	card += "</div>"
+	to_chat(user, jointext(card, null), handle_whitespace = FALSE)
 
 
 /proc/ecscamera(mob/living/carbon/human/user, atom/A)

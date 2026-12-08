@@ -38,9 +38,9 @@
 				examinate(user, src)
 				return TOPIC_HANDLED
 
-/obj/item/clothing/ring/material/get_examine_line()
+/obj/item/clothing/ring/material/get_examine_line(suffix = "")
 	. = ..()
-	. += " <a href='byond://?src=\ref[src];examine=1'>\[View\]</a>"
+	. += " <a class='examine-link' href='byond://?src=\ref[src];examine=1'>\[View\]</a>"
 
 /obj/item/clothing/ring/material/get_material()
 	return material
