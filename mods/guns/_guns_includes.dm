@@ -5,6 +5,7 @@
 
 #include "code/ammo.dm"
 #include "code/energy.dm"
+#include "code/gun_cases.dm"
 #include "code/modded.dm"
 #include "code/projectile.dm"
 #include "code/xenos.dm"
