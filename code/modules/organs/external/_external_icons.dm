@@ -171,6 +171,10 @@ var/global/list/limb_icon_cache = list()
 			var/state = marking.icon_state
 			if (marking.use_organ_tag)
 				state = "[state]-[organ_tag]"
+// [SIERRA-ADD] - TAJARA - Female variants of markings
+			if (gender == "_f" && (organ_tag in marking.gendered_parts))
+				state = "[state][gender]"
+// [/SIERRA-ADD]
 			var/icon/icon = icon(marking.icon, state)
 			icon.Blend(color, marking.blend)
 			var/list/entry = list(list(marking.draw_order, icon, marking))

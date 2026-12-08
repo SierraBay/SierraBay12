@@ -28,6 +28,7 @@ ID мода: MODPACK_TAJARA
 ### Изменения *кор кода*
 
 - `code/unit_tests/icon_tests.dm`: `/datum/unit_test/icon_test/posters_shall_have_icon_states/start_test()`
+- `code/modules/organs/external/_external_icons.dm`: `/obj/item/organ/external/on_update_icon()`
 <!--
   Если вы редактировали какие-либо процедуры или переменные в кор коде,
   они должны быть указаны здесь.
