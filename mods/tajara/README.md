@@ -29,6 +29,7 @@ ID мода: MODPACK_TAJARA
 
 - `code/unit_tests/icon_tests.dm`: `/datum/unit_test/icon_test/posters_shall_have_icon_states/start_test()`
 - `code/modules/organs/external/_external_icons.dm`: `/obj/item/organ/external/on_update_icon()`
+- `code/modules/organs/external/head.dm`: `/obj/item/organ/external/head/get_hair_icon()`
 <!--
   Если вы редактировали какие-либо процедуры или переменные в кор коде,
   они должны быть указаны здесь.
@@ -39,7 +40,15 @@ ID мода: MODPACK_TAJARA
 
 ### Оверрайды
 
-- "Отсутствуют"
+- `mods/tajara/code/clothing/clothing.dm`:
+  - `/obj/item/clothing/mask/Initialize()`
+  - `/obj/item/clothing/mask/use_spritesheet()`
+  - `/obj/item/clothing/mask/bandana/equipped()`
+- `mods/tajara/code/ears.dm`:
+  - `/obj/item/organ/external/head/get_icon_key()`
+  - `/obj/item/organ/external/head/on_update_icon()`
+  - `/mob/living/carbon/human/update_hair()`
+  - `/obj/item/clothing/mask/update_clothing_icon()`
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`

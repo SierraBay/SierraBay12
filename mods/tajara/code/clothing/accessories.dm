@@ -242,6 +242,11 @@
 		body_parts_covered |= FACE
 		icon_state = rised_icon_state
 		to_chat(user, SPAN_NOTICE("You rised your scarf. Let's rrrobe someone!"))
+	//Иначе надетый шарф не перерисуется
+	var/mob/wearer = loc
+	if (istype(wearer))
+		wearer.update_inv_wear_mask()
+	update_clothing_icon()
 
 /obj/item/clothing/accessory/amulet
 	name = "talisman"

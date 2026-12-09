@@ -272,7 +272,7 @@
 // MARKINGS
 
 /datum/sprite_accessory/marking
-	var/list/gendered_parts //Organ tags that have a separate "_f" icon state for female bodies
+	var/list/gendered_parts //Части тела с отдельным женским спрайтом "_f"
 
 /datum/sprite_accessory/marking/taj
 	name = "Socks Coloration (Taj)"
@@ -310,6 +310,8 @@
 /datum/sprite_accessory/marking/taj/patchesface
 	name = "Color Patches (Face)"
 	icon_state = "patchesface"
+	on_ears = TRUE
+	covered_state = "patchesface_covered"
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/tiger_stripes
@@ -340,17 +342,20 @@
 /datum/sprite_accessory/marking/taj/ears
 	name = "Ears (Taj)"
 	icon_state = "taj_ears"
-	draw_order = 50 //before outer & inner ear colors
+	on_ears = TRUE
+	draw_order = 50 //Под окраской ушей
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsout
 	name = "Outer Ear (Taj)"
 	icon_state = "taj_earsout"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsin
 	name = "Inner Ear (Taj)"
 	icon_state = "taj_earsin"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/nose
@@ -376,16 +381,20 @@
 /datum/sprite_accessory/marking/taj/all
 	name = "All Taj Head (Taj)"
 	icon_state = "taj_all"
+	on_ears = TRUE
+	covered_state = "taj_all_covered"
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earslynx
 	name = "Lynx Ear (Taj)"
 	icon_state = "taj_earsout_lynx"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsearrings
 	name = "Earrings (Taj)"
 	icon_state = "taj_earrings"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/facelynx

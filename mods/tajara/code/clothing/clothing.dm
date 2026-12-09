@@ -9,30 +9,27 @@
 	. = ..()
 	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/helmet.dmi')
 
+/obj/item/clothing/head/xeno/scarf/Initialize()
+	. = ..()
+	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/helmet.dmi')
+
 //MASKS
-/obj/item/clothing/mask/balaclava/Initialize()
+/obj/item/clothing/mask/Initialize()
 	. = ..()
 	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
 
-/obj/item/clothing/mask/breath/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+//Без таярского спрайта маска была невидимой
+/obj/item/clothing/mask/use_spritesheet(bodytype, slot, icon_state)
+	if (bodytype != SPECIES_TAJARA || slot != slot_wear_mask_str)
+		return ..()
+	var/tajaran_sheet = sprite_sheets?[SPECIES_TAJARA]
+	return tajaran_sheet && (icon_state in icon_states(tajaran_sheet))
 
-/obj/item/clothing/mask/gas/aquabreather/Initialize()
+//Бандана при надевании сбрасывает sprite_sheets
+/obj/item/clothing/mask/bandana/equipped(mob/user, slot)
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
-
-/obj/item/clothing/mask/gas/budget/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
-
-/obj/item/clothing/mask/gas/half/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
-
-/obj/item/clothing/mask/surgical/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (slot == slot_wear_mask)
+		LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
 
 //suit
 /obj/item/clothing/suit/Initialize()
