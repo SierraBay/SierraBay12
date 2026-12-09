@@ -5155,7 +5155,6 @@
 	id_tag = "radaway";
 	opacity = 0
 	},
-/obj/machinery/meter/turf,
 /turf/simulated/floor/airless,
 /area/ship/scrap/maintenance/power)
 "jc" = (
