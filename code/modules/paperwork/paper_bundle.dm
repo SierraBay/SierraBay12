@@ -51,6 +51,7 @@
 
 		to_chat(user, SPAN_NOTICE("You add \the [W.name] to [(src.name == "paper bundle") ? "the paper bundle" : src.name]."))
 		qdel(W)
+		update_icon()
 		return TRUE
 
 	if (istype(W, /obj/item/pen))
@@ -80,6 +81,7 @@
 	pages.Insert(index, sheet)
 	if(index <= page)
 		page++
+	update_icon()
 
 /obj/item/paper_bundle/proc/burnpaper(obj/item/flame/P, mob/user)
 	var/class = "warning"

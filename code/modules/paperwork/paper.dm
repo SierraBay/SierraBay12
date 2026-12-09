@@ -577,7 +577,6 @@
 			return TRUE
 		var/obj/item/paper_bundle/attacking_bundle = P
 		attacking_bundle.insert_sheet_at(user, (length(attacking_bundle.pages))+1, src)
-		attacking_bundle.update_icon()
 		return TRUE
 	return ..()
 
