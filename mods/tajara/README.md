@@ -30,6 +30,8 @@ ID мода: MODPACK_TAJARA
 - `code/unit_tests/icon_tests.dm`: `/datum/unit_test/icon_test/posters_shall_have_icon_states/start_test()`
 - `code/modules/organs/external/_external_icons.dm`: `/obj/item/organ/external/on_update_icon()`
 - `code/modules/organs/external/head.dm`: `/obj/item/organ/external/head/get_hair_icon()`
+- `code/modules/sprite_accessories/_accessory_markings.dm`: `/datum/sprite_accessory/marking/var/gendered_parts`
+- `code/modules/sprite_accessories/_accessory_hair.dm`: `/datum/sprite_accessory/hair/proc/get_covered_style()`
 <!--
   Если вы редактировали какие-либо процедуры или переменные в кор коде,
   они должны быть указаны здесь.

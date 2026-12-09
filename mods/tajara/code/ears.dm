@@ -8,9 +8,6 @@
 	return HAS_FLAGS(head.flags_inv, BLOCKHAIR) || HAS_FLAGS(head.flags_inv, HIDEEARS | BLOCKHEADHAIR)
 
 //HAIR
-/datum/sprite_accessory/hair/proc/get_covered_style(mob/living/carbon/human/wearer)
-	return GLOB.hair_styles_list["Short Hair"]
-
 /datum/sprite_accessory/hair/taj/get_covered_style(mob/living/carbon/human/wearer)
 	var/earless = text_ends_with(icon_state, "_noear")
 	if (wearer.are_ears_covered())

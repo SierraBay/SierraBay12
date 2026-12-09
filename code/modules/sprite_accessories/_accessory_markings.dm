@@ -10,4 +10,7 @@
 	var/draw_target = MARKING_TARGET_SKIN
 	var/draw_order = 100 //A number used to sort markings before they are added to a sprite. Lower is earlier.
 	var/list/disallows = list() //A list of other marking types to ban from adding when this marking is already added
+// [SIERRA-ADD] - TAJARA
+	var/list/gendered_parts //Части тела с отдельным женским спрайтом "_f"
+// [/SIERRA-ADD]
 	var/use_organ_tag = TRUE

@@ -271,9 +271,6 @@
 
 // MARKINGS
 
-/datum/sprite_accessory/marking
-	var/list/gendered_parts //Части тела с отдельным женским спрайтом "_f"
-
 /datum/sprite_accessory/marking/taj
 	name = "Socks Coloration (Taj)"
 	icon = 'mods/tajara/icons/tajara_body/sprite_accessory/markings.dmi'
