@@ -11,6 +11,8 @@
 	var/mob/sender = null
 	/// List (string). List of GLOB.alldepartments for this fax.
 	var/list/destinations = list()
+	/// Physical fax machine where a secure transmission was drafted.
+	var/obj/machinery/photocopier/faxmachine/source_fax
 	var/should_stamp = TRUE
 
 	var/header = null
@@ -86,6 +88,7 @@
 
 /obj/item/paper/admin/proc/adminbrowse()
 	updateinfolinks()
+	generateInteractions()
 	generateHeader()
 	generateFooter()
 	updateDisplay()
@@ -131,15 +134,8 @@
 		return
 
 	if(href_list["confirm"])
-		switch(alert("Are you sure you want to send the fax as is?",, "Yes", "No"))
-			if("Yes")
-				if(headerOn)
-					info = header + info
-				if(footerOn)
-					info += footer
-				updateinfolinks()
-				close_browser(usr, "window=[name]")
-				admindatum.faxCallback(src)
+		if (alert("Are you sure you want to send the fax as is?",, "Yes", "No") == "Yes" && !QDELETED(src))
+			admindatum.faxCallback(src)
 		return
 
 	if(href_list["penmode"])

@@ -1847,6 +1847,17 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 
 /datum/admins/proc/faxCallback(obj/item/paper/admin/P)
 	var/customname = input(src.owner, "Pick a title for the report", "Title") as text|null
+	if (QDELETED(P) || !length(P.destinations))
+		return
+	if (P.source_fax && !P.source_fax.try_start_fax_send(src.owner.mob))
+		return
+
+	if (P.headerOn)
+		P.info = P.header + P.info
+	if (P.footerOn)
+		P.info += P.footer
+	P.updateinfolinks()
+	close_browser(usr, "window=[P.name]")
 
 	P.SetName("[customname]")
 

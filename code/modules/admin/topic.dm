@@ -1657,7 +1657,6 @@
 		P.destinations += fax.department
 		P.sender = sender
 
-		P.generateInteractions()
 		P.adminbrowse()
 
 	else if(href_list["jumpto"])
