@@ -1,3 +1,5 @@
+#define MAX_PAPER_BUNDLE_PAGES 30
+
 /obj/item/paper_bundle
 	name = "paper bundle"
 	gender = NEUTER
@@ -38,11 +40,14 @@
 		return TRUE
 
 	// merging bundles
-	if (istype(W, /obj/item/paper_bundle))
-		for(var/obj/O in W)
-			O.forceMove(src)
-			O.add_fingerprint(user)
-			pages.Add(O)
+	var/obj/item/paper_bundle/bundle = W
+	if (istype(bundle))
+		if (bundle == src || !can_add_pages(user, length(bundle.pages)))
+			return TRUE
+		for (var/obj/item/sheet as anything in bundle.pages)
+			sheet.forceMove(src)
+			sheet.add_fingerprint(user)
+			pages.Add(sheet)
 
 		to_chat(user, SPAN_NOTICE("You add \the [W.name] to [(src.name == "paper bundle") ? "the paper bundle" : src.name]."))
 		qdel(W)
@@ -57,8 +62,14 @@
 
 	return ..()
 
+/obj/item/paper_bundle/proc/can_add_pages(mob/user, count)
+	if (length(pages) + count <= MAX_PAPER_BUNDLE_PAGES)
+		return TRUE
+	USE_FEEDBACK_FAILURE("A paper bundle can hold at most [MAX_PAPER_BUNDLE_PAGES] pages.")
+	return FALSE
+
 /obj/item/paper_bundle/proc/insert_sheet_at(mob/user, index, obj/item/sheet)
-	if (!user.unEquip(sheet, src))
+	if (!can_add_pages(user, 1) || !user.unEquip(sheet, src))
 		return
 	var/bundle_name = "paper bundle"
 	var/sheet_name = istype(sheet, /obj/item/photo) ? "photo" : "sheet of paper"
@@ -236,3 +247,5 @@
 		desc += "\nThere is a photo attached to it."
 	AddOverlays(image('icons/obj/bureaucracy.dmi', "clip"))
 	return
+
+#undef MAX_PAPER_BUNDLE_PAGES
