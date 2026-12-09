@@ -90,6 +90,7 @@
 		close(can_be_suspended = FALSE)
 		return FALSE
 	opened_at = world.time
+	user.client.reset_held_keys()
 	window.acquire_lock(src)
 	if(!window.is_ready())
 		window.initialize(
@@ -115,6 +116,7 @@
 	window.send_message("update", get_payload(
 		with_data = TRUE,
 		with_static_data = TRUE))
+	user.client.reset_held_keys()
 	SStgui.on_open(src)
 	return TRUE
 
@@ -150,6 +152,8 @@
 		// the error message properly.
 		window.release_lock()
 		window.close(can_be_suspended, logout)
+		if(!logout)
+			user?.client?.reset_held_keys()
 		src_object?.tgui_close(user)
 	SStgui.on_close(src)
 	state = null

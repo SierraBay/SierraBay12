@@ -7,6 +7,7 @@
 <!-- Inlined metadata -->
 <meta id="tgui:windowId" content="[tgui:windowId]">
 <meta id="tgui:strictMode" content="[tgui:strictMode]">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <!-- Early setup -->
 <script type="text/javascript">
@@ -391,6 +392,15 @@
 // Error handling
 // ------------------------------------------------------
 
+var renderFatalError = function () {
+  var root = document.getElementById('FatalError');
+  if (!root || !window.onerror.__report__) {
+    return;
+  }
+  document.getElementById('FatalError__report').value = window.onerror.__report__;
+  root.className = 'FatalError FatalError--visible';
+};
+
 window.onerror = function (msg, url, line, col, error) {
   window.onerror.errorCount = (window.onerror.errorCount || 0) + 1;
   // Proper stacktrace
@@ -404,21 +414,15 @@ window.onerror = function (msg, url, line, col, error) {
   }
   // Augment the stack
   stack = window.__augmentStack__(stack, error);
-  // Print error to the page
+  // Keep the report even if the error occurred before the body was parsed.
   if (Byond.strictMode) {
-    var errorRoot = document.getElementById('FatalError');
-    var errorStack = document.getElementById('FatalError__stack');
-    if (errorRoot) {
-      errorRoot.className = 'FatalError FatalError--visible';
-      if (window.onerror.__stack__) {
-        window.onerror.__stack__ += '\n\n' + stack;
-      }
-      else {
-        window.onerror.__stack__ = stack;
-      }
-      var textProp = Byond.IS_LTE_IE8 ? 'innerText' : 'textContent';
-      errorStack[textProp] = window.onerror.__stack__;
+    if (!window.onerror.__report__) {
+      window.onerror.__report__ = 'TGUI / SierraBay12'
+        + '\nWindow: ' + (Byond.windowId || 'unknown')
+        + '\nTime (UTC): ' + new Date().toUTCString();
     }
+    window.onerror.__report__ += '\n\n' + stack;
+    renderFatalError();
     // Set window geometry
     var setFatalErrorGeometry = function () {
       Byond.winset(Byond.windowId, {
@@ -427,8 +431,10 @@ window.onerror = function (msg, url, line, col, error) {
         'can-resize': true,
       });
     };
-    setFatalErrorGeometry();
-    setInterval(setFatalErrorGeometry, 1000);
+    if (window.onerror.errorCount === 1) {
+      setFatalErrorGeometry();
+      setInterval(setFatalErrorGeometry, 1000);
+    }
   }
   // Send logs to the game server
   if (Byond.strictMode) {
@@ -517,92 +523,163 @@ window.update.flushQueue = function (listener) {
 <style>
 .FatalError {
   display: none;
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 12px;
-  font-size: 12px;
-  font-family: Consolas, monospace;
-  color: #ffffff;
-  background-color: #0000dd;
+  overflow: auto;
   z-index: 1000;
-  overflow: hidden;
-  text-align: center;
+  padding: 14px;
+  background: #0000dd;
+  color: #fff;
+  font: 13px/1.45 Consolas, "Courier New", monospace;
+  text-align: left;
 }
 
 .FatalError--visible {
   display: block !important;
 }
 
+.FatalError__content {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
 .FatalError__logo {
-  display: inline-block;
-  text-align: left;
-  font-size: 10px;
-  line-height: 12px;
-  position: relative;
-  margin: 16px;
-  top: 0;
-  left: 0;
-  animation:
-    FatalError__rainbow 2s linear infinite alternate,
-    FatalError__shadow 4s linear infinite alternate,
-    FatalError__tfmX 3s infinite alternate,
-    FatalError__tfmY 4s infinite alternate;
+  margin: 0 0 12px;
+  font: 9px/1.05 Consolas, "Courier New", monospace;
+  text-align: center;
   white-space: pre;
 }
 
-.FatalError__header {
-  margin-top: 12px;
+.FatalError__heading {
+  margin: 0 0 12px;
+  padding: 3px 8px;
+  background: #d8d8e8;
+  color: #000099;
+  font: bold 14px/1.3 Consolas, "Courier New", monospace;
+  text-align: center;
 }
 
-.FatalError__stack {
-  text-align: left;
-  white-space: pre-wrap;
-  word-break: break-all;
-  margin-top: 24px;
-  margin-bottom: 24px;
+.FatalError p {
+  margin: 0 0 12px;
+}
+
+.FatalError__label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.FatalError__report {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 9em;
+  margin: 0 0 10px;
+  padding: 8px;
+  border: 1px solid #a2a2f2;
+  border-radius: 0;
+  background: #00009f;
+  color: #fff;
+  font: 12px/1.45 Consolas, monospace;
+  resize: vertical;
+}
+
+.FatalError__copy {
+  margin: 0 8px 6px 0;
+  padding: 5px 9px;
+  border: 2px outset #d8d8e8;
+  border-radius: 0;
+  background: #d8d8e8;
+  color: #000099;
+  font: inherit;
+  cursor: pointer;
+}
+
+.FatalError a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.FatalError :focus {
+  outline: 1px dashed #fff;
+  outline-offset: 2px;
 }
 
 .FatalError__footer {
-  margin-bottom: 24px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #a2a2f2;
+  font-size: 12px;
 }
 
-@keyframes FatalError__rainbow {
-  0% { color: #ff0; }
-  50% { color: #0ff; }
-  100% { color: #f0f; }
-}
-
-@keyframes FatalError__shadow {
-  0% {
-    left: -2px;
-    text-shadow: 4px 0 #f0f;
-  }
-  50% {
-    left: 0px;
-    text-shadow: 0px 0 #0ff;
-  }
-  100% {
-    left: 2px;
-    text-shadow: -4px 0 #ff0;
-  }
-}
-
-@keyframes FatalError__tfmX {
-  0% { left: 15px; }
-  100% { left: -15px; }
-}
-
-@keyframes FatalError__tfmY {
-  100% { top: -15px; }
-}
 </style>
 
 <!-- tgui:inline-css -->
 </head>
 <body>
+
+<!-- Keep the error screen available before loading any UI assets. -->
+<div id="FatalError" class="FatalError" lang="ru">
+  <div class="FatalError__content">
+    <pre class="FatalError__logo" aria-hidden="true">███╗   ██╗████████╗ ██████╗ ███████╗
+████╗  ██║╚══██╔══╝██╔═══██╗██╔════╝
+██╔██╗ ██║   ██║   ██║   ██║███████╗
+██║╚██╗██║   ██║   ██║   ██║╚════██║
+██║ ╚████║   ██║   ╚██████╔╝███████║
+╚═╝  ╚═══╝   ╚═╝    ╚═════╝ ╚══════╝</pre>
+    <h1 class="FatalError__heading">NTOS — критическая ошибка TGUI</h1>
+    <p>Закройте это окно и откройте интерфейс снова.</p>
+    <p>Если ошибка повторится, приложите отчёт ниже и опишите, какой интерфейс вы открыли и что сделали перед сбоем.</p>
+    <label class="FatalError__label" for="FatalError__report">Диагностика</label>
+    <textarea id="FatalError__report" class="FatalError__report" readonly spellcheck="false"></textarea>
+    <button type="button" id="FatalError__copy" class="FatalError__copy">Скопировать отчёт</button>
+    <a id="FatalError__issues" href="https://github.com/SierraBay/SierraBay12/issues" target="_blank" rel="noopener noreferrer">Баг-трекер SierraBay</a>
+    <div id="FatalError__copyStatus" role="status"></div>
+    <div class="FatalError__footer">NanoTrasen<span id="FatalError__year" data-year="[tgui:gameYear]"></span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var year = document.getElementById('FatalError__year');
+  var gameYear = year.getAttribute('data-year');
+  if (/^\d+$/.test(gameYear)) {
+    year.appendChild(document.createTextNode(' © 2223–' + gameYear));
+  }
+
+  var report = document.getElementById('FatalError__report');
+  var status = document.getElementById('FatalError__copyStatus');
+  var selectReport = function () {
+    report.focus();
+    report.select();
+    status.innerText = 'Отчёт выделен. Нажмите Ctrl+C.';
+  };
+  document.getElementById('FatalError__copy').onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report.value).then(function () {
+        status.innerText = 'Отчёт скопирован.';
+      }, selectReport);
+    }
+    else {
+      selectReport();
+    }
+  };
+
+  document.getElementById('FatalError__issues').onclick = function (event) {
+    (event || window.event).cancelBubble = true;
+    if (Byond.IS_BYOND) {
+      Byond.sendMessage({ type: 'openLink', url: this.href });
+      return false;
+    }
+  };
+
+  renderFatalError();
+})();
+</script>
+
 
 <!-- tgui:inline-polyfill -->
 <!-- tgui:assets -->
@@ -611,33 +688,6 @@ window.update.flushQueue = function (listener) {
 
 <!-- Root element for tgui interfaces -->
 <div id="react-root"></div>
-
-<!-- Fatal error container -->
-<div id="FatalError" class="FatalError">
-<div class="FatalError__logo">
-        ███╗   ██╗████████╗ ██████╗ ███████╗
-        ████╗  ██║╚══██╔══╝██╔═══██╗██╔════╝
-        ██╔██╗ ██║   ██║   ██║   ██║███████╗
-        ██║╚██╗██║   ██║   ██║   ██║╚════██║
-        ██║ ╚████║   ██║   ╚██████╔╝███████║
-        ╚═╝  ╚═══╝   ╚═╝    ╚═════╝ ╚══════╝
-</div>
-<marquee class="FatalError__header">
-  A fatal exception has occurred at 002B:C562F1B7 in TGUI. The current
-  application will be terminated. Please remain calm. Get to the nearest
-  NTNet workstation and send the copy of the following stack trace to:
-  <a
-    target="_blank"
-    style="color: white"
-    href="https://github.com/ParadiseSS13/Paradise"
-    >https://github.com/ParadiseSS13/Paradise</a
-  >. Thank you for your cooperation.
-</marquee>
-<div id="FatalError__stack" class="FatalError__stack"></div>
-<div class="FatalError__footer">
-Nanotrasen (c) 2223-2564
-</div>
-</div>
 
 <noscript>
   <div class="NoticeBox">
