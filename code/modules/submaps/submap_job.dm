@@ -7,7 +7,10 @@
 	create_record = FALSE
 	total_positions = 4
 	outfit_type = /singleton/hierarchy/outfit/job/assistant
-	hud_icon = "hudblank"
+	// [SIERRA-EDIT]
+	// hud_icon = "hudblank"
+	hud_icon = "hudunknown"
+	// [/SIERRA-EDIT]
 	available_by_default = FALSE
 	allowed_ranks = null
 	allowed_branches = null

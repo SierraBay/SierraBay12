@@ -1,0 +1,7 @@
+author: Jojorwells
+changes:
+  - bugfix: Corpses from corpse cubes no longer continue syncing DNA with their 
+      human after they've been created (and vice versa)
+  - bugfix: Human corpses from corpse cubes now properly reflect DNA and 
+      fingerprints in their organs
+delete-after: true

@@ -1,0 +1,11 @@
+author: Shegar x Ozen x Maeko
+changes:
+  - rscadd: В игру добавлена роль Mechanized Systems Operator
+  - rscadd: Добавлена униформа мехвода
+  - rscadd: Добавлен уникальный риг мехвода. По статам это Null риг.
+  - rscadd: Добавлен шкафчик мехвода в казарму
+  - rscdel: Удалены кадеты
+  - imageadd: Добавлен секхуд мехвода
+  - maptweak: Гараж и шкаф мехвода закрыты на его доступ
+  - balance: Ноги меха деда сб ускорены до обычных боевых ног
+delete-after: true

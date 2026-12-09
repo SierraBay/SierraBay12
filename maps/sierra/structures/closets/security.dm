@@ -97,7 +97,7 @@
 		/obj/item/device/radio/headset/headset_sec,
 		/obj/item/device/radio/headset/headset_sec/alt,
 		/obj/item/clothing/suit/armor/pcarrier/medium/nt,
-		/obj/item/gun/energy/gun/small/secure,
+		/obj/item/selection/gun_case/detective,
 		/obj/item/device/flash,
 		/obj/item/melee/baton/loaded,
 		/obj/item/reagent_containers/spray/pepper,
@@ -137,7 +137,7 @@
 		/obj/item/taperoll/police,
 		/obj/item/device/hailer,
 		/obj/item/clothing/accessory/storage/black_vest,
-		/obj/item/gun/energy/gun/secure,
+		/obj/item/selection/gun_case/security,
 		/obj/item/gun/projectile/taser,
 		/obj/item/device/megaphone,
 		/obj/item/clothing/gloves/thick,
@@ -171,6 +171,44 @@
 		/obj/item/gun/energy/confuseray/secure,
 		/obj/item/clothing/glasses/hud/security
 	)
+
+
+/obj/structure/closet/secure_closet/security/sierra/mech_pilot
+	name = "Mechanized Systems Operator's locker"
+	req_access = list(access_mech_security)
+	closet_appearance = /singleton/closet_appearance/secure_closet/sierra/security/mech_pilot
+
+/obj/structure/closet/secure_closet/security/sierra/mech_pilot/WillContain()
+	return list(
+		/obj/item/clothing/suit/armor/pcarrier/medium/nt,
+		/obj/item/clothing/accessory/armor_plate/sneaky,
+		/obj/item/clothing/head/helmet/nt,
+		/obj/item/device/radio/headset/headset_sec,
+		/obj/item/device/radio/headset/headset_sec/alt,
+		/obj/item/storage/belt/holster/security,
+		/obj/item/device/flash,
+		/obj/item/reagent_containers/spray/pepper,
+		/obj/item/grenade/chem_grenade/teargas,
+		/obj/item/melee/baton/loaded,
+		/obj/item/clothing/glasses/hud/security/prot/aviators,
+		/obj/item/taperoll/police,
+		/obj/item/device/hailer,
+		/obj/item/clothing/accessory/storage/black_vest,
+		/obj/item/gun/energy/gun/secure,
+		/obj/item/gun/projectile/taser,
+		/obj/item/device/megaphone,
+		/obj/item/clothing/gloves/thick,
+		/obj/item/device/holowarrant,
+		/obj/item/device/flashlight/maglight,
+		/obj/item/crowbar/prybar,
+		/obj/item/device/radio/off,
+		/obj/item/clothing/mask/gas/half,
+		/obj/item/storage/firstaid/security,
+		/obj/item/material/knife/folding/swiss/sec/sierra,
+		/obj/item/reagent_containers/food/snacks/candy/shegolad,
+		/obj/item/toy/prize/gygax
+	)
+
 
 /obj/structure/closet/secure_closet/security/sierra/science
 	name = "research guard locker"

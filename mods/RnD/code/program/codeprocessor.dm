@@ -1,3 +1,5 @@
+#define DAIS_MAX_FIELDS 10
+
 /datum/computer_file/program/codeprocessor
 	filename = "codeprocessor"
 	filedesc = "DAIS Text 3"
@@ -22,36 +24,50 @@
 
 /datum/computer_file/program/codeprocessor/proc/open_file(filename)
 	var/datum/computer_file/data/F = computer.get_file(filename)
-	if(F)
-		open_file = F.filename
-		loaded_data = F.stored_data
-		filetype = F.filetype
-		return 1
+	if(!istype(F) || !(F.filetype in allowed_filetypes))
+		return FALSE
+	open_file = F.filename
+	loaded_data = F.stored_data
+	open_filetype = F.filetype
+	is_edited = FALSE
+	return TRUE
 
 /datum/computer_file/program/codeprocessor/proc/save_file(filename)
-	var/datum/computer_file/data/F = computer.get_file(filename)
-	if(!F) //try to make one if it doesn't exist
-		F = computer.create_file(filename, loaded_data, /datum/computer_file/data/text)
-		return !isnull(F)
-	var/datum/computer_file/data/backup = F.clone()
-	var/obj/item/stock_parts/computer/hard_drive/HDD = computer.get_component(PART_HDD)
-	if(!HDD)
-		return
-	HDD.remove_file(F)
-	F.stored_data = loaded_data
-	F.calculate_size()
-	if(!HDD.save_data_file(F))
-		HDD.save_data_file(backup)
-		return 0
-	is_edited = 0
-	return 1
+	var/datum/computer_file/existing_file = computer.get_file(filename)
+	if(existing_file && (!istype(existing_file, /datum/computer_file/data) || !(existing_file.filetype in allowed_filetypes)))
+		return FALSE
+	if(!computer.save_data_file(filename, loaded_data, /datum/computer_file/data/text, existing_file?.metadata))
+		return FALSE
+	is_edited = FALSE
+	return TRUE
+
+/datum/computer_file/program/codeprocessor/proc/can_use_editor(mob/user)
+	return user && program_state == PROGRAM_STATE_ACTIVE && computer?.CanUseTopic(user, GLOB.default_state) == STATUS_INTERACTIVE
+
+/datum/computer_file/program/codeprocessor/proc/get_safe_pencode()
+	if(!istext(loaded_data))
+		return ""
+	// Older files can contain raw line breaks and editor saves can contain HTML entities.
+	var/text = replacetext(loaded_data, "<br>", "\n")
+	text = html_encode(html_decode(text))
+	var/field_end = 1
+	for(var/field in 1 to DAIS_MAX_FIELDS)
+		var/field_start = findtext(text, "\[field\]", field_end)
+		if(!field_start)
+			break
+		field_end = field_start + length("\[field\]")
+	// Keep excess markers visible as text.
+	return replacetext(text, "\[field\]", "&#91;field&#93;", field_end)
 
 /datum/computer_file/program/codeprocessor/Topic(href, href_list)
 	if(..())
 		return 1
+	if(!can_use_editor(usr))
+		return TOPIC_NOACTION
 
 	if(href_list["PRG_txtrpeview"])
-		show_browser(usr,"<HTML><HEAD><TITLE>[open_file]</TITLE></HEAD>[pencode2html(loaded_data)]</BODY></HTML>", "window=[open_file]")
+		var/title = open_file ? html_encode(html_decode(open_file)) : "UNNAMED"
+		show_browser(usr, "<html><head><title>[title]</title></head><body>[pencode2html(get_safe_pencode())]</body></html>", "window=dais_text_preview")
 		return 1
 
 	if(href_list["PRG_taghelp"])
@@ -108,73 +124,84 @@
 	if(href_list["PRG_openfile"])
 		. = 1
 		if(is_edited)
-			if(alert("Would you like to save your changes first?",,"Yes","No") == "Yes")
-				save_file(open_file)
+			var/save_changes = alert("Would you like to save your changes first?",,"Yes","No") == "Yes"
+			if(!can_use_editor(usr))
+				return
+			if(save_changes && !save_file(open_file))
+				error = "I/O error: Unable to save file '[open_file]'."
+				return
 		browsing = 0
 		if(!open_file(href_list["PRG_openfile"]))
 			error = "I/O error: Unable to open file '[href_list["PRG_openfile"]]'."
+		return
 
 	if(href_list["PRG_newfile"])
 		. = 1
 		if(is_edited)
-			if(alert("Would you like to save your changes first?",,"Yes","No") == "Yes")
-				save_file(open_file)
+			var/save_changes = alert("Would you like to save your changes first?",,"Yes","No") == "Yes"
+			if(!can_use_editor(usr))
+				return
+			if(save_changes && !save_file(open_file))
+				error = "I/O error: Unable to save file '[open_file]'."
+				return
 
 		var/newfiletype = input(usr, "Choose file type.", "New File") in list("TXT", "BAT", "CFG", "DAT")
+		if(!newfiletype || !can_use_editor(usr))
+			return 1
 		var/newname = sanitize(input(usr, "Enter file name:", "New File") as text|null)
-		if(!newname)
+		if(!newname || !can_use_editor(usr))
 			return 1
 		var/datum/computer_file/data/F
 		switch(newfiletype)
 			if("BAT")
-				F = computer.create_data_file(newname, "", /datum/computer_file/data/coding/batch)
-				var/datum/computer_file/data/coding/batch/FT = F
-				code_lang = FT.code_lang
-				code_lang_desc = FT.code_lang_desc
+				var/datum/computer_file/data/coding/batch/batch_file = computer.create_data_file(newname, "", /datum/computer_file/data/coding/batch)
+				if(batch_file)
+					code_lang = batch_file.code_lang
+					code_lang_desc = batch_file.code_lang_desc
+				F = batch_file
 			if("TXT")
 				F = computer.create_data_file(newname, "", /datum/computer_file/data/text)
 			if("CFG")
 				F = computer.create_data_file(newname, "", /datum/computer_file/data/config)
 			if("DAT")
 				F = computer.create_data_file(newname, "", /datum/computer_file/data)
-		F.filetype = newfiletype
 		if(F)
 			open_file = F.filename
 			loaded_data = ""
 			open_filetype = newfiletype
+			is_edited = FALSE
 			return 1
 		else
-			error = "I/O error: Unable to create file '[href_list["PRG_saveasfile"]]'."
+			error = "I/O error: Unable to create file '[newname]'."
+		return
 
-	if(href_list["PRG_saveasfile"])
+	if(href_list["PRG_saveasfile"] || (href_list["PRG_savefile"] && !open_file))
 		. = 1
 		var/newname = sanitize(input(usr, "Enter file name:", "Save As") as text|null)
-		if(!newname)
+		if(!newname || !can_use_editor(usr))
 			return 1
 		var/datum/computer_file/data/F = computer.create_data_file(newname, loaded_data, /datum/computer_file/data/text)
 		if(F)
 			open_file = F.filename
+			open_filetype = F.filetype
+			is_edited = FALSE
 		else
-			error = "I/O error: Unable to create file '[href_list["PRG_saveasfile"]]'."
+			error = "I/O error: Unable to create file '[newname]'."
 		return 1
 
 	if(href_list["PRG_savefile"])
 		. = 1
-		if(!open_file)
-			open_file = sanitize(input(usr, "Enter file name:", "Save As") as text|null)
-			filetype = input(usr, "Choose file type.", "Save As") in list("TXT", "BAT", "CFG", "DAT")
-			if(!open_file)
-				return 0
 		if(!save_file(open_file))
 			error = "I/O error: Unable to save file '[open_file]'."
 		return 1
 
 	if(href_list["PRG_editfile"])
+		var/edited_file = open_file
 		var/oldtext = html_decode(loaded_data)
 		oldtext = replacetext(oldtext, "\[br\]", "\n")
 
 		var/newtext = sanitize(replacetext(input(usr, "Editing file '[open_file]'. You may use most tags used in paper formatting:", "Text Editor", oldtext) as message|null, "\n", "\[br\]"), MAX_TEXTFILE_LENGTH)
-		if(!newtext)
+		if(!newtext || !can_use_editor(usr) || open_file != edited_file)
 			return
 		loaded_data = newtext
 		is_edited = 1
@@ -186,7 +213,7 @@
 		if(!P)
 			error = "Missing Hardware: Your computer does not have the required hardware to complete this operation."
 			return 1
-		if(!P.print_text(pencode2html(loaded_data)))
+		if(!P.print_text(get_safe_pencode()))
 			error = "Hardware error: Printer was unable to print the file. It may be out of paper."
 			return 1
 
@@ -230,18 +257,10 @@
 							"type" = F.filetype)))
 
 				data["usbfiles"] = usbfiles
-	else if(PRG.open_file)
-		data["open_file"] = PRG.open_file
-		data["filedata"] = pencode2html(PRG.loaded_data)
-		data["filename"] = PRG.is_edited ? "[PRG.open_file]*" : PRG.open_file
-		data["filetype"] = PRG.open_filetype
-		if(PRG.open_filetype == "BAT")
-			data["code_lang"] = PRG.code_lang
-			data["code_lang_desc"] = PRG.code_lang_desc
 	else
-		data["open_file"] = PRG.open_file
-		data["filedata"] = pencode2html(PRG.loaded_data)
-		data["filename"] = "UNNAMED"
+		data["filedata"] = pencode2html(PRG.get_safe_pencode())
+		var/filename = PRG.open_file || "UNNAMED"
+		data["filename"] = PRG.open_file && PRG.is_edited ? "[filename]*" : filename
 		data["filetype"] = PRG.open_filetype
 		if(PRG.open_filetype == "BAT")
 			data["code_lang"] = PRG.code_lang
@@ -253,3 +272,5 @@
 		ui.auto_update_layout = 1
 		ui.set_initial_data(data)
 		ui.open()
+
+#undef DAIS_MAX_FIELDS

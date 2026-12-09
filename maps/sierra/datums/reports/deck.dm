@@ -9,6 +9,7 @@
 
 /datum/computer_file/report/recipient/deck/shuttle/generate_fields()
 	..()
+	set_access(access_cargo, access_mech_security)
 	var/list/permission_fields = list()
 	add_field(/datum/report_field/text_label/header, "ИКН Сьерра - Департамент снабжения")
 	add_field(/datum/report_field/date, "Дата заполнения")
