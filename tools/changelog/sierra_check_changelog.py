@@ -73,7 +73,9 @@ except AttributeError:
     # remove invalid, remove valid
     update_labels(
         remove=[CL_INVALID] if has_invalid_label else [],
-        add=[CL_VALID] if has_valid_label else [],
+    )
+    update_labels(
+        remove=[CL_VALID] if has_valid_label else [],
     )
     exit(0)
 
