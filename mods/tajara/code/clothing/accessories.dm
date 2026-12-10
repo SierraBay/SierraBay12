@@ -91,6 +91,10 @@
 	off_state = "tajvisor_mes"
 	body_parts_covered = EYES
 
+#define TAJVISOR_OFF 1
+#define TAJVISOR_WELDING 2
+#define TAJVISOR_MESON 3
+
 /obj/item/clothing/glasses/meson/prescription/tajvisor/hybrid
 	name = "engineering visor"
 	desc = "A modern Ahdominian made visor that allows the user to see while obscuring their eyes. This one has installed as the mesons, and the add-on shielding module."
@@ -100,35 +104,45 @@
 	item_state = "tajvisor_mes"
 	off_state = "tajvisor_mes"
 	body_parts_covered = EYES
-	var/mode = 1
+	var/mode = TAJVISOR_MESON
 
 /obj/item/clothing/glasses/meson/prescription/tajvisor/hybrid/attack_self(mob/user)
 	if(!toggleable || user.incapacitated())
 		return
-	switch(mode)
-		if(1)
-			flash_protection = FLASH_PROTECTION_MAJOR
-			tint = TINT_HEAVY
+
+	switch(active ? mode : TAJVISOR_OFF)
+		if(TAJVISOR_OFF)
+			set_mode(user, TAJVISOR_WELDING)
+		if(TAJVISOR_WELDING)
+			set_mode(user, TAJVISOR_MESON)
+		else
+			set_mode(user, TAJVISOR_OFF)
+
+/obj/item/clothing/glasses/meson/prescription/tajvisor/hybrid/proc/set_mode(mob/user, new_mode)
+	active = new_mode != TAJVISOR_OFF
+	if (active)
+		mode = new_mode
+	var/meson = new_mode == TAJVISOR_MESON
+	var/welding = new_mode == TAJVISOR_WELDING
+	vision_flags = meson ? SEE_TURFS : 0
+	see_invisible = meson ? SEE_INVISIBLE_NOLIGHTING : -1
+	overlay = meson ? GLOB.global_hud.meson : null
+	flash_protection = welding ? FLASH_PROTECTION_MAJOR : FLASH_PROTECTION_NONE
+	tint = welding ? TINT_HEAVY : TINT_NONE
+	switch(new_mode)
+		if(TAJVISOR_WELDING)
 			to_chat(user, "You switch \the [src] to welding protection mode.")
-			mode = 2
-			active = TRUE
-			return
-		if(2)
-			flash_protection = FLASH_PROTECTION_NONE
-			vision_flags = SEE_TURFS
-			tint = TINT_NONE
+		if(TAJVISOR_MESON)
 			to_chat(user, "You switch \the [src] to meson mode.")
-			mode = 3
-			active = TRUE
-			user.update_inv_glasses()
-			return
-		if(3)
-			vision_flags = null
+		else
 			to_chat(user, "You switch off \the [src].")
-			mode = 1
-			active = FALSE
-			user.update_inv_glasses()
-			return
+	user.update_inv_glasses()
+	user.update_action_buttons()
+	update_vision()
+
+#undef TAJVISOR_OFF
+#undef TAJVISOR_WELDING
+#undef TAJVISOR_MESON
 
 /obj/item/clothing/glasses/tajvisor
 	name = "tajaran master visor object, not used"
