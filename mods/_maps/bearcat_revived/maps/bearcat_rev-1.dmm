@@ -126,7 +126,7 @@
 /obj/floor_decal/industrial/loading{
 	dir = 1
 	},
-/obj/machinery/power/apc/derelict,
+/obj/machinery/power/apc/derelict/bearcat,
 /obj/structure/cable/green{
 	d2 = 8;
 	icon_state = "0-8"
@@ -425,7 +425,7 @@
 	pixel_x = 24;
 	dir = 8
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /turf/simulated/floor/usedup,
@@ -500,7 +500,7 @@
 /turf/simulated/floor/usedup,
 /area/ship/scrap/maintenance/lower)
 "bf" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -826,7 +826,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -954,7 +954,7 @@
 	pixel_x = 24;
 	dir = 8
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /turf/simulated/floor/usedup,
@@ -1058,7 +1058,7 @@
 /obj/random/clothing,
 /obj/random/clothing,
 /obj/decal/cleanable/cobweb,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/usedup,
@@ -1529,7 +1529,7 @@
 /obj/random/gloves,
 /obj/random/clothing,
 /obj/random/clothing,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/usedup,
@@ -1813,7 +1813,7 @@
 /area/ship/scrap/broken1)
 "dI" = (
 /obj/item/stool/padded,
-/obj/machinery/power/apc/derelict,
+/obj/machinery/power/apc/derelict/bearcat,
 /obj/structure/cable/green,
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/usedup,
@@ -1881,7 +1881,7 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/obj/machinery/power/apc/derelict,
+/obj/machinery/power/apc/derelict/bearcat,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -2143,7 +2143,7 @@
 /area/ship/scrap/maintenance/eva)
 "ek" = (
 /obj/decal/cleanable/dirt,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /obj/structure/table/rack,
@@ -2471,7 +2471,7 @@
 /obj/item/stock_parts/micro_laser,
 /obj/item/stock_parts/micro_laser/ultra,
 /obj/structure/table/rack,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -2568,7 +2568,7 @@
 /obj/item/storage/box/lights/bulbs,
 /obj/item/storage/box/lights/mixed,
 /obj/structure/cable/green,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	name = "Tools Storage APC"
 	},
 /obj/floor_decal/corner/yellow{
@@ -2707,7 +2707,7 @@
 /obj/floor_decal/industrial/loading{
 	dir = 1
 	},
-/obj/machinery/power/apc/derelict,
+/obj/machinery/power/apc/derelict/bearcat,
 /obj/structure/cable/green{
 	d2 = 4;
 	icon_state = "0-4"

@@ -131,7 +131,7 @@
 /obj/structure/bed/chair{
 	dir = 1
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -246,7 +246,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1;
 	name = "Communications APC"
 	},
@@ -261,7 +261,7 @@
 /turf/simulated/floor/tiled/dark/usedup,
 /area/ship/scrap/comms)
 "aJ" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Bridge APC"
 	},
@@ -517,7 +517,7 @@
 /area/ship/scrap/command/captain)
 "bc" = (
 /obj/structure/table/woodentable,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	cell_type = /obj/item/cell/standard;
 	dir = 4;
 	name = "Captain's Quarters APC"
@@ -607,7 +607,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1;
 	name = "Docking Area APC"
 	},
@@ -1165,7 +1165,7 @@
 /turf/simulated/floor/tiled/usedup,
 /area/ship/scrap/crew/saloon)
 "cm" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1;
 	name = "Crew Areas APC"
 	},
@@ -1697,7 +1697,7 @@
 	dir = 1
 	},
 /obj/structure/cable/green,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Bathrooms APC"
 	},
@@ -1783,7 +1783,7 @@
 /area/ship/scrap/crew/hallway/starboard)
 "dt" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	name = "Dorms APC"
 	},
 /obj/machinery/light_switch{
@@ -1898,7 +1898,7 @@
 /area/ship/scrap/crew/kitchen)
 "dH" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Crew Deck APC"
 	},
@@ -2049,7 +2049,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Galley APC"
 	},
@@ -2154,7 +2154,7 @@
 	dir = 8;
 	pixel_x = -13
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	cell_type = /obj/item/cell/standard;
 	dir = 8;
 	name = "Medical Bay APC"
@@ -2513,7 +2513,7 @@
 /area/ship/scrap/crew/medbay)
 "eA" = (
 /obj/item/storage/pill_bottle/happy,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -2651,7 +2651,7 @@
 /area/ship/scrap/cargo)
 "eM" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Cargo Hold APC"
 	},
@@ -2756,7 +2756,7 @@
 /turf/simulated/floor/airless,
 /area/ship/scrap/maintenance/engine/starboard)
 "eU" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /obj/structure/cable/green{
@@ -2955,7 +2955,7 @@
 /turf/simulated/floor/tiled/usedup,
 /area/ship/scrap/crew/wash)
 "fq" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1;
 	name = "Washroom APC"
 	},
@@ -3055,7 +3055,7 @@
 "fv" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4;
 	name = "Crew Deck APC"
 	},
@@ -3396,7 +3396,7 @@
 /turf/simulated/floor/usedup,
 /area/ship/scrap/tcomms)
 "gc" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	cell_type = /obj/item/cell/standard;
 	name = "Medical Bay APC"
 	},
@@ -3801,7 +3801,7 @@
 /area/ship/scrap/fire)
 "gL" = (
 /obj/structure/cable/green,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	name = "south bump";
 	pixel_y = -24
 	},
@@ -3984,7 +3984,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 9
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -4003,7 +4003,7 @@
 	dir = 1;
 	level = 2
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	cell_type = /obj/item/cell/standard;
 	name = "Medical Bay APC"
 	},
@@ -4095,7 +4095,7 @@
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /mob/living/simple_animal/hostile/carp,
@@ -4120,7 +4120,7 @@
 /turf/simulated/floor/tiled/airless,
 /area/ship/scrap/maintenance/atmos)
 "hm" = (
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 1
 	},
 /obj/structure/sign/warning/compressed_gas{
@@ -4934,7 +4934,7 @@
 /area/ship/scrap/maintenance/atmos)
 "iF" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 8
 	},
 /obj/structure/cable/green,
@@ -5596,7 +5596,7 @@
 	},
 /obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	name = "Shuttle"
 	},
 /turf/simulated/floor/airless,
@@ -5852,7 +5852,7 @@
 /obj/structure/closet/secure_closet/engineering_electrical/bearcat,
 /obj/item/cell/device/standard,
 /obj/item/cell/device/standard,
-/obj/machinery/power/apc/derelict{
+/obj/machinery/power/apc/derelict/bearcat{
 	dir = 8
 	},
 /obj/item/device/radio/intercom/map_preset/bearcat{

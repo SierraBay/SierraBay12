@@ -33,3 +33,9 @@ var/global/const/access_bearcat_captain = "ACCESS_BEARCAT_CAPTAIN" //999
 
 /obj/machinery/suit_cycler/salvage/bearcat
 	req_access = list(access_bearcat)
+
+/obj/machinery/power/apc/bearcat
+	req_access = list(access_bearcat)
+
+/obj/machinery/power/apc/derelict/bearcat
+	req_access = list(access_bearcat)
