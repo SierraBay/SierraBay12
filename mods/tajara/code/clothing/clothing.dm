@@ -16,7 +16,8 @@
 //MASKS
 /obj/item/clothing/mask/Initialize()
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (!LAZYACCESS(sprite_sheets, SPECIES_TAJARA))
+		LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
 
 //Без таярского спрайта маска была невидимой
 /obj/item/clothing/mask/use_spritesheet(bodytype, slot, icon_state)
