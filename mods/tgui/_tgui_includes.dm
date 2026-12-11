@@ -123,7 +123,9 @@
 #include "../_master_files/code/modules/modular_computers/file_system/programs/ship/engine_control.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/ship/sensors.dm"
 #include "../_master_files/code/modules/overmap/ships/computers/helm.dm"
+#ifdef CONTENT_PACK_INFINITY
 #include "../_master_files/packs/infinity/machinery/scrap_compactor/crusher_control.dm"
+#endif
 #include "tests/lifecycle.dm"
 #include "tests/assets.dm"
 #include "tests/headless.dm"
