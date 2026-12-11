@@ -500,7 +500,7 @@
 
 
 	software_on_spawn = list(
-		/datum/computer_file/program/digitalwarrant,
+		/datum/computer_file/program/secmate,
 		/datum/computer_file/program/reports
 	)
 

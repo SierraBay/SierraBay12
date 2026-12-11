@@ -70,12 +70,18 @@
 	name = "SECMATE: Warrants, re-authorization, access grant, and holowarrant compatibility"
 
 /datum/unit_test/secmate_warrants/start_test()
+	var/datum/job/officer_job = SSjobs.get_by_path(/datum/job/officer)
+	if(!officer_job)
+		fail("Security officer job unavailable for warrant test.")
+		return 1
+
 	var/turf/T = get_safe_turf()
-	var/mob/living/carbon/human/hos = secmate_make_human_with_access(T, "Test HoS", "Head of Security", get_all_station_access())
+	var/list/authorizer_access = officer_job.get_access() | list(access_security, access_change_ids)
+	var/mob/living/carbon/human/hos = secmate_make_human_with_access(T, "Test HoS", "Head of Security", authorizer_access)
 
 	var/datum/computer_file/report/crew_record/CR = new()
 	CR.set_name("Warrant Target")
-	CR.set_job("Security Guard")
+	CR.set_job(officer_job.title)
 	GLOB.all_crew_records += CR
 
 	var/list/res_w = secmate_save_warrant(hos, null, list("arrestsearch" = "arrest", "crew_record_uid" = CR.uid, "charges" = "Theft"))
@@ -93,7 +99,7 @@
 
 	var/list/res_id = secmate_grant_warrant_access(hos, W)
 	if(!res_id["ok"] || W.fields["idauth"] == "Unauthorized")
-		fail("Failed to grant warrant access.")
+		fail("Failed to grant warrant access: [res_id["message"]]")
 
 	for(var/cmd_acc in get_region_accesses(ACCESS_REGION_COMMAND))
 		if(cmd_acc in W.fields["access"])
@@ -110,7 +116,7 @@
 		fail("Archived warrant must not grant access through holowarrant.")
 	secmate_archive_warrant(hos, W, FALSE)
 
-	var/list/res_edit = secmate_save_warrant(hos, W, list("arrestsearch" = "arrest", "namewarrant" = "Warrant Target", "jobwarrant" = "Security Guard", "charges" = "Grand Theft"), W.version)
+	var/list/res_edit = secmate_save_warrant(hos, W, list("arrestsearch" = "arrest", "namewarrant" = "Warrant Target", "jobwarrant" = officer_job.title, "charges" = "Grand Theft"), W.version)
 	if(!res_edit["ok"] || W.fields["auth"] != "Unauthorized" || W.fields["idauth"] != "Unauthorized")
 		fail("Editing substantial fields on an authorized warrant must revoke authorization.")
 
@@ -189,11 +195,12 @@
 	))
 	var/datum/computer_file/data/punishment/P_brig = res_brig["punishment"]
 	var/obj/machinery/door_timer/DT = new(T)
+	// The isolated test timer has no mapped door or guaranteed area power.
+	DT.set_broken(FALSE)
+	DT.set_stat_immunity(MACHINE_STAT_NOPOWER)
 	DT.linked_punishment = P_brig
 	DT.timeset(60)
-	DT.timer_start()
-	DT.timer_end(TRUE)
-	if(P_brig.status != PUNISHMENT_STATUS_SERVED)
+	if(!DT.timer_start() || !DT.timer_end(TRUE) || P_brig.status != PUNISHMENT_STATUS_SERVED)
 		fail("Door timer completion did not mark linked punishment as Served.")
 
 	qdel(DT)

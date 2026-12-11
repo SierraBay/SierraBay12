@@ -87,12 +87,6 @@
 		/datum/computer_file/program/reports,
 	)
 
-/datum/job/iso
-	software_on_spawn = list(
-		/datum/computer_file/program/secmate,
-		/datum/computer_file/program/reports,
-	)
-
 /datum/job/warden
 	software_on_spawn = list(
 		/datum/computer_file/program/secmate,
@@ -106,12 +100,6 @@
 	)
 
 /datum/job/officer
-	software_on_spawn = list(
-		/datum/computer_file/program/secmate,
-		/datum/computer_file/program/camera_monitor,
-	)
-
-/datum/job/security_mech_pilot
 	software_on_spawn = list(
 		/datum/computer_file/program/secmate,
 		/datum/computer_file/program/camera_monitor,
