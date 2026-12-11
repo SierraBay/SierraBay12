@@ -76,7 +76,7 @@
 		return TRUE
 	return FALSE
 
-/datum/nano_module/program/arcade_classic/tgui_act(action, list/params, datum/tgui/ui, datum/tgui/state/state)
+/datum/nano_module/program/arcade_classic/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
 	if(program && (!program.computer?.on || !program.computer.host_status()))
