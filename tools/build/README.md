@@ -1,6 +1,6 @@
 # SierraBay12 build script
 
-This is the WyccerraBay220 Juke Build runner adapted to SierraBay12. Frontend paths point to `mods/tgui/frontend`; the vendored Yarn 4.0.2 installs dependencies with `--immutable`. Install Node 24.13.0 and BYOND before using the runner.
+This is the WyccerraBay220 Juke Build runner adapted to SierraBay12. Frontend paths point to `mods/tgui/frontend`; the vendored Yarn 4.8.1 installs dependencies with `--immutable`. Install Node 24.13.0 and BYOND before using the runner.
 
 - Windows:
   a) Run `bin\build.cmd` to build frontend first, then DM.
