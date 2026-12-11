@@ -42,11 +42,12 @@ export const AccessList = (props) => {
   const [selectedAccessName, setSelectedAccessName] = useState(
     accesses[0]?.name,
   );
-  const selectedAccess = accesses.find(
-    (access) => access.name === selectedAccessName,
-  );
-  const selectedAccessEntries = sortBy((entry) => entry.desc)(
+  const selectedAccess =
+    accesses.find((access) => access.name === selectedAccessName) ||
+    accesses[0];
+  const selectedAccessEntries = sortBy(
     selectedAccess?.accesses || [],
+    (entry) => entry.desc,
   );
 
   const checkAccessIcon = (accesses) => {
@@ -104,7 +105,7 @@ export const AccessList = (props) => {
                   altSelection
                   color={color}
                   icon={icon}
-                  selected={access.name === selectedAccessName}
+                  selected={access === selectedAccess}
                   onClick={() => setSelectedAccessName(access.name)}
                 >
                   {access.name}
