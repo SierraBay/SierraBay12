@@ -1,3 +1,5 @@
+/* global TGUI_DEV_SERVER_PORT */
+
 /**
  * @file
  * @copyright 2020 Aleksej Komarov
@@ -17,7 +19,10 @@ function ensureConnection() {
 
   const DEV_SERVER_IP = process.env.DEV_SERVER_IP || '127.0.0.1';
 
-  socket = new WebSocket(`ws://${DEV_SERVER_IP}:3000`);
+  // A watcher started before this constant was introduced still uses port 3000.
+  const port =
+    typeof TGUI_DEV_SERVER_PORT === 'undefined' ? '3000' : TGUI_DEV_SERVER_PORT;
+  socket = new WebSocket(`ws://${DEV_SERVER_IP}:${port}`);
 
   socket.onopen = () => {
     // Empty the message queue

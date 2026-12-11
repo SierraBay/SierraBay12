@@ -18,19 +18,31 @@ const DEBUG = process.argv.includes('--debug');
 
 export { loadSourceMaps };
 
-export const setupLink = () => new LinkServer();
+export const setupLink = async () => {
+  const link = new LinkServer();
+  await link.setupWebSocketLink();
+  return link;
+};
 
 class LinkServer {
-  constructor() {
-    logger.log('setting up');
-    this.wss = null;
-    this.setupWebSocketLink();
-  }
-
   // WebSocket-based client link
-  setupWebSocketLink() {
-    const port = 3000;
+  async setupWebSocketLink() {
+    const port = Number(process.env.DEV_SERVER_PORT || 3000);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('DEV_SERVER_PORT must be an integer between 1 and 65535.');
+    }
     this.wss = new WebSocket.Server({ port });
+    await new Promise((resolve, reject) => {
+      this.wss.once('listening', resolve);
+      this.wss.once('error', reject);
+    }).catch((error) => {
+      if (error.code === 'EADDRINUSE') {
+        throw new Error(
+          `TGUI dev port ${port} is already in use. Use the running watcher or set DEV_SERVER_PORT to a free port.`,
+        );
+      }
+      throw error;
+    });
     this.wss.on('connection', (ws) => {
       logger.log('client connected');
       ws.on('message', (json) => {

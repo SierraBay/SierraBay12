@@ -27,4 +27,7 @@ const setupServer = async () => {
   await compiler.watch();
 };
 
-setupServer();
+setupServer().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

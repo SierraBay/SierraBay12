@@ -111,6 +111,9 @@ module.exports = (env = {}, argv) => {
         WEBPACK_HMR_ENABLED: env.WEBPACK_HMR_ENABLED || argv.hot || false,
         DEV_SERVER_IP: env.DEV_SERVER_IP || null,
       }),
+      new webpack.DefinePlugin({
+        TGUI_DEV_SERVER_PORT: JSON.stringify(env.DEV_SERVER_PORT || '3000'),
+      }),
       new ExtractCssPlugin({
         filename: '[name].bundle.css',
         chunkFilename: '[name].bundle.css',
