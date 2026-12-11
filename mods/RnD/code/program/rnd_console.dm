@@ -38,36 +38,8 @@ those devices access via linked_console.
 	/// Default department account key — used if no personal account is linked.
 	/// Set on subtypes to pre-configure a console for a specific department.
 	var/default_account_key  = null
-
-/datum/computer_file/program/rnd_console/robotics_console
-	filename      = "robofab_console"
-	filedesc      = "Robotics Design Console"
-	extended_desc = "Robotics fabrication management software. Provides access to robotics/mech design catalogs, syncing, and corporate unlock purchases."
-	nanomodule_path = /datum/nano_module/program/rnd_console/robotics_console
-	required_access = access_robotics
-	program_icon_state = "research"
-	program_key_state = "tech_key"
-	size = 8
-
-/datum/computer_file/program/rnd_console/biomech_console
-	filename      = "augfab_console"
-	filedesc      = "Augmentation Design Console"
-	extended_desc = "Biomechanical fabrication management software. Provides access to augments design catalogs, syncing, and corporate unlock purchases."
-	nanomodule_path = /datum/nano_module/program/rnd_console/robotics_console/biomech
-	required_access = access_biomech
-	program_icon_state = "research"
-	program_key_state = "tech_key"
-	size = 8
-
-/datum/computer_file/program/rnd_console/public_console
-	filename      = "pubdes_console"
-	filedesc      = "Common Design Console"
-	extended_desc = "Public design repository access. Provides public network access to published design files."
-	nanomodule_path = /datum/nano_module/program/rnd_console/robotics_console/public
-	required_access = null
-	program_icon_state = "research"
-	program_key_state = "tech_key"
-	size = 8
+	/// TGUI interface for program variants using the shared design console.
+	var/tgui_interface = "NtosRndConsole"
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Screen constants (mirrors rdconsole.dm — redefined here because that file
@@ -112,11 +84,14 @@ those devices access via linked_console.
 	var/emagged = FALSE
 	/// If FALSE, console can't switch form initial server
 	var/can_switch_server = TRUE
+	/// Explicit disconnect also suppresses the fallback server selected by console ID.
+	var/ntos_server_disconnected = FALSE
 
 	// ── Billing account ──────────────────────────────────────────────────
 	var/department_account_key = null
 	var/linked_account_number  = 0
 	var/can_switch_account     = TRUE
+	var/can_purchase_designs   = TRUE
 
 	// ── UI state ─────────────────────────────────────────────────────────
 	var/screen = RND_SCREEN_MAIN
@@ -141,8 +116,8 @@ those devices access via linked_console.
 	var/searched_disk_design_text
 	var/search_text
 	var/quick_deconstruct = FALSE
-	/// pad_id of the R&D mission drone pad linked to this console. 0 = not linked.
-	var/linked_drone_pad_id = 0
+	/// R&D mission drone pad currently linked to the program.
+	var/obj/machinery/drone_pad/rd_mission/linked_drone_pad
 
 	// ── Spectral analysis state ───────────────────────────────────────────
 	var/spectral_active       = FALSE
@@ -236,8 +211,8 @@ those devices access via linked_console.
 	id = 3
 	can_research = FALSE
 	can_switch_server = FALSE
-	// You can't purchase things
 	can_switch_account = FALSE
+	can_purchase_designs = FALSE
 
 /datum/nano_module/program/rnd_console/robotics_console/public/is_allowed(mob/user)
 	return TRUE
@@ -264,6 +239,7 @@ those devices access via linked_console.
 	SyncRDevices()
 
 /datum/nano_module/program/rnd_console/Destroy()
+	unlink_drone_pad()
 	if(linked_destroy)
 		linked_destroy.interrupt_busy_operation()
 		if(linked_destroy.linked_console == src)
@@ -318,12 +294,15 @@ those devices access via linked_console.
 
 /// Compatibility shim so fabricators can call linked_console.updateUsrDialog().
 /datum/nano_module/program/rnd_console/proc/updateUsrDialog()
-	SSnano.update_uis(src)
+	if(uses_ntos_ui())
+		SStgui.update_uis(src)
+	else
+		SSnano.update_uis(src)
 
 /// Reset screen to main and push a UI update.
 /datum/nano_module/program/rnd_console/proc/reset_screen()
 	screen = RND_SCREEN_MAIN
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Device sync
@@ -369,6 +348,8 @@ those devices access via linked_console.
 
 /// Returns the R&D server object this console is connected to, or null.
 /datum/nano_module/program/rnd_console/proc/get_server()
+	if(ntos_server_disconnected)
+		return null
 	var/atom/host = get_host()
 	for(var/obj/machinery/r_n_d/server/S in SSresearch.rnd_server_list)
 		if(!S.files || MACHINE_IS_BROKEN(S))
@@ -399,7 +380,7 @@ those devices access via linked_console.
 		var/reachable = (id in S.id_with_download) || (S.server_id == id && !length(S.id_with_download))
 		if(!reachable)
 			continue
-		if(design_id in S.files.banned_designs)
+		if(S.files && (design_id in S.files.banned_designs))
 			return TRUE
 	return FALSE
 
@@ -461,14 +442,21 @@ those devices access via linked_console.
 
 /// Link this console to a drone pad by its pad_id. Called from settings UI.
 /datum/nano_module/program/rnd_console/proc/link_drone_pad(mob/user)
-	var/entered_id = input(user, "Введите ID дрон пада (задаётся мультитулом на самом паде):", "Привязка дрон пада", linked_drone_pad_id) as num|null
+	var/current_id = get_linked_drone_pad_id()
+	var/entered_id
+	if(uses_ntos_ui())
+		entered_id = tgui_input_number(user, "Enter the drone pad ID, or 0 to unlink.", "Drone pad", current_id, 999999999)
+		if(!can_use_ntos_console(user) || !is_allowed(user))
+			return
+	else
+		entered_id = input(user, "Введите ID дрон пада (задаётся мультитулом на самом паде):", "Привязка дрон пада", current_id) as num|null
 	if(isnull(entered_id))
 		return
 	entered_id = round(entered_id)
 	if(!entered_id)
-		linked_drone_pad_id = 0
+		unlink_drone_pad()
 		to_chat(user, SPAN_NOTICE("Привязка к дрон паду сброшена."))
-		SSnano.update_uis(src)
+		updateUsrDialog()
 		return
 	var/obj/machinery/drone_pad/rd_mission/found = null
 	for(var/obj/machinery/drone_pad/rd_mission/P in SSmachines.get_machinery_of_type(/obj/machinery/drone_pad/rd_mission))
@@ -478,10 +466,21 @@ those devices access via linked_console.
 	if(!found)
 		to_chat(user, SPAN_WARNING("Дрон пад с ID [entered_id] не найден."))
 		return
-	linked_drone_pad_id = entered_id
+	unlink_drone_pad()
+	linked_drone_pad = found
 	found.linked_console = src
 	to_chat(user, SPAN_NOTICE("Консоль привязана к дрон паду ID [entered_id]."))
-	SSnano.update_uis(src)
+	updateUsrDialog()
+
+/datum/nano_module/program/rnd_console/proc/get_linked_drone_pad_id()
+	if(!QDELETED(linked_drone_pad) && linked_drone_pad.linked_console == src)
+		return linked_drone_pad.pad_id
+	return 0
+
+/datum/nano_module/program/rnd_console/proc/unlink_drone_pad()
+	if(!QDELETED(linked_drone_pad) && linked_drone_pad.linked_console == src)
+		linked_drone_pad.linked_console = null
+	linked_drone_pad = null
 
 /datum/nano_module/program/rnd_console/proc/find_tech_by_id(tech_id)
 	var/datum/research/F = get_server_files()
@@ -539,11 +538,11 @@ those devices access via linked_console.
 		F.compiled_tech_levels[tech_id] = tech_data[tech_id]
 
 	to_chat(user, SPAN_NOTICE("Отчёт скомпилирован: [delta] новых уровней. Оценочная стоимость: [report.cargo_value] таллеров."))
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/buy_corp_node(mob/living/user, node_id)
 	var/datum/research/F = get_server_files()
-	if(!F || !node_id)
+	if(!can_purchase_designs || !F || !node_id)
 		return
 
 	var/list/corp_nodes = get_rnd_category_tree_nodes(selected_category_id, selected_corp_id)
@@ -554,7 +553,7 @@ those devices access via linked_console.
 		return
 
 	var/datum/technology/tech_node = SSresearch.get_tech_node(node_id)
-	if(!tech_node)
+	if(!tech_node || F.IsResearched(tech_node))
 		return
 	if(!get_rnd_corp_node_requirements_met(F, tech_node, corp_node_set))
 		to_chat(user, SPAN_WARNING("Условия узла ещё не выполнены."))
@@ -570,7 +569,7 @@ those devices access via linked_console.
 		return
 
 	F.UnlockTechology(tech_node, force = TRUE)
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Item analysis (called by destructive_analyzer via linked_console)
@@ -587,10 +586,13 @@ those devices access via linked_console.
 // Sync
 // ─────────────────────────────────────────────────────────────────────────────
 
-/datum/nano_module/program/rnd_console/proc/sync_tech()
+/datum/nano_module/program/rnd_console/proc/sync_tech(mob/user = usr, obj/item/stock_parts/computer/hard_drive/portable/expected_disk)
+	if(uses_ntos_ui() && (!can_use_ntos_console(user) || get_disk() != expected_disk))
+		reset_screen()
+		return
 	var/datum/research/F = get_server_files()
 	if(!F)
-		to_chat(usr, SPAN_WARNING("Нет подключения к серверу R&D."))
+		to_chat(user, SPAN_WARNING("Нет подключения к серверу R&D."))
 		reset_screen()
 		return
 
@@ -612,9 +614,9 @@ those devices access via linked_console.
 			F.AddDesign2Known(file.design)
 			uploaded++
 		if(uploaded)
-			to_chat(usr, SPAN_NOTICE("Загружено [uploaded] дизайн(ов) с диска на сервер."))
+			to_chat(user, SPAN_NOTICE("Загружено [uploaded] дизайн(ов) с диска на сервер."))
 		if(blocked)
-			to_chat(usr, SPAN_WARNING("[blocked] дизайн(ов) заблокировано: запрещены к распространению."))
+			to_chat(user, SPAN_WARNING("[blocked] дизайн(ов) заблокировано: запрещены к распространению."))
 
 	var/atom/host = get_host()
 	for(var/obj/machinery/r_n_d/server/S in SSresearch.rnd_server_list)
@@ -692,7 +694,7 @@ those devices access via linked_console.
 					to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": фотография принята. ([O.get_status_text()])"))
 					user.drop_from_inventory(P)
 					qdel(P)
-					SSnano.update_uis(src)
+					updateUsrDialog()
 					return
 	to_chat(user, SPAN_WARNING("Фотография не соответствует ни одному активному контракту."))
 
@@ -710,7 +712,7 @@ those devices access via linked_console.
 				to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": отчёт об артефакте принят. ([O.get_status_text()])"))
 				user.drop_from_inventory(report)
 				qdel(report)
-				SSnano.update_uis(src)
+				updateUsrDialog()
 				return
 	to_chat(user, SPAN_WARNING("Отчёт не соответствует ни одному активному контракту."))
 
@@ -741,7 +743,7 @@ those devices access via linked_console.
 		O.advance()
 		to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": данные сканирования приняты. ([O.get_status_text()])"))
 		disk.remove_file(rdf_file)
-		SSnano.update_uis(src)
+		updateUsrDialog()
 		return
 	to_chat(user, SPAN_WARNING("Данные сканирования не соответствуют целям выбранного контракта."))
 
@@ -770,7 +772,7 @@ those devices access via linked_console.
 				O.advance()
 				to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": фотография принята. ([O.get_status_text()])"))
 				disk.remove_file(photo_file)
-				SSnano.update_uis(src)
+				updateUsrDialog()
 				return
 	to_chat(user, SPAN_WARNING("Фотография не соответствует целям выбранного контракта."))
 
@@ -897,7 +899,7 @@ those devices access via linked_console.
 	catalog_reward_corp = get_catalog_effect_corporation(catalog_effect_type)
 
 	to_chat(user, SPAN_NOTICE("Каталогизация артефакта начата. Следуйте инструкциям на консоли."))
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/do_catalog_step(mob/living/user, chosen_value)
 	if(!catalog_active || catalog_step < 1 || catalog_step > 3)
@@ -946,7 +948,7 @@ those devices access via linked_console.
 		return
 
 	catalog_step++
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/finish_catalog(mob/living/user)
 	var/total_rep = catalog_correct * 5
@@ -971,7 +973,7 @@ those devices access via linked_console.
 	catalog_active = FALSE
 	catalog_step = 0
 	catalog_artifact_id = null
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/cancel_catalog()
 	catalog_active = FALSE
@@ -980,7 +982,7 @@ those devices access via linked_console.
 	catalog_result_text = ""
 	catalog_reward_corp = null
 	catalog_artifact_id = null
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Spectral analysis (ported from spectral_analysis.dm)
@@ -1011,7 +1013,7 @@ those devices access via linked_console.
 	spectral_phase = "playback"
 
 	generate_spectral_sequence(I)
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/generate_spectral_sequence(obj/item/I)
 	var/length = 4
@@ -1044,17 +1046,17 @@ those devices access via linked_console.
 
 	spectral_phase = "playback"
 	spectral_flash = null
-	SSnano.update_uis(src)
+	updateUsrDialog()
 	sleep(5)
 
 	for(var/i = 1; i <= LAZYLEN(spectral_sequence); i++)
 		if(!spectral_active)
 			return
 		spectral_flash = null
-		SSnano.update_uis(src)
+		updateUsrDialog()
 		sleep(3)
 		spectral_flash = spectral_sequence[i]
-		SSnano.update_uis(src)
+		updateUsrDialog()
 		sleep(10)
 
 	if(!spectral_active)
@@ -1062,7 +1064,7 @@ those devices access via linked_console.
 
 	spectral_flash = null
 	spectral_phase = "input"
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/do_spectral_step(mob/living/user, chosen_color)
 	if(!spectral_active)
@@ -1091,7 +1093,7 @@ those devices access via linked_console.
 		finish_spectral(user)
 		return
 
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/finish_spectral(mob/living/user)
 	if(!linked_destroy)
@@ -1124,7 +1126,7 @@ those devices access via linked_console.
 	spectral_sequence = list()
 	spectral_index = 0
 	spectral_flash = null
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 /datum/nano_module/program/rnd_console/proc/cancel_spectral()
 	spectral_active = FALSE
@@ -1138,7 +1140,7 @@ those devices access via linked_console.
 	spectral_user = null
 	if(linked_destroy)
 		linked_destroy.finish_spectral()
-	SSnano.update_uis(src)
+	updateUsrDialog()
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Corporation info
@@ -1192,7 +1194,12 @@ those devices access via linked_console.
 
 /datum/nano_module/program/rnd_console/Topic(href, href_list)
 	if(..())
-		return 1
+		return TRUE
+	if(uses_ntos_ui())
+		return FALSE
+	return handle_console_action(usr, href_list)
+
+/datum/nano_module/program/rnd_console/proc/handle_console_action(mob/user, list/href_list)
 
 	var/obj/item/stock_parts/computer/hard_drive/portable/disk = get_disk()
 	var/lite = is_lite()
@@ -1218,7 +1225,7 @@ those devices access via linked_console.
 	if(href_list["select_corp_node"])
 		selected_node_id = href_list["select_corp_node"]
 	if(href_list["buy_corp_node"])
-		buy_corp_node(usr, href_list["buy_corp_node"])
+		buy_corp_node(user, href_list["buy_corp_node"])
 	if(href_list["select_tech_tree"])
 		var/datum/research/F_stt = get_server_files()
 		if(F_stt)
@@ -1243,8 +1250,8 @@ those devices access via linked_console.
 		if(istype(src, /datum/nano_module/program/rnd_console/robotics_console) && where == RND_SCREEN_MISSIONS)
 			where = RND_SCREEN_MAIN
 		if(href_list["need_access"])
-			if(!is_allowed(usr))
-				to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			if(!is_allowed(user))
+				to_chat(user, SPAN_WARNING("Unauthorized access."))
 				return
 		screen = where
 		if(screen == RND_SCREEN_PROTO || screen == RND_SCREEN_IMPRINTER || screen == RND_SCREEN_ROBOFAB || screen == RND_SCREEN_MECHFAB || screen == RND_SCREEN_DISK_DESIGNS)
@@ -1261,7 +1268,7 @@ those devices access via linked_console.
 				disk.forceMove(T)
 			else if(istype(host, /obj/item/modular_computer))
 				// Laptop — use the proper uninstall proc which clears portable_drive
-				host:uninstall_component(usr, disk)
+				host:uninstall_component(user, disk)
 			else
 				disk.forceMove(T)
 	if(href_list["delete_disk_file"])
@@ -1274,16 +1281,16 @@ those devices access via linked_console.
 			var/datum/computer_file/binary/design/file = locate(href_list["download_disk_design"]) in disk.stored_files
 			if(file && file.design)
 				if(istype(file.design, /datum/design/autolathe) && (file.design:hidden))
-					to_chat(usr, SPAN_WARNING("Этот дизайн запрещён к распространению."))
+					to_chat(user, SPAN_WARNING("Этот дизайн запрещён к распространению."))
 				else
 					var/datum/research/F_dd = get_server_files()
 					if(F_dd)
 						if("[file.design.id]" in F_dd.banned_designs)
-							to_chat(usr, SPAN_WARNING("Загрузка этого дизайна на сервер запрещена администратором."))
+							to_chat(user, SPAN_WARNING("Загрузка этого дизайна на сервер запрещена администратором."))
 						else
 							F_dd.AddDesign2Known(file.design)
 					else
-						to_chat(usr, SPAN_WARNING("Нет подключения к серверу. Дизайн не загружен."))
+						to_chat(user, SPAN_WARNING("Нет подключения к серверу. Дизайн не загружен."))
 	if(href_list["upload_disk_design"])
 		if(disk)
 			var/obj/machinery/r_n_d/server/S_ud = get_server()
@@ -1292,34 +1299,46 @@ those devices access via linked_console.
 				var/datum/design/D = locate(href_list["upload_disk_design"]) in S_ud.get_all_designs()
 				if(D)
 					if(istype(D, /datum/design/autolathe) && (D:hidden))
-						to_chat(usr, SPAN_WARNING("Этот дизайн запрещён к сохранению на диск."))
+						to_chat(user, SPAN_WARNING("Этот дизайн запрещён к сохранению на диск."))
 					else if("[D.id]" in F_ud.banned_designs)
-						to_chat(usr, SPAN_WARNING("Сохранение этого дизайна на диск запрещено администратором."))
+						to_chat(user, SPAN_WARNING("Сохранение этого дизайна на диск запрещено администратором."))
 					else
 						disk.save_file(D.file.clone())
 
 	if(href_list["toggle_settings"])
-		if(is_allowed(usr))
+		if(is_allowed(user))
 			show_settings = !show_settings
 		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
 	if(href_list["link_account"])
 		if(!can_switch_account)
 			return
-		var/input_num = input(usr, "Введите номер счёта:", "Привязка счёта") as num|null
+		var/input_num
+		if(uses_ntos_ui())
+			input_num = tgui_input_number(user, "Введите номер счёта:", "Привязка счёта", 0, 999999999)
+			if(!can_use_ntos_console(user))
+				return FALSE
+		else
+			input_num = input(user, "Введите номер счёта:", "Привязка счёта") as num|null
 		if(!input_num)
 			return
 		var/datum/money_account/found = get_account(input_num)
 		if(!found)
-			to_chat(usr, SPAN_WARNING("Счёт не найден."))
+			to_chat(user, SPAN_WARNING("Счёт не найден."))
 			return
 		if(found.security_level)
-			var/input_pin = input(usr, "Введите PIN:", "Привязка счёта") as num|null
+			var/input_pin
+			if(uses_ntos_ui())
+				input_pin = tgui_input_number(user, "Введите PIN:", "Привязка счёта", 0, 999999999)
+				if(!can_use_ntos_console(user))
+					return FALSE
+			else
+				input_pin = input(user, "Введите PIN:", "Привязка счёта") as num|null
 			if(isnull(input_pin))
 				return
 			found = attempt_account_access(input_num, input_pin, 1)
 		if(!found)
-			to_chat(usr, SPAN_WARNING("Неверный PIN."))
+			to_chat(user, SPAN_WARNING("Неверный PIN."))
 			return
 		linked_account_number = found.account_number
 		department_account_key = null
@@ -1327,7 +1346,7 @@ those devices access via linked_console.
 		if(pf)
 			pf.saved_account_number = linked_account_number
 			pf.saved_account_key    = null
-		to_chat(usr, SPAN_NOTICE("Счёт привязан: [found.account_name]."))
+		to_chat(user, SPAN_NOTICE("Счёт привязан: [found.account_name]."))
 	if(href_list["unlink_account"])
 		if(!can_switch_account)
 			return
@@ -1340,30 +1359,38 @@ those devices access via linked_console.
 			department_account_key = pf2.default_account_key
 		else
 			department_account_key = null
-		to_chat(usr, SPAN_NOTICE("Счёт отвязан."))
+		to_chat(user, SPAN_NOTICE("Счёт отвязан."))
 	if(href_list["link_drone_pad"])
-		if(is_allowed(usr))
-			link_drone_pad(usr)
+		if(is_allowed(user))
+			link_drone_pad(user)
 		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
 	if(href_list["toggle_link_menu"])
-		if(is_allowed(usr))
+		if(is_allowed(user))
 			show_link_menu = !show_link_menu
 		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
 	if(href_list["sync"])
 		if(!get_server())
-			to_chat(usr, SPAN_WARNING("Консоль не подключена к серверу R&D."))
+			to_chat(user, SPAN_WARNING("Консоль не подключена к серверу R&D."))
 		else
 			screen = RND_SCREEN_WORKING
-			addtimer(new Callback(src, PROC_REF(sync_tech)), 3 SECONDS)
+			addtimer(new Callback(src, PROC_REF(sync_tech), user, disk), 3 SECONDS)
 	if(href_list["togglesync"])
 		var/obj/machinery/r_n_d/server/cur = get_server()
 		if(cur)
 			cur.id_with_download -= id
-			to_chat(usr, SPAN_NOTICE("Консоль отключена от [cur.name]."))
+			if(uses_ntos_ui())
+				ntos_server_disconnected = TRUE
+			to_chat(user, SPAN_NOTICE("Консоль отключена от [cur.name]."))
 		else
-			var/entered_id = input(usr, "Введите сетевой ID сервера (задаётся мультитулом):", "Подключение к серверу", 1) as num|null
+			var/entered_id
+			if(uses_ntos_ui())
+				entered_id = tgui_input_number(user, "Enter the network ID of the R&D server.", "Connect to server", 1, 999999999)
+				if(!can_use_ntos_console(user))
+					return FALSE
+			else
+				entered_id = input(user, "Введите сетевой ID сервера (задаётся мультитулом):", "Подключение к серверу", 1) as num|null
 			if(!isnull(entered_id))
 				entered_id = round(entered_id)
 				var/atom/host = get_host()
@@ -1375,11 +1402,12 @@ those devices access via linked_console.
 						found = FS
 						break
 				if(found)
+					ntos_server_disconnected = FALSE
 					if(!(id in found.id_with_download))
 						found.id_with_download += id
-					to_chat(usr, SPAN_NOTICE("Консоль подключена к [found.name] (ID: [found.server_id])."))
+					to_chat(user, SPAN_NOTICE("Консоль подключена к [found.name] (ID: [found.server_id])."))
 				else
-					to_chat(usr, SPAN_WARNING("Сервер с ID [entered_id] не найден в сети."))
+					to_chat(user, SPAN_WARNING("Сервер с ID [entered_id] не найден в сети."))
 	if(href_list["select_category"])
 		var/what_cat = href_list["select_category"]
 		if(screen == RND_SCREEN_PROTO)
@@ -1406,11 +1434,15 @@ those devices access via linked_console.
 			lite_theme = new_theme
 
 	if(href_list["search"])
-		if(lite)
+		if(uses_ntos_ui())
+			search_text = sanitizeSafe(href_list["search_text"], MAX_LNAME_LEN)
+			if(!lite)
+				set_fabricator_search_category(search_text ? "Search Results" : null)
+		else if(lite)
 			// Lite (laptop) mode: inline search from template input field
 			search_text = sanitize(href_list["search_text"])
 		else
-			var/input = sanitizeSafe(input(usr, "Enter text to search", "Searching") as null|text, MAX_LNAME_LEN)
+			var/input = sanitizeSafe(input(user, "Enter text to search", "Searching") as null|text, MAX_LNAME_LEN)
 			search_text = input
 			if(screen == RND_SCREEN_PROTO)
 				if(!search_text)
@@ -1465,9 +1497,9 @@ those devices access via linked_console.
 				var/datum/design/D = S_std ? (locate(href_list["save_to_disk"]) in S_std.get_all_designs()) : null
 				if(D)
 					if(istype(D, /datum/design/autolathe) && (D:hidden))
-						to_chat(usr, SPAN_WARNING("Этот дизайн запрещён к сохранению на диск."))
+						to_chat(user, SPAN_WARNING("Этот дизайн запрещён к сохранению на диск."))
 					else if("[D.id]" in F_std.banned_designs)
-						to_chat(usr, SPAN_WARNING("Сохранение этого дизайна на диск запрещено администратором."))
+						to_chat(user, SPAN_WARNING("Сохранение этого дизайна на диск запрещено администратором."))
 					else
 						if(!D.file)
 							D.file = new /datum/computer_file/binary/design()
@@ -1484,12 +1516,12 @@ those devices access via linked_console.
 				var/datum/computer_file/binary/design/file = locate(href_list["load_from_disk"]) in disk_files
 				if(file && file.design)
 					if(istype(file.design, /datum/design/autolathe) && (file.design:hidden))
-						to_chat(usr, SPAN_WARNING("Этот дизайн запрещён к распространению."))
+						to_chat(user, SPAN_WARNING("Этот дизайн запрещён к распространению."))
 					else
 						var/datum/research/F_lfd = get_server_files()
 						if(F_lfd)
 							if("[file.design.id]" in F_lfd.banned_designs)
-								to_chat(usr, SPAN_WARNING("Загрузка этого дизайна на сервер запрещена администратором."))
+								to_chat(user, SPAN_WARNING("Загрузка этого дизайна на сервер запрещена администратором."))
 							else
 								F_lfd.AddDesign2Known(file.design)
 
@@ -1530,17 +1562,17 @@ those devices access via linked_console.
 			if(linked_destroy)
 				linked_destroy.eject_item()
 		if(href_list["extract_design"])
-			extract_design_to_disk(usr)
+			extract_design_to_disk(user)
 
 		if(href_list["start_spectral"])
-			start_spectral(usr)
+			start_spectral(user)
 		if(href_list["spectral_choice"])
-			do_spectral_step(usr, href_list["spectral_choice"])
+			do_spectral_step(user, href_list["spectral_choice"])
 		if(href_list["cancel_spectral"])
 			cancel_spectral()
 		if(href_list["clear_spectral"])
 			spectral_result_text = ""
-			SSnano.update_uis(src)
+			updateUsrDialog()
 
 		if(href_list["build"])
 			var/obj/machinery/r_n_d/server/S_b = get_server()
@@ -1550,7 +1582,7 @@ those devices access via linked_console.
 				var/datum/design/being_built = locate(href_list["build"]) in S_b.get_all_designs()
 				if(being_built && target_device)
 					if(("[being_built.id]" in F_b.banned_designs) || is_design_banned_on_server("[being_built.id]"))
-						to_chat(usr, SPAN_WARNING("Производство этого дизайна запрещено."))
+						to_chat(user, SPAN_WARNING("Производство этого дизайна запрещено."))
 					else
 						target_device.queue_design(being_built.file, amount)
 		if(href_list["clear_queue"])
@@ -1583,44 +1615,44 @@ those devices access via linked_console.
 					linked_imprinter = null
 
 	if(href_list["start_catalog"])
-		start_catalog(usr, href_list["start_catalog"])
+		start_catalog(user, href_list["start_catalog"])
 	if(href_list["catalog_choice"])
-		do_catalog_step(usr, href_list["catalog_choice"])
+		do_catalog_step(user, href_list["catalog_choice"])
 	if(href_list["cancel_catalog"])
 		cancel_catalog()
 	if(href_list["clear_catalog"])
 		catalog_result_text = ""
-		SSnano.update_uis(src)
+		updateUsrDialog()
 
 	if(href_list["compile_report"])
-		compile_research_report(usr)
+		compile_research_report(user)
 	if(href_list["toggle_report_collapse"])
 		report_collapsed = !report_collapsed
-		SSnano.update_uis(src)
+		updateUsrDialog()
 	if(href_list["print_invoice"])
-		print_rnd_invoice(usr)
+		print_rnd_invoice(user)
 	if(href_list["print_missions"])
-		print_missions(usr)
+		print_missions(user)
 
 	if(href_list["reset"])
-		to_chat(usr, SPAN_WARNING("База данных хранится на сервере R&D. Для сброса обратитесь к серверной машине напрямую."))
+		to_chat(user, SPAN_WARNING("База данных хранится на сервере R&D. Для сброса обратитесь к серверной машине напрямую."))
 	if(href_list["lock"])
-		if(is_allowed(usr))
+		if(is_allowed(user))
 			screen = RND_SCREEN_LOCKED
 		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
 	if(href_list["unlock"])
-		if(is_allowed(usr))
+		if(is_allowed(user))
 			screen = RND_SCREEN_MAIN
 		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
 
 	if(href_list["submit_rdf"])
-		submit_rdf_file(usr, href_list["submit_rdf"], href_list["submit_rdf_mission"])
+		submit_rdf_file(user, href_list["submit_rdf"], href_list["submit_rdf_mission"])
 	if(href_list["submit_photo"])
-		submit_digital_photo(usr, href_list["submit_photo"], href_list["submit_photo_mission"])
+		submit_digital_photo(user, href_list["submit_photo"], href_list["submit_photo_mission"])
 
-	SSnano.update_uis(src)
+	updateUsrDialog()
 	return TRUE
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1628,6 +1660,21 @@ those devices access via linked_console.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /datum/nano_module/program/rnd_console/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	if(uses_ntos_ui())
+		tgui_interact(user)
+		return
+
+	var/list/data = get_console_data()
+	var/template = is_lite() ? "mods-design_terminal.tmpl" : "mods-rdconsole.tmpl"
+	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, is_lite() ? FALSE : force_open)
+	if(!ui)
+		ui = new(user, src, ui_key, template, "R&D Console", 1300, 800)
+		ui.auto_update_layout = 1
+		ui.set_initial_data(data)
+		ui.open()
+		ui.set_auto_update(1)
+
+/datum/nano_module/program/rnd_console/proc/get_console_data()
 	var/lite = is_lite()
 	var/obj/item/stock_parts/computer/hard_drive/portable/disk = get_disk()
 
@@ -1641,8 +1688,8 @@ those devices access via linked_console.
 			if(screen == "mech_fabricator" && !RCU.linked_mech_fab)
 				screen = RND_SCREEN_MAIN
 	else
-		// In lite mode only "designs" and "corps" are valid screens
-		if(screen != "corps")
+		// Normalize the laptop landing page while preserving ongoing NTOS operations.
+		if(screen != "corps" && !(uses_ntos_ui() && screen == RND_SCREEN_WORKING))
 			screen = "designs"
 
 	var/datum/research/F = get_server_files()
@@ -1668,8 +1715,9 @@ those devices access via linked_console.
 		if(disk)
 			lite_data["disk_size"] = disk.max_capacity
 			lite_data["disk_used"] = disk.used_capacity
+			lite_data["disk_read_only"] = disk.read_only
 
-		lite_data["dt_screen"] = screen  // "designs" or "corps"
+		lite_data["dt_screen"] = screen
 
 		// ── Designs screen ────────────────────────────────────────────────
 		if(screen == "designs")
@@ -1872,22 +1920,15 @@ those devices access via linked_console.
 
 					lite_data["selected_node"] = node_detail
 
-		if(program)
+		if(program && !uses_ntos_ui())
 			var/list/header = program.get_header_data()
 			for(var/k in header)
 				lite_data[k] = header[k]
 
-		ui = SSnano.try_update_ui(user, src, ui_key, ui, lite_data)
-		if(!ui)
-			ui = new(user, src, ui_key, "mods-design_terminal.tmpl", "R&D Console", 1300, 800)
-			ui.auto_update_layout = 1
-			ui.set_initial_data(lite_data)
-			ui.open()
-			ui.set_auto_update(1)
-		return
+		return lite_data
 
 	var/obj/machinery/r_n_d/server/connected_server = get_server()
-	var/list/data = program ? program.get_header_data() : list()
+	var/list/data = (program && !uses_ntos_ui()) ? program.get_header_data() : list()
 	data["screen"] = screen
 	data["is_robotics_console"] = istype(src, /datum/nano_module/program/rnd_console/robotics_console)
 	data["ui_theme"] = lite_theme
@@ -1918,7 +1959,7 @@ those devices access via linked_console.
 		data["has_protolathe"]        = !!linked_lathe && !lite
 		data["has_circuit_imprinter"] = !!linked_imprinter && !lite
 		data["can_research"]          = can_research
-		data["linked_drone_pad_id"]   = linked_drone_pad_id
+		data["linked_drone_pad_id"]   = get_linked_drone_pad_id()
 
 		var/list/tech_tree_list = list()
 		if(F)
@@ -1988,7 +2029,8 @@ those devices access via linked_console.
 					continue
 				if(selected_disk_category && LAZYLEN(d_file.design.category) && !(selected_disk_category in d_file.design.category))
 					continue
-				var/is_hidden = istype(d_file.design, /datum/design/autolathe) && (d_file.design:hidden)
+				var/datum/design/autolathe/autolathe_design = d_file.design
+				var/is_hidden = istype(autolathe_design) && autolathe_design.hidden
 				disk_designs += list(list(
 					"name"   = d_file.design.name,
 					"id"     = "\ref[d_file]",
@@ -2243,6 +2285,7 @@ those devices access via linked_console.
 					"completed" =   O.completed
 				))
 			mission_list += list(list(
+				"can_submit" =   (M.state == RND_MISSION_STATE_AVAILABLE),
 				"id" =           M.id,
 				"ref" =          "\ref[M]",
 				"title" =        M.title,
@@ -2354,18 +2397,232 @@ those devices access via linked_console.
 		data["can_compile"]      = (report_delta > 0)
 		data["report_collapsed"] = report_collapsed
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+	return data
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NTOS entry points
+// ─────────────────────────────────────────────────────────────────────────────
+
+/datum/nano_module/program/rnd_console/proc/uses_ntos_ui()
+	var/datum/computer_file/program/rnd_console/console = program
+	return istype(console) && !!console.tgui_interface
+
+/datum/nano_module/program/rnd_console/proc/can_use_ntos_console(mob/user)
+	return !QDELETED(src) && program?.can_run(user) && tgui_status(user, tgui_state(user)) == STATUS_INTERACTIVE
+
+/datum/nano_module/program/rnd_console/tgui_interact(mob/user, datum/tgui/ui)
+	var/datum/computer_file/program/rnd_console/console = program
+	if(!istype(console) || !console.tgui_interface || tgui_status(user, tgui_state(user)) < STATUS_UPDATE)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "mods-rdconsole.tmpl", "R&D Console", 1300, 800)
-		ui.auto_update_layout = 1
-		ui.set_initial_data(data)
+		ui = new(user, src, console.tgui_interface, console.filedesc)
 		ui.open()
-		ui.set_auto_update(1)
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Clean up defines
-// ─────────────────────────────────────────────────────────────────────────────
+/datum/nano_module/program/rnd_console/tgui_status(mob/user, datum/tgui_state/state)
+	if(uses_ntos_ui() && !program.can_run(user))
+		return STATUS_CLOSE
+	return ..()
 
+/datum/nano_module/program/rnd_console/tgui_static_data(mob/user)
+	return list("lite" = is_lite(), "program_title" = program.filedesc, "can_purchase_designs" = can_purchase_designs)
+
+/datum/nano_module/program/rnd_console/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_console_data()
+	data += get_ntos_header_data(user)
+	return data
+
+/datum/nano_module/program/rnd_console/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(!uses_ntos_ui() || !can_use_ntos_console(ui.user))
+		return FALSE
+	var/value = params["value"]
+	if(!isnull(value) && (!istext(value) || length(value) > MAX_MESSAGE_LEN))
+		return FALSE
+	if(!validate_ntos_action(action, value, params, ui.user))
+		return FALSE
+
+	var/amount = params["amount"]
+	var/list/arguments = list()
+	arguments[action] = isnull(value) ? "1" : value
+	if(isnum(amount))
+		arguments["amount"] = "[amount]"
+	arguments["fab_target"] = params["fab_target"]
+	arguments["category"] = value
+	arguments["search_text"] = isnull(value) ? "" : value
+	if(action == "submit_rdf" || action == "submit_photo")
+		arguments["[action]_mission"] = params["mission"]
+	return !!handle_console_action(ui.user, arguments)
+
+/datum/nano_module/program/rnd_console/proc/set_fabricator_search_category(category)
+	switch(screen)
+		if(RND_SCREEN_PROTO)
+			selected_protolathe_category = category
+		if(RND_SCREEN_IMPRINTER)
+			selected_imprinter_category = category
+		if(RND_SCREEN_ROBOFAB)
+			selected_robotics_category = category
+		if(RND_SCREEN_MECHFAB)
+			selected_mech_category = category
+
+/datum/nano_module/program/rnd_console/proc/ntos_fabricator(target)
+	var/datum/nano_module/program/rnd_console/robotics_console/robotics = src
+	if(is_lite())
+		if(istype(robotics) && (target == "robotics" || target == "mech"))
+			return robotics.get_robotics_target_fab(target)
+		return null
+	switch(screen)
+		if(RND_SCREEN_PROTO)
+			return linked_lathe
+		if(RND_SCREEN_ROBOFAB)
+			return istype(robotics) ? robotics.linked_robotics_fab : null
+		if(RND_SCREEN_MECHFAB)
+			return istype(robotics) ? robotics.linked_mech_fab : null
+		if(RND_SCREEN_IMPRINTER)
+			return linked_imprinter
+
+/datum/nano_module/program/rnd_console/proc/validate_ntos_fabrication(action, value, list/params)
+	var/obj/machinery/fabricator/rnd/fab = ntos_fabricator(params["fab_target"])
+	if(QDELETED(fab) || fab.linked_console != src || fab.panel_open || get_dist(fab, get_host()) > 3 || get_z(fab) != get_z(get_host()))
+		return FALSE
+	var/amount = params["amount"]
+	switch(action)
+		if("build", "build_to_fab")
+			if(!istext(value) || !isnum(amount) || amount != round(amount) || amount < 1 || amount > 10)
+				return FALSE
+			var/obj/machinery/r_n_d/server/server = get_server()
+			if(!server)
+				return FALSE
+			var/datum/design/design = locate(value) in server.get_all_designs()
+			return design?.file && (design.build_type & fab.build_type) && !is_design_banned_on_server("[design.id]") && !("[design.id]" in server.files.banned_designs)
+		if("eject_sheet")
+			return istext(value) && (value in fab.stored_material) && isnum(amount) && amount == round(amount) && amount >= 1 && amount <= 1000
+		if("manufacturer")
+			var/datum/robolimb/limb = all_robolimbs[value]
+			return fab.manufacturer && limb && !limb.unavailable_at_fab && !length(limb.applies_to_part)
+		if("clear_queue", "clear_fab_queue")
+			return TRUE
+	return FALSE
+
+/datum/nano_module/program/rnd_console/proc/validate_ntos_action(action, value, list/params, mob/user)
+	if(screen == RND_SCREEN_LOCKED)
+		return action == "unlock" && is_allowed(user)
+	if(screen == RND_SCREEN_WORKING)
+		return FALSE
+	var/lite = is_lite()
+	var/obj/item/stock_parts/computer/hard_drive/portable/disk = get_disk()
+	switch(action)
+		if("go_screen")
+			if(lite)
+				return value == "designs" || value == RND_SCREEN_CORPS
+			var/datum/nano_module/program/rnd_console/robotics_console/robotics = src
+			switch(value)
+				if(RND_SCREEN_MAIN, RND_SCREEN_TREES, RND_SCREEN_CORPS)
+					return TRUE
+				if(RND_SCREEN_MISSIONS)
+					return !istype(robotics)
+				if(RND_SCREEN_PROTO)
+					return !istype(robotics) && !!linked_lathe
+				if(RND_SCREEN_DISK_DESIGNS)
+					return !!disk
+				if(RND_SCREEN_ROBOFAB)
+					return istype(robotics) && !!robotics.linked_robotics_fab
+				if(RND_SCREEN_MECHFAB)
+					return istype(robotics) && !!robotics.linked_mech_fab
+				if(RND_SCREEN_IMPRINTER)
+					return !!linked_imprinter
+			return FALSE
+		if("search", "clear_search")
+			return lite ? screen == "designs" : (screen in list(RND_SCREEN_PROTO, RND_SCREEN_ROBOFAB, RND_SCREEN_MECHFAB, RND_SCREEN_IMPRINTER, RND_SCREEN_DISK_DESIGNS))
+		if("set_category")
+			return lite && screen == "designs" && istext(value)
+		if("select_category")
+			return !lite && ntos_fabricator(null) && istext(value)
+		if("select_disk_category")
+			return screen == RND_SCREEN_DISK_DESIGNS && istext(value)
+		if("select_tech_category", "select_corp", "select_corp_node", "buy_corp_node")
+			if(screen != (lite ? RND_SCREEN_CORPS : RND_SCREEN_TREES) || !istext(value))
+				return FALSE
+			switch(action)
+				if("select_tech_category")
+					return !!get_rnd_category(value)
+				if("select_corp")
+					return value in get_rnd_category_trees(selected_category_id)
+				if("buy_corp_node")
+					return can_purchase_designs && (value in get_rnd_category_tree_nodes(selected_category_id, selected_corp_id))
+				else
+					return value in get_rnd_category_tree_nodes(selected_category_id, selected_corp_id)
+		if("select_corp_dialogue")
+			return !lite && screen == RND_SCREEN_CORPS && istext(value) && (value in get_rnd_mission_corporations())
+		if("save_to_disk", "upload_disk_design")
+			return disk && !disk.read_only && istext(value) && screen == (lite ? "designs" : RND_SCREEN_DISK_DESIGNS) && (lite == (action == "save_to_disk"))
+		if("load_from_disk", "download_disk_design", "delete_disk_file")
+			if(!disk || !istext(value) || screen != (lite ? "designs" : RND_SCREEN_DISK_DESIGNS))
+				return FALSE
+			var/datum/computer_file/binary/design/file = locate(value) in disk.stored_files
+			if(!file?.design)
+				return FALSE
+			if(action == "delete_disk_file")
+				return !lite && !disk.read_only
+			return lite == (action == "load_from_disk")
+		if("build", "clear_queue", "eject_sheet", "manufacturer")
+			return !lite && validate_ntos_fabrication(action, value, params)
+		if("build_to_fab", "clear_fab_queue")
+			return lite && screen == "designs" && validate_ntos_fabrication(action, value, params)
+		if("eject_disk")
+			return !!disk
+		if("sync")
+			return disk && get_server()
+		if("togglesync")
+			return can_switch_server
+		if("link_account", "unlink_account")
+			return can_switch_account
+		if("toggle_settings", "toggle_link_menu", "lock", "reset", "find_device")
+			return !lite && screen == RND_SCREEN_MAIN && is_allowed(user)
+		if("disconnect")
+			if(lite || screen != RND_SCREEN_MAIN || !is_allowed(user))
+				return FALSE
+			switch(value)
+				if("destroy")
+					return !!linked_destroy
+				if("lathe")
+					return !!linked_lathe
+				if("imprinter")
+					return !!linked_imprinter
+		if("deconstruct", "eject_item", "extract_design", "start_spectral")
+			return !lite && screen == RND_SCREEN_MAIN && linked_destroy?.loaded_item && (action != "extract_design" || (disk && !disk.read_only))
+		if("spectral_choice")
+			return spectral_active && spectral_phase == "input" && (value in list("red", "green", "blue", "yellow"))
+		if("cancel_spectral", "clear_spectral", "cancel_catalog", "clear_catalog")
+			return !lite && screen == RND_SCREEN_MAIN
+		if("start_catalog")
+			return !lite && screen == RND_SCREEN_MAIN && !catalog_active && istext(value)
+		if("catalog_choice")
+			return !lite && screen == RND_SCREEN_MAIN && catalog_active && (value in list("0", "1", "2", "3", "4", "5", "6", "7", "short", "medium", "long"))
+		if("link_drone_pad")
+			return !lite && screen == RND_SCREEN_MAIN && !istype(src, /datum/nano_module/program/rnd_console/robotics_console) && is_allowed(user)
+		if("print_missions")
+			return screen == RND_SCREEN_MISSIONS
+		if("submit_rdf", "submit_photo")
+			return validate_ntos_mission_submission(action, value, params["mission"], disk)
+		if("compile_report", "toggle_report_collapse")
+			return !lite && screen == RND_SCREEN_MAIN && get_server_files()
+		if("print_invoice")
+			return !lite && can_purchase_designs && get_science_account()
+	return FALSE
+
+
+/datum/nano_module/program/rnd_console/proc/validate_ntos_mission_submission(action, file_ref, mission_ref, obj/item/stock_parts/computer/hard_drive/portable/disk)
+	if(screen != RND_SCREEN_MISSIONS || !disk || disk.read_only || !istext(file_ref) || !istext(mission_ref) || length(mission_ref) > MAX_MESSAGE_LEN)
+		return FALSE
+	var/datum/derelict_mission/mission = locate(mission_ref) in derelict_missions_list
+	if(!mission || mission.state != RND_MISSION_STATE_AVAILABLE)
+		return FALSE
+	var/datum/computer_file/file = locate(file_ref) in disk.stored_files
+	return istype(file, action == "submit_rdf" ? /datum/computer_file/data/rdf : /datum/computer_file/binary/photo)
+
+// Clean up screen constants.
 #undef RND_SCREEN_MAIN
 #undef RND_SCREEN_PROTO
 #undef RND_SCREEN_IMPRINTER
