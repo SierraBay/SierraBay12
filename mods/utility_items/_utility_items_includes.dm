@@ -9,6 +9,8 @@
 #include "code/multimeter.dm"
 #include "code/living_adv.dm"
 #include "code/faxmachine.dm"
+#include "../_master_files/code/modules/paperwork/adminpaper.dm"
+#include "../_master_files/code/modules/paperwork/paper_bundle.dm"
 #include "code/noose.dm"
 #include "code/wires.dm"
 #include "code/reagents.dm"
