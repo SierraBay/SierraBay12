@@ -160,6 +160,7 @@
 	destination = pick(GLOB.alldepartments)
 	GLOB.admin_departments += src.department
 
+// [SIERRA-TWEAK] - Reuse the CentCom interface when the machine dialog refreshes.
 /obj/machinery/photocopier/faxmachine/centcomm/interface_interact(mob/user)
 	interact(user)
 	return TRUE
@@ -196,6 +197,7 @@
 	show_browser(user, dat, "window=copier")
 	onclose(user, "copier")
 	return
+// [SIERRA-TWEAK-END]
 
 /obj/machinery/photocopier/faxmachine/centcomm/Topic(href, href_list)
 	var/mob/user = usr
@@ -204,7 +206,9 @@
 			if (destination in GLOB.admin_departments)
 				visible_message("[src] beeps, \"It's looks stupid...\"")
 			else
+				// [SIERRA-TWEAK] - Report the cooldown to the current sender.
 				sendfax(destination, user)
+				// [SIERRA-TWEAK-END]
 
 	else if(href_list["remove"])
 		if(copyitem)
@@ -213,6 +217,7 @@
 			copyitem = null
 			updateUsrDialog()
 
+	// [SIERRA-TWEAK] - Draft a secure fax for the selected department without using an inserted sheet.
 	if(href_list["secsend"])
 		var/fax_destination = destination
 		if (!(fax_destination in GLOB.alldepartments))
@@ -232,10 +237,12 @@
 		var/obj/item/paper/admin/P = new /obj/item/paper/admin(null)
 		P.admindatum = administrator
 		P.origin = replyorigin
+		// Delivery uses department names. The source machine enforces its cooldown when the draft is sent.
 		P.destinations = list(fax_destination)
 		P.source_fax = src
 		P.adminbrowse()
 		visible_message("[src] beeps, \"Setting up secure channel...\"")
+	// [SIERRA-TWEAK-END]
 
 	if(href_list["scan"])
 		if (scan)
@@ -248,7 +255,9 @@
 			var/obj/item/I = user.get_active_hand()
 			if (istype(I, /obj/item/card/id) && user.unEquip(I, src))
 				scan = I
+		// [SIERRA-TWEAK] - Changing the destination keeps the current ID session.
 		authenticated = 0
+		// [SIERRA-TWEAK-END]
 
 	if(href_list["dept"])
 		var/lastdestination = destination

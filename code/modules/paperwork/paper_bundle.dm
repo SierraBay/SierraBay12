@@ -1,5 +1,3 @@
-#define MAX_PAPER_BUNDLE_PAGES 30
-
 /obj/item/paper_bundle
 	name = "paper bundle"
 	gender = NEUTER
@@ -40,19 +38,22 @@
 		return TRUE
 
 	// merging bundles
-	var/obj/item/paper_bundle/bundle = W
-	if (istype(bundle))
-		if (bundle == src || !can_add_pages(user, length(bundle.pages)))
-			return TRUE
-		for (var/obj/item/sheet as anything in bundle.pages)
-			sheet.forceMove(src)
-			sheet.add_fingerprint(user)
-			pages.Add(sheet)
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Check the page limit and preserve the displayed order.
+	/*
+	if (istype(W, /obj/item/paper_bundle))
+		for(var/obj/O in W)
+			O.forceMove(src)
+			O.add_fingerprint(user)
+			pages.Add(O)
 
 		to_chat(user, SPAN_NOTICE("You add \the [W.name] to [(src.name == "paper bundle") ? "the paper bundle" : src.name]."))
 		qdel(W)
-		update_icon()
 		return TRUE
+	*/
+	if (istype(W, /obj/item/paper_bundle))
+		merge_paper_bundle(W, user)
+		return TRUE
+	// [SIERRA-TWEAK-END]
 
 	if (istype(W, /obj/item/pen))
 		show_browser(user, "", "window=[name]") //Closes the dialog
@@ -63,14 +64,8 @@
 
 	return ..()
 
-/obj/item/paper_bundle/proc/can_add_pages(mob/user, count)
-	if (length(pages) + count <= MAX_PAPER_BUNDLE_PAGES)
-		return TRUE
-	USE_FEEDBACK_FAILURE("A paper bundle can hold at most [MAX_PAPER_BUNDLE_PAGES] pages.")
-	return FALSE
-
 /obj/item/paper_bundle/proc/insert_sheet_at(mob/user, index, obj/item/sheet)
-	if (!can_add_pages(user, 1) || !user.unEquip(sheet, src))
+	if (!user.unEquip(sheet, src))
 		return
 	var/bundle_name = "paper bundle"
 	var/sheet_name = istype(sheet, /obj/item/photo) ? "photo" : "sheet of paper"
@@ -81,7 +76,6 @@
 	pages.Insert(index, sheet)
 	if(index <= page)
 		page++
-	update_icon()
 
 /obj/item/paper_bundle/proc/burnpaper(obj/item/flame/P, mob/user)
 	var/class = "warning"
@@ -249,5 +243,3 @@
 		desc += "\nThere is a photo attached to it."
 	AddOverlays(image('icons/obj/bureaucracy.dmi', "clip"))
 	return
-
-#undef MAX_PAPER_BUNDLE_PAGES

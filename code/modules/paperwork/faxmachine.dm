@@ -19,8 +19,6 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	var/authenticated = 0
 	var/department = null // our department
 	var/destination = null // the department we're sending to
-	/// World time when this machine may send its next fax.
-	var/next_fax_send = 0
 	/// LAZYLIST (Instances of `/obj/item/modular_computer/pda`). List of PDAs linked to this faxmachine
 	var/list/linked_pdas
 
@@ -180,7 +178,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 			if (destination in GLOB.admin_departments)
 				send_admin_fax(user, destination)
 			else
+				// [SIERRA-TWEAK] - UTILITY_ITEMS - Tell the sender how long the cooldown has left.
+				// sendfax(destination)
 				sendfax(destination, user)
+				// [SIERRA-TWEAK-END]
 		return TOPIC_REFRESH
 
 	if(href_list["remove"])
@@ -217,27 +218,19 @@ GLOBAL_LIST_EMPTY(admin_departments)
 		authenticated = 0
 		return TOPIC_REFRESH
 
-/obj/machinery/photocopier/faxmachine/proc/get_fax_cooldown()
-	return max(0, ceil((next_fax_send - world.time) / (1 SECOND)))
+// [SIERRA-TWEAK] - UTILITY_ITEMS - Share the send cooldown and power check across all machine send modes.
+/*
+/obj/machinery/photocopier/faxmachine/proc/sendfax(destination)
+	if(inoperable())
+		return
 
-
-/obj/machinery/photocopier/faxmachine/proc/try_start_fax_send(mob/user)
-	if (QDELETED(src) || inoperable())
-		to_chat(user, SPAN_WARNING("The fax machine is unavailable."))
-		return FALSE
-	var/seconds_left = get_fax_cooldown()
-	if (seconds_left)
-		to_chat(user, SPAN_WARNING("\The [src] is recharging. Try again in [seconds_left] seconds."))
-		return FALSE
-
-	next_fax_send = world.time + (30 SECONDS)
-	use_power_oneoff(active_power_usage)
-	return TRUE
-
+	use_power_oneoff(200)
+*/
 
 /obj/machinery/photocopier/faxmachine/proc/sendfax(destination, mob/user)
 	if (!try_start_fax_send(user))
 		return
+	// [SIERRA-TWEAK-END]
 
 	var/success = send_fax_loop(copyitem, list(destination), department)
 
@@ -276,9 +269,13 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	if (istype(incoming, /obj/item/paper))
 		var/obj/item/paper/newcopy = copy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Route photos to the photo copier.
+	// else if (istype(incoming, /obj/item/paper))
+	//	var/obj/item/paper/newcopy = photocopy(incoming, FALSE)
 	else if (istype(incoming, /obj/item/photo))
 		var/obj/item/photo/newcopy = photocopy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
+	// [SIERRA-TWEAK-END]
 	else if (istype(incoming, /obj/item/paper_bundle))
 		var/obj/item/paper_bundle/newcopy = bundlecopy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
@@ -290,8 +287,16 @@ GLOBAL_LIST_EMPTY(admin_departments)
 
 
 /obj/machinery/photocopier/faxmachine/proc/send_admin_fax(mob/sender, destination)
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Share the cooldown with local transmissions.
+	/*
+	if(inoperable())
+		return
+
+	use_power_oneoff(200)
+	*/
 	if (!try_start_fax_send(sender))
 		return
+	// [SIERRA-TWEAK-END]
 
 	//recieved copies should not use toner since it's being used by admins only.
 	var/obj/item/rcvdcopy
@@ -311,7 +316,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	var/mob/intercepted = check_for_interception()
 
 	message_admins(sender, "[uppertext(destination)] FAX[intercepted ? "(Intercepted by [intercepted])" : null]", rcvdcopy, destination ? destination : "UNKNOWN")
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - The delivery loop expects a list of departments.
+	// send_fax_loop(copyitem, destination, department) // Forward to any listening fax machines
 	send_fax_loop(copyitem, list(destination), department) // Forward to any listening fax machines
+	// [SIERRA-TWEAK-END]
 	visible_message("[src] beeps, \"Message transmitted successfully.\"")
 
 
