@@ -78,7 +78,7 @@
 /// Handles all cleanup when the system is shut down.
 /datum/extension/interactive/ntos/proc/system_shutdown()
 	for(var/datum/computer_file/program/P in running_programs)
-		kill_program(P, TRUE)
+		finish_program_shutdown(P, TRUE) // [SIERRA-EDIT]: Do not reopen the menu during shutdown.
 
 	var/obj/item/stock_parts/computer/network_card/network_card = get_component(PART_NETWORK)
 	if(network_card)
@@ -129,16 +129,29 @@
 		minimize_program(P, user)
 		return
 
-	P.on_shutdown(forced)
-	running_programs -= P
-	close_extra_window(P)
-	if(active_program == P)
-		active_program = null
+	if(finish_program_shutdown(P, forced)) // [SIERRA-EDIT]
 		if(ismob(user))
-			ui_interact(user) // Re-open the UI on this computer. It should show the main screen now.
+			reopen_menu(user) // [SIERRA-EDIT]
 		update_host_icon()
 	else if (LAZYLEN(running_program_windows))
 		update_host_icon(running_program_windows[1])
+
+// [SIERRA-ADD]
+/// Stops a program and clears its window state. Returns whether it was the active program.
+/datum/extension/interactive/ntos/proc/finish_program_shutdown(datum/computer_file/program/program, forced)
+	program.on_shutdown(forced)
+	running_programs -= program
+	close_extra_window(program)
+	if(active_program != program)
+		return FALSE
+	active_program = null
+	return TRUE
+
+/// Reopens the menu without blocking callers on the client's TGUI window.
+/datum/extension/interactive/ntos/proc/reopen_menu(mob/user)
+	set waitfor = FALSE
+	ui_interact(user)
+// [/SIERRA-ADD]
 
 /datum/extension/interactive/ntos/proc/window_closed(datum/computer_file/program/program, mob/user = null)
 	if(!program)
@@ -239,7 +252,7 @@
 		update_host_icon()
 	close_extra_window(program_to_minimize)
 	if(istype(user))
-		ui_interact(user) // Re-open the UI on this computer. It should show the main screen now.
+		reopen_menu(user) // [SIERRA-EDIT]
 
 /// Set a filename name that the system should attempt to run as a program when it boots up. Returns the autorun file on success, otherwise null.
 /datum/extension/interactive/ntos/proc/set_autorun(filename)

@@ -126,16 +126,21 @@
 	if(os)
 		os.system_shutdown()
 
+// [SIERRA-EDIT]
 /obj/item/modular_computer/proc/enable_computer(mob/user = null)
+	boot_computer()
+	if(user)
+		ui_interact(user)
+
+/// Powers on the computer without opening an interface for a user.
+/obj/item/modular_computer/proc/boot_computer()
 	enabled = TRUE
 	var/datum/extension/interactive/ntos/os = get_extension(src, /datum/extension/interactive/ntos)
 	if(os)
 		os.system_boot()
 
 	update_icon()
-
-	if(user)
-		ui_interact(user)
+// [/SIERRA-EDIT]
 
 /obj/item/modular_computer/GetIdCard()
 	if(card_slot && card_slot.can_broadcast && istype(card_slot.stored_card) && card_slot.check_functionality())
