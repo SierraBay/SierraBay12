@@ -1,5 +1,12 @@
-import { Loader } from './common/Loader';
-import { useBackend, useLocalState } from '../backend';
+import { useState } from 'react';
+import {
+  Autofocus,
+  Box,
+  Button,
+  Flex,
+  Section,
+  Stack,
+} from 'tgui-core/components';
 import {
   KEY_ENTER,
   KEY_ESCAPE,
@@ -7,9 +14,11 @@ import {
   KEY_RIGHT,
   KEY_SPACE,
   KEY_TAB,
-} from '../../common/keycodes';
-import { Autofocus, Box, Button, Flex, Section, Stack } from '../components';
+} from 'tgui-core/keycodes';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { Loader } from './common/Loader';
 
 type AlertModalData = {
   autofocus: boolean;
@@ -24,8 +33,8 @@ type AlertModalData = {
 const KEY_DECREMENT = -1;
 const KEY_INCREMENT = 1;
 
-export const AlertModal = (props, context) => {
-  const { act, data } = useBackend<AlertModalData>(context);
+export const AlertModal = () => {
+  const { act, data } = useBackend<AlertModalData>();
   const {
     autofocus,
     buttons = [],
@@ -34,13 +43,13 @@ export const AlertModal = (props, context) => {
     timeout,
     title,
   } = data;
-  const [selected, setSelected] = useLocalState<number>(context, 'selected', 0);
+  const [selected, setSelected] = useState<number>(0);
   // Dynamically sets window dimensions
   const windowHeight = Math.min(
     600,
     110 +
       (message.length > 30 ? Math.ceil(message.length / 4) : 0) +
-      (message.length && large_buttons ? 5 : 0)
+      (message.length && large_buttons ? 5 : 0),
   );
   const windowWidth = 325 + (buttons.length > 2 ? 100 : 0);
   const onKey = (direction: number) => {
@@ -58,7 +67,7 @@ export const AlertModal = (props, context) => {
       {!!timeout && <Loader value={timeout} />}
       <Window.Content
         onKeyDown={(e) => {
-          const keyCode = window.event ? e.which : e.keyCode;
+          const keyCode = e.keyCode;
           if (
             e.defaultPrevented &&
             (keyCode === KEY_SPACE || keyCode === KEY_ENTER)
@@ -88,7 +97,7 @@ export const AlertModal = (props, context) => {
               <Box
                 color="label"
                 preserveWhitespace
-                style={{ 'overflow-wrap': 'break-word' }}
+                style={{ overflowWrap: 'break-word' }}
               >
                 {message}
               </Box>
@@ -109,14 +118,14 @@ export const AlertModal = (props, context) => {
  * Technically this handles more than 2 buttons, but you
  * should just be using a list input in that case.
  */
-const ButtonDisplay = (props, context) => {
-  const { data } = useBackend<AlertModalData>(context);
+const ButtonDisplay = (props) => {
+  const { data } = useBackend<AlertModalData>();
   const { buttons = [], large_buttons, swapped_buttons } = data;
   const { selected } = props;
 
   return (
     <Flex
-      fill
+      width="100%"
       align="center"
       direction={!swapped_buttons ? 'row-reverse' : 'row'}
       justify="space-around"
@@ -139,7 +148,7 @@ const ButtonDisplay = (props, context) => {
               selected={selected === index}
             />
           </Flex.Item>
-        )
+        ),
       )}
     </Flex>
   );
@@ -148,8 +157,8 @@ const ButtonDisplay = (props, context) => {
 /**
  * Displays a button with variable sizing.
  */
-const AlertButton = (props, context) => {
-  const { act, data } = useBackend<AlertModalData>(context);
+const AlertButton = (props) => {
+  const { act, data } = useBackend<AlertModalData>();
   const { large_buttons } = data;
   const { button, selected } = props;
   const buttonWidth = button.length > 7 ? '100%' : 7;

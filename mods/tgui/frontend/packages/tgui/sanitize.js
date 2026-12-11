@@ -5,7 +5,7 @@
 import DOMPurify from 'dompurify';
 
 // Default values
-let defTag = [
+const defTag = [
   'b',
   'br',
   'center',
@@ -28,7 +28,7 @@ let defTag = [
   'ul',
 ];
 // Background is here because it accepts image urls
-let defAttr = ['class', 'style', 'background'];
+const defAttr = ['class', 'style', 'background'];
 
 /**
  * Feed it a string and it should spit out a sanitized version.

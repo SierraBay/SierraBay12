@@ -1,32 +1,9 @@
-@use 'sass:color';
-@use 'sass:meta';
-
-@use '../colors.scss' with (
-  $primary: #3d566b,
-  $fg-map-keys: (),
-  $bg-map-keys: ()
-);
-@use '../base.scss' with (
-  $color-bg: #222b3a,
-  $color-bg-grad-spread: 1%
-);
-
-.theme-safe {
-  // Atomic classes
-  @include meta.load-css('../atomic/color.scss');
-
-  // Components
-  @include meta.load-css(
-    '../components/Section.scss',
-    $with: ('background-color': #b2ae74)
-  );
-
-  // Layouts
-  @include meta.load-css('../layouts/Window.scss');
-  @include meta.load-css(
-    '../layouts/TitleBar.scss',
-    $with: ('background-color': #35435a)
-  );
+.theme-safe:root {
+  --color-base: #222b3a;
+  --color-primary: #3d566b;
+  --base-gradient-spread: 1;
+  --section-background: #b2ae74;
+  --titlebar-background: #35435a;
 
   .Layout__content {
     background-image: none;

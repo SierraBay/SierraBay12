@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta charset="utf-8">
 
 <!-- Inlined metadata -->
@@ -43,28 +42,13 @@
   // Backwards compatibility
   window.__windowId__ = Byond.windowId;
 
-  // Trident engine version
-  Byond.TRIDENT = (function () {
-    var groups = navigator.userAgent.match(/Trident\/(\d+).+?;/i);
-    var majorVersion = groups && groups[1];
-    return majorVersion
-      ? parseInt(majorVersion, 10)
-      : null;
-  })();
-
-  // Basic checks to detect whether this page runs in BYOND
-  // BYOND 516 uses WebView2 instead of Trident or the legacy CEF bridge.
-  var isByond = !!(Byond.TRIDENT !== null || window.cef_to_byond
-    || (window.chrome && window.chrome.webview))
+  // BYOND 516 hosts browser controls in WebView2.
+  var isByond = !!window.chrome?.webview
     && location.hostname === '127.0.0.1'
     && location.search !== '?external';
 
-  // Version constants
   Byond.IS_BYOND = isByond;
-  Byond.IS_LTE_IE8 = Byond.TRIDENT !== null && Byond.TRIDENT <= 4;
-  Byond.IS_LTE_IE9 = Byond.TRIDENT !== null && Byond.TRIDENT <= 5;
-  Byond.IS_LTE_IE10 = Byond.TRIDENT !== null && Byond.TRIDENT <= 6;
-  Byond.IS_LTE_IE11 = Byond.TRIDENT !== null && Byond.TRIDENT <= 7;
+  Byond.BLINK = Number(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]) || null;
 
   // Strict mode flag
   Byond.strictMode = Boolean(Number(parseMetaTag('tgui:strictMode')));
@@ -73,17 +57,12 @@
   Byond.__callbacks__ = [];
 
   // Reviver for BYOND JSON
-  // IE8: No reviver for you!
-  // See: https://stackoverflow.com/questions/1288962
-  var byondJsonReviver;
-  if (!Byond.IS_LTE_IE8) {
-    byondJsonReviver = function (key, value) {
+  var byondJsonReviver = function (key, value) {
       if (typeof value === 'object' && value !== null && value.__number__) {
         return parseFloat(value.__number__);
       }
       return value;
-    };
-  }
+  };
 
   // Makes a BYOND call.
   // See: https://secure.byond.com/docs/ref/skinparams.html
@@ -109,12 +88,6 @@
             + '=' + encodeURIComponent(value)
         }
       }
-    }
-
-    // If we're a Chromium client, just use the fancy method
-    if (window.cef_to_byond) {
-      cef_to_byond('byond://' + url);
-      return;
     }
 
     // Perform a standard call via location.href
@@ -321,10 +294,7 @@
     if (type === 'js') {
       var node = document.createElement('script');
       node.type = 'text/javascript';
-      // IE8: Prefer non-https protocols
-      node.src = Byond.IS_LTE_IE9
-        ? url.replace('https://', 'http://')
-        : url;
+      node.src = url;
       if (sync) {
         node.defer = true;
       }
@@ -345,10 +315,7 @@
       var node = document.createElement('link');
       node.type = 'text/css';
       node.rel = 'stylesheet';
-      // IE8: Prefer non-https protocols
-      node.href = Byond.IS_LTE_IE9
-        ? url.replace('https://', 'http://')
-        : url;
+      node.href = url;
       // Temporarily set media to something inapplicable
       // to ensure it'll fetch without blocking render
       if (!sync) {
@@ -416,8 +383,7 @@ window.onerror = function (msg, url, line, col, error) {
       else {
         window.onerror.__stack__ = stack;
       }
-      var textProp = Byond.IS_LTE_IE8 ? 'innerText' : 'textContent';
-      errorStack[textProp] = window.onerror.__stack__;
+      errorStack.textContent = window.onerror.__stack__;
     }
     // Set window geometry
     var setFatalErrorGeometry = function () {
@@ -604,7 +570,6 @@ window.update.flushQueue = function (listener) {
 </head>
 <body>
 
-<!-- tgui:inline-polyfill -->
 <!-- tgui:assets -->
 <!-- tgui:inline-html -->
 <!-- tgui:inline-js -->

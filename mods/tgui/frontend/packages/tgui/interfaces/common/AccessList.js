@@ -1,14 +1,14 @@
 import { sortBy } from 'common/collections';
-import { useLocalState } from '../../backend';
+import { useState } from 'react';
 import {
   Box,
   Button,
-  Stack,
+  Divider,
   LabeledList,
   Section,
+  Stack,
   Tabs,
-  Divider,
-} from '../../components';
+} from 'tgui-core/components';
 
 const diffMap = {
   0: {
@@ -25,7 +25,7 @@ const diffMap = {
   },
 };
 
-export const AccessList = (props, context) => {
+export const AccessList = (props) => {
   const {
     sectionButtons = null,
     usedByRcd,
@@ -39,16 +39,14 @@ export const AccessList = (props, context) => {
     grantDep,
     denyDep,
   } = props;
-  const [selectedAccessName, setSelectedAccessName] = useLocalState(
-    context,
-    'accessName',
-    accesses[0]?.name
+  const [selectedAccessName, setSelectedAccessName] = useState(
+    accesses[0]?.name,
   );
   const selectedAccess = accesses.find(
-    (access) => access.name === selectedAccessName
+    (access) => access.name === selectedAccessName,
   );
   const selectedAccessEntries = sortBy((entry) => entry.desc)(
-    selectedAccess?.accesses || []
+    selectedAccess?.accesses || [],
   );
 
   const checkAccessIcon = (accesses) => {
