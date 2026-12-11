@@ -7,6 +7,8 @@
   --nanotrasen-color: hsl(212.5, 30%, 35%);
 
   // Base
+  --font-family: Consolas, monospace;
+  --font-family-mono: Consolas, monospace;
   --color-base: hsl(from var(--nanotrasen-color) h s calc(l - 17.5));
   --color-primary: var(--nanotrasen-color);
   --secondary-lightness-adjustment: 6.33;

@@ -3,20 +3,74 @@
  * SPDX-License-Identifier: MIT
  */
 
+.NtosHeader {
+  display: flex;
+  gap: 0.5em;
+  padding-inline: 0.75em;
+}
+
+.NtosHeader__left,
+.NtosHeader__clock,
+.NtosHeader__status,
+.NtosHeader__right {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .NtosHeader__left {
-  position: absolute;
-  left: 1em;
+  flex: 1 1 auto;
+}
+
+.NtosHeader__clock {
+  flex: none;
+  max-width: 100%;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+
+.NtosHeader__status {
+  overflow: hidden;
 }
 
 .NtosHeader__right {
-  position: absolute;
-  right: 1em;
+  flex: none;
+}
+
+.NtosHeader__status:empty,
+.NtosHeader__right:empty {
+  display: none;
+}
+
+.NtosHeader__label {
+  flex: 1;
+  width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.NtosHeader__battery {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
 }
 
 .NtosHeader__icon {
-  margin-top: -0.75em;
-  margin-bottom: -0.5em;
-  vertical-align: middle;
+  display: block;
+  max-height: 1.6em;
+}
+
+.NtosHeader .Button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.667em;
+  height: 1.667em;
+  margin: 0;
+  padding: 0;
 }
 
 .alertIndicator {
@@ -24,7 +78,7 @@
   right: '0px';
   text-align: 'center';
   vertical-align: 'center';
-  font-family: 'Courier New';
+  font-family: var(--font-family-mono);
 }
 
 .alertBlink {

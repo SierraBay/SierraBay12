@@ -15,7 +15,8 @@
   --color-good: hsl(from var(--terminal-color) h s l / 0.5);
   --color-text: var(--color-white);
   --color-action: var(--terminal-color);
-  --font-family: Inconsolata;
+  --font-family: Consolas, monospace;
+  --font-family-mono: Consolas, monospace;
   --base-gradient-spread: 0;
 
   // Components

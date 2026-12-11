@@ -5,13 +5,18 @@
 
 @use '../base';
 
+.NtosWindow {
+  --font-family: Consolas, monospace;
+  --font-family-mono: Consolas, monospace;
+  font-family: var(--font-family-mono);
+}
+
 .NtosWindow__header {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 2em;
-  line-height: 1.928em;
   background-color: hsla(0, 0%, 0%, 0.5);
   font-family: var(--font-family-mono);
   font-size: base.em(14px);
@@ -23,4 +28,8 @@
   margin-top: 2em;
   font-family: var(--font-family-mono);
   font-size: base.em(14px);
+}
+
+.NtosWindow__content--noHeader .Layout__content {
+  margin-top: 0;
 }
