@@ -5,6 +5,8 @@ var/global/ntnrc_uid = 0
 	var/title = "Untitled Conversation"
 	var/datum/computer_file/program/chatclient/operator // "Administrator" of this channel. Creator starts as channel's operator,
 	var/list/messages = list()
+	// [SIERRA-ADD] Stable message IDs for the TGUI transcript and unread indicator.
+	var/message_count = 0
 	var/list/clients = list()
 	var/password
 	var/source_z
@@ -17,19 +19,51 @@ var/global/ntnrc_uid = 0
 		ntnet_global.chat_channels.Add(src)
 	..()
 
-/datum/ntnet_conversation/proc/add_message(message, username)
-	message = "[stationtime2text()] [username]: [message]"
-	messages.Add(message)
-	trim_message_list()
+// [SIERRA-EDIT] Keep text, timestamps and sender identity separate for TGUI.
+/datum/ntnet_conversation/Destroy()
+	ntnet_global?.chat_channels.Remove(src)
+	for(var/datum/computer_file/program/chatclient/client as anything in clients)
+		if(client.channel == src)
+			client.channel = null
+	clients.Cut()
+	operator = null
+	return ..()
+
+/datum/ntnet_conversation/proc/add_message(message, username, sender_id)
+	get_messages()
+	message_count++
+	messages += list(list(
+		"id" = message_count,
+		"time" = stationtime2text(),
+		"author" = username,
+		"sender" = sender_id,
+		"text" = message,
+	))
+	if(length(messages) > 50)
+		messages.Cut(1, length(messages) - 49)
 
 /datum/ntnet_conversation/proc/add_status_message(message)
-	messages.Add("[stationtime2text()] -!- [message]")
-	trim_message_list()
+	add_message(message)
 
-/datum/ntnet_conversation/proc/trim_message_list()
-	if(length(messages) <= 50)
-		return
-	messages.Cut(1, (length(messages)-49))
+/// Preserve transcripts from channels already open during a code reload.
+/datum/ntnet_conversation/proc/get_messages()
+	if(!length(messages) || !istext(messages[1]))
+		return messages
+	for(var/i in 1 to length(messages))
+		var/line = messages[i]
+		// The old log has a five-character time followed by a space.
+		var/body = copytext(line, 7)
+		var/author
+		var/separator = findtext(body, ": ")
+		if(findtext(body, "-!- ", 1, 5))
+			body = copytext(body, 5)
+		else if(separator)
+			author = copytext(body, 1, separator)
+			body = copytext(body, separator + 2)
+		messages[i] = list("id" = i, "time" = copytext(line, 1, 6), "author" = author, "text" = body)
+	message_count = length(messages)
+	return messages
+// [/SIERRA-EDIT]
 
 /datum/ntnet_conversation/proc/add_client(datum/computer_file/program/chatclient/C)
 	if(!istype(C))
