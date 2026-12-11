@@ -141,6 +141,7 @@
 
 /datum/keybinding/mob/prevent_movement/down(client/user)
 	user.movement_locked = TRUE
+	user.clear_move_buffer()
 	return TRUE
 
 

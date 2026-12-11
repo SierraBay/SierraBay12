@@ -90,6 +90,7 @@
 	if(href_list["settag"])
 		var/t = sanitizeSafe(input(usr, "Enter the ID tag for [src.name]", src.name, id), MAX_NAME_LEN)
 		id = t
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA) // [SIERRA-ADD]
 		. = 1
 		
 	if(href_list["toggle_mode"])
@@ -187,6 +188,13 @@
 	frequency = new_frequency
 	if(frequency)
 		radio_connection = radio_controller.add_object(src, frequency, RADIO_ATMOSIA)
+
+// [SIERRA-ADD]
+/obj/machinery/atmospherics/unary/gas_extractor/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "id")
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA)
+// [/SIERRA-ADD]
 
 /obj/machinery/atmospherics/unary/gas_extractor/proc/broadcast_status()
 	if(!radio_connection)

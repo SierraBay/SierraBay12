@@ -40,12 +40,14 @@
 		C.sensor_tag = sensor_tag
 		C.sensor_name = sensor_name
 		C.sensor_info = sensor_information.Copy()
+		C.invalidate_radio_tags() // [SIERRA-ADD]
 		return 1
 
 /obj/item/stock_parts/circuitboard/air_management/supermatter_core/construct(obj/machinery/computer/air_control/supermatter_core/SC)
 	if(..(SC))
 		SC.input_tag = input_tag
 		SC.output_tag = output_tag
+		SC.invalidate_radio_tags() // [SIERRA-ADD]
 
 		SC.input_info = input_info.Copy()
 		SC.output_info = output_info.Copy()
@@ -57,6 +59,7 @@
 /obj/item/stock_parts/circuitboard/air_management/injector_control/construct(obj/machinery/computer/air_control/fuel_injection/FI)
 	if(..(FI))
 		FI.device_tag = device_tag
+		FI.invalidate_radio_tags() // [SIERRA-ADD]
 		FI.device_info = device_info.Copy()
 		FI.automation = automation
 		FI.cutoff_temperature = cutoff_temperature

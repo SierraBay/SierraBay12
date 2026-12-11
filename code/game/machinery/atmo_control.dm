@@ -133,6 +133,16 @@
 	frequency = new_frequency
 	radio_connection = radio_controller.add_object(src, frequency, RADIO_ATMOSIA)
 
+// [SIERRA-ADD]
+/obj/machinery/computer/air_control/proc/invalidate_radio_tags()
+	radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA)
+
+/obj/machinery/computer/air_control/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "input_tag" || varname == "output_tag" || varname == "sensor_tag")
+		invalidate_radio_tags()
+// [/SIERRA-ADD]
+
 /obj/machinery/computer/air_control/OnTopic(mob/user, href_list, datum/topic_state/state)
 	if(..())
 		return TOPIC_HANDLED
@@ -221,6 +231,7 @@
 		t = sanitizeSafe(t, MAX_NAME_LEN)
 		if (t)
 			src.input_tag = t
+			invalidate_radio_tags() // [SIERRA-ADD]
 		return TOPIC_REFRESH
 
 	if(href_list["set_output_tag"])
@@ -228,6 +239,7 @@
 		t = sanitizeSafe(t, MAX_NAME_LEN)
 		if (t)
 			src.output_tag = t
+			invalidate_radio_tags() // [SIERRA-ADD]
 		return TOPIC_REFRESH
 
 	if(href_list["set_sensor_tag"])
@@ -235,6 +247,7 @@
 		t = sanitizeSafe(t, MAX_NAME_LEN)
 		if(t)
 			src.sensor_tag = t
+			invalidate_radio_tags() // [SIERRA-ADD]
 		return TOPIC_REFRESH
 
 	if(href_list["set_sensor_name"])
@@ -282,6 +295,13 @@
 		device_info = signal.data
 	else
 		..(signal)
+
+// [SIERRA-ADD]
+/obj/machinery/computer/air_control/fuel_injection/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "device_tag")
+		invalidate_radio_tags()
+// [/SIERRA-ADD]
 
 /obj/machinery/computer/air_control/fuel_injection/Topic(href, href_list)
 	if((. = ..()))

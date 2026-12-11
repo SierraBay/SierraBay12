@@ -1,3 +1,5 @@
+#define PIXEL_SHIFT_SPEED 60 // Pixels per second while holding a direction.
+
 /datum/component/pixel_shift
 	dupe_mode = COMPONENT_DUPE_UNIQUE
 	/// Whether the mob is pixel shifted or not
@@ -8,6 +10,9 @@
 	var/passthroughable = NONE
 	var/maximum_pixel_shift = 12
 	var/passable_shift_threshold = 8
+	var/last_shift_direction = NONE
+	var/last_shift_time
+	var/shift_credit = 0
 
 /datum/component/pixel_shift/Initialize(...)
 	. = ..()
@@ -49,6 +54,7 @@
 /datum/component/pixel_shift/proc/pixel_shift_up()
 	SIGNAL_HANDLER
 	shifting = FALSE
+	last_shift_direction = NONE
 
 /datum/component/pixel_shift/proc/unpixel_shift()
 	SIGNAL_HANDLER
@@ -59,29 +65,53 @@
 		owner.pixel_y = owner.default_pixel_y
 	qdel(src)
 
-/datum/component/pixel_shift/proc/pixel_shift(mob/source, direct)
-	var/mob/living/owner = parent
+/datum/component/pixel_shift/proc/pixel_shift(mob/living/owner, direct)
 	if(owner.incapacitated(INCAPACITATION_ALL) || length(owner.pulledby) || length(owner.grabbed_by))
+		last_shift_direction = NONE
 		return
-	passthroughable = NONE
+	if(!(direct in GLOB.cardinal))
+		last_shift_direction = NONE
+		update_passability(owner)
+		return
+
+	var/pixels = shift_step(direct)
+	if(!pixels)
+		return
+	var/old_x = owner.pixel_x
+	var/old_y = owner.pixel_y
+	// The original inclusive checks allowed one step past maximum_pixel_shift.
+	var/limit = maximum_pixel_shift + 1
 	switch(direct)
 		if(NORTH)
-			if(owner.pixel_y <= maximum_pixel_shift + owner.default_pixel_y)
-				owner.pixel_y++
-				is_shifted = TRUE
+			owner.pixel_y += clamp(owner.default_pixel_y + limit - owner.pixel_y, 0, pixels)
 		if(EAST)
-			if(owner.pixel_x <= maximum_pixel_shift + owner.default_pixel_x)
-				owner.pixel_x++
-				is_shifted = TRUE
+			owner.pixel_x += clamp(owner.default_pixel_x + limit - owner.pixel_x, 0, pixels)
 		if(SOUTH)
-			if(owner.pixel_y >= -maximum_pixel_shift + owner.default_pixel_y)
-				owner.pixel_y--
-				is_shifted = TRUE
+			owner.pixel_y -= clamp(owner.pixel_y - owner.default_pixel_y + limit, 0, pixels)
 		if(WEST)
-			if(owner.pixel_x >= -maximum_pixel_shift + owner.default_pixel_x)
-				owner.pixel_x--
-				is_shifted = TRUE
+			owner.pixel_x -= clamp(owner.pixel_x - owner.default_pixel_x + limit, 0, pixels)
 
+	is_shifted ||= owner.pixel_x != old_x || owner.pixel_y != old_y
+	update_passability(owner)
+
+/datum/component/pixel_shift/proc/shift_step(direct)
+	var/now = world.time
+	var/elapsed = now - last_shift_time
+	if(direct == last_shift_direction && !elapsed)
+		return 0
+	last_shift_time = now
+	// Start each hold with a single pixel so taps can still position precisely.
+	if(direct != last_shift_direction || elapsed > world.tick_lag * 1.5)
+		last_shift_direction = direct
+		shift_credit = 0
+		return 1
+	shift_credit += PIXEL_SHIFT_SPEED
+	var/pixels = floor(shift_credit / world.fps)
+	shift_credit -= pixels * world.fps
+	return pixels
+
+/datum/component/pixel_shift/proc/update_passability(mob/living/owner)
+	passthroughable = NONE
 	// Yes, I know this sets it to true for everything if more than one is matched.
 	// Movement doesn't check diagonals, and instead just checks EAST or WEST, depending on where you are for those.
 	if(owner.pixel_y > passable_shift_threshold)
@@ -92,3 +122,5 @@
 		passthroughable |= NORTH | SOUTH | WEST
 	else if(owner.pixel_x < -passable_shift_threshold)
 		passthroughable |= NORTH | EAST | SOUTH
+
+#undef PIXEL_SHIFT_SPEED

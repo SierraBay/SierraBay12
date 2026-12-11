@@ -5,14 +5,29 @@
 
 /atom/movable/forceMove(atom/dest)
 	. = ..(dest)
-	if (. && bound_overlay)
-		// The overlay will handle cleaning itself up on non-openspace turfs.
-		if (isturf(dest))
-			bound_overlay.forceMove(get_step(src, UP))
-			if (dir != bound_overlay.dir)
-				bound_overlay.set_dir(dir)
-		else	// Not a turf, so we need to destroy immediately instead of waiting for the destruction timer to proc.
-			qdel(bound_overlay)
+	if(. && bound_overlay)
+		update_forced_move_mimic(dest)
+
+// [SIERRA-ADD] - Keep Z-Mimic in sync on abstract movement without calling Entered().
+/atom/movable/abstract_move(atom/destination)
+	. = ..()
+	if(!.)
+		return
+	if(bound_overlay)
+		update_forced_move_mimic(loc)
+	else if(isturf(loc) && !(z_flags & ZMM_IGNORE))
+		var/turf/current_turf = loc
+		current_turf.update_above()
+
+/atom/movable/proc/update_forced_move_mimic(atom/destination)
+	// The overlay will handle cleaning itself up on non-openspace turfs.
+	if(isturf(destination))
+		bound_overlay.forceMove(get_step(src, UP))
+		if(dir != bound_overlay.dir)
+			bound_overlay.set_dir(dir)
+	else
+		qdel(bound_overlay)
+// [/SIERRA-ADD]
 
 /atom/movable/Move()
 	. = ..()
