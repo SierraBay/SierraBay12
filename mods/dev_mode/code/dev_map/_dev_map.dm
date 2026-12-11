@@ -87,6 +87,7 @@
 	#include "../../../../maps/sierra/machinery/tcomms.dm"
 	#include "../../../../maps/sierra/machinery/thrusters.dm"
 	#include "../../../../maps/sierra/machinery/uniform_vendor.dm"
+	#include "../../../_master_files/maps/sierra/machinery/uniform_vendor.dm"
 	#include "../../../../maps/sierra/machinery/vendors.dm"
 //Структуры
 	#include "../../../../maps/sierra/structures/closets.dm"
