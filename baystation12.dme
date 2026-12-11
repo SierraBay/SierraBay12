@@ -2666,6 +2666,7 @@
 #include "code\modules\modular_computers\file_system\programs\security\digitalwarrant.dm"
 #include "code\modules\modular_computers\file_system\programs\security\forceauthorization.dm"
 #include "code\modules\modular_computers\file_system\programs\ship\engine_control.dm"
+#include "code\modules\modular_computers\file_system\programs\ship\helm.dm"
 #include "code\modules\modular_computers\file_system\programs\ship\sensors.dm"
 #include "code\modules\modular_computers\file_system\programs\ship\ship.dm"
 #include "code\modules\modular_computers\file_system\reports\crew_record.dm"

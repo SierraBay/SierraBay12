@@ -1,0 +1,139 @@
+.Layout__content.Helm {
+  .Button--color--default:not(.Button--selected) {
+    &.Helm__brake {
+      background-color: var(--bridge-panel);
+      color: var(--bridge-accent);
+    }
+
+    &.Helm__brake:hover:not(.Button--disabled),
+    &.Helm__brake:active:not(.Button--disabled) {
+      background-color: var(--bridge-hover);
+    }
+  }
+
+  .Helm__setCourse.Button--color--default {
+    border: 1px solid var(--bridge-accent);
+  }
+}
+
+.Helm__sections,
+.Helm__deck,
+.Helm__manualActions,
+.Helm__formRow {
+  gap: 8px;
+
+  > .Stack__item {
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.Helm__deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+
+  > .Stack__item > .Section {
+    height: 100%;
+  }
+}
+
+.Helm__readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0 0 8px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--bridge-line);
+
+  dt {
+    color: var(--bridge-muted);
+    font-size: 1rem;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-family: var(--font-family-mono);
+    line-height: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  .Helm__primaryReading {
+    color: var(--bridge-accent);
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+}
+
+.Helm__thrustPad {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  gap: 4px;
+  justify-content: center;
+  margin: 0 auto 8px;
+
+  .Button {
+    display: grid;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--bridge-line);
+    font-size: 16px;
+  }
+}
+
+.Helm__manualActions,
+.Helm__formRow {
+  flex-wrap: wrap;
+}
+
+.Helm__axis,
+.Helm__waypointActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.Helm__axis {
+  color: var(--bridge-muted);
+  font-family: var(--font-family-mono);
+}
+
+.Helm__waypointEditor,
+.Helm__waypointCoordinates {
+  margin-top: 8px;
+}
+
+.Helm__waypoints {
+  margin-top: 12px;
+
+  .Table__cell {
+    padding: 4px 8px;
+    border-top: 1px solid var(--bridge-line);
+    overflow-wrap: anywhere;
+  }
+
+  .Table__row--header .Table__cell {
+    color: var(--bridge-muted);
+    font-weight: 500;
+  }
+
+  .Helm__coordinates {
+    text-align: right;
+  }
+}
+
+.Helm__empty {
+  padding: 8px;
+  border-top: 1px solid var(--bridge-line);
+  color: var(--bridge-muted);
+}
+
+@media (max-width: 560px) {
+  .Helm__deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .Helm__waypointEditor > .Stack__item:first-child {
+    flex-basis: 100%;
+  }
+}
