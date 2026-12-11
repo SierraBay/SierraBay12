@@ -71,14 +71,22 @@ export const backendReducer = (
       ...payload.data,
     };
     // Merge shared states
-    const shared = newInstance ? {} : { ...state.shared };
+    const shared: Record<string, unknown> = Object.assign(
+      Object.create(null),
+      newInstance ? undefined : state.shared,
+    );
     if (payload.shared) {
       for (let key of Object.keys(payload.shared)) {
         const value = payload.shared[key];
         if (value === '') {
           shared[key] = undefined;
         } else {
-          shared[key] = JSON.parse(value);
+          try {
+            shared[key] = JSON.parse(value);
+          } catch {
+            // Older servers could retain a shared value that wasn't valid JSON.
+            delete shared[key];
+          }
         }
       }
     }

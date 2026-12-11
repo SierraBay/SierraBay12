@@ -41,3 +41,17 @@ test('a reused window drops data and shared state from its previous instance', (
   expect(reused.shared).toEqual({});
   expect(backendReducer(reused, backendSuspendSuccess()).data).toEqual({});
 });
+
+test('an invalid stored shared value does not discard the rest of the update', () => {
+  const updated = backendReducer(
+    undefined,
+    backendUpdate({
+      config: { ref: 'first' },
+      data: { value: 'current' },
+      shared: { selection: 'invalid JSON', expanded: 'true' },
+    }),
+  );
+
+  expect(updated.data).toEqual({ value: 'current' });
+  expect(updated.shared).toEqual({ expanded: true });
+});
