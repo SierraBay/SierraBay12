@@ -2396,6 +2396,7 @@
 	dir = 8
 	},
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid{
 	initial_gas = null
 	},

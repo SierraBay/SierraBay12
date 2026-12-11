@@ -2596,9 +2596,7 @@
 /turf/space,
 /area/space)
 "fT" = (
-/obj/machinery/atmospherics/unary/engine{
-	dir = 1
-	},
+/obj/structure/shuttle/engine/propulsion,
 /turf/space,
 /area/space)
 "fU" = (
