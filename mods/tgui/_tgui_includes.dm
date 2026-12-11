@@ -103,6 +103,7 @@
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/ntnrc_client.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/configurator.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/file_browser.dm"
+#include "../_master_files/code/modules/modular_computers/file_system/programs/generic/game.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/ntdownloader.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/records.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/crew_manifest.dm"
