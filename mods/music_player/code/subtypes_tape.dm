@@ -5,7 +5,8 @@
 /obj/item/music_tape/custom/attack_self(mob/user)
 	if(!ruined && !track)
 		if(setup_tape(user))
-			log_and_message_admins("uploaded new sound <a href='byond://?_src_=holder;listen_tape_sound=\ref[track.source]'>(preview)</a> in <a href='byond://?_src_=holder;adminplayerobservefollow=\ref[src]'>\the [src]</a> with track name \"[track.title]\". <a href='byond://?_src_=holder;wipe_tape_data=\ref[src]'>Wipe</A> data.")
+			var/href_token = HrefToken(TRUE)
+			log_and_message_admins("uploaded new sound <a href='byond://?_src_=holder;[href_token];listen_tape_sound=\ref[track.source]'>(preview)</a> in <a href='byond://?_src_=holder;[href_token];adminplayerobservefollow=\ref[src]'>\the [src]</a> with track name \"[track.title]\". <a href='byond://?_src_=holder;[href_token];wipe_tape_data=\ref[src]'>Wipe</A> data.")
 		return
 	..()
 

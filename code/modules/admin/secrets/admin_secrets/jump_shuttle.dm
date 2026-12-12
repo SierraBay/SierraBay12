@@ -29,7 +29,12 @@
 		var/move_duration = input(user, "How many seconds will this jump take?") as num
 
 		S.long_jump(destination, transition, move_duration)
-		log_and_message_admins("has initiated a jump to [destination] (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[destination.x];Y=[destination.y];Z=[destination.z]'>JMP</a>) lasting [move_duration] seconds in transit at [transition] (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[transition.x];Y=[transition.y];Z=[transition.z]'>JMP</a>) for the [shuttle_tag] shuttle")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/href_token = HrefToken(TRUE)
+		log_and_message_admins("has initiated a jump to [destination] (<a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[destination.x];Y=[destination.y];Z=[destination.z]'>JMP</a>) lasting [move_duration] seconds in transit at [transition] (<a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[transition.x];Y=[transition.y];Z=[transition.z]'>JMP</a>) for the [shuttle_tag] shuttle")
+		// [/SIERRA-EDIT]
 	else
 		S.short_jump(destination)
-		log_and_message_admins("has initiated a jump to [destination] (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[destination.x];Y=[destination.y];Z=[destination.z]'>JMP</a>) for the [shuttle_tag] shuttle")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		log_and_message_admins("has initiated a jump to [destination] (<a href='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[destination.x];Y=[destination.y];Z=[destination.z]'>JMP</a>) for the [shuttle_tag] shuttle")
+		// [/SIERRA-EDIT]

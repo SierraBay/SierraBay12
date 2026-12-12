@@ -240,6 +240,10 @@ SUBSYSTEM_DEF(event)
 /datum/controller/subsystem/event/Topic(href, href_list)
 	if(..())
 		return
+	// [SIERRA-ADD] - HREF_SECURITY
+	if(!check_rights(R_FUN|R_ADMIN|R_SERVER))
+		return
+	// [/SIERRA-ADD]
 
 	if(href_list["toggle_report"])
 		report_at_round_end = !report_at_round_end

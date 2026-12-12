@@ -198,3 +198,7 @@
 // Helper — does this rhythm produce a mechanical pulse (pump blood)?
 #define RHYTHM_HAS_PULSE(r) ((r) == RHYTHM_NSR || (r) == RHYTHM_TACHY || (r) == RHYTHM_BRADY || (r) == RHYTHM_BLOCK || (r) == RHYTHM_STEMI)
 // CARDIAC_OVERHAUL - End
+
+// HREF_SECURITY - Start
+#define HREF_TOKEN_PARAM "href_token"
+// HREF_SECURITY - End
