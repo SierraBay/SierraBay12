@@ -204,6 +204,11 @@
 	..()
 	if(use_power)
 		wake_from_hibernation()
+
+/obj/machinery/atmospherics/unary/vent_pump/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && can_pump())
+		wake_from_hibernation()
 // [/SIERRA-ADD]
 
 /obj/machinery/atmospherics/unary/vent_pump/Process()

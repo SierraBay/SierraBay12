@@ -1,0 +1,6 @@
+author: Jojorwells
+changes:
+  - tweak: Modified gloves are no longer transparent to fingerprints for unathi,
+      allowing unathi to obscure their prints with gloves. Clawless species 
+      still reveal their prints through their fleshy tips.
+delete-after: true

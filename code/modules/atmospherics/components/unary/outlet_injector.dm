@@ -46,6 +46,11 @@
 	..()
 	if(use_power && !inoperable())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/unary/outlet_injector/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	// [/SIERRA-ADD]
 
 
@@ -107,6 +112,7 @@
 	if(href_list["settag"])
 		var/t = sanitizeSafe(input(usr, "Enter the ID tag for [src.name]", src.name, id), MAX_NAME_LEN)
 		id = t
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA) // [SIERRA-ADD]
 		. = 1
 
 	if(href_list["setfreq"])
@@ -185,6 +191,13 @@
 	frequency = new_frequency
 	if(frequency)
 		radio_connection = radio_controller.add_object(src, frequency, RADIO_ATMOSIA)
+
+// [SIERRA-ADD]
+/obj/machinery/atmospherics/unary/outlet_injector/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "id")
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA)
+// [/SIERRA-ADD]
 
 /obj/machinery/atmospherics/unary/outlet_injector/proc/broadcast_status()
 	if(!radio_connection)

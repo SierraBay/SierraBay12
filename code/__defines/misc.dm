@@ -50,6 +50,7 @@
 #define SPECIALROLE_HUD 8 // AntagHUD image.
 #define  STATUS_HUD_OOC 9 // STATUS_HUD without virus DB check for someone being ill.
 #define 	  LIFE_HUD 10 // STATUS_HUD that only reports dead or alive
+#define     TRIAGE_HUD 11 // A tag above the mob showing how critical their medical status is.
 
 // Shuttle moving status.
 #define SHUTTLE_IDLE      0
@@ -415,10 +416,19 @@
 ///from base of atom/movable/Moved(): (atom/old_loc, forced)
 #define COMSIG_MOVABLE_MOVED "movable_moved"
 
+/// From atom/movable/keyLoop(): (direction)
+#define COMSIG_MOVABLE_KEYBIND_FACE_DIR "keybind_face_dir"
+	#define COMSIG_IGNORE_MOVEMENT_LOCK FLAG_01
+
 /// From base of /client/Move(): (list/move_args)
 #define COMSIG_MOB_CLIENT_PRE_LIVING_MOVE "mob_client_pre_living_move"
 	/// Should we stop the current living movement attempt
 	#define COMSIG_MOB_CLIENT_BLOCK_PRE_LIVING_MOVE COMPONENT_MOVABLE_BLOCK_PRE_MOVE
+
+// [SIERRA-ADD] - Before a client-directed ghost move: (atom/destination, direction)
+#define COMSIG_MOB_CLIENT_PRE_NON_LIVING_MOVE "mob_client_pre_non_living_move"
+	#define COMSIG_MOB_CLIENT_BLOCK_PRE_NON_LIVING_MOVE COMPONENT_MOVABLE_BLOCK_PRE_MOVE
+// [/SIERRA-ADD]
 
 /// From base of /mob/UpdateLyingBuckledAndVerbStatus()
 #define COMSIG_MOB_UPDATE_LYING_BUCKLED_VERBSTATUS "mob_update_lying_buckled_verbstatus"

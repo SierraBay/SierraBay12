@@ -88,6 +88,10 @@
 	var/list/keys_held = list()
 	/// A buffer for combinations such of modifiers + keys (ex: CtrlD, AltE, ShiftT). Format: `"key"` -> `"combo"` (ex: `"D"` -> `"CtrlD"`)
 	var/list/key_combos_held = list()
+	/// Direction the client wants to move in, based on held movement keys.
+	var/intended_direction = NONE
+	/// Server time of the most recent movement attempt.
+	var/last_movement_attempt = -1
 	/*
 	** These next two vars are to apply movement for keypresses and releases made while move delayed.
 	** Because discarding that input makes the game less responsive.
@@ -96,8 +100,10 @@
 	var/next_move_dir_add
 	/// On next move, subtract this dir from the move that would otherwise be done
 	var/next_move_dir_sub
-	/// Movement dir of the most recently pressed movement key. Used in cardinal-only movement mode.
-	var/last_move_dir_pressed
+	/// Invalidates a buffer snapshot when input changes during an attempted move.
+	var/move_buffer_revision = 0
+	/// Movement target that reported a cooldown for buffered input.
+	var/atom/movable/move_buffer_target
 	/// Coalesce overlapping updates without blocking the input subsystem.
 	var/updating_macros = FALSE
 	var/macros_update_queued = FALSE

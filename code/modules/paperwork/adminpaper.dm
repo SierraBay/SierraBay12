@@ -131,6 +131,8 @@
 		return
 
 	if(href_list["confirm"])
+		// [SIERRA-TWEAK] - UTILITY_ITEMS - Keep the draft open until transmission can start.
+		/*
 		switch(alert("Are you sure you want to send the fax as is?",, "Yes", "No"))
 			if("Yes")
 				if(headerOn)
@@ -140,6 +142,10 @@
 				updateinfolinks()
 				close_browser(usr, "window=[name]")
 				admindatum.faxCallback(src)
+		*/
+		if (alert("Are you sure you want to send the fax as is?",, "Yes", "No") == "Yes" && !QDELETED(src))
+			admindatum.faxCallback(src)
+		// [SIERRA-TWEAK-END]
 		return
 
 	if(href_list["penmode"])

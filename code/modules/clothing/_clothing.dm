@@ -994,9 +994,13 @@ BLIND     // can't see anything
 		. = icon_state
 	if(!findtext(.,"_s", -2)) // If we don't already have our suffix
 		if((icon_state + "_f_s") in icon_states(GLOB.default_onmob_icons[slot_w_uniform_str]))
+			//SIERRA-ADD Шмотки могут смотреть в моды
+			. +=  get_gender_suffix()
+		else if((icon_state + "_f_s") in icon_states(GLOB.moded_onmob_icons[slot_w_uniform_str]))
 			. +=  get_gender_suffix()
 		else
 			. += "_s"
+			//SIERRA-ADD
 
 /obj/item/clothing/under/attack_hand(mob/user)
 	if(accessories && length(accessories))

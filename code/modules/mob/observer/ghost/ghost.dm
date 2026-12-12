@@ -15,7 +15,10 @@ var/global/list/image/ghost_sightless_images = list() //this is a list of images
 	universal_speak = TRUE
 	pronouns = PRONOUNS_THEY_THEM
 	mob_flags = MOB_FLAG_HOLY_BAD
-	movement_handlers = list(/datum/movement_handler/mob/multiz_connected, /datum/movement_handler/mob/incorporeal)
+	movement_handlers = list(/datum/movement_handler/mob/incorporeal/ghost) // [SIERRA-EDIT]
+
+	/// Shared by horizontal input and the up/down verbs.
+	var/last_ghost_move = -1 // [SIERRA-ADD]
 
 	var/is_manifest = FALSE
 	var/next_visibility_toggle = 0
@@ -601,8 +604,54 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 /mob/observer/ghost/AddMemory()
 	set hidden = 1
 	to_chat(src, SPAN_WARNING("You are dead! You have no mind to store memory!"))
-/mob/observer/ghost/PostIncorporealMovement()
+// [SIERRA-EDIT] - /tg/station observer movement through Bay's movement handlers.
+/datum/movement_handler/mob/incorporeal/ghost/DoMove(direction)
+	var/mob/observer/ghost/ghost = mob
+	ghost.Move(null, ghost.AdjustMovementDirection(direction))
+	return MOVEMENT_HANDLED
+
+/mob/observer/ghost/Move(atom/new_loc, direct, glide_size_override = 32)
+	if(!direct || !loc || last_ghost_move == world.time)
+		return FALSE
+	last_ghost_move = world.time
+
+	var/atom/destination = ghost_step_destination(new_loc, direct)
+	if(!MayEnterTurf(get_turf(destination)) || destination == loc)
+		return FALSE
+
+	set_dir(direct)
+	if(glide_size_override)
+		set_glide_size(glide_size_override)
 	stop_following()
+	return abstract_move(destination)
+
+/mob/observer/ghost/proc/ghost_step_destination(atom/new_loc, direction)
+	var/turf/origin = get_turf(src)
+	if(direction & (UP | DOWN))
+		var/turf/vertical_destination = get_zstep(origin, direction)
+		if(!vertical_destination)
+			to_chat(src, SPAN_NOTICE("There is nothing of interest in this direction."))
+		return vertical_destination
+
+	if(new_loc)
+		return new_loc
+	if(!origin)
+		return null
+
+	// Clamp both axes independently so a diagonal can still move along the map edge.
+	var/destination_x = clamp(origin.x + !!(direction & EAST) - !!(direction & WEST), 1, world.maxx)
+	var/destination_y = clamp(origin.y + !!(direction & NORTH) - !!(direction & SOUTH), 1, world.maxy)
+	return locate(destination_x, destination_y, origin.z)
+
+/mob/observer/ghost/forceMove(atom/destination)
+	return abstract_move(destination)
+
+/mob/observer/ghost/abstract_move(atom/destination)
+	var/old_z = get_z(src)
+	. = ..()
+	if(. && client)
+		client.update_skybox(old_z != get_z(src))
+// [/SIERRA-EDIT]
 
 /mob/observer/ghost/verb/analyze_air()
 	set name = "Analyze Air"

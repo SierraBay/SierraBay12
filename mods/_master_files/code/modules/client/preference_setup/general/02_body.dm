@@ -531,5 +531,7 @@
 		else
 			LAZYSET(pref.picked_traits, selected.type, selected_level)
 		return TOPIC_REFRESH
+	else
+		return ..()
 
-	return ..()
+	return TOPIC_NOACTION

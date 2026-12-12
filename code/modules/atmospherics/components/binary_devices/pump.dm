@@ -74,6 +74,11 @@ Thus, the two variables affect pump operation are set in New():
 	..()
 	if(use_power && !inoperable())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/binary/pump/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	// [/SIERRA-ADD]
 
 /obj/machinery/atmospherics/binary/pump/AltClick()

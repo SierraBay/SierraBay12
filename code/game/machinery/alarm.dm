@@ -110,7 +110,8 @@
 	var/last_env_vol
 	var/last_env_o2
 	var/last_env_co2
-	var/last_env_other_moles
+	var/last_env_n2
+	var/last_env_other
 	// [/SIERRA-ADD]
 
 /obj/machinery/alarm/cold
@@ -190,37 +191,47 @@
 	return ..()
 
 /obj/machinery/alarm/Process()
-	if(inoperable() || shorted || buildstage != 2)
+	// [SIERRA-EDIT] - Inline inoperable check and pressure calculation, cache N2 to skip get_other_moles() on normal air
+	if((stat & MACHINE_STAT_NOPOWER) || reason_broken || shorted || buildstage != 2)
 		return
 
 	var/turf/simulated/location = loc
 	if(!istype(location))	return//returns if loc is not simulated
 
 	var/datum/gas_mixture/environment = location.return_air()
-	// [SIERRA-EDIT] - Reuse single return_pressure() result and skip overall_danger_level() when air mixture is unchanged
-	var/env_pressure = environment.return_pressure()
+	var/env_vol = environment.volume
+	var/sig_temp = environment.temperature
+	var/sig_moles = environment.total_moles
+	var/env_pressure = env_vol ? (sig_moles * R_IDEAL_GAS_EQUATION * sig_temp / env_vol) : 0
 
 	//Handle temperature adjustment here.
 	if(env_pressure > ONE_ATMOSPHERE*0.05)
 		handle_heating_cooling(environment)
 		if(regulating_temperature)
-			env_pressure = environment.return_pressure()
+			sig_temp = environment.temperature
+			sig_moles = environment.total_moles
+			env_vol = environment.volume
+			env_pressure = env_vol ? (sig_moles * R_IDEAL_GAS_EQUATION * sig_temp / env_vol) : 0
 
 	var/list/env_gas = environment.gas
-	var/sig_temp = environment.temperature
-	var/sig_moles = environment.total_moles
-	var/sig_vol = environment.volume
-	var/sig_o2 = env_gas[GAS_OXYGEN]
-	var/sig_co2 = env_gas[GAS_CO2]
-	var/sig_other_moles = get_other_moles(env_gas)
+	var/sig_o2 = 0
+	var/sig_co2 = 0
+	var/sig_n2 = 0
+	if(length(env_gas))
+		sig_o2 = env_gas[GAS_OXYGEN] || 0
+		sig_co2 = env_gas[GAS_CO2] || 0
+		sig_n2 = env_gas[GAS_NITROGEN] || 0
 
-	if(sig_temp != last_env_temp || sig_moles != last_env_moles || sig_vol != last_env_vol || sig_o2 != last_env_o2 || sig_co2 != last_env_co2 || sig_other_moles != last_env_other_moles)
+	var/sig_other_moles = (abs(sig_moles - (sig_o2 + sig_co2 + sig_n2)) > 0.001) ? get_other_moles(env_gas) : 0
+
+	if(sig_temp != last_env_temp || sig_moles != last_env_moles || env_vol != last_env_vol || sig_o2 != last_env_o2 || sig_co2 != last_env_co2 || sig_n2 != last_env_n2 || sig_other_moles != last_env_other)
 		last_env_temp = sig_temp
 		last_env_moles = sig_moles
-		last_env_vol = sig_vol
+		last_env_vol = env_vol
 		last_env_o2 = sig_o2
 		last_env_co2 = sig_co2
-		last_env_other_moles = sig_other_moles
+		last_env_n2 = sig_n2
+		last_env_other = sig_other_moles
 
 		var/old_level = danger_level
 		danger_level = overall_danger_level(environment, env_pressure, sig_other_moles)
@@ -229,6 +240,7 @@
 			if(danger_level == 2)
 				playsound(src.loc, 'sound/machines/airalarm.ogg', 25, 0, 4)
 			apply_danger_level(danger_level)
+	// [/SIERRA-EDIT]
 
 	if (pressure_dangerlevel != 0)
 		if (breach_detected())
@@ -448,6 +460,13 @@
 	radio_controller.remove_object(src, frequency)
 	frequency = new_frequency
 	radio_connection = radio_controller.add_object(src, frequency, RADIO_TO_AIRALARM)
+
+// [SIERRA-ADD]
+/obj/machinery/alarm/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "area_uid")
+		radio_connection?.invalidate_receiver_index(RADIO_TO_AIRALARM)
+// [/SIERRA-ADD]
 
 /obj/machinery/alarm/proc/send_signal(target, list/command)//sends signal 'command' to 'target'. Returns 0 if no radio connection, 1 otherwise
 	if(!radio_connection)
@@ -1018,7 +1037,8 @@ FIRE ALARM
 
 /obj/machinery/firealarm/fire_act(datum/gas_mixture/air, exposed_temperature, exposed_volume)
 	if(src.detecting)
-		if(exposed_temperature > T0C+200)
+		var/turf/T = loc
+		if(exposed_temperature > T0C+200 || (istype(T) && T.hotspot)) // [SIERRA-EDIT] - Keep hotspot detection when Process() is idle
 			src.alarm()			// added check of detector status here
 	return
 

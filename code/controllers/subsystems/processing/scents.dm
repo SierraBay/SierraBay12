@@ -10,38 +10,47 @@ PROCESSING_SUBSYSTEM_DEF(scents)
 	..()
 	smellers_by_z = null
 
+/datum/controller/subsystem/processing/scents/proc/build_smellers_by_z()
+	var/now = world.time
+	var/max_z = world.maxz
+	var/list/by_z = list()
+	LIST_RESIZE(by_z, max_z)
+	var/has_any = FALSE
+	for (var/mob/living/carbon/human/H as anything in GLOB.living_players)
+		if (!istype(H) || H.last_smelt >= now)
+			continue
+		if (H.species && !H.species.passive_scent_detection)
+			continue
+		if (H.stat != CONSCIOUS || H.failed_last_breath || H.wear_mask || (H.head && H.head.permeability_coefficient < 1))
+			continue
+		var/turf/HT = isturf(H.loc) ? H.loc : get_turf(H)
+		if (!HT || !HT.return_air())
+			continue
+		var/hz = HT.z
+		if (hz < 1 || hz > max_z)
+			continue
+		var/list/bucket = by_z[hz]
+		if (!bucket)
+			bucket = list()
+			by_z[hz] = bucket
+		bucket[H] = HT
+		has_any = TRUE
+	return has_any ? by_z : null
+
 /datum/controller/subsystem/processing/scents/fire(resumed = 0)
 	if (!resumed)
 		if (!length(processing) || !length(GLOB.living_players))
+			smellers_by_z = null
 			return
-		var/now = world.time
-		var/max_z = world.maxz
-		var/list/by_z = list()
-		LIST_RESIZE(by_z, max_z)
-		var/has_any = FALSE
-		for (var/mob/living/carbon/human/H as anything in GLOB.living_players)
-			if (!istype(H) || H.last_smelt >= now)
-				continue
-			if (H.species && !H.species.passive_scent_detection)
-				continue
-			if (H.stat != CONSCIOUS || H.failed_last_breath || H.wear_mask || (H.head && H.head.permeability_coefficient < 1))
-				continue
-			var/turf/HT = isturf(H.loc) ? H.loc : get_turf(H)
-			if (!HT || !HT.return_air())
-				continue
-			var/hz = HT.z
-			if (hz < 1 || hz > max_z)
-				continue
-			var/list/bucket = by_z[hz]
-			if (!bucket)
-				bucket = list()
-				by_z[hz] = bucket
-			bucket[H] = HT
-			has_any = TRUE
-		if (!has_any)
+		src.smellers_by_z = build_smellers_by_z()
+		if (!src.smellers_by_z)
 			return
-		src.smellers_by_z = by_z
 		src.current_run = processing.Copy()
+	else
+		src.smellers_by_z = build_smellers_by_z()
+		if (!src.smellers_by_z)
+			src.current_run.Cut()
+			return
 
 	var/list/current_run = src.current_run
 	var/list/by_z = src.smellers_by_z
@@ -79,4 +88,5 @@ PROCESSING_SUBSYSTEM_DEF(scents)
 				scent.emit_scent()
 		if (MC_TICK_CHECK)
 			return
+	src.smellers_by_z = null
 // [/SIERRA-ADD]

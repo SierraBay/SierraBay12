@@ -2,6 +2,7 @@
 
 	// --- MAP MAINTENANCE --- //
 	#include "dev_setup.dm"
+	#include "dev_dummies.dm"
 	#include "dev_turfs.dm"
 
 	//Всякая байда для совместимости с модом и прочим
@@ -57,6 +58,7 @@
 	#include "../../../../maps/sierra/items/clothing/override.dm"
 	#include "../../../../maps/sierra/items/clothing/storages.dm"
 	#include "../../../../maps/sierra/items/clothing/security.dm"
+	#include "../../../../maps/sierra/items/clothing/mech_pilot_rig.dm"
 	// --- JOB SECTION --- //
 	#include "../../../../maps/sierra/job/_job_defines.dm"
 	#include "../../../../maps/sierra/job/access.dm"
@@ -196,6 +198,7 @@
 	#include "../../../../maps/away/miningstation/miningstation.dm"
 	#include "../../../../maps/away/mininghome/mininghome.dm"
 	#include "../../../_maps/scavver/scavver_gantry.dm"
+	#include "../../../_maps/psistation/psistation.dm"
 	#include "../../../../maps/away/abandoned_hotel/abandoned_hotel.dm"
 	#include "../../../../maps/event/iccgn_ship/icgnv_hound.dm"
 	#include "../../../../maps/event/sfv_arbiter/sfv_arbiter.dm"

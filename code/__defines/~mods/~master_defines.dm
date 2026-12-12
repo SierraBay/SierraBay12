@@ -63,7 +63,18 @@
 // GUNS - End
 
 // GLIDING - Start
-#define DELAY2GLIDESIZE(delay) (world.icon_size / max(ceil(delay / world.tick_lag), 1))
+/// The minimum and maximum for glide_size to be clamped to.
+#define MIN_GLIDE_SIZE 1
+#define MAX_GLIDE_SIZE WORLD_ICON_SIZE
+
+#define DELAY_TO_GLIDE_SIZE(delay) (clamp((WORLD_ICON_SIZE / max((delay) / world.tick_lag, 1)) * GLOB.glide_size_multiplier, MIN_GLIDE_SIZE, MAX_GLIDE_SIZE))
+/// For movement loops that provide their own visual multiplier.
+#define MOVEMENT_ADJUSTED_GLIDE_SIZE(delay, movement_disparity) (WORLD_ICON_SIZE / ((delay) / world.tick_lag) * (movement_disparity) * GLOB.glide_size_multiplier)
+
+/// TG floors diagonal movement to the server tick interval.
+#define DIAGONAL_MOVE_DELAY(delay) (round((delay) * sqrt(2) / world.tick_lag) * world.tick_lag)
+#define FIRST_DIAG_STEP 1
+#define SECOND_DIAG_STEP 2
 // GLIDING - End
 
 // LOADOUT_ITEMS - Start
@@ -145,6 +156,10 @@
 #define PSI_ENERGISTICS        "energistics"
 #define PSI_REDACTION          "redaction"
 #define PSI_SHAYMANISM         "shaymanism"
+
+#define PSI_KINESIS            "kinesis"
+#define PSI_PATIA              "patia"
+#define PSI_PRAXIA             "praxia"
 
 #define PSI_RANK_BLUNT         0
 #define PSI_RANK_LATENT        1

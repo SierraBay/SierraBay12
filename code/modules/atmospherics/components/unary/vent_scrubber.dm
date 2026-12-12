@@ -168,6 +168,11 @@
 	..()
 	if(use_power)
 		wake_from_hibernation()
+
+/obj/machinery/atmospherics/unary/vent_scrubber/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && use_power && !inoperable() && !welded)
+		wake_from_hibernation()
 // [/SIERRA-ADD]
 
 /obj/machinery/atmospherics/unary/vent_scrubber/Process()
