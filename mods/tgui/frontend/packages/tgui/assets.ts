@@ -4,10 +4,12 @@
  * @license MIT
  */
 
-const EXCLUDED_PATTERNS = [/v4shim/i];
-const loadedMappings = {};
+import { loadStyleSheet } from 'common/assets';
+import { handleLoadAssets } from './events/handlers/assets';
 
-export const resolveAsset = (name) => loadedMappings[name] || name;
+export const loadedMappings: Record<string, string> = {};
+
+export const resolveAsset = (name: string) => loadedMappings[name] || name;
 
 type Action =
   | {
@@ -22,26 +24,12 @@ type Action =
 export const assetMiddleware = (store) => (next) => (action: Action) => {
   const { type, payload } = action;
   if (type === 'asset/stylesheet') {
-    Byond.loadCss(payload);
+    loadStyleSheet(payload);
     return;
   }
   if (type === 'asset/mappings') {
-    for (let name of Object.keys(payload)) {
-      // Skip anything that matches excluded patterns
-      if (EXCLUDED_PATTERNS.some((regex) => regex.test(name))) {
-        continue;
-      }
-      const url = payload[name];
-      const ext = name.split('.').pop();
-      loadedMappings[name] = url;
-      if (ext === 'css') {
-        Byond.loadCss(url);
-      }
-      if (ext === 'js') {
-        Byond.loadJs(url);
-      }
-    }
+    handleLoadAssets(payload);
     return;
   }
-  next(action);
+  return next(action);
 };

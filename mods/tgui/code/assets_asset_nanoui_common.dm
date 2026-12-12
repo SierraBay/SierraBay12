@@ -18,20 +18,4 @@
 
 			assets[filename] = fcopy_rsc("[path][filename]")
 
-	var/list/mapnames = list()
-	for(var/z in GLOB.using_map.map_levels)
-		var/map_image_filename = map_image_file_name(z)
-		if(map_image_filename)
-			mapnames[map_image_filename] = TRUE
-
-	for(var/filename in flist(MAP_IMAGE_PATH))
-		if(copytext(filename, length(filename)) == "/")
-			continue
-
-		var/file_path = "[MAP_IMAGE_PATH][filename]"
-		if(!(mapnames[filename]))
-			continue
-
-		assets[filename] = fcopy_rsc(file_path)
-
 	. = ..()

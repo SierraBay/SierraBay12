@@ -2,7 +2,7 @@
 	<div class="fabDesignItem {{:value.can_build ? '' : 'fabDesignItem--unavailable'}}">
 		<div class="fabDesignRow">
 			<div class="fabDesignIcon">
-				<img src='{{:value.icon}}' height=24 width=24>
+				{{:helper.designIcon(value.design_icon, 24)}}
 			</div>
 			<div class="fabDesignName">{{:value.name}}</div>
 			{{if value.point_cost > 0}}

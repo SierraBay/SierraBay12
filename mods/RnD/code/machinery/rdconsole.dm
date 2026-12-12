@@ -1297,6 +1297,7 @@
 		ui = new(user, src, ui_key, "mods-rdconsole.tmpl", "R&D Console", 1200, 700)
 
 		ui.set_initial_data(data)
+		ui.add_asset_group(/datum/asset/simple/sierra_designs, load_stylesheets = TRUE)
 		ui.open()
 		ui.set_auto_update(1)
 

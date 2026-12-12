@@ -13,7 +13,7 @@
 		<div class="fabCurrentPrint">
 			<div class="fabCurrentHeader">
 				<div class="fabCurrentIcon">
-					<img src={{:data.current.icon}} height=36 width=36>
+					{{:helper.designIcon(data.current.design_icon, 36)}}
 				</div>
 				<div class="fabCurrentInfo">
 					<div class="fabCurrentName">{{:data.current.name}}</div>
@@ -63,7 +63,7 @@
 				{{for data.queue}}
 					<div class="fabQueueItem">
 						<div class="fabQueueItemIcon">
-							<img src={{:value.icon}} height=20 width=20>
+							{{:helper.designIcon(value.design_icon, 20)}}
 						</div>
 						<div class="fabQueueItemName {{:value.error >= 2 ? 'bad' : (value.error == 1 ? 'average' : '')}}">
 							{{:value.name}}
