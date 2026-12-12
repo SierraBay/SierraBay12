@@ -90,6 +90,25 @@
 	manufacturer = basic_robolimb.company
 	. = ..()
 
+/obj/machinery/fabricator/rnd/robotics/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
+
+/obj/machinery/fabricator/rnd/robotics/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RoboticsFabricator", capitalize(name))
+		ui.open()
+
+/obj/machinery/fabricator/rnd/robotics/tgui_data(mob/user)
+	return ui_data(user)
+
+/obj/machinery/fabricator/rnd/robotics/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/list/href_list = params ? params.Copy() : list()
+	href_list[action] = ("value" in href_list) ? href_list["value"] : TRUE
+	return Topic(null, href_list)
+
 /obj/machinery/fabricator/rnd/robotics/mech
 	name = "exosuit fabricator"
 	desc = "A heavy-duty fabricator dedicated to large exosuit and mech components."

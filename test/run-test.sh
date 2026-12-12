@@ -168,11 +168,6 @@ function find_code_deps {
     need_cmd pip
 }
 
-function find_web_deps {
-    need_cmd npm
-    [[ "$CI" != "true" ]] && need_cmd gulp
-}
-
 function find_byond_deps {
     [[ "$CI" != "true" ]] && need_cmd DreamDaemon
 }
@@ -239,7 +234,13 @@ function run_byond_tests {
     run_test_fail "check no errors" "grep 'ERROR:' log.txt"
 }
 
+function run_web_tests {
+    need_cmd node
+    run_test "TGUI frontend checks" "node scripts/build-tgui.cjs --check"
+}
+
 function run_all_tests {
+    run_web_tests
     run_code_tests
     run_byond_tests
 }
@@ -256,6 +257,9 @@ function run_configured_tests {
             ;;
         "MAP")
             run_byond_tests
+            ;;
+        "WEB")
+            run_web_tests
             ;;
         "CODE")
             run_code_tests

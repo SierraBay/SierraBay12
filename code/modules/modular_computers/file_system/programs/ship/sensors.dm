@@ -130,13 +130,22 @@
 	program.computer.audible_notification("sound/machines/sensors/contact_lost.ogg")
 
 /datum/nano_module/program/ship/sensors/check_eye(mob/user as mob)
+	// [SIERRA-EDIT] - HELM_TGUI_VIEW_STATE
+	// if (!user) // SIERRA-EDIT - ORIGINAL
+	// 	return -1 // SIERRA-EDIT - ORIGINAL
+	// if (CanUseTopic(user, GLOB.default_state) != STATUS_INTERACTIVE || !linked) // SIERRA-EDIT - ORIGINAL
+	// 	unlook(user) // SIERRA-EDIT - ORIGINAL
+	// 	return -1 // SIERRA-EDIT - ORIGINAL
+	// else // SIERRA-EDIT - ORIGINAL
+	// 	return 0 // SIERRA-EDIT - ORIGINAL
 	if (!user)
 		return -1
-	if (CanUseTopic(user, GLOB.default_state) != STATUS_INTERACTIVE || !linked)
+	var/atom/host = program?.computer?.get_physical_host()
+	if (!linked || !host || !user.Adjacent(host))
 		unlook(user)
 		return -1
-	else
-		return 0
+	return 0
+	// [/SIERRA-EDIT]
 
 /datum/nano_module/program/ship/sensors/proc/can_modify(mob/user)
 	return program.computer.get_component(/obj/item/stock_parts/computer/ship_interface) && check_access(user, modify_access_req) && program.computer.get_hardware_flag() == PROGRAM_CONSOLE
@@ -174,11 +183,13 @@
 
 		if (sensors?.use_power)
 			for (var/obj/overmap/nearby in view(round(sensors.range,1), linked))
-				if (nearby.requires_contact) // Some ships require.
+				if (nearby.requires_contact || nearby.is_docked_shuttle()) // [SIERRA-EDIT]
 					continue
 				potential_contacts |= nearby
 
 		for (var/obj/overmap/visitable/contact in sensors.objects_in_view)
+			if (contact.is_docked_shuttle()) // [SIERRA-ADD]
+				continue // [SIERRA-ADD]
 			if (contact.scannable)
 				if (contact in sensors.contact_datums)
 					potential_contacts |= contact
@@ -261,7 +272,7 @@
 
 	if (href_list["scan"])
 		var/obj/overmap/O = locate(href_list["scan"])
-		if (istype(O) && !QDELETED(O))
+		if (istype(O) && !QDELETED(O) && !O.is_docked_shuttle()) // [SIERRA-EDIT]
 			if ((O in view(7,linked))|| (O in sensors.contact_datums))
 				program.computer.audible_notification("sound/effects/ping.ogg")
 				LAZYSET(last_scan, "data", O.get_scan_data(user))

@@ -45,7 +45,11 @@
 	return TOPIC_NOACTION
 
 /datum/nano_module/program/ship/proc/viewing_overmap(mob/user)
-	return (weakref(user) in viewers) || (linked && (weakref(user) in linked.navigation_viewers))
+	//[SIERRA-EDIT] - ORIGINAL
+	//return (weakref(user) in viewers) || (linked && (weakref(user) in linked.navigation_viewers))
+	//[SIERRA-EDIT] - HELM_TGUI_VIEW_STATE
+	return linked && user && (weakref(user) in linked.navigation_viewers)
+	//[/SIERRA-EDIT]
 
 /datum/nano_module/program/ship/proc/look(mob/user)
 	if(linked)

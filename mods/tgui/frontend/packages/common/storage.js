@@ -25,9 +25,7 @@ const testGeneric = (testFn) => () => {
   }
 };
 
-// Localstorage can sometimes throw an error, even if DOM storage is not
-// disabled in IE11 settings.
-// See: https://superuser.com/questions/1080011
+// Accessing localStorage can throw if storage is unavailable for the page.
 // prettier-ignore
 const testLocalStorage = testGeneric(() => (
   window.localStorage && window.localStorage.getItem
@@ -35,8 +33,7 @@ const testLocalStorage = testGeneric(() => (
 
 // prettier-ignore
 const testIndexedDb = testGeneric(() => (
-  (window.indexedDB || window.msIndexedDB)
-  && (window.IDBTransaction || window.msIDBTransaction)
+  window.indexedDB && window.IDBTransaction
 ));
 
 class MemoryBackend {
@@ -92,7 +89,7 @@ class IndexedDbBackend {
     this.impl = IMPL_INDEXED_DB;
     /** @type {Promise<IDBDatabase>} */
     this.dbPromise = new Promise((resolve, reject) => {
-      const indexedDB = window.indexedDB || window.msIndexedDB;
+      const indexedDB = window.indexedDB;
       const req = indexedDB.open(INDEXED_DB_NAME, INDEXED_DB_VERSION);
       req.onupgradeneeded = () => {
         try {
@@ -125,13 +122,6 @@ class IndexedDbBackend {
   }
 
   async set(key, value) {
-    // The reason we don't _save_ null is because IE 10 does
-    // not support saving the `null` type in IndexedDB. How
-    // ironic, given the bug below!
-    // See: https://github.com/mozilla/localForage/issues/161
-    if (value === null) {
-      value = undefined;
-    }
     // NOTE: We deliberately make this operation transactionless
     const store = await this.getStore(READ_WRITE);
     store.put(value, key);

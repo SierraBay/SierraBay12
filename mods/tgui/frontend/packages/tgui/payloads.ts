@@ -59,7 +59,7 @@ const splitPayload = (value: string) => {
       character += value.charAt(++i);
     }
     const encodedSize = encodeURIComponent(
-      JSON.stringify(character).slice(1, -1)
+      JSON.stringify(character).slice(1, -1),
     ).length;
     if (size + encodedSize > CHUNK_SIZE) {
       chunks.push(chunk);
@@ -123,7 +123,7 @@ export const sendActMessage = (action: string, payload: object) => {
       encodeURIComponent(key).length +
       encodeURIComponent(String(message[key])).length +
       2,
-    8
+    8,
   );
   if (urlSize <= 2048) {
     Byond.sendMessage(type, payload);

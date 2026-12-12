@@ -1,11 +1,12 @@
-import { useBackend } from '../backend';
 import {
-  Button,
   BlockQuote,
+  Button,
   Section,
-  StyleableSection,
   Stack,
-} from '../components';
+  StyleableSection,
+} from 'tgui-core/components';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 type CreditsData = {
@@ -22,20 +23,20 @@ type Credit = {
   linkContributors: string;
 };
 
-export const Credits = (props, context) => {
-  const { act, data } = useBackend<CreditsData>(context);
+export const Credits = () => {
+  const { act, data } = useBackend<CreditsData>();
 
   const renderContributors = (title: string, contributors: string[]) => (
     <StyleableSection
       title={title}
-      titleStyle={{ 'border-bottom-color': '#1c71b1' }}
+      titleStyle={{ borderBottomColor: '#1c71b1' }}
       style={{
-        'text-align': 'center',
-        'font-size': '1.15em',
-        'background-color': '#191919',
-        'border-radius': '0.5em',
-        'border': '0.1em solid #333333',
-        'margin-top': '0.5em',
+        textAlign: 'center',
+        fontSize: '1.15em',
+        backgroundColor: '#191919',
+        borderRadius: '0.5em',
+        border: '0.1em solid #333333',
+        marginTop: '0.5em',
       }}
     >
       {contributors.map((contributor, index) => (
@@ -118,13 +119,13 @@ export const Credits = (props, context) => {
                       </Stack>
                     }
                     titleStyle={{
-                      'border-bottom-color': '#1c71b1',
+                      borderBottomColor: '#1c71b1',
                     }}
                     style={{
-                      'background-color': '#222222',
+                      backgroundColor: '#222222',
                       'margin-bottom': '1em',
-                      'border-radius': '0.5em',
-                      'border': '0.1em solid #333333',
+                      borderRadius: '0.5em',
+                      border: '0.1em solid #333333',
                     }}
                   >
                     {credit.coders &&
@@ -136,13 +137,13 @@ export const Credits = (props, context) => {
                     {credit.ui_designers &&
                       renderContributors(
                         'UI/UX Дизайнеры',
-                        credit.ui_designers
+                        credit.ui_designers,
                       )}
                     {credit.special && (
                       <Stack.Item>
                         {renderContributors(
                           'Отдельная благодарность',
-                          credit.special
+                          credit.special,
                         )}
                       </Stack.Item>
                     )}

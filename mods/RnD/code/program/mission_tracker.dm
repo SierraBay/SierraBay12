@@ -16,44 +16,27 @@
 /datum/nano_module/program/rnd_mission_tracker
 	name = "R&D Mission Tracker"
 
-/datum/nano_module/program/rnd_mission_tracker/Topic(href, href_list)
-	if(..())
-		return TOPIC_HANDLED
+/datum/nano_module/program/rnd_mission_tracker/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
+	tgui_interact(user)
 
-	if(href_list["print_missions"])
-		var/dat = "<h3>R&D Mission Tracker</h3><hr>"
-		dat += "<b>Дата:</b> [stationtime2text()]<br><hr>"
-		if(LAZYLEN(derelict_missions_list))
-			for(var/datum/derelict_mission/M in derelict_missions_list)
-				var/status = (M.state == RND_MISSION_STATE_REWARDED) ? "Выполнен" : "Активен"
-				dat += "<b>[M.title]</b> ([get_rnd_mission_corporation_name(M.corporation_id)])<br>"
-				dat += "&nbsp;Объект: [M.away_site_name] | Статус: [status]<br>"
-				for(var/datum/derelict_mission_objective/O in M.objectives)
-					dat += "&nbsp;&nbsp;- [O.description]: [O.get_status_text()]<br>"
-				dat += "<br>"
-		else
-			dat += "<i>Нет активных миссий.</i><br>"
+/datum/nano_module/program/rnd_mission_tracker/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "NtosRndMissionTracker", name)
+		ui.open()
 
-		var/obj/item/paper/P = new(get_turf(program.computer.nano_host()))
-		P.SetName("R&D Mission Report")
-		P.info = dat
-		to_chat(usr, SPAN_NOTICE("Отчёт по миссиям распечатан."))
-		return TOPIC_HANDLED
-
-	return TOPIC_NOACTION
-
-/datum/nano_module/program/rnd_mission_tracker/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = host.initial_data(program)
-
+/datum/nano_module/program/rnd_mission_tracker/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_ntos_header_data(user)
 	var/list/mission_list = list()
+
 	if(LAZYLEN(derelict_missions_list))
-		for(var/datum/derelict_mission/M in derelict_missions_list)
+		for(var/datum/derelict_mission/M as anything in derelict_missions_list)
 			var/list/obj_list = list()
-			for(var/datum/derelict_mission_objective/O in M.objectives)
+			for(var/datum/derelict_mission_objective/O as anything in M.objectives)
 				obj_list += list(list(
 					"description" = O.description,
 					"status" = O.get_status_text(),
-					"completed" = O.completed
+					"completed" = !!O.completed,
 				))
 			var/status_text = "Доступен"
 			if(M.state == RND_MISSION_STATE_REWARDED)
@@ -65,14 +48,46 @@
 				"mission_type" = M.mission_type == DERELICT_MISSION_COMPLEX ? "Сложный" : "Простой",
 				"status" = status_text,
 				"state" = M.state,
-				"objectives" = obj_list
+				"objectives" = obj_list,
 			))
-	data["missions"] = mission_list
-	data["has_missions"] = LAZYLEN(derelict_missions_list) > 0
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-rnd_mission_tracker.tmpl", "R&D Mission Tracker", 600, 520)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	data["missions"] = mission_list
+	data["has_missions"] = length(mission_list) > 0
+	return data
+
+/datum/nano_module/program/rnd_mission_tracker/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+
+	switch(action)
+		if("print_missions")
+			if(!program?.computer)
+				return FALSE
+			print_missions(ui.user)
+			return TRUE
+
+	return FALSE
+
+/datum/nano_module/program/rnd_mission_tracker/proc/print_missions(mob/user)
+	var/turf/target_turf = get_turf(program.computer.nano_host())
+	if(!target_turf)
+		return FALSE
+
+	var/dat = "<h3>R&D Mission Tracker</h3><hr>"
+	dat += "<b>Дата:</b> [stationtime2text()]<br><hr>"
+	if(LAZYLEN(derelict_missions_list))
+		for(var/datum/derelict_mission/M as anything in derelict_missions_list)
+			var/status = (M.state == RND_MISSION_STATE_REWARDED) ? "Выполнен" : "Активен"
+			dat += "<b>[M.title]</b> ([get_rnd_mission_corporation_name(M.corporation_id)])<br>"
+			dat += "&nbsp;Объект: [M.away_site_name] | Статус: [status]<br>"
+			for(var/datum/derelict_mission_objective/O as anything in M.objectives)
+				dat += "&nbsp;&nbsp;- [O.description]: [O.get_status_text()]<br>"
+			dat += "<br>"
+	else
+		dat += "<i>Нет активных миссий.</i><br>"
+
+	var/obj/item/paper/P = new(target_turf)
+	P.SetName("R&D Mission Report")
+	P.info = dat
+	to_chat(user, SPAN_NOTICE("Отчёт по миссиям распечатан."))
+	return TRUE

@@ -17,28 +17,20 @@ approach, we hope you’ll find this section helpful.
 
 ### Practical Tutorial
 
-If you are completely new to frontend and prefer to **learn by doing**,
-start with our [practical tutorial](docs/tutorial-and-examples.md).
+Start with the [React tutorial](https://react.dev/learn/tutorial-tic-tac-toe).
 
 ### Guides
 
-This project uses **Inferno** - a very fast UI rendering engine with a similar
-API to React. Take your time to read these guides:
-
-- [React guide](https://reactjs.org/docs/hello-world.html)
-- [Inferno documentation](https://infernojs.org/docs/guides/components) -
-  highlights differences with React.
-
-If you were already familiar with an older, Ractive-based tgui, and want
-to translate concepts between old and new tgui, read this
-[interface conversion guide](docs/converting-old-tgui-interfaces.md).
+TGUI 6 uses React 19 and tgui-core. See the [React documentation](https://react.dev/learn)
+and [tgui-core 2.0.6 package](https://www.npmjs.com/package/tgui-core/v/2.0.6).
+The [TGUI 4 tutorial](docs/tutorial-and-examples.md) is kept for historical context.
 
 ## Pre-requisites
 
 You will need these programs to start developing in tgui:
 
-- [Node v20](https://nodejs.org/en/download/)
-- [Yarn v1.19+](https://yarnpkg.com/en/docs/install) (optional)
+- [Node 24.13.0](https://nodejs.org/en/download/)
+- Yarn 4.8.1, vendored in `.yarn/releases/` and invoked by the Sierra build scripts
 - [Git Bash](https://git-scm.com/downloads)
   or [MSys2](https://www.msys2.org/) (optional)
 
@@ -52,7 +44,7 @@ You will need these programs to start developing in tgui:
 - `bin/tgui-dev` - Launch a development server.
   - `bin/tgui-dev --reload` - Reload byond cache once.
   - `bin/tgui-dev --debug` - Run server with debug logging enabled.
-  - `bin/tgui-dev --no-hot` - Disable hot module replacement (helps when doing development on IE8).
+  - `bin/tgui-dev --no-hot` - Disable hot module replacement.
 - `bin/tgui-sonar` - Analyze code with SonarQube.
 - `bin/tgui-bench` - Run benchmarks.
 
@@ -64,7 +56,7 @@ You will need these programs to start developing in tgui:
 - `tools/build/build tgui-dev` - Build tgui in production mode.
   - `tools/build/build tgui-dev --reload` - Reload byond cache once.
   - `tools/build/build tgui-dev --debug` - Run server with debug logging enabled.
-  - `tools/build/build tgui-dev --no-hot` - Disable hot module replacement (helps when doing development on IE8).
+  - `tools/build/build tgui-dev --no-hot` - Disable hot module replacement.
 - `tools/build/build tgui-lint` - Show (and auto-fix) problems with the code.
 - `tools/build/build tgui-sonar` - Analyze code with SonarQube.
 - `tools/build/build tgui-test` - Run unit and integration tests.
@@ -87,7 +79,7 @@ Run `yarn install` once to install tgui dependencies.
 - `yarn tgui:dev` - Launch a development server.
   - `yarn tgui:dev --reload` - Reload byond cache once.
   - `yarn tgui:dev --debug` - Run server with debug logging enabled.
-  - `yarn tgui:dev --no-hot` - Disable hot module replacement (helps when doing development on IE8).
+  - `yarn tgui:dev --no-hot` - Disable hot module replacement.
 - `yarn tgui:lint` - Show (and auto-fix) problems with the code.
 - `yarn tgui:sonar` - Analyze code with SonarQube.
 - `yarn tgui:tsc` - Check code with TypeScript compiler.
@@ -95,7 +87,6 @@ Run `yarn install` once to install tgui dependencies.
 - `yarn tgui:analyze` - Run a bundle analyzer.
 - `yarn tgui:bench` - Run benchmarks.
 - `yarn tgfont:build` - Build icon fonts.
-- `yarn tgui-polyfill:build` - Build polyfills. You need to run it when updating any of the static (numbered) polyfills.
 
 ## Troubleshooting
 
@@ -183,12 +174,12 @@ together, and can reveal certain layout bugs which are not normally visible.
 
 ## Component Reference
 
-See: [Component Reference](docs/component-reference.md).
+See the [tgui-core component library](https://www.npmjs.com/package/tgui-core/v/2.0.6).
 
 ## License
 
 Source code is covered by /tg/station's parent license - **AGPL-3.0**
-(see the main [README](../README.md)), unless otherwise indicated.
+(see the main [README](../../../README.md)), unless otherwise indicated.
 
 Some files are annotated with a copyright header, which explicitly states
 the copyright holder and license of the file. Most of the core tgui

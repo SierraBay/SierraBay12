@@ -32,7 +32,13 @@ class WebpackCompiler {
     const requireFromRoot = createRequire(dirname(import.meta.url) + '/../..');
     const webpack = await requireFromRoot('webpack');
     const createConfig = await requireFromRoot('./webpack.config.js');
-    const config = createConfig({}, options);
+    const config = createConfig(
+      {
+        DEV_SERVER_IP: process.env.DEV_SERVER_IP,
+        DEV_SERVER_PORT: process.env.DEV_SERVER_PORT,
+      },
+      options,
+    );
     // Inject the HMR plugin into the config if we're using it
     if (options.hot) {
       config.plugins.push(new webpack.HotModuleReplacementPlugin());
@@ -45,7 +51,7 @@ class WebpackCompiler {
   async watch() {
     logger.log('setting up');
     // Setup link
-    const link = setupLink();
+    const link = await setupLink();
     // Instantiate the compiler
     const compiler = this.webpack.webpack(this.config);
     // Clear garbage before compiling
@@ -58,7 +64,10 @@ class WebpackCompiler {
       logger.log('compiling');
     });
     // Start reloading when it's finished
-    compiler.hooks.done.tap('tgui-dev-server', async (stats) => {
+    compiler.hooks.done.tapPromise('tgui-dev-server', async (stats) => {
+      if (stats.hasErrors()) {
+        return;
+      }
       // Load source maps
       await loadSourceMaps(this.bundleDir);
       // Reload cache

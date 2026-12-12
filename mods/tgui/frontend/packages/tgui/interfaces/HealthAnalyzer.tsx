@@ -1,5 +1,6 @@
+import { Box, Button, Section, Stack } from 'tgui-core/components';
+
 import { useBackend } from '../backend';
-import { Box, Button, Section, Stack } from '../components';
 import { Window } from '../layouts';
 import { sanitizeText } from '../sanitize';
 
@@ -34,8 +35,8 @@ const ScanLines = (props: { lines: string[]; empty: string }) => {
   );
 };
 
-export const HealthAnalyzer = (props, context) => {
-  const { act, data } = useBackend<HealthAnalyzerData>(context);
+export const HealthAnalyzer = () => {
+  const { act, data } = useBackend<HealthAnalyzerData>();
   const { scan_title, has_scan, scan_results, reagent_results } = data;
 
   return (

@@ -12,7 +12,9 @@
  */
 
 import { createAction } from 'common/redux';
-import { setupDrag } from './drag';
+import { BooleanLike } from 'tgui-core/react';
+
+import { cancelDrag, setupDrag } from './drag';
 import { focusMap } from './focus';
 import { createLogger } from './logging';
 import {
@@ -24,10 +26,14 @@ import { resumeRenderer, suspendRenderer } from './renderer';
 
 const logger = createLogger('backend');
 
-export const backendUpdate = createAction('backend/update');
-export const backendSetSharedState = createAction('backend/setSharedState');
-export const backendSuspendStart = createAction('backend/suspendStart');
+export let globalStore;
 
+export const setGlobalStore = (store) => {
+  globalStore = store;
+};
+
+export const backendUpdate = createAction('backend/update');
+export const backendSuspendStart = createAction('backend/suspendStart');
 export const backendSuspendSuccess = () => ({
   type: 'backend/suspendSuccess',
   payload: {
@@ -36,38 +42,51 @@ export const backendSuspendSuccess = () => ({
 });
 
 const initialState = {
-  config: {},
+  config: {} as Partial<BackendState<unknown>['config']>,
   data: {},
   shared: {},
   // Start as suspended
-  suspended: Date.now(),
+  suspended: Date.now() as number | false,
   suspending: false,
 };
 
-export const backendReducer = (state = initialState, action) => {
+export const backendReducer = (
+  state = initialState,
+  action,
+): typeof initialState => {
   const { type, payload } = action;
 
   if (type === 'backend/update') {
+    const newInstance =
+      payload.config?.ref && payload.config.ref !== state.config.ref;
     // Merge config
     const config = {
-      ...state.config,
+      ...(newInstance ? {} : state.config),
       ...payload.config,
     };
     // Merge data
     const data = {
-      ...state.data,
+      ...(newInstance ? {} : state.data),
       ...payload.static_data,
       ...payload.data,
     };
     // Merge shared states
-    const shared = { ...state.shared };
+    const shared: Record<string, unknown> = Object.assign(
+      Object.create(null),
+      newInstance ? undefined : state.shared,
+    );
     if (payload.shared) {
       for (let key of Object.keys(payload.shared)) {
         const value = payload.shared[key];
         if (value === '') {
           shared[key] = undefined;
         } else {
-          shared[key] = JSON.parse(value);
+          try {
+            shared[key] = JSON.parse(value);
+          } catch {
+            // Older servers could retain a shared value that wasn't valid JSON.
+            delete shared[key];
+          }
         }
       }
     }
@@ -78,17 +97,6 @@ export const backendReducer = (state = initialState, action) => {
       data,
       shared,
       suspended: false,
-    };
-  }
-
-  if (type === 'backend/setSharedState') {
-    const { key, nextState } = payload;
-    return {
-      ...state,
-      shared: {
-        ...state.shared,
-        [key]: nextState,
-      },
     };
   }
 
@@ -123,7 +131,7 @@ export const backendMiddleware = (store) => {
   let suspendInterval;
 
   return (next) => (action) => {
-    const { suspended } = selectBackend(store.getState());
+    const { config, suspended } = selectBackend(store.getState());
     const { type, payload } = action;
 
     if (handlePayloadMessage(type, payload)) {
@@ -156,6 +164,7 @@ export const backendMiddleware = (store) => {
     }
 
     if (type === 'backend/suspendSuccess') {
+      cancelDrag();
       clearPayloadQueues();
       suspendRenderer();
       clearInterval(suspendInterval);
@@ -163,7 +172,11 @@ export const backendMiddleware = (store) => {
       Byond.winset(Byond.windowId, {
         'is-visible': false,
       });
-      setImmediate(() => focusMap());
+      setTimeout(() => {
+        if (selectBackend(store.getState()).suspended) {
+          focusMap();
+        }
+      });
     }
 
     if (type === 'backend/update') {
@@ -184,7 +197,12 @@ export const backendMiddleware = (store) => {
     }
 
     // Resume on incoming update
-    if (type === 'backend/update' && suspended) {
+    if (
+      type === 'backend/update' &&
+      (suspended || (payload.config?.ref && payload.config.ref !== config.ref))
+    ) {
+      clearPayloadQueues();
+      cancelDrag();
       // Show the payload
       logger.log('backend/update', payload);
       // Signal renderer that we have resumed
@@ -204,12 +222,15 @@ export const backendMiddleware = (store) => {
  */
 export const sendAct = (action: string, payload: object = {}) => {
   // Validate that payload is an object
-  const isObject =
-    typeof payload === 'object' && payload !== null && !Array.isArray(payload);
+  // prettier-ignore
+  const isObject = typeof payload === 'object'
+    && payload !== null
+    && !Array.isArray(payload);
   if (!isObject) {
     logger.error(`Payload for act() must be an object, got this:`, payload);
     return;
   }
+
   sendActMessage(action, payload);
 };
 
@@ -218,13 +239,14 @@ type BackendState<TData> = {
     title: string;
     status: number;
     interface: string;
-    refreshing: boolean;
+    refreshing: BooleanLike;
+    ref: string;
     window: {
       key: string;
       size: [number, number];
-      fancy: boolean;
-      locked: boolean;
-      scale: boolean;
+      fancy: BooleanLike;
+      locked: BooleanLike;
+      scale: BooleanLike;
     };
     client: {
       ckey: string;
@@ -239,7 +261,7 @@ type BackendState<TData> = {
   data: TData;
   shared: Record<string, any>;
   suspending: boolean;
-  suspended: boolean;
+  suspended: number | false;
 };
 
 /**
@@ -249,16 +271,13 @@ export const selectBackend = <TData>(state: any): BackendState<TData> =>
   state.backend || {};
 
 /**
- * A React hook (sort of) for getting tgui state and related functions.
+ * Get data from tgui backend.
  *
- * This is supposed to be replaced with a real React Hook, which can only
- * be used in functional components.
- *
- * You can make
+ * Includes the `act` function for performing DM actions.
  */
-export const useBackend = <TData>(context: any) => {
-  const { store } = context;
-  const state = selectBackend<TData>(store.getState());
+export const useBackend = <TData>() => {
+  const state: BackendState<TData> = globalStore?.getState()?.backend;
+
   return {
     ...state,
     act: sendAct,
@@ -269,44 +288,6 @@ export const useBackend = <TData>(context: any) => {
  * A tuple that contains the state and a setter function for it.
  */
 type StateWithSetter<T> = [T, (nextState: T) => void];
-
-/**
- * Allocates state on Redux store without sharing it with other clients.
- *
- * Use it when you want to have a stateful variable in your component
- * that persists between renders, but will be forgotten after you close
- * the UI.
- *
- * It is a lot more performant than `setSharedState`.
- *
- * @param context React context.
- * @param key Key which uniquely identifies this state in Redux store.
- * @param initialState Initializes your global variable with this value.
- */
-export const useLocalState = <T>(
-  context: any,
-  key: string,
-  initialState: T
-): StateWithSetter<T> => {
-  const { store } = context;
-  const state = selectBackend(store.getState());
-  const sharedStates = state.shared ?? {};
-  const sharedState = key in sharedStates ? sharedStates[key] : initialState;
-  return [
-    sharedState,
-    (nextState) => {
-      store.dispatch(
-        backendSetSharedState({
-          key,
-          nextState:
-            typeof nextState === 'function'
-              ? nextState(sharedState)
-              : nextState,
-        })
-      );
-    },
-  ];
-};
 
 /**
  * Allocates state on Redux store, and **shares** it with other clients
@@ -323,13 +304,11 @@ export const useLocalState = <T>(
  * @param initialState Initializes your global variable with this value.
  */
 export const useSharedState = <T>(
-  context: any,
   key: string,
-  initialState: T
+  initialState: T,
 ): StateWithSetter<T> => {
-  const { store } = context;
-  const state = selectBackend(store.getState());
-  const sharedStates = state.shared ?? {};
+  const state = globalStore?.getState()?.backend;
+  const sharedStates = state?.shared ?? {};
   const sharedState = key in sharedStates ? sharedStates[key] : initialState;
   return [
     sharedState,
@@ -339,9 +318,19 @@ export const useSharedState = <T>(
         key,
         value:
           JSON.stringify(
-            typeof nextState === 'function' ? nextState(sharedState) : nextState
+            typeof nextState === 'function'
+              ? nextState(sharedState)
+              : nextState,
           ) || '',
       });
     },
   ];
+};
+
+export const useDispatch = () => {
+  return globalStore.dispatch;
+};
+
+export const useSelector = (selector: (state: any) => any) => {
+  return selector(globalStore?.getState());
 };

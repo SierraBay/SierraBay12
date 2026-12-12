@@ -247,7 +247,7 @@
 	var/payload
 	if(href_list["payload"])
 		var/payload_text = href_list["payload"]
-		if(!istext(payload_text) || !rustg_json_is_valid(payload_text))
+		if(!istext(payload_text) || length(payload_text) > TGUI_PAYLOAD_CHUNK_SIZE * config.tgui_max_chunk_count || !rustg_json_is_valid(payload_text))
 			log_tgui(usr, "Error: Invalid JSON")
 			return TRUE
 		try

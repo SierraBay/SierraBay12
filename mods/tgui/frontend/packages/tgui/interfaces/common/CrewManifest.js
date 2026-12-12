@@ -1,6 +1,7 @@
+import { Box, Section, Table } from 'tgui-core/components';
+import { decodeHtmlEntities } from 'tgui-core/string';
+
 import { useBackend } from '../../backend';
-import { Box, Section, Table } from '../../components';
-import { decodeHtmlEntities } from 'common/string';
 import { COLORS } from '../../constants';
 
 const deptCols = COLORS.department;
@@ -60,13 +61,13 @@ const ManifestTable = (group) => {
   );
 };
 
-export const CrewManifest = (props, context) => {
-  const { act } = useBackend(context);
+export const CrewManifest = (props) => {
+  const { act } = useBackend();
   let finalData;
   if (props.data) {
     finalData = props.data;
   } else {
-    let { data } = useBackend(context);
+    let { data } = useBackend();
     finalData = data;
   }
   // HOW TO USE THIS THING

@@ -1,0 +1,206 @@
+.ShipSensors__sections {
+  display: grid;
+  gap: 8px;
+
+  > .Section {
+    margin: 0;
+  }
+}
+
+.ShipSensors__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+
+  dt {
+    margin-bottom: 4px;
+    color: var(--bridge-muted);
+  }
+
+  dd {
+    min-height: 28px;
+    margin: 0;
+    align-content: center;
+  }
+}
+
+.ShipSensors__readoutActions,
+.ShipSensors__statusLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ShipSensors__readoutActions {
+  flex-wrap: wrap;
+}
+
+.ShipSensors__statusLine {
+  justify-content: space-between;
+}
+
+.ShipSensors__temperature,
+.ShipSensors__scanData {
+  margin-top: 8px;
+}
+
+.ShipSensors__muted,
+.ShipSensors__trace {
+  color: var(--bridge-muted);
+}
+
+.ShipSensors__reading {
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  white-space: nowrap;
+}
+
+.ShipSensors__contacts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ShipSensors__contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+
+  + .ShipSensors__contact {
+    border-top: 1px solid var(--bridge-line);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.ShipSensors__contactDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.ShipSensors__contactName {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.ShipSensors__contactDot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--bridge-muted);
+  border-radius: 50%;
+}
+
+.ShipSensors__contactName + .ShipSensors__muted {
+  padding-left: 16px;
+}
+
+.ShipSensors__scanName,
+.ShipSensors__scanData {
+  overflow-wrap: anywhere;
+}
+
+.ShipSensors__scanName {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ShipSensors__scanData > div + div {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bridge-line);
+}
+
+.Layout__content.ShipSensors {
+  .Button--selected {
+    border: 1px solid var(--bridge-accent);
+    background-color: var(--bridge-control);
+    color: var(--color-text);
+
+    &:hover:not(.Button--disabled) {
+      background-color: var(--bridge-hover);
+    }
+  }
+
+  .ShipSensors__meter {
+    display: block;
+    width: auto;
+    height: 4px;
+    min-height: 0;
+    margin: 4px 0 0;
+    padding: 0;
+    overflow: hidden;
+    border-width: 0 !important;
+    border-radius: 2px;
+    background-color: var(--bridge-control);
+
+    .ProgressBar__fill {
+      border-radius: inherit;
+      transition: none;
+    }
+  }
+
+  .ShipSensors__traceMeter {
+    grid-column: 1 / -1;
+    margin: 0 0 0 16px;
+  }
+}
+
+.NtosShipSensors {
+  .Section__title {
+    user-select: none;
+    -ms-user-select: none;
+  }
+}
+
+.NtosShipSensors__contactRow {
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(128, 128, 128, 0.08);
+  }
+}
+
+.NtosShipSensors__contactRow--selected {
+  background-color: rgba(128, 128, 128, 0.16);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.NtosShipSensors__sortButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.NtosShipSensors__truncate {
+  display: inline-block;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.NtosShipSensors__plotTarget {
+  cursor: pointer;
+}

@@ -362,8 +362,13 @@
 			var/key = href_list["key"]
 			if(!istext(key) || !length(key))
 				return
+			var/value = href_list["value"]
+			if(isnull(value))
+				value = ""
+			if(!istext(value) || length(value) > TGUI_PAYLOAD_CHUNK_SIZE * config.tgui_max_chunk_count || (length(value) && !rustg_json_is_valid(value)))
+				return
 			LAZYINITLIST(src_object.tgui_shared_states)
-			src_object.tgui_shared_states[key] = href_list["value"]
+			src_object.tgui_shared_states[key] = value
 			SStgui.update_uis(src_object)
 		if("fallback")
 			#ifdef TGUI_DEBUGGING

@@ -4,7 +4,6 @@
  * @license MIT
  */
 
-import http from 'http';
 import { inspect } from 'util';
 
 import { createLogger, directLog } from '../logging.js';
@@ -19,20 +18,31 @@ const DEBUG = process.argv.includes('--debug');
 
 export { loadSourceMaps };
 
-export const setupLink = () => new LinkServer();
+export const setupLink = async () => {
+  const link = new LinkServer();
+  await link.setupWebSocketLink();
+  return link;
+};
 
 class LinkServer {
-  constructor() {
-    logger.log('setting up');
-    this.wss = null;
-    this.setupWebSocketLink();
-    this.setupHttpLink();
-  }
-
   // WebSocket-based client link
-  setupWebSocketLink() {
-    const port = 3000;
+  async setupWebSocketLink() {
+    const port = Number(process.env.DEV_SERVER_PORT || 3000);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('DEV_SERVER_PORT must be an integer between 1 and 65535.');
+    }
     this.wss = new WebSocket.Server({ port });
+    await new Promise((resolve, reject) => {
+      this.wss.once('listening', resolve);
+      this.wss.once('error', reject);
+    }).catch((error) => {
+      if (error.code === 'EADDRINUSE') {
+        throw new Error(
+          `TGUI dev port ${port} is already in use. Use the running watcher or set DEV_SERVER_PORT to a free port.`,
+        );
+      }
+      throw error;
+    });
     this.wss.on('connection', (ws) => {
       logger.log('client connected');
       ws.on('message', (json) => {
@@ -46,29 +56,6 @@ class LinkServer {
     logger.log(`listening on port ${port} (WebSocket)`);
   }
 
-  // One way HTTP-based client link for IE8
-  setupHttpLink() {
-    const port = 3001;
-    this.httpServer = http.createServer((req, res) => {
-      if (req.method === 'POST') {
-        let body = '';
-        req.on('data', (chunk) => {
-          body += chunk.toString();
-        });
-        req.on('end', () => {
-          const msg = deserializeObject(body);
-          this.handleLinkMessage(null, msg);
-          res.end();
-        });
-        return;
-      }
-      res.write('Hello');
-      res.end();
-    });
-    this.httpServer.listen(port);
-    logger.log(`listening on port ${port} (HTTP)`);
-  }
-
   handleLinkMessage(ws, msg) {
     const { type, payload } = msg;
     if (type === 'log') {
@@ -77,17 +64,20 @@ class LinkServer {
       if (level <= 0 && !DEBUG) {
         return;
       }
-      // prettier-ignore
-      directLog(ns, ...args.map(arg => {
-        if (typeof arg === 'object') {
-          return inspect(arg, {
-            depth: Infinity,
-            colors: true,
-            compact: 8,
-          });
-        }
-        return arg;
-      }));
+
+      directLog(
+        ns,
+        ...args.map((arg) => {
+          if (typeof arg === 'object') {
+            return inspect(arg, {
+              depth: Infinity,
+              colors: true,
+              compact: 8,
+            });
+          }
+          return arg;
+        }),
+      );
       return;
     }
     if (type === 'relay') {

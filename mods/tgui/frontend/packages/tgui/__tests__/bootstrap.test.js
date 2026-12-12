@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(
   path.resolve(__dirname, '../../../public/tgui.html'),
-  'utf8'
+  'utf8',
 );
 const scripts = [];
 const scriptPattern = /<script[^>]*>([\s\S]*?)<\/script>/g;
@@ -16,7 +16,7 @@ while ((match = scriptPattern.exec(html))) {
 }
 const bootstrap = scripts[0];
 const ready = scripts.find((script) =>
-  script.includes("Byond.sendMessage('ready')")
+  script.includes("Byond.sendMessage('ready')"),
 );
 
 const loadPage = ({
@@ -36,7 +36,6 @@ const loadPage = ({
       }),
       ...document,
     },
-    cef_to_byond: window.cef_to_byond,
   };
   vm.createContext(context);
   vm.runInContext(bootstrap, context);
@@ -52,26 +51,26 @@ test('WebView2 sends the ready handshake through the BYOND URL', () => {
   });
   expect(browser.Byond.IS_BYOND).toBe(true);
   expect(browser.location.href).toBe(
-    'byond://?type=ready&payload=&tgui=1&window_id=tgui-window-1'
+    'byond://?type=ready&payload=&tgui=1&window_id=tgui-window-1',
   );
 });
 
-test('Trident retains its existing ready handshake', () => {
+test('Trident is treated as an external browser', () => {
   const browser = loadPage({
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko',
   });
-  expect(browser.location.href).toContain('byond://?type=ready&');
+  expect(browser.Byond.IS_BYOND).toBe(false);
+  expect(browser.location.href).toBe('initial');
 });
 
-test('legacy CEF retains its native bridge', () => {
+test('legacy CEF is treated as an external browser', () => {
   const bridge = jest.fn();
-  loadPage({
+  const browser = loadPage({
     userAgent: 'Chrome/130.0.0.0',
     window: { cef_to_byond: bridge },
   });
-  expect(bridge).toHaveBeenCalledWith(
-    'byond://?type=ready&payload=&tgui=1&window_id=tgui-window-1'
-  );
+  expect(browser.Byond.IS_BYOND).toBe(false);
+  expect(bridge).not.toHaveBeenCalled();
 });
 
 test.each([
@@ -135,13 +134,13 @@ test.each([
     });
     const { browser, node, parent } = loadStylesheet(
       styleSheet,
-      useDocumentStyleSheets
+      useDocumentStyleSheets,
     );
     expect(() => node.onload()).not.toThrow();
     expect(node.media).toBe('all');
     expect(parent.removeChild).not.toHaveBeenCalled();
     expect(browser.setTimeout).not.toHaveBeenCalled();
-  }
+  },
 );
 
 test.each([{ cssRules: [{}] }, { rules: [{}] }])(
@@ -150,7 +149,7 @@ test.each([{ cssRules: [{}] }, { rules: [{}] }])(
     const { node } = loadStylesheet(sheet);
     node.onload();
     expect(node.media).toBe('all');
-  }
+  },
 );
 
 test.each([{ rules: [] }, null])(
@@ -161,7 +160,7 @@ test.each([{ rules: [] }, null])(
     expect(parent.removeChild).toHaveBeenCalledWith(node);
     expect(browser.setTimeout).toHaveBeenCalledWith(expect.any(Function), 500);
     expect(node.media).toBe('only x');
-  }
+  },
 );
 
 test('a CSS network failure still retries', () => {
