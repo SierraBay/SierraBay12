@@ -97,6 +97,30 @@
 	name = "Tajara Dreadlocks"
 	icon_state = "hair_dreadlocks"
 
+/datum/sprite_accessory/hair/taj/ears_curly
+	name = "Tajara Curly"
+	icon_state = "hair_curly"
+
+/datum/sprite_accessory/hair/taj/ears_ladiesretro
+	name = "Tajara Ladies' Retro"
+	icon_state = "hair_ladiesretro"
+
+/datum/sprite_accessory/hair/taj/ears_victory
+	name = "Tajara Victory Curls"
+	icon_state = "hair_victory"
+
+/datum/sprite_accessory/hair/taj/ears_bedhead
+	name = "Tajara Bedhead"
+	icon_state = "hair_bedhead"
+
+/datum/sprite_accessory/hair/taj/ears_marmalade
+	name = "Tajara Marmalade"
+	icon_state = "hair_marmalade"
+
+/datum/sprite_accessory/hair/taj/ears_metal
+	name = "Tajara Metal"
+	icon_state = "hair_metal"
+
 /datum/sprite_accessory/hair/taj/ears_clean_noear
 	name = "Tajara Clean (No ears)"
 	icon_state = "hair_clean_s_noear"
@@ -189,6 +213,30 @@
 	name = "Tajara Dreadlocks (No ears)"
 	icon_state = "hair_dreadlocks_s_noear"
 
+/datum/sprite_accessory/hair/taj/ears_curly_noear
+	name = "Tajara Curly (No ears)"
+	icon_state = "hair_curly_s_noear"
+
+/datum/sprite_accessory/hair/taj/ears_ladiesretro_noear
+	name = "Tajara Ladies' Retro (No ears)"
+	icon_state = "hair_ladiesretro_s_noear"
+
+/datum/sprite_accessory/hair/taj/ears_victory_noear
+	name = "Tajara Victory Curls (No ears)"
+	icon_state = "hair_victory_s_noear"
+
+/datum/sprite_accessory/hair/taj/ears_bedhead_noear
+	name = "Tajara Bedhead (No ears)"
+	icon_state = "hair_bedhead_s_noear"
+
+/datum/sprite_accessory/hair/taj/ears_marmalade_noear
+	name = "Tajara Marmalade (No ears)"
+	icon_state = "hair_marmalade_s_noear"
+
+/datum/sprite_accessory/hair/taj/ears_metal_noear
+	name = "Tajara Metal (No ears)"
+	icon_state = "hair_metal_s_noear"
+
 // FACIAL
 
 /datum/sprite_accessory/facial_hair/species_tajara
@@ -228,6 +276,7 @@
 	icon = 'mods/tajara/icons/tajara_body/sprite_accessory/markings.dmi'
 	icon_state = "taj_pawsocks"
 	species_allowed = list(SPECIES_TAJARA)
+	gendered_parts = list(BP_CHEST)
 	body_parts = list(BP_L_FOOT,BP_R_FOOT,BP_L_LEG,BP_R_LEG,BP_L_ARM,BP_R_ARM,BP_L_HAND,BP_R_HAND)
 
 /datum/sprite_accessory/marking/taj/paw_socks
@@ -258,6 +307,8 @@
 /datum/sprite_accessory/marking/taj/patchesface
 	name = "Color Patches (Face)"
 	icon_state = "patchesface"
+	on_ears = TRUE
+	covered_state = "patchesface_covered"
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/tiger_stripes
@@ -283,16 +334,25 @@
 /datum/sprite_accessory/marking/taj/bellyfull
 	name = "Belly Fur Wide (Taj)"
 	icon_state = "taj_bellyfull"
-	body_parts = list(BP_CHEST)
+	body_parts = list(BP_CHEST,BP_GROIN)
+
+/datum/sprite_accessory/marking/taj/ears
+	name = "Ears (Taj)"
+	icon_state = "taj_ears"
+	on_ears = TRUE
+	draw_order = 50 //Под окраской ушей
+	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsout
 	name = "Outer Ear (Taj)"
 	icon_state = "taj_earsout"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsin
 	name = "Inner Ear (Taj)"
 	icon_state = "taj_earsin"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/nose
@@ -318,16 +378,20 @@
 /datum/sprite_accessory/marking/taj/all
 	name = "All Taj Head (Taj)"
 	icon_state = "taj_all"
+	on_ears = TRUE
+	covered_state = "taj_all_covered"
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earslynx
 	name = "Lynx Ear (Taj)"
 	icon_state = "taj_earsout_lynx"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/earsearrings
 	name = "Earrings (Taj)"
 	icon_state = "taj_earrings"
+	on_ears = TRUE
 	body_parts = list(BP_HEAD)
 
 /datum/sprite_accessory/marking/taj/facelynx
