@@ -6,6 +6,7 @@
 	var/filter
 	var/encryption
 	var/multitool_extension
+	var/registers_as_listener = TRUE // [SIERRA-ADD] - Transmitters publish signals without listening.
 
 /obj/item/stock_parts/radio/Initialize()
 	if(frequency)
@@ -17,20 +18,45 @@
 /obj/item/stock_parts/radio/on_install(obj/machinery/machine)
 	..()
 	if(!id_tag)
-		id_tag = machine.id_tag
+		set_id_tag(machine.id_tag, reconnect = FALSE) // [SIERRA-EDIT]
 
-/obj/item/stock_parts/radio/proc/set_id_tag(new_tag)
+/obj/item/stock_parts/radio/proc/set_id_tag(new_tag, reconnect = TRUE) // [SIERRA-EDIT]
 	id_tag = new_tag
-	set_frequency(frequency, filter)
+	// [SIERRA-EDIT]
+	// The configured filter may differ from the current subscription after a VV edit.
+	if(registers_as_listener)
+		radio?.invalidate_receiver_index()
+	if(reconnect)
+		set_frequency(frequency, filter)
+
+/obj/item/stock_parts/radio/set_variable_value(varname, value)
+	if(varname == "id_tag")
+		set_id_tag(value, reconnect = FALSE)
+		return
+	return ..()
+// [/SIERRA-EDIT]
 
 /obj/item/stock_parts/radio/proc/set_frequency(new_frequency, new_filter)
-	radio_controller.remove_object(src, frequency)
+	// [SIERRA-EDIT]
+	if(registers_as_listener)
+		radio_controller.remove_object(src, frequency)
 	frequency = new_frequency
 	filter = new_filter
-	radio = radio_controller.add_object(src, frequency, filter)
+	if(!frequency)
+		radio = null
+		return
+	if(registers_as_listener)
+		radio = radio_controller.add_object(src, frequency, filter)
+	else
+		radio = radio_controller.return_frequency(frequency)
+	// [/SIERRA-EDIT]
 
 /obj/item/stock_parts/radio/Destroy()
-	radio_controller.remove_object(src, frequency)
+	// [SIERRA-EDIT]
+	if(registers_as_listener && frequency)
+		radio_controller.remove_object(src, frequency)
+	radio = null
+	// [/SIERRA-EDIT]
 	. = ..()
 
 /obj/item/stock_parts/radio/proc/sanitize_events(obj/machinery/machine, list/events)

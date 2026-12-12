@@ -145,7 +145,7 @@
 			var/turf/back = get_step(src, WEST)
 			if(back)
 				dir = WEST
-				set_glide_size(DELAY2GLIDESIZE(step_delay))
+				set_glide_size(DELAY_TO_GLIDE_SIZE(step_delay))
 				Move(back)
 			// Pause (glide back + tiny rest), then resume east
 			addtimer(new Callback(src, PROC_REF(resume_east)), step_delay)
@@ -158,7 +158,7 @@
 	var/turf/next = get_step(src, EAST)
 	if(next)
 		dir = EAST
-		set_glide_size(DELAY2GLIDESIZE(step_delay))
+		set_glide_size(DELAY_TO_GLIDE_SIZE(step_delay))
 		Move(next)
 
 	// Schedule next step so it fires exactly when glide finishes
