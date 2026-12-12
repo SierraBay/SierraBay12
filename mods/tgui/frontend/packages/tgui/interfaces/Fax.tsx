@@ -19,6 +19,7 @@ type FaxData = {
   paper: string | null;
   destination: string;
   destinations: string[];
+  send_cooldown?: number;
 };
 
 export const Fax = () => {
@@ -32,6 +33,7 @@ export const Fax = () => {
     paper,
     destination,
     destinations = [],
+    send_cooldown = 0,
   } = data;
 
   const isAuthenticated = Boolean(authenticated);
@@ -39,7 +41,8 @@ export const Fax = () => {
     isAuthenticated &&
     Boolean(paper) &&
     Boolean(destination) &&
-    destination !== 'Nobody';
+    destination !== 'Nobody' &&
+    send_cooldown <= 0;
 
   return (
     <Window width={400} height={330}>
@@ -135,7 +138,11 @@ export const Fax = () => {
                     icon="paper-plane"
                     color="good"
                     disabled={!canSend}
-                    content="Send Fax"
+                    content={
+                      send_cooldown > 0
+                        ? `Send Fax (${send_cooldown}s)`
+                        : 'Send Fax'
+                    }
                     onClick={() => act('send')}
                   />
                 </LabeledList.Item>
