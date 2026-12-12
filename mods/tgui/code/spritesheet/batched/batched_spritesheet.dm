@@ -382,43 +382,6 @@
 	var/size_id = sprite[SPR_SIZE]
 	return "[name][size_id]"
 
-
-/// Fixed local URLs let both NanoUI browser engines resolve the same sheet on either transport.
-/datum/asset/spritesheet_batched/sierra_designs
-	_abstract = /datum/asset/spritesheet_batched/sierra_designs
-	legacy = TRUE
-	ignore_dir_errors = TRUE
-
-/datum/asset/spritesheet_batched/sierra_designs/New(sheet_name, list/inputs)
-	SHOULD_CALL_PARENT(FALSE)
-	name = sheet_name
-	for(var/sprite_id in inputs)
-		insert_icon(sprite_id, inputs[sprite_id])
-	register()
-
-/datum/asset/spritesheet_batched/sierra_designs/create_spritesheets()
-	return
-
-/datum/asset/spritesheet_batched/sierra_designs/get_background_url(asset)
-	return asset
-
-/datum/asset/spritesheet_batched/sierra_designs/generate_css()
-	var/list/counts = list()
-	for(var/sprite_id in sprites)
-		var/list/sprite = sprites[sprite_id]
-		var/size_id = sprite[SPR_SIZE]
-		counts[size_id] = max(counts[size_id], sprite[SPR_IDX] + 1)
-
-	var/list/rules = list()
-	for(var/display_size in list(20, 24, 36))
-		for(var/sprite_id in sprites)
-			var/list/sprite = sprites[sprite_id]
-			var/size_id = sprite[SPR_SIZE]
-			var/sheet_width = counts[size_id] * display_size
-			var/x = sprite[SPR_IDX] * display_size
-			rules += ".design-size-[display_size].[sprite_id]{display:inline-block;width:[display_size]px;height:[display_size]px;background:url('[name]_[size_id].png') -[x]px 0 no-repeat;background-size:[sheet_width]px [display_size]px;}"
-	return rules.Join("\n")
-
 #undef SPR_SIZE
 #undef SPR_IDX
 #undef CACHE_WAIT

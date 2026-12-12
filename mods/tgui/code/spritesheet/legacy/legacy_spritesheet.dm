@@ -67,7 +67,7 @@
 	sizes = list()
 	to_generate = list()
 	cached_serialized_url_mappings = null
-	cached_serialized_url_mappings_transport = null
+	cached_serialized_url_mappings_transport_type = null
 	should_refresh = TRUE
 	cached_spritesheets_needed = null
 	fully_generated = FALSE
