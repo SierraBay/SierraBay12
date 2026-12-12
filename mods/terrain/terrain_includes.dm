@@ -6,4 +6,6 @@
 #include "code/turf.dm"
 #include "code/generator.dm"
 
+#include "code/planet.dm"
+
 #endif
