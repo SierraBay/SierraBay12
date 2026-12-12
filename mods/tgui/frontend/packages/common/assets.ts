@@ -1,15 +1,15 @@
 const EXCLUDED_PATTERNS = [/v4shim/i];
 
-export const loadStyleSheet = (payload: string): void => {
+export function loadStyleSheet(payload: string): void {
   Byond.loadCss(payload);
-};
+}
 
-export const loadMappings = (
+export function loadMappings(
   payload: Record<string, string>,
   /** Lets you insert your own independent asset map. */
-  map: Record<string, string>
-): void => {
-  for (const name of Object.keys(payload)) {
+  map: Record<string, string>,
+): void {
+  for (const name in payload) {
     // Skip anything that matches excluded patterns
     if (EXCLUDED_PATTERNS.some((regex) => regex.test(name))) {
       continue;
@@ -27,4 +27,4 @@ export const loadMappings = (
       Byond.loadJs(url);
     }
   }
-};
+}
