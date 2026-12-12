@@ -14,6 +14,13 @@
 	update_icon()
 	radio_connection = register_radio(src, frequency, frequency, RADIO_ATMOSIA)
 
+// [SIERRA-ADD]
+/obj/machinery/status_light/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "id_tag")
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA)
+// [/SIERRA-ADD]
+
 
 /obj/machinery/status_light/on_update_icon()
 	if(inoperable())

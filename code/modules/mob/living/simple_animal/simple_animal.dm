@@ -333,10 +333,12 @@
 		else
 			return FLASH_PROTECTION_MAJOR
 
-/mob/living/simple_animal/SelfMove(turf/n, direct, movetime)
+/mob/living/simple_animal/SelfMove(direction, report_cooldown = FALSE)
 	var/turf/old_turf = get_turf(src)
 	var/old_dir = dir
 	. = ..()
+	if(. == MOVEMENT_COOLDOWN)
+		return
 	if(. && movement_shake_radius)
 		for(var/mob/living/L in range(movement_shake_radius, src))
 			shake_camera(L, 1, 1)

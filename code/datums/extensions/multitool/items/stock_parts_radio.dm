@@ -66,7 +66,7 @@
 		new_id_tag = sanitize(new_id_tag)
 		if(new_id_tag == radio.id_tag)
 			return MT_NOACTION
-		radio.id_tag = new_id_tag
+		radio.set_id_tag(new_id_tag, reconnect = FALSE) // [SIERRA-EDIT]
 		return MT_REFRESH
 	if(href_list["filter"])
 		var/new_filter = input(user, "Select a new radio filter:", "Filter Selection", radio.filter) as null|anything in GLOB.all_selectable_radio_filters
@@ -84,6 +84,11 @@
 		if(new_encryption == radio.encryption)
 			return MT_NOACTION
 		radio.encryption = new_encryption
+		// [SIERRA-ADD]
+		if(istype(radio, /obj/item/stock_parts/radio/transmitter/basic))
+			var/obj/item/stock_parts/radio/transmitter/basic/transmitter = radio
+			transmitter.reset_tick_cache()
+		// [/SIERRA-ADD]
 		return MT_REFRESH
 	if(href_list["stockreset"])
 		var/obj/machinery/actual_machine = machine && machine.resolve()
@@ -181,7 +186,11 @@
 	if(href_list["on_change"])
 		return event_list_topic(radio.transmit_on_change, actual_machine.public_variables, user, href_list)
 	if(href_list["on_tick"])
-		return event_list_topic(radio.transmit_on_tick, actual_machine.public_variables, user, href_list)
+		// [SIERRA-EDIT]
+		. = event_list_topic(radio.transmit_on_tick, actual_machine.public_variables, user, href_list)
+		radio.reset_tick_cache()
+		return
+		// [/SIERRA-EDIT]
 
 /datum/extension/interactive/multitool/radio/event_transmitter/aquire_target()
 	var/obj/machinery/actual_machine = ..()

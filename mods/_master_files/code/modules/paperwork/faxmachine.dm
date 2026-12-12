@@ -21,6 +21,7 @@
 	data["paper"] = copyitem ? copyitem.name : null
 	data["destination"] = destination ? destination : "Nobody"
 	data["destinations"] = GLOB.alldepartments + GLOB.admin_departments
+	data["send_cooldown"] = get_fax_cooldown()
 	return data
 
 /obj/machinery/photocopier/faxmachine/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
@@ -35,7 +36,7 @@
 			if(destination in GLOB.admin_departments)
 				send_admin_fax(usr, destination)
 			else
-				sendfax(destination)
+				sendfax(destination, usr)
 			return TRUE
 		if("remove")
 			OnRemove(usr)

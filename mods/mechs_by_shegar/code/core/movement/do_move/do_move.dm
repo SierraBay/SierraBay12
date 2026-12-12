@@ -1,5 +1,8 @@
 /datum/movement_handler/mob/exosuit/DoMove(direction, mob/mover, is_external)
 	var/mob/living/exosuit/exosuit = host
+	var/turn_only = !is_external && mover != exosuit && mover.client?.movement_locked && !(direction & (UP | DOWN))
+	if(turn_only && exosuit.dir == direction)
+		return MOVEMENT_HANDLED
 	var/moving_dir = direction
 
 	var/failed = FALSE
@@ -13,6 +16,10 @@
 		moving_dir = pick(GLOB.cardinal - exosuit.dir)
 
 	exosuit.spend_power_for_step()
+
+	if(turn_only)
+		exosuit.turn_mech(moving_dir)
+		return MOVEMENT_HANDLED
 
 	if(direction & (UP|DOWN))
 		var/txt_dir = direction & UP ? "upwards" : "downwards"

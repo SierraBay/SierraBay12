@@ -12,6 +12,8 @@
 
 	/// Bitflag (Directionals). Direction of the last movement. Generally passed to `step()` as the `dir` parameter. Set during `Move()`.
 	var/last_move = FLAGS_OFF
+	/// The cardinal half of a diagonal move, cleared by forceMove() if interrupted.
+	var/moving_diagonally = NONE // [SIERRA-ADD] - GLIDING
 	/// Boolean. Whether or not the atom is considered anchored.
 	var/anchored = FALSE
 	/// Integer. The atom's current movement speed, calculated as the difference between `world.time` and `l_move_time`. Set during `Move()`.
@@ -287,31 +289,47 @@
 	return 1
 
 /atom/movable/forceMove(atom/dest)
+	if(dest != loc) // [SIERRA-ADD] - GLIDING
+		moving_diagonally = NONE // [SIERRA-ADD] - GLIDING
 	var/old_loc = loc
 	. = ..()
 	if (.)
-	//[SIERRA-ADD]
-		SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, old_loc, TRUE)
-		for(var/atom/atom in contents)
-			SEND_SIGNAL(atom, COMSIG_MOVABLE_MOVED, old_loc)
-		//[/SIERRA-ADD]
-		// observ
-		if(!loc)
-			GLOB.moved_event.raise_event(src, old_loc, null)
+		after_forced_move(old_loc)
 
-		// freelook
-		if(simulated && opacity)
-			updateVisibility(src)
+// [SIERRA-ADD] - Abstract movement skips collision and location entry/exit callbacks.
+/atom/movable/proc/abstract_move(atom/destination)
+	if((gc_destroyed && gc_destroyed != GC_CURRENTLY_BEING_QDELETED) && !isnull(destination))
+		CRASH("Attempted to abstract_move a QDELETED [src] out of nullspace!!!")
+	if(loc == destination)
+		return FALSE
 
-		// lighting
-		if (light_source_solo)
-			light_source_solo.source_atom.update_light()
-		else if (light_source_multi)
-			var/datum/light_source/L
-			var/thing
-			for (thing in light_source_multi)
-				L = thing
-				L.source_atom.update_light()
+	var/atom/old_loc = loc
+	moving_diagonally = NONE
+	if(ismovable(old_loc))
+		GLOB.moved_event.unregister(old_loc, src, TYPE_PROC_REF(/atom/movable, recursive_move))
+	loc = destination
+	if(ismovable(destination) && GLOB.moved_event.has_listeners(src))
+		GLOB.moved_event.register(destination, src, TYPE_PROC_REF(/atom/movable, recursive_move))
+	if(destination)
+		GLOB.moved_event.raise_event(src, old_loc, destination)
+	after_forced_move(old_loc, !destination)
+	return TRUE
+
+/atom/movable/proc/after_forced_move(atom/old_loc, notify_nullspace = TRUE)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, old_loc, TRUE)
+	for(var/atom/carried_atom in contents)
+		SEND_SIGNAL(carried_atom, COMSIG_MOVABLE_MOVED, old_loc)
+	if(notify_nullspace && !loc)
+		GLOB.moved_event.raise_event(src, old_loc, null)
+
+	if(simulated && opacity)
+		updateVisibility(src)
+	if(light_source_solo)
+		light_source_solo.source_atom.update_light()
+	else if(light_source_multi)
+		for(var/datum/light_source/light as anything in light_source_multi)
+			light.source_atom.update_light()
+// [/SIERRA-ADD]
 
 /atom/movable/Move(...)
 	var/old_loc = loc
@@ -574,10 +592,12 @@
 	return
 
 /atom/movable/get_affecting_weather()
-	var/turf/my_turf = get_turf(src)
+	// [SIERRA-EDIT] - Fast-path turf loc before looking up weather
+	var/turf/my_turf = isturf(loc) ? loc : get_turf(src)
 	if(!istype(my_turf))
 		return
 
 	. = my_turf.weather
 	if(!.) // If we're under or inside shelter, use the z-level rain (for ambience)
 		. = LAZYACCESS(SSweather.weather_by_z, my_turf.z)
+	// [/SIERRA-EDIT]
