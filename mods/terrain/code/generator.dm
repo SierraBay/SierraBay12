@@ -23,7 +23,7 @@
 	var/list/height_map
 	var/list/cliff_mask
 
-	var/cliff_density = 2     // точек обрыва на 1000 клеток карты
+	var/cliff_crowdness = 2     // точек обрыва на 1000 клеток карты
 	var/cliff_attempts = 12
 
 	var/cliff_min_area = 12   // минимальный размер участка-обрыва в клетках
@@ -64,8 +64,10 @@
 				map[get_map_cell(x, y)] = round(sum / count)
 
 /datum/random_map/noise/exoplanet/terrain/proc/build_height_map()
-	height_map = new /list(limit_x * limit_y)
-	cliff_mask = new /list(limit_x * limit_y)
+	height_map = list()
+	LIST_RESIZE(height_map, limit_x * limit_y)
+	cliff_mask = list()
+	LIST_RESIZE(cliff_mask, limit_x * limit_y)
 	for(var/i = 1 to length(map))
 		height_map[i] = value_to_height(map[i])
 
@@ -79,9 +81,9 @@
 	return y + ((d & NORTH) ? 1 : ((d & SOUTH) ? -1 : 0))
 
 /datum/random_map/noise/exoplanet/terrain/proc/generate_cliffs()
-	if(cliff_density <= 0)
+	if(cliff_crowdness <= 0)
 		return
-	var/wanted = max(1, round(limit_x * limit_y * cliff_density / 1000))
+	var/wanted = max(1, round(limit_x * limit_y * cliff_crowdness / 1000))
 	var/made = 0
 	for(var/attempt = 1 to wanted * cliff_attempts)
 		if(made >= wanted)
@@ -94,7 +96,8 @@
 		return FALSE
 
 	var/area_target = rand(cliff_min_area, cliff_max_area)
-	var/list/blob = new /list(limit_x * limit_y)
+	var/list/blob = list()
+	LIST_RESIZE(blob, limit_x * limit_y)
 	var/list/bx = list(sx)
 	var/list/by = list(sy)
 	blob[get_map_cell(sx, sy)] = TRUE
@@ -113,7 +116,8 @@
 		bx += nx
 		by += ny
 
-	var/list/rim_seen = new /list(limit_x * limit_y)
+	var/list/rim_seen = list()
+	LIST_RESIZE(rim_seen, limit_x * limit_y)
 	var/rim_sum = 0
 	var/rim_count = 0
 	for(var/i = 1 to length(bx))

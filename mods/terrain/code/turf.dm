@@ -56,13 +56,13 @@
 
 /turf/simulated/terrain/proc/update_shadows()
 	if(shadow_edge_mask)
-		overlays -= get_terrain_shadow("edge", shadow_edge_mask)
+		AddOverlays(get_terrain_shadow("edge", shadow_edge_mask))
 	if(shadow_corner_mask)
-		overlays -= get_terrain_shadow("corner", shadow_corner_mask)
+		AddOverlays(get_terrain_shadow("corner", shadow_corner_mask))
 	if(shadow_light_edge_mask)
-		overlays -= get_terrain_shadow("edge", shadow_light_edge_mask, TRUE)
+		AddOverlays(get_terrain_shadow("edge", shadow_light_edge_mask, TRUE))
 	if(shadow_light_corner_mask)
-		overlays -= get_terrain_shadow("corner", shadow_light_corner_mask, TRUE)
+		AddOverlays(get_terrain_shadow("corner", shadow_light_corner_mask, TRUE))
 
 	var/edge = 0
 	var/light_edge = 0
@@ -90,13 +90,13 @@
 	shadow_light_edge_mask = light_edge
 	shadow_light_corner_mask = light_corner
 	if(light_edge)
-		overlays += get_terrain_shadow("edge", light_edge, TRUE)
+		AddOverlays(get_terrain_shadow("edge", light_edge, TRUE))
 	if(light_corner)
-		overlays += get_terrain_shadow("corner", light_corner, TRUE)
+		AddOverlays(get_terrain_shadow("corner", light_corner, TRUE))
 	if(edge)
-		overlays += get_terrain_shadow("edge", edge)
+		AddOverlays(get_terrain_shadow("edge", edge))
 	if(corner)
-		overlays += get_terrain_shadow("corner", corner)
+		AddOverlays(get_terrain_shadow("corner", corner))
 
 /turf/simulated/terrain/proc/update_shadows_around()
 	update_shadows()
