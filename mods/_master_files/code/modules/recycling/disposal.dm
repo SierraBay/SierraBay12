@@ -5,8 +5,17 @@
 /obj/machinery/disposal/interact(mob/user)
 	add_fingerprint(user)
 	if(MACHINE_IS_BROKEN(src))
+		user?.unset_machine()
 		return
 	tgui_interact(user)
+
+/obj/machinery/disposal/updateDialog()
+	SStgui.update_uis(src)
+
+/obj/machinery/disposal/tgui_close(mob/user)
+	if(user?.machine == src)
+		user.unset_machine()
+	return ..()
 
 /obj/machinery/disposal/tgui_status(mob/user, datum/tgui_state/state)
 	if(!user?.client || !state || MACHINE_IS_BROKEN(src))
