@@ -45,7 +45,7 @@
 	var/fovangle
 	var/viewoffset = FALSE
 
-/mob/living/SelfMove(direction)
+/mob/living/SelfMove(direction, report_cooldown = FALSE)
 	. = ..()
 	update_fov_dir()
 

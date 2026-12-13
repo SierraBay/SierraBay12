@@ -353,6 +353,8 @@ var/global/datum/controller/radio/radio_controller
 /datum/radio_frequency
 	var/frequency as num
 	var/list/list/obj/devices = list()
+	// [SIERRA-ADD] Lazy per-filter receiver indexes: filter -> list(by_key, unindexed).
+	var/list/receiver_indexes
 
 /datum/radio_frequency/proc/post_signal(obj/source as obj|null, datum/signal/signal, radio_filter = null as text|null, range = null as num|null)
 	var/turf/start_point
@@ -371,22 +373,159 @@ var/global/datum/controller/radio/radio_controller
 
 //Sends a signal to all machines belonging to a given filter. Should be called by post_signal()
 /datum/radio_frequency/proc/send_to_filter(obj/source, datum/signal/signal, radio_filter, turf/start_point = null, range = null)
-	var/list/z_levels
-	if(start_point)
-		z_levels = GetConnectedZlevelsSet(start_point.z)
+	// [SIERRA-EDIT] - Use lazy tag/area receiver indexing and avoid per-device get_turf / linear z-level scans.
+	var/list/receivers = devices[radio_filter]
+	if(!length(receivers))
+		return
+	if(radio_filter == RADIO_ATMOSIA || radio_filter == RADIO_TO_AIRALARM || radio_filter == RADIO_FROM_AIRALARM)
+		receivers = get_indexed_receivers(receivers, radio_filter, signal)
+		if(!length(receivers))
+			return
 
-	for(var/obj/device as anything in devices[radio_filter])
-		if(device == source)
+	var/freq = frequency
+	if(!start_point)
+		for(var/obj/device as anything in receivers)
+			if(!device || device == source)
+				continue
+			var/atom/device_loc = device.loc
+			if(!device_loc)
+				continue
+			if(!isturf(device_loc) && !isturf(device_loc.loc) && !get_turf(device))
+				continue
+			device.receive_signal(signal, TRANSMISSION_RADIO, freq)
+		return
+
+	var/min_z = start_point.z
+	var/max_z = start_point.z
+	while(HasBelow(min_z))
+		min_z--
+	while(HasAbove(max_z))
+		max_z++
+
+	for(var/obj/device as anything in receivers)
+		if(!device || device == source)
 			continue
-		var/turf/end_point = get_turf(device)
-		if(!end_point)
+		var/atom/device_loc = device.loc
+		if(!device_loc)
 			continue
-		if(z_levels && !(z_levels["[end_point.z]"]))
+		var/turf/end_point
+		if(isturf(device_loc))
+			end_point = device_loc
+		else if(isturf(device_loc.loc))
+			end_point = device_loc.loc
+		else
+			end_point = get_turf(device)
+			if(!end_point)
+				continue
+		if(end_point.z < min_z || end_point.z > max_z)
 			continue
 		if(range && get_dist(start_point, end_point) > range)
 			continue
 
-		device.receive_signal(signal, TRANSMISSION_RADIO, frequency)
+		device.receive_signal(signal, TRANSMISSION_RADIO, freq)
+	// [/SIERRA-EDIT]
+
+// [SIERRA-ADD]
+/datum/radio_frequency/proc/get_signal_routing_key(radio_filter, datum/signal/signal)
+	var/tag = signal?.data?["tag"]
+	if(!istext(tag) || !length(tag))
+		return null
+	if(radio_filter == RADIO_TO_AIRALARM)
+		var/area_id = signal.data["area"]
+		if(!isnum(area_id) || signal.data["command"] == "shutdown")
+			return null
+		return num2text(area_id, 20)
+	return tag
+
+/datum/radio_frequency/proc/get_indexed_receivers(list/receivers, radio_filter, datum/signal/signal)
+	var/key = get_signal_routing_key(radio_filter, signal)
+	if(!key)
+		return receivers
+	if(!receiver_indexes)
+		receiver_indexes = list()
+	var/list/index_entry = receiver_indexes[radio_filter]
+	if(!index_entry)
+		index_entry = build_receiver_index(receivers, radio_filter)
+		receiver_indexes[radio_filter] = index_entry
+	var/list/by_key = index_entry[1]
+	var/list/matched = by_key[key]
+	var/list/unindexed = index_entry[2]
+	if(!unindexed)
+		return matched
+	if(!matched)
+		return unindexed
+	return matched + unindexed
+
+/datum/radio_frequency/proc/add_indexed_receiver(list/by_key, key, obj/device)
+	if(!istext(key) || !length(key))
+		return
+	var/list/bucket = by_key[key]
+	if(!bucket)
+		by_key[key] = list(device)
+	else
+		bucket |= device
+
+/datum/radio_frequency/proc/index_atmosia_device(obj/device, list/by_key)
+	if(istype(device, /obj/machinery/computer/air_control))
+		var/obj/machinery/computer/air_control/console = device
+		add_indexed_receiver(by_key, console.sensor_tag, device)
+		add_indexed_receiver(by_key, console.input_tag, device)
+		add_indexed_receiver(by_key, console.output_tag, device)
+		if(istype(console, /obj/machinery/computer/air_control/fuel_injection))
+			var/obj/machinery/computer/air_control/fuel_injection/injector_console = console
+			add_indexed_receiver(by_key, injector_console.device_tag, device)
+		return TRUE
+	if(istype(device, /obj/item/stock_parts/radio/receiver))
+		var/obj/item/stock_parts/radio/receiver/receiver = device
+		add_indexed_receiver(by_key, receiver.id_tag, device)
+		return TRUE
+	if(istype(device, /obj/machinery/status_light))
+		var/obj/machinery/status_light/light = device
+		add_indexed_receiver(by_key, light.id_tag, device)
+		return TRUE
+	if(istype(device, /obj/machinery/atmospherics/unary/outlet_injector))
+		var/obj/machinery/atmospherics/unary/outlet_injector/injector = device
+		add_indexed_receiver(by_key, injector.id, device)
+		return TRUE
+	if(istype(device, /obj/machinery/atmospherics/unary/gas_extractor))
+		var/obj/machinery/atmospherics/unary/gas_extractor/extractor = device
+		add_indexed_receiver(by_key, extractor.id, device)
+		return TRUE
+	if(istype(device, /obj/machinery/atmospherics/binary/passive_gate))
+		var/obj/machinery/atmospherics/binary/passive_gate/gate = device
+		add_indexed_receiver(by_key, gate.id, device)
+		return TRUE
+	return FALSE
+
+/datum/radio_frequency/proc/build_receiver_index(list/receivers, radio_filter)
+	var/list/by_key = list()
+	var/list/unindexed
+	for(var/obj/device as anything in receivers)
+		if(!device || istype(device, /obj/item/stock_parts/radio/transmitter))
+			continue
+		if(radio_filter == RADIO_ATMOSIA)
+			if(!index_atmosia_device(device, by_key))
+				LAZYADD(unindexed, device)
+		else if(radio_filter == RADIO_TO_AIRALARM && istype(device, /obj/machinery/alarm))
+			var/obj/machinery/alarm/alarm = device
+			if(isnum(alarm.area_uid))
+				add_indexed_receiver(by_key, num2text(alarm.area_uid, 20), device)
+			else
+				LAZYADD(unindexed, device)
+		else if(radio_filter == RADIO_FROM_AIRALARM && istype(device, /obj/item/stock_parts/radio/receiver))
+			var/obj/item/stock_parts/radio/receiver/receiver = device
+			add_indexed_receiver(by_key, receiver.id_tag, device)
+		else
+			// Preserve delivery for non-standard listeners without disabling indexing for known ones.
+			LAZYADD(unindexed, device)
+	return list(by_key, unindexed)
+
+/datum/radio_frequency/proc/invalidate_receiver_index(radio_filter = null)
+	if(!radio_filter)
+		receiver_indexes = null
+		return
+	LAZYREMOVE(receiver_indexes, radio_filter)
+// [/SIERRA-ADD]
 
 /datum/radio_frequency/proc/add_listener(obj/device as obj, radio_filter as text|null)
 	if (!radio_filter)
@@ -396,13 +535,16 @@ var/global/datum/controller/radio/radio_controller
 		devices_line = new
 		devices[radio_filter] = devices_line
 	devices_line |= device
+	invalidate_receiver_index(radio_filter) // [SIERRA-ADD]
 
 /datum/radio_frequency/proc/remove_listener(obj/device)
 	for (var/devices_filter in devices)
 		var/list/devices_line = devices[devices_filter]
-		devices_line-=device
+		if(devices_line.Remove(device))
+			invalidate_receiver_index(devices_filter) // [SIERRA-ADD]
 		while (null in devices_line)
 			devices_line -= null
+			invalidate_receiver_index(devices_filter) // [SIERRA-ADD]
 		if (length(devices_line)==0)
 			devices -= devices_filter
 

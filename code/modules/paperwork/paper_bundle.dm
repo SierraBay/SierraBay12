@@ -38,6 +38,8 @@
 		return TRUE
 
 	// merging bundles
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Check the page limit and preserve the displayed order.
+	/*
 	if (istype(W, /obj/item/paper_bundle))
 		for(var/obj/O in W)
 			O.forceMove(src)
@@ -47,6 +49,11 @@
 		to_chat(user, SPAN_NOTICE("You add \the [W.name] to [(src.name == "paper bundle") ? "the paper bundle" : src.name]."))
 		qdel(W)
 		return TRUE
+	*/
+	if (istype(W, /obj/item/paper_bundle))
+		merge_paper_bundle(W, user)
+		return TRUE
+	// [SIERRA-TWEAK-END]
 
 	if (istype(W, /obj/item/pen))
 		show_browser(user, "", "window=[name]") //Closes the dialog

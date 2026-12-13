@@ -14,7 +14,7 @@
 			if (destination in GLOB.admin_departments)
 				send_admin_fax(user, destination)
 			else
-				sendfax(destination)
+				sendfax(destination, user)
 		return TOPIC_REFRESH
 
 	if(href_list["remove"])
@@ -64,6 +64,7 @@
 	if(copyitem)
 		data["paper"] = copyitem.name
 	data["destination"] = destination ? destination : "Nobody"
+	data["send_cooldown"] = get_fax_cooldown()
 
 	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
 	if(!ui)

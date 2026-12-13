@@ -109,6 +109,13 @@
 	if(frequency)
 		radio_connection = radio_controller.add_object(src, frequency, object_filter = RADIO_ATMOSIA)
 
+// [SIERRA-ADD]
+/obj/machinery/atmospherics/binary/passive_gate/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "id")
+		radio_connection?.invalidate_receiver_index(RADIO_ATMOSIA)
+// [/SIERRA-ADD]
+
 /obj/machinery/atmospherics/binary/passive_gate/proc/broadcast_status()
 	if(!radio_connection)
 		return 0

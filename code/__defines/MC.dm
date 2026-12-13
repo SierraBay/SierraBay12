@@ -110,14 +110,41 @@ if(Datum.is_processing) {\
 
 /// START specific to SSmachines
 #define START_PROCESSING_MACHINE(machine, flag)\
-	if(!istype(machine, /obj/machinery)) CRASH("A non-machine [log_info_line(machine)] was queued to process on the machinery subsystem.");\
-	machine.processing_flags |= flag;\
-	START_PROCESSING(SSmachines, machine)
+	do {\
+		if(!istype(machine, /obj/machinery)) {\
+			CRASH("A non-machine [log_info_line(machine)] was queued to process on the machinery subsystem.");\
+		};\
+		if(machine.is_processing && machine.is_processing != "SSmachines") {\
+			crash_with("Failed to start processing. [log_info_line(machine)] is already being processed by [machine.is_processing] but queue attempt occured on SSmachines.");\
+		} else if((machine.processing_flags & (flag)) != (flag)) {\
+			if(((flag) & MACHINERY_PROCESS_SELF) && !(machine.processing_flags & MACHINERY_PROCESS_SELF)) {\
+				SSmachines.processing += machine;\
+				if(SSmachines.has_aborted) {\
+					SSmachines.aborted_queue -= machine;\
+				};\
+			};\
+			machine.processing_flags |= (flag);\
+			machine.is_processing = "SSmachines";\
+		};\
+	} while(FALSE)
 
 /// STOP specific to SSmachines
 #define STOP_PROCESSING_MACHINE(machine, flag)\
-	machine.processing_flags &= ~flag;\
-	if(machine.processing_flags == 0) STOP_PROCESSING(SSmachines, machine)
+	do {\
+		if(machine.processing_flags & (flag)) {\
+			if(((flag) & MACHINERY_PROCESS_SELF) && (machine.processing_flags & MACHINERY_PROCESS_SELF)) {\
+				SSmachines.processing.Remove(machine);\
+				if(SSmachines.queue_index && SSmachines.current_machine != machine) {\
+					SSmachines.aborted_queue[machine] = TRUE;\
+					SSmachines.has_aborted = TRUE;\
+				};\
+			};\
+			machine.processing_flags &= ~(flag);\
+			if(!machine.processing_flags) {\
+				machine.is_processing = null;\
+			};\
+		};\
+	} while(FALSE)
 
 
 /****
