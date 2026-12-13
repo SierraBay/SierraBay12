@@ -11,6 +11,7 @@ import {
 import type { BooleanLike } from 'tgui-core/react';
 import { capitalize } from 'tgui-core/string';
 
+import { resolveAsset } from '../assets';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
@@ -305,7 +306,7 @@ const DesignsPane = () => {
                       {Boolean(design.icon) && (
                         <Stack.Item>
                           <img
-                            src={design.icon}
+                            src={resolveAsset(design.icon!)}
                             width={22}
                             height={22}
                             style={{ display: 'block' }}
@@ -459,7 +460,7 @@ const QueuePane = () => {
                   {Boolean(current.icon) && (
                     <Stack.Item>
                       <img
-                        src={current.icon}
+                        src={resolveAsset(current.icon!)}
                         width={28}
                         height={28}
                         style={{ display: 'block' }}
@@ -518,7 +519,7 @@ const QueuePane = () => {
                         {Boolean(item.icon) && (
                           <Stack.Item>
                             <img
-                              src={item.icon}
+                              src={resolveAsset(item.icon!)}
                               width={18}
                               height={18}
                               style={{ display: 'block' }}

@@ -130,12 +130,12 @@
 
 /obj/machinery/r_n_d/server/use_tool(obj/item/I, mob/living/user, list/click_params)
 	if(isMultitool(I) && !panel_open)
-		to_chat(user, SPAN_NOTICE("\The [src]: текущий сетевой ID — [server_id ? server_id : "не задан (0)"]."))
-		var/new_id = input(user, "Введите новый числовой ID сервера (1–99). Текущий: [server_id]", "Сетевой ID сервера", server_id) as num|null
+		to_chat(user, SPAN_NOTICE("\The [src]: current network ID is [server_id ? server_id : "unset (0)"]."))
+		var/new_id = input(user, "Enter new numeric server ID (1-99). Current: [server_id]", "Server Network ID", server_id) as num|null
 		if(!isnull(new_id))
 			new_id = round(clamp(new_id, 0, 99))
 			server_id = new_id
-			to_chat(user, SPAN_NOTICE("\The [src]: сетевой ID установлен как [server_id]."))
+			to_chat(user, SPAN_NOTICE("\The [src]: network ID set to [server_id]."))
 		return TRUE
 	// Insert an RnD HDD when panel is open
 	if(panel_open && istype(I, /obj/item/stock_parts/computer/hard_drive))
@@ -162,6 +162,8 @@
 	return ..()
 
 /obj/machinery/r_n_d/server/attack_hand(mob/user)
+	if(..())
+		return TRUE
 	return interface_interact(user)
 
 /obj/machinery/r_n_d/server/attack_ai(mob/user)
@@ -264,7 +266,7 @@
 				return TRUE
 			var/old_cat = HDD.rnd_category
 			var/choice = tgui_input_list(user, "Select a category for this drive:", "Assign Drive Category", cats)
-			if(!choice || !(choice in cats) || QDELETED(src) || QDELETED(HDD) || !panel_open)
+			if(!choice || !(choice in cats) || QDELETED(src) || QDELETED(HDD) || HDD.loc != src || !panel_open)
 				return TRUE
 			if(tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
@@ -273,6 +275,8 @@
 			HDD.rnd_category = choice
 			HDD.name = "[choice] R&D Drive"
 			rnd_drives[choice] = HDD
+			if(files)
+				_rebuild_design_categories()
 			to_chat(user, SPAN_NOTICE("Drive assigned to category \"[choice]\"."))
 			if(choice == "System")
 				load_rnd_state()
@@ -375,8 +379,8 @@
 
 /obj/machinery/r_n_d/server/Process()
 	..()
-	var/datum/gas_mixture/environment = loc.return_air()
-	var/temp = environment.temperature
+	var/datum/gas_mixture/environment = loc?.return_air()
+	var/temp = environment ? environment.temperature : T20C
 	var/old_health = health
 	if(temp >= (T0C + 70))
 		health = max(0, health - 2)
@@ -474,7 +478,6 @@
 
 /obj/machinery/computer/rdservercontrol/CanUseTopic(user)
 	if(!allowed(user) && !emagged)
-		to_chat(user, SPAN_WARNING("You do not have the required access level"))
 		return STATUS_CLOSE
 	return ..()
 
@@ -493,15 +496,15 @@
 
 	return . = ..()
 
-/obj/machinery/computer/rdservercontrol/tgui_status(mob/user, datum/tgui_state/state)
-	return min(..(), CanUseTopic(user))
-
 /obj/machinery/computer/rdservercontrol/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	. = ..()
 	if(.)
 		return TRUE
 
 	var/mob/user = ui.user
+	if(isliving(user) && !isAI(user) && !allowed(user) && !emagged)
+		to_chat(user, SPAN_WARNING("You do not have the required access level."))
+		return TRUE
 
 	switch(action)
 		if("go_screen")
@@ -517,18 +520,22 @@
 			temp_server = null
 			consoles = list()
 			servers = list()
+			var/turf/ctrl_turf = get_turf(src)
 			if(istext(params["server_ref"]))
-				temp_server = locate(params["server_ref"])
-				if(!istype(temp_server, /obj/machinery/r_n_d/server))
-					temp_server = null
+				var/obj/machinery/r_n_d/server/candidate = locate(params["server_ref"])
+				if(istype(candidate) && !QDELETED(candidate) && !(istype(candidate, /obj/machinery/r_n_d/server/centcom) && !badmin))
+					var/turf/ST = get_turf(candidate)
+					if(ST && ctrl_turf && AreConnectedZLevels(ST.z, ctrl_turf.z))
+						temp_server = candidate
 			if(!temp_server)
 				var/target_id = istext(params["select_server"]) ? text2num(params["select_server"]) : params["select_server"]
-				var/turf/ctrl_turf = get_turf(src)
 				for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+					if(QDELETED(S))
+						continue
 					var/turf/ST = get_turf(S)
 					if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
 						continue
-					if(ST && !AreConnectedZLevels(ST.z, ctrl_turf.z))
+					if(!ST || !ctrl_turf || !AreConnectedZLevels(ST.z, ctrl_turf.z))
 						continue
 					if(S.server_id == target_id)
 						temp_server = S
@@ -540,15 +547,16 @@
 				selected_data_category = null
 				if(screen == 1)
 					for(var/obj/machinery/computer/rdconsole/C as anything in SSmachines.get_machinery_of_type(/obj/machinery/computer/rdconsole))
-						if(C.get_server())
+						if(!QDELETED(C) && C.get_server())
 							consoles += C
 				else if(screen == 3)
-					var/turf/ctrl_turf = get_turf(src)
 					for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+						if(QDELETED(S))
+							continue
 						var/turf/ST = get_turf(S)
 						if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
 							continue
-						if(ST && !AreConnectedZLevels(ST.z, ctrl_turf.z))
+						if(!ST || !ctrl_turf || !AreConnectedZLevels(ST.z, ctrl_turf.z))
 							continue
 						if(S != temp_server)
 							servers += S
@@ -589,9 +597,9 @@
 		if("reset_technology")
 			if(!temp_server?.files)
 				return FALSE
-			var/techology = temp_server.files.researched_tech[params["ref"]]
-			if(techology)
-				temp_server.files.forget_techology(techology)
+			var/datum/technology/T = locate(params["ref"]) in temp_server.files.researched_nodes
+			if(T)
+				temp_server.files.forget_techology(T)
 			return TRUE
 
 		if("select_data_category")
@@ -692,12 +700,17 @@
 			var/turf/ctrl_turf = get_turf(src)
 			var/list/available = list()
 			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-				if(S == temp_server)
+				if(S == temp_server || QDELETED(S))
+					continue
+				if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
 					continue
 				var/turf/s_turf = get_turf(S)
-				if(!s_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
+				if(!s_turf || !ctrl_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
 					continue
-				available[S.name] = S
+				var/label = S.name
+				if(label in available)
+					label = "[S.name] (ID: [S.server_id], \ref[S])"
+				available[label] = S
 			if(!length(available))
 				to_chat(user, SPAN_WARNING("No target servers available for copying."))
 				return TRUE
@@ -713,26 +726,40 @@
 			return TRUE
 
 		if("send_to")
-			var/target_id = istext(params["id"]) ? text2num(params["id"]) : params["id"]
+			if(!temp_server?.files)
+				return FALSE
 			var/turf/send_ctrl_turf = get_turf(src)
+			var/obj/machinery/r_n_d/server/target = istext(params["ref"]) ? locate(params["ref"]) : null
+			if(istype(target) && !QDELETED(target) && !(istype(target, /obj/machinery/r_n_d/server/centcom) && !badmin))
+				var/turf/s_turf = get_turf(target)
+				if(s_turf && send_ctrl_turf && AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
+					target.files.download_from(temp_server.files)
+				return TRUE
+			var/target_id = istext(params["id"]) ? text2num(params["id"]) : params["id"]
 			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-				var/turf/s_turf = get_turf(S)
-				if(s_turf && !AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
+				if(QDELETED(S) || (istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin))
 					continue
-				if(S.server_id == target_id && temp_server)
+				var/turf/s_turf = get_turf(S)
+				if(s_turf && send_ctrl_turf && !AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
+					continue
+				if(S.server_id == target_id)
 					S.files.download_from(temp_server.files)
 					break
 			return TRUE
 
 		if("set_public_server")
+			var/obj/machinery/r_n_d/server/target_srv = istext(params["ref"]) ? locate(params["ref"]) : null
 			var/target_id = istext(params["id"]) ? text2num(params["id"]) : params["id"]
 			var/turf/ctrl_turf = get_turf(src)
 			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+				if(QDELETED(S))
+					continue
 				var/turf/s_turf = get_turf(S)
-				if(!s_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
+				if(!s_turf || !ctrl_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
 					continue
 				var/was_public = S.is_public_server
-				S.is_public_server = (S.server_id == target_id)
+				var/is_match = istype(target_srv) ? (S == target_srv) : (S.server_id == target_id)
+				S.is_public_server = is_match
 				if(!was_public && S.is_public_server)
 					to_chat(user, SPAN_NOTICE("[S.name] designated as the public design server."))
 			return TRUE
@@ -746,6 +773,9 @@
 	tgui_interact(user)
 
 /obj/machinery/computer/rdservercontrol/interface_interact(mob/user)
+	if(!allowed(user) && !emagged)
+		to_chat(user, SPAN_WARNING("You do not have the required access level."))
+		return TRUE
 	tgui_interact(user)
 	return TRUE
 
@@ -805,7 +835,11 @@
 				data["server_name"] = temp_server.name
 				var/list/console_list = list()
 				for(var/obj/machinery/computer/rdconsole/C in consoles)
+					if(QDELETED(C))
+						continue
 					var/turf/console_turf = get_turf(C)
+					if(!console_turf)
+						continue
 					console_list += list(list(
 						"name" = "[console_turf.loc]",
 						"id" = C.id,
@@ -883,9 +917,12 @@
 				data["server_name"] = temp_server.name
 				var/list/transfer_list = list()
 				for(var/obj/machinery/r_n_d/server/S in servers)
+					if(QDELETED(S))
+						continue
 					transfer_list += list(list(
 						"name" = S.name,
-						"id" = S.server_id
+						"id" = S.server_id,
+						"ref" = "\ref[S]"
 					))
 				data["transfer_servers"] = transfer_list
 
@@ -964,7 +1001,7 @@
 		emagged = TRUE
 		req_access.Cut()
 		to_chat(user, SPAN_NOTICE("You disable the security protocols."))
-		src.updateUsrDialog()
+		SStgui.update_uis(src)
 		return 1
 
 /obj/machinery/r_n_d/server/robotics

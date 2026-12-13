@@ -221,6 +221,8 @@
 
 	for(var/i = 1 to LAZYLEN(queue))
 		var/datum/computer_file/binary/design/design_file = queue[i]
+		if(!design_file?.design)
+			continue
 		var/list/QR = design_file.ui_data()
 
 		QR["ind"] = i
@@ -245,8 +247,18 @@
 	return data
 
 
+/obj/machinery/fabricator/ui_assets(mob/user)
+	. = ..()
+	. += get_asset_datum(/datum/asset/simple/sierra_designs)
+
 /obj/machinery/fabricator/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
 	tgui_interact(user)
+
+/obj/machinery/fabricator/attack_ai(mob/user)
+	return tgui_interact(user)
+
+/obj/machinery/fabricator/attack_ghost(mob/user)
+	return tgui_interact(user)
 
 /obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -368,14 +380,14 @@
 			if(!istext(material))
 				return FALSE
 			var/material/M = SSmaterials.get_material_by_name(material)
-			if(!M?.stack_type)
+			if(!M?.stack_type || isnull(stored_material[material]))
 				return FALSE
 
 			var/max_sheets = round(stored_material[material] / 2000)
 			var/num = isnull(params["amount"]) ? tgui_input_number(user, "Enter sheets number to eject (0-[max_sheets]):", "Eject Material", 1, max_sheets, 0) : params["amount"]
 			if(QDELETED(src) || !istype(user) || isnull(num) || !isnum(num))
 				return TRUE
-			if(tgui_status(user, state) != STATUS_INTERACTIVE)
+			if(tgui_status(user, state) != STATUS_INTERACTIVE || (current_file && !paused && !error) || isnull(stored_material[material]))
 				return FALSE
 
 			num = clamp(round(num), 0, stored_material[material])
@@ -404,7 +416,8 @@
 			var/amount = 1
 			if(params["several"])
 				amount = tgui_input_number(user, "How many \"[design_file.design.name]\" would you like to print?", "Print Quantity", 1, queue_max, 1)
-				if(QDELETED(src) || isnull(amount) || !isnum(amount) || !(design_file in DL))
+				var/list/current_dl = design_list() | design_list_two()
+				if(QDELETED(src) || isnull(amount) || !isnum(amount) || !(design_file in current_dl))
 					return TRUE
 				if(tgui_status(user, state) != STATUS_INTERACTIVE)
 					return FALSE
@@ -537,12 +550,14 @@
 		return
 
 	container.forceMove(dropInto(loc))
-	to_chat(usr, SPAN_NOTICE("You remove \the [container] from \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [container] from \the [src]."))
 
 	if(istype(user) && Adjacent(user))
 		user.put_in_hands(container)
 
 	container = null
+	SStgui.update_uis(src)
 
 
 //This proc ejects the autolathe disk, but it also does some DRM fuckery to prevent exploits
@@ -566,8 +581,10 @@
 	//Digital Rights have been successfully managed. The corporations win again.
 	//Now they will graciously allow you to eject the disk
 	disk.forceMove(get_turf(src))
-	to_chat(usr, SPAN_NOTICE("You remove \the [disk] from slot A of \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [disk] from slot A of \the [src]."))
 	disk = null
+	SStgui.update_uis(src)
 
 //This proc ejects the autolathe disk, but it also does some DRM fuckery to prevent exploits
 /obj/machinery/fabricator/proc/eject_disk2(mob/living/user)
@@ -590,8 +607,10 @@
 	//Digital Rights have been successfully managed. The corporations win again.
 	//Now they will graciously allow you to eject the disk
 	disk2.forceMove(get_turf(src))
-	to_chat(usr, SPAN_NOTICE("You remove \the [disk2] from slot B of \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [disk2] from slot B of \the [src]."))
 	disk2 = null
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/AltClick(mob/living/user)
 	if(user.incapacitated())

@@ -319,15 +319,23 @@ export const NtosCodeProcessor = () => {
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
-    setDraftText(raw_data ?? '');
-    setIsDirty(false);
-  }, [raw_data, open_file, filetype]);
+    if (!browsing) {
+      setDraftText(raw_data ?? '');
+      setIsDirty(false);
+    }
+  }, [browsing, raw_data, open_file, filetype]);
 
   const syncBufferIfDirty = () => {
     if (isDirty) {
       setIsDirty(false);
       act('PRG_updatecontent', { content: draftText });
     }
+  };
+
+  const dispatchWithDraft = (action: string) => {
+    const payload = isDirty ? { content: draftText } : undefined;
+    setIsDirty(false);
+    act(action, payload);
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
@@ -401,7 +409,7 @@ export const NtosCodeProcessor = () => {
                         <Stack.Item>
                           <Button
                             icon="file"
-                            onClick={() => act('PRG_newfile')}
+                            onClick={() => dispatchWithDraft('PRG_newfile')}
                           >
                             New
                           </Button>
@@ -409,7 +417,7 @@ export const NtosCodeProcessor = () => {
                         <Stack.Item>
                           <Button
                             icon="folder-open"
-                            onClick={() => act('PRG_loadmenu')}
+                            onClick={() => dispatchWithDraft('PRG_loadmenu')}
                           >
                             Load
                           </Button>
@@ -418,10 +426,7 @@ export const NtosCodeProcessor = () => {
                           <Button
                             icon="save"
                             color={showUnsaved ? 'good' : undefined}
-                            onClick={() => {
-                              setIsDirty(false);
-                              act('PRG_savefile', { content: draftText });
-                            }}
+                            onClick={() => dispatchWithDraft('PRG_savefile')}
                           >
                             Save
                           </Button>
@@ -429,10 +434,7 @@ export const NtosCodeProcessor = () => {
                         <Stack.Item>
                           <Button
                             icon="file-export"
-                            onClick={() => {
-                              setIsDirty(false);
-                              act('PRG_saveasfile', { content: draftText });
-                            }}
+                            onClick={() => dispatchWithDraft('PRG_saveasfile')}
                           >
                             Save As
                           </Button>
@@ -446,10 +448,7 @@ export const NtosCodeProcessor = () => {
                                 ? 'Print file'
                                 : 'No printer installed'
                             }
-                            onClick={() => {
-                              setIsDirty(false);
-                              act('PRG_printfile', { content: draftText });
-                            }}
+                            onClick={() => dispatchWithDraft('PRG_printfile')}
                           >
                             Print
                           </Button>
@@ -491,7 +490,7 @@ export const NtosCodeProcessor = () => {
                           <Button
                             icon="external-link-alt"
                             tooltip="Open in external text input dialog"
-                            onClick={() => act('PRG_editfile')}
+                            onClick={() => dispatchWithDraft('PRG_editfile')}
                           >
                             Popout Edit
                           </Button>
@@ -501,10 +500,7 @@ export const NtosCodeProcessor = () => {
                             icon="window-restore"
                             disabled={!draftText}
                             tooltip="Open rendered preview in separate window"
-                            onClick={() => {
-                              setIsDirty(false);
-                              act('PRG_txtrpeview', { content: draftText });
-                            }}
+                            onClick={() => dispatchWithDraft('PRG_txtrpeview')}
                           >
                             Popout Preview
                           </Button>

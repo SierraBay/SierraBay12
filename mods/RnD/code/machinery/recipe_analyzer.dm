@@ -95,8 +95,6 @@
 	tgui_interact(user)
 
 /obj/machinery/recipe_analyzer/tgui_interact(mob/user, datum/tgui/ui)
-	if(user.stat)
-		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "RecipeAnalyzer", "Recipe Analyzer")
@@ -139,6 +137,8 @@
 // --- Analysis ---
 
 /obj/machinery/recipe_analyzer/proc/start_analysis(mob/user)
+	if(inoperable())
+		return
 	if(busy)
 		to_chat(user, SPAN_WARNING("\The [src] is already working."))
 		return
@@ -157,6 +157,8 @@
 	SStgui.update_uis(src)
 
 /obj/machinery/recipe_analyzer/proc/finish_analysis(mob/user)
+	if(QDELETED(src))
+		return
 	busy = FALSE
 	update_use_power(POWER_USE_IDLE)
 

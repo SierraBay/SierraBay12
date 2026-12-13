@@ -50,6 +50,9 @@
 		ui = new(user, src, "NtosSupply", name)
 		ui.open()
 
+/datum/nano_module/program/supply/tgui_state(mob/user)
+	return !program && issilicon(nano_host()) ? GLOB.tgui_self_state : ..()
+
 /datum/nano_module/program/supply/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = get_ntos_header_data(user)
 	var/is_admin = emagged || check_access(user, admin_access) || istype(user, /mob/living/silicon/ai)
@@ -179,7 +182,7 @@
 			if(!istype(P))
 				return TRUE
 
-			if(P.hidden && !emagged)
+			if((P.hidden || P.contraband || !P.sec_available()) && !emagged)
 				return TRUE
 
 			var/ordered_item
@@ -196,7 +199,7 @@
 					return TRUE
 
 			var/reason = tgui_input_text(user, "Why do you require this item?", "Order Reason", max_length = MAX_MESSAGE_LEN, encode = FALSE)
-			if(!reason || QDELETED(src))
+			if(!reason || QDELETED(src) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return TRUE
 
 			var/idname = "*None Provided*"

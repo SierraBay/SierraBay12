@@ -60,8 +60,6 @@
 	tgui_interact(user)
 
 /obj/machinery/computer/bluespace_drive_console/tgui_interact(mob/user, datum/tgui/ui)
-	if(!linked_drive)
-		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "BluespaceDrive", "Bluespace Drive Control")

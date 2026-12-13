@@ -129,26 +129,26 @@
 		if("start")
 			if(copying)
 				copying = FALSE
-			else
+			else if(!inoperable() && original && copy && !copy.used_capacity)
 				copy()
 			return TRUE
 
 		if("eject")
-			var/mob/living/H = null
-			var/obj/item/stock_parts/computer/hard_drive/D = null
-			if(ishuman(user))
-				H = user
-				D = istype(H.get_active_hand(), /obj/item/stock_parts/computer/hard_drive) ? H.get_active_hand() : null
+			if(copying)
+				return FALSE
+			var/slot = params["slot"]
+			if(!(slot in list("f", "s")))
+				return FALSE
+			var/mob/living/H = isliving(user) ? user : null
+			var/obj/item/stock_parts/computer/hard_drive/D = (H && istype(H.get_active_hand(), /obj/item/stock_parts/computer/hard_drive)) ? H.get_active_hand() : null
 
-			if(params["slot"] == "f")
+			if(slot == "f")
 				if(original)
 					original.forceMove(src.loc)
 					if(H)
 						H.put_in_active_hand(original)
 					original = null
-				else if(D)
-					H.drop_item()
-					D.forceMove(src)
+				else if(D && H.unEquip(D, src))
 					original = D
 			else
 				if(copy)
@@ -156,9 +156,7 @@
 					if(H)
 						H.put_in_active_hand(copy)
 					copy = null
-				else if(D)
-					H.drop_item()
-					D.forceMove(src)
+				else if(D && H.unEquip(D, src))
 					copy = D
 
 			SStgui.update_uis(src)
@@ -177,7 +175,7 @@
 		copy.name = original.name
 
 		for(var/f in original.stored_files)
-			if(!(original && copy) || !copying || !f)
+			if(QDELETED(src) || !(original && copy) || !copying || !f)
 				break
 
 			var/datum/computer_file/original_file = f
@@ -190,6 +188,9 @@
 			SStgui.update_uis(src)
 			update_icon()
 			sleep(copying_delay)
+
+	if(QDELETED(src))
+		return
 
 	copying = FALSE
 	update_use_power(POWER_USE_IDLE)
@@ -222,8 +223,15 @@
 		if(copying)
 			overlays.Add(image(icon, icon_state = "disk_cloner_cloning"))
 
+/obj/machinery/disk_cloner/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/disk_cloner/attack_ai(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
+
+/obj/machinery/disk_cloner/attack_ghost(mob/user)
+	tgui_interact(user)
 
 
 /obj/item/stock_parts/circuitboard/disk_cloner

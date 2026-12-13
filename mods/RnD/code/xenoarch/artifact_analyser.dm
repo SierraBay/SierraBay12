@@ -52,12 +52,10 @@
 	tgui_interact(user)
 
 /obj/machinery/artifact_analyser/tgui_interact(mob/user, datum/tgui/ui)
-	if(user.stat)
-		return
-	if(!linked_spectrometer)
-		sync_with_spectrometer()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
+		if(!linked_spectrometer)
+			sync_with_spectrometer()
 		ui = new(user, src, "GeoSpectrometer", "Anomaly Analyser — Remote Spectrometer Control")
 		ui.open()
 
@@ -208,13 +206,13 @@
 			MA.on_analysis_complete()
 
 	release_scanned_object()
-	updateDialog()
+	SStgui.update_uis(src)
 
 // Called by the spectrometer when scan target is lost or emergency stop occurs
 /obj/machinery/artifact_analyser/proc/on_scan_lost()
 	src.visible_message("<b>[name]</b> states, \"Scan target lost. Scanning aborted.\"")
 	release_scanned_object()
-	updateDialog()
+	SStgui.update_uis(src)
 
 /obj/machinery/artifact_analyser/proc/release_scanned_object()
 	if(!scanned_object)

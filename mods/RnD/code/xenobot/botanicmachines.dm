@@ -106,6 +106,9 @@
 	if(.)
 		return TRUE
 
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
+
 	var/mob/user = ui.user
 
 	switch(action)
@@ -217,6 +220,9 @@
 	if(.)
 		return TRUE
 
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
+
 	var/mob/user = ui.user
 
 	switch(action)
@@ -277,6 +283,9 @@
 	. = ..()
 	if(.)
 		return TRUE
+
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
 
 	var/mob/user = ui.user
 

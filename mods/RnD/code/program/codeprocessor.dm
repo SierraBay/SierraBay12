@@ -67,8 +67,10 @@
 /datum/computer_file/program/codeprocessor/proc/sync_content(raw_content)
 	if(!istext(raw_content))
 		return FALSE
-	var/newtext = sanitize(replacetext(raw_content, "\n", "\[br\]"), MAX_TEXTFILE_LENGTH)
-	loaded_data = newtext || ""
+	var/newtext = sanitize(replacetext(raw_content, "\n", "\[br\]"), MAX_TEXTFILE_LENGTH) || ""
+	if(newtext == (loaded_data || ""))
+		return TRUE
+	loaded_data = newtext
 	is_edited = TRUE
 	return TRUE
 
@@ -76,12 +78,12 @@
 	if(!is_edited)
 		return TRUE
 	if(tgui_alert(user, "Would you like to save your changes first?", "Unsaved Changes", list("Yes", "No")) != "Yes")
-		return TRUE
-	if(!computer)
+		return can_use_editor(user)
+	if(!can_use_editor(user))
 		return FALSE
 	if(!open_file)
 		var/savename = tgui_input_text(user, "Enter file name:", "Save As")
-		if(!savename || !computer)
+		if(!savename || !can_use_editor(user))
 			return FALSE
 		open_file = sanitize(savename)
 	if(!open_file || !save_file(open_file))
@@ -253,9 +255,11 @@
 
 		if("PRG_backtomenu")
 			PRG.error = null
+			PRG.browsing = FALSE
 			return TRUE
 
 		if("PRG_loadmenu")
+			PRG.sync_content(params["content"])
 			PRG.browsing = TRUE
 			return TRUE
 
@@ -279,6 +283,7 @@
 			return TRUE
 
 		if("PRG_newfile")
+			PRG.sync_content(params["content"])
 			if(!PRG.save_before_leaving(user))
 				return TRUE
 			var/newfiletype = params["filetype"]
@@ -343,6 +348,7 @@
 			return TRUE
 
 		if("PRG_editfile")
+			PRG.sync_content(params["content"])
 			var/edited_file = PRG.open_file
 			var/oldtext = html_decode(replacetext(PRG.loaded_data || "", "<br>", "\n"))
 			oldtext = replacetext(oldtext, "\[br\]", "\n")

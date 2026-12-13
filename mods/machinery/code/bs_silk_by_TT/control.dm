@@ -39,7 +39,7 @@ GLOBAL_LIST_EMPTY(hubs_id)
 					. += M
 
 /obj/machinery/bs_snare_hub/proc/teleport_mobs()
-	if(!(stat & (is_powered())))
+	if(!inoperable())
 		var/list/mobs = get_snaring()
 		for(var/mob/living/carbon/human/M in mobs)
 			spawn
@@ -127,10 +127,7 @@ GLOBAL_LIST_EMPTY(hubs_id)
 				new_id = tgui_input_text(user, "Enter HUB id.", "HUB ID", max_length = MAX_NAME_LEN, encode = FALSE)
 			else
 				new_id = sanitize(new_id, MAX_NAME_LEN, encode = 0)
-			if(QDELETED(src) || !istext(new_id) || !length(new_id))
-				return TRUE
-			if(!Adjacent(user))
-				to_chat(user, SPAN_WARNING("You are too far from [src]."))
+			if(QDELETED(src) || !istext(new_id) || !length(new_id) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return TRUE
 			if(!(new_id in hubs))
 				hubs += new_id
@@ -151,10 +148,7 @@ GLOBAL_LIST_EMPTY(hubs_id)
 			if(!h)
 				return TRUE
 			var/new_snare = tgui_input_text(user, "Enter new BS Snare ID", "Snare ID", h.snare_id, max_length = MAX_NAME_LEN, encode = FALSE)
-			if(QDELETED(src) || QDELETED(h) || isnull(new_snare))
-				return TRUE
-			if(!Adjacent(user))
-				to_chat(user, SPAN_WARNING("You are too far from [src]."))
+			if(QDELETED(src) || QDELETED(h) || isnull(new_snare) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return TRUE
 			h.snare_id = new_snare
 			return TRUE

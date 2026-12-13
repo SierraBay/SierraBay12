@@ -53,6 +53,7 @@ type TechGroup = {
 type TransferServer = {
   name: string;
   id: number;
+  ref: string;
 };
 
 type DesignEntry = {
@@ -244,7 +245,10 @@ const ServerListScreen = () => {
                             icon="globe"
                             disabled={!srv.operable}
                             onClick={() =>
-                              act('set_public_server', { id: srv.id })
+                              act('set_public_server', {
+                                id: srv.id,
+                                ref: srv.ref,
+                              })
                             }
                           >
                             Set Public
@@ -451,12 +455,14 @@ const TransferScreen = () => {
           ) : (
             <Table>
               {transfer_servers.map((srv) => (
-                <Table.Row key={srv.id} className="candystripe">
+                <Table.Row key={srv.ref} className="candystripe">
                   <Table.Cell>{srv.name}</Table.Cell>
                   <Table.Cell width="130px" textAlign="right">
                     <Button
                       icon="exchange-alt"
-                      onClick={() => act('send_to', { id: srv.id })}
+                      onClick={() =>
+                        act('send_to', { id: srv.id, ref: srv.ref })
+                      }
                     >
                       Transfer Data
                     </Button>

@@ -162,8 +162,6 @@
 	tgui_interact(user)
 
 /obj/machinery/radiocarbon_spectrometer/tgui_interact(mob/user, datum/tgui/ui)
-	if(user.stat)
-		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "GeoSpectrometer", "High Res Radiocarbon Spectrometer")

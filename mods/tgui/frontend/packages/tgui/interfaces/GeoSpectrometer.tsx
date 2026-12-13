@@ -112,6 +112,7 @@ const ScanPadSection = () => {
 const ScannerColumn = () => {
   const { data } = useBackend<GeoSpectrometerData>();
   const {
+    spectrometer_linked,
     scan_progress = 0,
     scanner_seal_integrity = 0,
     scanner_rpm = 0,
@@ -148,7 +149,7 @@ const ScannerColumn = () => {
               </ProgressBar>
             </LabeledList.Item>
           </LabeledList>
-          {scanner_seal_integrity < 25 && (
+          {Boolean(spectrometer_linked) && scanner_seal_integrity < 25 && (
             <NoticeBox danger mt={0.75} mb={0}>
               Seal breach imminent — apply nanopaste.
             </NoticeBox>
