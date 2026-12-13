@@ -51,6 +51,9 @@
 	)
 
 /obj/machinery/power/smes/batteryrack/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(action in list("reboot", "tryinput", "tryoutput", "input", "output"))
+		return FALSE
+
 	. = ..()
 	if(.)
 		return TRUE

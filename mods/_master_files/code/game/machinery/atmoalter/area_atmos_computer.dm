@@ -69,3 +69,14 @@
 	if(!length(connectedscrubbers))
 		status = "ERROR: No scrubber found!"
 	SStgui.update_uis(src)
+
+/obj/machinery/computer/area_atmos/area/scanscrubbers()
+	connectedscrubbers.Cut()
+	var/area/A = get_area(src)
+	if(!A)
+		return
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in A)
+		connectedscrubbers += scrubber
+	if(!length(connectedscrubbers))
+		status = "ERROR: No scrubber found!"
+	SStgui.update_uis(src)

@@ -11,6 +11,15 @@
 /obj/machinery/power/port_gen/pacman/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
 	tgui_interact(user)
 
+/obj/machinery/power/port_gen/pacman/use_tool(obj/item/O, mob/user, list/click_params)
+	. = ..()
+	SStgui.update_uis(src)
+
+/obj/machinery/power/port_gen/pacman/tgui_status(mob/user, datum/tgui_state/state)
+	if(!anchored)
+		return STATUS_CLOSE
+	return ..()
+
 /obj/machinery/power/port_gen/pacman/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
