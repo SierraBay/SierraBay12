@@ -1,0 +1,71 @@
+/obj/machinery/computer/area_atmos/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/area_atmos/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/area_atmos/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/computer/area_atmos/interact(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/area_atmos/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AreaAtmosComputer", name)
+		ui.open()
+
+/obj/machinery/computer/area_atmos/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/scrubbers_data = list()
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in connectedscrubbers)
+		if(QDELETED(scrubber))
+			continue
+		scrubbers_data += list(list(
+			"ref" = "\ref[scrubber]",
+			"name" = scrubber.name,
+			"on" = (scrubber.use_power == POWER_USE_ACTIVE),
+			"pressure" = round(scrubber.air_contents ? scrubber.air_contents.return_pressure() : 0, 0.01),
+			"flow_rate" = round(scrubber.last_flow_rate, 0.1),
+			"load" = round(scrubber.last_power_draw),
+		))
+
+	return list(
+		"zone" = zone,
+		"status" = status,
+		"scrubbers" = scrubbers_data,
+	)
+
+/obj/machinery/computer/area_atmos/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	switch(action)
+		if("scan")
+			status = ""
+			scanscrubbers()
+			return TRUE
+
+		if("toggle")
+			var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber = locate(params["ref"])
+			if(!validscrubber(scrubber))
+				status = "ERROR: Couldn't connect to scrubber!"
+				connectedscrubbers -= scrubber
+				return TRUE
+			var/enable = istext(params["on"]) ? text2num(params["on"]) : params["on"]
+			scrubber.update_use_power(enable ? POWER_USE_ACTIVE : POWER_USE_IDLE)
+			scrubber.update_icon()
+			status = ""
+			return TRUE
+
+	return FALSE
+
+/obj/machinery/computer/area_atmos/scanscrubbers()
+	connectedscrubbers.Cut()
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in orange(range, src))
+		connectedscrubbers += scrubber
+	if(!length(connectedscrubbers))
+		status = "ERROR: No scrubber found!"
+	SStgui.update_uis(src)

@@ -75,6 +75,8 @@
 #include "../_master_files/code/modules/power/apc.dm"
 #include "../_master_files/code/game/machinery/atmoalter/pump.dm"
 #include "../_master_files/code/game/machinery/atmoalter/scrubber.dm"
+#include "../_master_files/code/game/machinery/atmoalter/canister.dm"
+#include "../_master_files/code/game/machinery/atmoalter/area_atmos_computer.dm"
 #include "../_master_files/code/modules/atmospherics/components/unary/heat_source.dm"
 #include "../_master_files/code/modules/power/smes.dm"
 #include "../_master_files/code/game/machinery/kitchen/smartfridge.dm"
