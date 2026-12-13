@@ -24,6 +24,7 @@
 // Interfaces
 @include meta.load-css('./interfaces/AlertModal.scss');
 @include meta.load-css('./interfaces/BridgeConsole.scss');
+@include meta.load-css('./interfaces/CrewManifest.scss');
 @include meta.load-css('./interfaces/Helm.scss');
 @include meta.load-css('./interfaces/ListInput.scss');
 @include meta.load-css('./interfaces/NtosRelayChat.scss');

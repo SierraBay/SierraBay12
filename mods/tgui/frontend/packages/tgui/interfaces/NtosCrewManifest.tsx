@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 import {
   Box,
   Button,
+  Icon,
   Input,
   NoticeBox,
   Section,
@@ -35,6 +36,33 @@ export type NtosCrewManifestData = NTOSData & {
   departments?: ManifestDepartment[];
 };
 
+const DEPARTMENT_COLORS: Record<string, string> = {
+  command: '#526aff',
+  support: '#78789b',
+  science: '#c084fc',
+  security: '#ef4444',
+  medical: '#14b8a6',
+  engineering: '#f59e0b',
+  supply: '#c49a52',
+  exploration: '#22c55e',
+  service: '#84cc16',
+  civilian: '#94a3b8',
+  misc: '#c38312',
+  silicon: '#a855f7',
+};
+
+const CAPTAIN_ROLES = new Set(['Captain', 'Commanding Officer']);
+
+const HEAD_ROLES = new Set([
+  'Executive Officer',
+  'Head of Personnel',
+  'Head of Security',
+  'Chief Engineer',
+  'Research Director',
+  'Chief Medical Officer',
+  'Quartermaster',
+]);
+
 function getStatusColor(status?: string | null): string {
   switch (status) {
     case 'Active':
@@ -67,6 +95,25 @@ const MilRankPrefix = (props: {
     return badge;
   }
   return <Tooltip content={milRankTitle}>{badge}</Tooltip>;
+};
+
+const RoleIcon = (props: { rank: string }) => {
+  const { rank } = props;
+  if (CAPTAIN_ROLES.has(rank)) {
+    return (
+      <Tooltip content={rank} position="bottom">
+        <Icon className="CrewManifest__Icon--Command" name="star" />
+      </Tooltip>
+    );
+  }
+  if (HEAD_ROLES.has(rank)) {
+    return (
+      <Tooltip content="Member of command" position="bottom">
+        <Icon className="CrewManifest__Icon--Command" name="chevron-up" />
+      </Tooltip>
+    );
+  }
+  return null;
 };
 
 export const NtosCrewManifest = () => {
@@ -113,7 +160,7 @@ export const NtosCrewManifest = () => {
     : 'Crew Manifest';
 
   return (
-    <NtosWindow width={580} height={660} title={windowTitle}>
+    <NtosWindow width={530} height={620} title={windowTitle}>
       <NtosWindow.Content scrollable>
         <Stack vertical g={1}>
           <Stack.Item>
@@ -170,51 +217,73 @@ export const NtosCrewManifest = () => {
               </NoticeBox>
             </Stack.Item>
           ) : (
-            filteredDepartments.map((dept) => (
-              <Stack.Item key={dept.id}>
-                <Section
-                  title={dept.name}
-                  buttons={<Box color="label">{dept.entries.length}</Box>}
-                >
-                  <Table>
-                    <Table.Row header>
-                      <Table.Cell width="45%">Name</Table.Cell>
-                      <Table.Cell width="38%">Position</Table.Cell>
-                      <Table.Cell width="17%">Activity</Table.Cell>
-                    </Table.Row>
-                    {dept.entries.map((entry, idx) => (
-                      <Table.Row
-                        key={`${dept.id}-${idx}-${entry.name}-${entry.rank}`}
-                      >
-                        <Table.Cell>
-                          {!entry.mil_rank_job_prefix && (
-                            <MilRankPrefix
-                              milRank={entry.mil_rank}
-                              milRankTitle={entry.mil_rank_title}
-                            />
-                          )}
-                          {entry.name}
-                        </Table.Cell>
-                        <Table.Cell>
-                          {Boolean(entry.mil_rank_job_prefix) && (
-                            <MilRankPrefix
-                              milRank={entry.mil_rank}
-                              milRankTitle={entry.mil_rank_title}
-                            />
-                          )}
-                          {entry.rank}
-                        </Table.Cell>
-                        <Table.Cell>
-                          <Box color={getStatusColor(entry.status)}>
-                            {entry.status || '—'}
-                          </Box>
-                        </Table.Cell>
-                      </Table.Row>
-                    ))}
-                  </Table>
-                </Section>
-              </Stack.Item>
-            ))
+            filteredDepartments.map((dept) => {
+              const deptColor = DEPARTMENT_COLORS[dept.id] ?? '#94a3b8';
+              return (
+                <Stack.Item key={dept.id}>
+                  <Section
+                    className="CrewManifest__Section"
+                    style={
+                      {
+                        '--department-color': deptColor,
+                      } as CSSProperties
+                    }
+                    title={dept.name}
+                    buttons={<Box color="label">{dept.entries.length}</Box>}
+                  >
+                    <Table>
+                      {dept.entries.map((entry, idx) => (
+                        <Table.Row
+                          key={`${dept.id}-${idx}-${entry.name}-${entry.rank}`}
+                          className="candystripe"
+                        >
+                          <Table.Cell
+                            className="CrewManifest__Cell"
+                            width="44%"
+                          >
+                            {!entry.mil_rank_job_prefix && (
+                              <MilRankPrefix
+                                milRank={entry.mil_rank}
+                                milRankTitle={entry.mil_rank_title}
+                              />
+                            )}
+                            {entry.name}
+                          </Table.Cell>
+                          <Table.Cell
+                            className="CrewManifest__Icons"
+                            collapsing
+                            width="24px"
+                          >
+                            <RoleIcon rank={entry.rank} />
+                          </Table.Cell>
+                          <Table.Cell
+                            className="CrewManifest__Cell CrewManifest__Cell--Rank"
+                            width="38%"
+                          >
+                            {Boolean(entry.mil_rank_job_prefix) && (
+                              <MilRankPrefix
+                                milRank={entry.mil_rank}
+                                milRankTitle={entry.mil_rank_title}
+                              />
+                            )}
+                            {entry.rank}
+                          </Table.Cell>
+                          <Table.Cell
+                            className="CrewManifest__Cell"
+                            collapsing
+                            textAlign="right"
+                          >
+                            <Box color={getStatusColor(entry.status)}>
+                              {entry.status || '—'}
+                            </Box>
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table>
+                  </Section>
+                </Stack.Item>
+              );
+            })
           )}
         </Stack>
       </NtosWindow.Content>
