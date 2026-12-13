@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Button, Icon, Input, Section, Stack } from 'tgui-core/components';
+import {
+  Button,
+  Collapsible,
+  Icon,
+  Input,
+  Section,
+  Stack,
+} from 'tgui-core/components';
 import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
@@ -41,12 +48,16 @@ const compareNumberedText = (a, b) => {
 
 const BasicSection = (props) => {
   const { act } = useBackend();
-  const { searchText, source, title } = props;
+  const { searchText, source, title, color = 'grey', open = false } = props;
   const things = source.filter(searchFor(searchText));
   things.sort(compareNumberedText);
   return (
     source.length > 0 && (
-      <Section title={`${title} - (${source.length})`}>
+      <Collapsible
+        open={open || Boolean(searchText)}
+        color={color}
+        title={`${title} - (${things.length})`}
+      >
         {things.map((thing) => (
           <Button
             key={thing.ref}
@@ -58,7 +69,7 @@ const BasicSection = (props) => {
             }
           />
         ))}
-      </Section>
+      </Collapsible>
     )
   );
 };
@@ -145,7 +156,11 @@ export const Orbit = () => {
           </Stack>
         </Section>
         {antagonists.length > 0 && (
-          <Section title="Antagonists">
+          <Collapsible
+            open
+            color="red"
+            title={`Antagonists - (${antagonists.length})`}
+          >
             {sortedAntagonists.map(([name, antags]) => (
               <Section key={name} title={name}>
                 {antags
@@ -156,24 +171,28 @@ export const Orbit = () => {
                   ))}
               </Section>
             ))}
-          </Section>
+          </Collapsible>
         )}
-        <Section title={`Alive - (${alive.length})`}>
+        <Collapsible open color="blue" title={`Alive - (${alive.length})`}>
           {alive
             .filter(searchFor(searchText))
             .sort(compareNumberedText)
             .map((thing) => (
               <OrbitedButton key={thing.ref} color="good" thing={thing} />
             ))}
-        </Section>
-        <Section title={`Ghosts - (${ghosts.length})`}>
+        </Collapsible>
+        <Collapsible
+          open={Boolean(searchText)}
+          color="grey"
+          title={`Ghosts - (${ghosts.length})`}
+        >
           {ghosts
             .filter(searchFor(searchText))
             .sort(compareNumberedText)
             .map((thing) => (
               <OrbitedButton key={thing.ref} color="grey" thing={thing} />
             ))}
-        </Section>
+        </Collapsible>
         <BasicSection title="Dead" source={dead} searchText={searchText} />
         <BasicSection title="NPCs" source={npcs} searchText={searchText} />
         <BasicSection title="Misc" source={misc} searchText={searchText} />

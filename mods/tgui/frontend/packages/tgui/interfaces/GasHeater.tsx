@@ -24,7 +24,7 @@ export const GasHeater = () => {
   const { on, pressure, temperature, target, maximum, power } = data;
 
   return (
-    <Window width={335} height={285}>
+    <Window width={360} height={265}>
       <Window.Content>
         <Section title="Status">
           <LabeledList>

@@ -45,7 +45,7 @@ export const Fax = () => {
     send_cooldown <= 0;
 
   return (
-    <Window width={400} height={330}>
+    <Window width={400} height={370}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
