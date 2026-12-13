@@ -90,7 +90,7 @@
 
 /obj/machinery/alarm/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
-	var/is_locked = locked && !issilicon(user)
+	var/is_locked = locked && !issilicon(user) && !istype(state, /datum/tgui_state/air_alarm)
 	data["locked"] = is_locked
 	data["rcon"] = rcon_setting
 	data["mode"] = mode
@@ -235,7 +235,7 @@
 			target_temperature = clamp(round(new_temp, 0.1), min_t, max_t) + T0C
 			return TRUE
 
-	if(locked && !issilicon(usr))
+	if(locked && !issilicon(ui.user) && !istype(state, /datum/tgui_state/air_alarm))
 		return FALSE
 
 	switch(action)

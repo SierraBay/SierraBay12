@@ -32,7 +32,7 @@
 
 
 /datum/computer_file/binary/design/ui_data()
-	var/list/data = design.ui_data()
+	var/list/data = design.ui_data().Copy()
 	data["filename"] = filename
 	return data
 

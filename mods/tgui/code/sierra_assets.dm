@@ -103,7 +103,7 @@
 			var/obj/item/reagent_containers/food/drinks/glass2/glass = item
 			icon_state = initial(glass.base_icon)
 		var/filename = sanitizeFileName("[design.build_path].png")
-		assets[filename] = icon(icon_file || "", icon_state, SOUTH)
+		assets[filename] = icon(icon_file || "", icon_state, SOUTH, 1)
 		design.ui_data["icon"] = filename
 	return ..()
 

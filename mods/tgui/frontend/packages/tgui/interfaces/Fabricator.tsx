@@ -513,8 +513,8 @@ const QueuePane = () => {
                 </Box>
               ) : (
                 <Stack vertical g={0.4}>
-                  {queue.map((item) => (
-                    <Stack.Item key={`${item.filename}-${item.ind}`}>
+                  {queue.map((item, idx) => (
+                    <Stack.Item key={`${item.filename}-${item.ind}-${idx}`}>
                       <Stack align="center" g={0.4}>
                         {Boolean(item.icon) && (
                           <Stack.Item>
