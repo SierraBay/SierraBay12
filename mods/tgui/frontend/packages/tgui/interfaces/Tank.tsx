@@ -1,7 +1,6 @@
 ﻿import {
   Button,
   LabeledControls,
-  NoticeBox,
   NumberInput,
   RoundGauge,
   Section,
@@ -36,11 +35,11 @@ export const Tank = () => {
   const gaugeMax = fragmentPressure * 1.15;
 
   return (
-    <Window width={348} height={185}>
+    <Window width={360} height={125}>
       <Window.Content>
         <Section>
           <LabeledControls>
-            <LabeledControls.Item label="Tank pressure">
+            <LabeledControls.Item label="Pressure">
               <RoundGauge
                 value={tankPressure}
                 minValue={0}
@@ -55,7 +54,7 @@ export const Tank = () => {
                 format={(value) => `${Math.round(value)} kPa`}
               />
             </LabeledControls.Item>
-            <LabeledControls.Item label="Pressure regulator">
+            <LabeledControls.Item label="Pressure Regulator">
               <Button
                 icon="fast-backward"
                 tooltip="Minimum pressure"
@@ -63,18 +62,19 @@ export const Tank = () => {
                 onClick={() => act('pressure', { pressure: 0 })}
               />
               <NumberInput
+                animated
                 value={releasePressure}
                 minValue={0}
                 maxValue={maxReleasePressure}
                 step={1}
                 stepPixelSize={4}
-                width="65px"
+                width="60px"
                 unit="kPa"
                 onChange={(value) => act('pressure', { pressure: value })}
               />
               <Button
                 icon="fast-forward"
-                content="Max"
+                tooltip="Maximum pressure"
                 disabled={releasePressure >= maxReleasePressure}
                 onClick={() => act('pressure', { pressure: 'max' })}
               />
@@ -85,23 +85,21 @@ export const Tank = () => {
                 onClick={() => act('pressure', { pressure: 'reset' })}
               />
             </LabeledControls.Item>
-            <LabeledControls.Item label="Mask valve">
+            <LabeledControls.Item label="Valve">
               <Button
                 icon={valveOpen ? 'unlock' : 'lock'}
                 selected={valveOpen}
                 disabled={!maskConnected && !valveOpen}
+                tooltip={
+                  maskConnected
+                    ? 'Toggle tank valve'
+                    : 'Connect an airtight mask or helmet first'
+                }
                 onClick={() => act('valve')}
-              >
-                {valveOpen ? 'Open' : 'Closed'}
-              </Button>
+              />
             </LabeledControls.Item>
           </LabeledControls>
         </Section>
-        {!maskConnected && (
-          <NoticeBox warning>
-            Connect an airtight mask or helmet to open the valve.
-          </NoticeBox>
-        )}
       </Window.Content>
     </Window>
   );

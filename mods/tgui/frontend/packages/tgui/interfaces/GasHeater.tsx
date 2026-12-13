@@ -1,7 +1,8 @@
 import {
+  AnimatedNumber,
   Button,
   LabeledList,
-  ProgressBar,
+  NumberInput,
   Section,
 } from 'tgui-core/components';
 
@@ -20,28 +21,69 @@ type GasHeaterData = {
 
 export const GasHeater = () => {
   const { act, data } = useBackend<GasHeaterData>();
-  const { on, pressure, temperature, hot, target, maximum, power } = data;
+  const { on, pressure, temperature, target, maximum, power } = data;
 
   return (
-    <Window width={430} height={300}>
+    <Window width={335} height={285}>
       <Window.Content>
-        <Section title="Controls">
+        <Section title="Status">
           <LabeledList>
-            <LabeledList.Item label="Status">
-              <Button
-                selected={on}
-                onClick={() => act('set_power', { value: 1 })}
-              >
-                On
-              </Button>
-              <Button
-                selected={!on}
-                onClick={() => act('set_power', { value: 0 })}
-              >
-                Off
-              </Button>
+            <LabeledList.Item label="Temperature">
+              <AnimatedNumber value={temperature} />
+              {' K'}
             </LabeledList.Item>
-            <LabeledList.Item label="Power level">
+            <LabeledList.Item label="Pressure">
+              <AnimatedNumber value={pressure} />
+              {' kPa'}
+            </LabeledList.Item>
+          </LabeledList>
+        </Section>
+        <Section
+          title="Controls"
+          buttons={
+            <Button
+              icon={on ? 'power-off' : 'times'}
+              content={on ? 'On' : 'Off'}
+              selected={on}
+              onClick={() => act('set_power', { value: on ? 0 : 1 })}
+            />
+          }
+        >
+          <LabeledList>
+            <LabeledList.Item label="Target Temperature">
+              <NumberInput
+                animated
+                value={Math.round(target)}
+                unit="K"
+                width="62px"
+                minValue={0}
+                maxValue={Math.max(Math.round(maximum), 1)}
+                step={5}
+                stepPixelSize={3}
+                onChange={(value) => act('target', { value })}
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Presets">
+              <Button
+                icon="fast-backward"
+                disabled={target <= 0}
+                tooltip="Minimum temperature (0 K)"
+                onClick={() => act('target', { value: 0 })}
+              />
+              <Button
+                icon="sync"
+                disabled={target === 293}
+                tooltip="Room temperature (293 K)"
+                onClick={() => act('target', { value: 293 })}
+              />
+              <Button
+                icon="fast-forward"
+                disabled={target >= maximum}
+                tooltip={`Maximum temperature (${maximum} K)`}
+                onClick={() => act('target', { value: maximum })}
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Power Level">
               {[20, 40, 60, 80, 100].map((level) => (
                 <Button
                   key={level}
@@ -49,37 +91,6 @@ export const GasHeater = () => {
                   onClick={() => act('power_level', { value: level })}
                 >
                   {level}%
-                </Button>
-              ))}
-            </LabeledList.Item>
-            <LabeledList.Item label="Gas pressure">
-              {pressure} kPa
-            </LabeledList.Item>
-          </LabeledList>
-        </Section>
-        <Section title="Gas Temperature">
-          <LabeledList>
-            <LabeledList.Item label="Current">
-              <ProgressBar
-                value={temperature}
-                maxValue={maximum || 1}
-                color={hot ? 'bad' : 'default'}
-              >
-                {temperature} K
-              </ProgressBar>
-            </LabeledList.Item>
-            <LabeledList.Item label="Target">
-              <ProgressBar value={target} maxValue={maximum || 1}>
-                {target} K
-              </ProgressBar>
-              {[-100, -10, -1, 1, 10, 100].map((value) => (
-                <Button
-                  key={value}
-                  disabled={value < 0 ? target <= 0 : target >= maximum}
-                  onClick={() => act('temperature', { value })}
-                >
-                  {value > 0 ? '+' : ''}
-                  {value}
                 </Button>
               ))}
             </LabeledList.Item>

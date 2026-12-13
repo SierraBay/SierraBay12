@@ -54,13 +54,26 @@ export const Smes = () => {
     outputCut,
   } = data;
 
-  const netPower = Math.round((inputAvailable - outputUsed) * 10) / 10;
+  const inputState = inputCut
+    ? 'bad'
+    : capacityPercent >= 100
+      ? 'good'
+      : inputting
+        ? 'average'
+        : 'bad';
+  const outputState = outputCut
+    ? 'bad'
+    : outputting === 2
+      ? 'good'
+      : charge > 0
+        ? 'average'
+        : 'bad';
 
   return (
-    <Window width={580} height={295}>
+    <Window width={340} height={355}>
       <Window.Content>
         {failTime > 0 ? (
-          <Section fill title="SYSTEM FAILURE">
+          <Section title="SYSTEM FAILURE">
             <NoticeBox danger>
               I/O regulators malfunction detected. Automatic reboot in{' '}
               {failTime} seconds.
@@ -73,222 +86,178 @@ export const Smes = () => {
             />
           </Section>
         ) : (
-          <Stack fill vertical>
-            <Stack.Item>
-              <Section
-                title={nameTag ? `Stored Energy (${nameTag})` : 'Stored Energy'}
-                buttons={
-                  <Box
-                    bold
-                    color={
-                      netPower > 0 ? 'good' : netPower < 0 ? 'average' : 'label'
-                    }
-                  >
-                    Net: {netPower > 0 ? `+${netPower}` : netPower} kW
-                  </Box>
-                }
+          <>
+            <Section
+              title={nameTag ? `Stored Energy (${nameTag})` : 'Stored Energy'}
+            >
+              <ProgressBar
+                value={capacityPercent * 0.01}
+                ranges={{
+                  good: [0.5, Infinity],
+                  average: [0.15, 0.5],
+                  bad: [-Infinity, 0.15],
+                }}
               >
-                <ProgressBar
-                  value={capacityPercent / 100}
-                  ranges={{
-                    good: [0.5, Infinity],
-                    average: [0.2, 0.5],
-                    bad: [-Infinity, 0.2],
-                  }}
+                {capacityPercent}% ({charge} / {capacity} kWh)
+              </ProgressBar>
+            </Section>
+
+            <Section
+              title="Input"
+              buttons={
+                <Button
+                  icon={inputAttempt ? 'sync-alt' : 'times'}
+                  selected={Boolean(inputAttempt)}
+                  onClick={() => act('tryinput')}
                 >
-                  {capacityPercent}% ({charge} / {capacity} kWh)
-                </ProgressBar>
-              </Section>
-            </Stack.Item>
-
-            <Stack.Item grow>
-              <Stack fill>
-                <Stack.Item grow basis={0}>
-                  <Section
-                    fill
-                    title="Input"
-                    buttons={
-                      <Box
-                        bold
-                        color={
-                          inputCut
-                            ? 'bad'
-                            : inputting === 2
-                              ? 'good'
-                              : inputting === 1
-                                ? 'average'
-                                : 'bad'
+                  {inputAttempt ? 'Auto' : 'Off'}
+                </Button>
+              }
+            >
+              <LabeledList>
+                <LabeledList.Item label="Charge Mode">
+                  <Box color={inputState}>
+                    {inputCut
+                      ? 'Wire Fault'
+                      : capacityPercent >= 100
+                        ? 'Fully Charged'
+                        : inputting
+                          ? 'Charging'
+                          : 'Not Charging'}
+                  </Box>
+                </LabeledList.Item>
+                <LabeledList.Item label="Target Input">
+                  <Stack fill align="center">
+                    <Stack.Item>
+                      <Button
+                        icon="fast-backward"
+                        disabled={inputLevel <= 0}
+                        onClick={() => act('input', { target: 'min' })}
+                      />
+                      <Button
+                        icon="backward"
+                        disabled={inputLevel <= 0}
+                        onClick={() =>
+                          act('input', { target: Math.max(0, inputLevel - 10) })
                         }
-                      >
-                        {inputCut
-                          ? 'Wire Fault'
-                          : inputting === 2
-                            ? 'Charging'
-                            : inputting === 1
-                              ? 'Partial'
-                              : 'Offline'}
-                      </Box>
-                    }
-                  >
-                    <LabeledList>
-                      <LabeledList.Item label="Mode">
-                        <Button
-                          icon={inputAttempt ? 'sync' : 'times'}
-                          content={inputAttempt ? 'Auto' : 'Off'}
-                          selected={Boolean(inputAttempt)}
-                          color={inputAttempt ? 'good' : 'bad'}
-                          onClick={() => act('tryinput')}
-                        />
-                      </LabeledList.Item>
-                      <LabeledList.Item label="Target">
-                        <Stack align="center">
-                          <Stack.Item>
-                            <Button
-                              icon="fast-backward"
-                              tooltip="Minimum (0 kW)"
-                              disabled={inputLevel <= 0}
-                              onClick={() => act('input', { target: 'min' })}
-                            />
-                          </Stack.Item>
-                          <Stack.Item grow mx={0.5}>
-                            <Slider
-                              animated
-                              disabled={inputLevelMax <= 0}
-                              value={inputLevel}
-                              minValue={0}
-                              maxValue={Math.max(inputLevelMax, 1)}
-                              unit="kW"
-                              step={1}
-                              onChange={(e, value) =>
-                                act('input', { target: value })
-                              }
-                            />
-                          </Stack.Item>
-                          <Stack.Item>
-                            <Button
-                              icon="fast-forward"
-                              tooltip={`Maximum (${inputLevelMax} kW)`}
-                              disabled={inputLevel >= inputLevelMax}
-                              onClick={() => act('input', { target: 'max' })}
-                            />
-                          </Stack.Item>
-                        </Stack>
-                      </LabeledList.Item>
-                      <LabeledList.Item label="Draw">
-                        <ProgressBar
-                          value={
-                            inputLevelMax > 0
-                              ? inputAvailable / inputLevelMax
-                              : 0
-                          }
-                          color={
-                            inputting === 2
-                              ? 'good'
-                              : inputting === 1
-                                ? 'average'
-                                : undefined
-                          }
-                        >
-                          {inputAvailable} kW
-                        </ProgressBar>
-                      </LabeledList.Item>
-                    </LabeledList>
-                  </Section>
-                </Stack.Item>
-
-                <Stack.Item grow basis={0}>
-                  <Section
-                    fill
-                    title="Output"
-                    buttons={
-                      <Box
-                        bold
-                        color={
-                          outputCut
-                            ? 'bad'
-                            : outputting === 2
-                              ? 'good'
-                              : outputting === 1
-                                ? 'average'
-                                : 'bad'
+                      />
+                    </Stack.Item>
+                    <Stack.Item grow mx={0.5}>
+                      <Slider
+                        disabled={inputLevelMax <= 0}
+                        value={inputLevel}
+                        fillValue={inputAvailable}
+                        minValue={0}
+                        maxValue={Math.max(inputLevelMax, 1)}
+                        step={5}
+                        unit="kW"
+                        onChange={(e, value) => act('input', { target: value })}
+                      />
+                    </Stack.Item>
+                    <Stack.Item>
+                      <Button
+                        icon="forward"
+                        disabled={inputLevel >= inputLevelMax}
+                        onClick={() =>
+                          act('input', {
+                            target: Math.min(inputLevelMax, inputLevel + 10),
+                          })
                         }
-                      >
-                        {outputCut
-                          ? 'Wire Fault'
-                          : outputting === 2
-                            ? 'Online'
-                            : outputting === 1
-                              ? 'No Load'
-                              : 'Offline'}
-                      </Box>
-                    }
-                  >
-                    <LabeledList>
-                      <LabeledList.Item label="Status">
-                        <Button
-                          icon={outputAttempt ? 'power-off' : 'times'}
-                          content={outputAttempt ? 'Online' : 'Offline'}
-                          selected={Boolean(outputAttempt)}
-                          color={outputAttempt ? 'good' : 'bad'}
-                          onClick={() => act('tryoutput')}
-                        />
-                      </LabeledList.Item>
-                      <LabeledList.Item label="Target">
-                        <Stack align="center">
-                          <Stack.Item>
-                            <Button
-                              icon="fast-backward"
-                              tooltip="Minimum (0 kW)"
-                              disabled={outputLevel <= 0}
-                              onClick={() => act('output', { target: 'min' })}
-                            />
-                          </Stack.Item>
-                          <Stack.Item grow mx={0.5}>
-                            <Slider
-                              animated
-                              disabled={outputLevelMax <= 0}
-                              value={outputLevel}
-                              minValue={0}
-                              maxValue={Math.max(outputLevelMax, 1)}
-                              unit="kW"
-                              step={1}
-                              onChange={(e, value) =>
-                                act('output', { target: value })
-                              }
-                            />
-                          </Stack.Item>
-                          <Stack.Item>
-                            <Button
-                              icon="fast-forward"
-                              tooltip={`Maximum (${outputLevelMax} kW)`}
-                              disabled={outputLevel >= outputLevelMax}
-                              onClick={() => act('output', { target: 'max' })}
-                            />
-                          </Stack.Item>
-                        </Stack>
-                      </LabeledList.Item>
-                      <LabeledList.Item label="Load">
-                        <ProgressBar
-                          value={
-                            outputLevelMax > 0 ? outputUsed / outputLevelMax : 0
-                          }
-                          color={
-                            outputting === 2
-                              ? 'good'
-                              : outputting === 1
-                                ? 'average'
-                                : undefined
-                          }
-                        >
-                          {outputUsed} kW
-                        </ProgressBar>
-                      </LabeledList.Item>
-                    </LabeledList>
-                  </Section>
-                </Stack.Item>
-              </Stack>
-            </Stack.Item>
-          </Stack>
+                      />
+                      <Button
+                        icon="fast-forward"
+                        disabled={inputLevel >= inputLevelMax}
+                        onClick={() => act('input', { target: 'max' })}
+                      />
+                    </Stack.Item>
+                  </Stack>
+                </LabeledList.Item>
+                <LabeledList.Item label="Available">
+                  {inputAvailable} kW
+                </LabeledList.Item>
+              </LabeledList>
+            </Section>
+
+            <Section
+              title="Output"
+              buttons={
+                <Button
+                  icon={outputAttempt ? 'power-off' : 'times'}
+                  selected={Boolean(outputAttempt)}
+                  onClick={() => act('tryoutput')}
+                >
+                  {outputAttempt ? 'On' : 'Off'}
+                </Button>
+              }
+            >
+              <LabeledList>
+                <LabeledList.Item label="Output Mode">
+                  <Box color={outputState}>
+                    {outputCut
+                      ? 'Wire Fault'
+                      : outputting === 2
+                        ? 'Sending'
+                        : charge > 0
+                          ? 'Standby'
+                          : 'No Charge'}
+                  </Box>
+                </LabeledList.Item>
+                <LabeledList.Item label="Target Output">
+                  <Stack fill align="center">
+                    <Stack.Item>
+                      <Button
+                        icon="fast-backward"
+                        disabled={outputLevel <= 0}
+                        onClick={() => act('output', { target: 'min' })}
+                      />
+                      <Button
+                        icon="backward"
+                        disabled={outputLevel <= 0}
+                        onClick={() =>
+                          act('output', {
+                            target: Math.max(0, outputLevel - 10),
+                          })
+                        }
+                      />
+                    </Stack.Item>
+                    <Stack.Item grow mx={0.5}>
+                      <Slider
+                        disabled={outputLevelMax <= 0}
+                        value={outputLevel}
+                        fillValue={outputUsed}
+                        minValue={0}
+                        maxValue={Math.max(outputLevelMax, 1)}
+                        step={5}
+                        unit="kW"
+                        onChange={(e, value) =>
+                          act('output', { target: value })
+                        }
+                      />
+                    </Stack.Item>
+                    <Stack.Item>
+                      <Button
+                        icon="forward"
+                        disabled={outputLevel >= outputLevelMax}
+                        onClick={() =>
+                          act('output', {
+                            target: Math.min(outputLevelMax, outputLevel + 10),
+                          })
+                        }
+                      />
+                      <Button
+                        icon="fast-forward"
+                        disabled={outputLevel >= outputLevelMax}
+                        onClick={() => act('output', { target: 'max' })}
+                      />
+                    </Stack.Item>
+                  </Stack>
+                </LabeledList.Item>
+                <LabeledList.Item label="Outputting">
+                  {outputUsed} kW
+                </LabeledList.Item>
+              </LabeledList>
+            </Section>
+          </>
         )}
       </Window.Content>
     </Window>

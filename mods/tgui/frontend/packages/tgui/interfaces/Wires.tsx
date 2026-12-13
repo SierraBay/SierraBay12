@@ -1,7 +1,6 @@
 ﻿import {
   Box,
   Button,
-  ColorBox,
   LabeledList,
   NoticeBox,
   Section,
@@ -37,82 +36,68 @@ export const Wires = () => {
     holder_name,
     can_remove_cell,
   } = data;
+
   const height = Math.min(
     680,
-    110 +
+    92 +
       wires.length * 29 +
-      statuses.length * 24 +
-      (tamper_resistant ? 38 : 0) +
-      (can_remove_cell ? 32 : 0),
+      (holder_name ? 34 : 0) +
+      (statuses.length || can_remove_cell ? statuses.length * 20 + 26 : 0) +
+      (tamper_resistant ? 36 : 0),
   );
 
   return (
-    <Window width={475} height={height}>
-      <Window.Content scrollable>
-        <Stack vertical>
-          <Stack.Item>
-            <NoticeBox textAlign="center">
-              Wiring {holder_name && `· ${holder_name}`}
-            </NoticeBox>
-          </Stack.Item>
-          <Stack.Item>
-            <Section>
+    <Window width={385} height={height}>
+      <Window.Content>
+        <Stack fill vertical>
+          {Boolean(holder_name) && (
+            <Stack.Item>
+              <NoticeBox textAlign="center">
+                {holder_name} Wire Configuration
+              </NoticeBox>
+            </Stack.Item>
+          )}
+          <Stack.Item grow>
+            <Section fill>
               <LabeledList>
-                {wires.map((wire) => (
-                  <LabeledList.Item
-                    key={wire.key}
-                    label={
-                      wire.display_color.charAt(0).toUpperCase() +
-                      wire.display_color.slice(1)
-                    }
-                    buttons={
-                      <>
-                        <Button
-                          width={5.5}
-                          textAlign="center"
-                          icon={wire.cut ? 'wrench' : 'cut'}
-                          color={wire.cut ? 'bad' : undefined}
-                          onClick={() => act('cut', { wire: wire.color })}
-                        >
-                          {wire.cut ? 'Mend' : 'Cut'}
-                        </Button>
-                        <Button
-                          width={5.5}
-                          textAlign="center"
-                          icon="bolt"
-                          disabled={wire.cut}
-                          onClick={() => act('pulse', { wire: wire.color })}
-                        >
-                          Pulse
-                        </Button>
-                        <Button
-                          width={6}
-                          textAlign="center"
-                          icon={wire.attached ? 'unlink' : 'plug'}
-                          selected={wire.attached}
-                          onClick={() => act('attach', { wire: wire.color })}
-                        >
-                          {wire.attached ? 'Detach' : 'Attach'}
-                        </Button>
-                        <Button
-                          icon="search"
-                          tooltip="Examine wire"
-                          onClick={() => act('examine', { wire: wire.color })}
-                        />
-                      </>
-                    }
-                  >
-                    <ColorBox
-                      mr={0.5}
-                      color={wire.display_color.replace(/ /g, '')}
-                    />
-                    {wire.label && (
-                      <Box inline italic>
-                        {wire.label}
-                      </Box>
-                    )}
-                  </LabeledList.Item>
-                ))}
+                {wires.map((wire) => {
+                  const cssColor = wire.display_color.replace(/ /g, '');
+                  return (
+                    <LabeledList.Item
+                      key={wire.key}
+                      className="candystripe"
+                      label={wire.display_color}
+                      labelColor={cssColor}
+                      color={cssColor}
+                      buttons={
+                        <>
+                          <Button
+                            content={wire.cut ? 'Mend' : 'Cut'}
+                            color={wire.cut ? 'bad' : undefined}
+                            onClick={() => act('cut', { wire: wire.color })}
+                          />
+                          <Button
+                            content="Pulse"
+                            disabled={wire.cut}
+                            onClick={() => act('pulse', { wire: wire.color })}
+                          />
+                          <Button
+                            content={wire.attached ? 'Detach' : 'Attach'}
+                            selected={wire.attached}
+                            onClick={() => act('attach', { wire: wire.color })}
+                          />
+                          <Button
+                            icon="search"
+                            tooltip="Examine wire"
+                            onClick={() => act('examine', { wire: wire.color })}
+                          />
+                        </>
+                      }
+                    >
+                      {Boolean(wire.label) && <i>({wire.label})</i>}
+                    </LabeledList.Item>
+                  );
+                })}
               </LabeledList>
             </Section>
           </Stack.Item>
@@ -124,6 +109,7 @@ export const Wires = () => {
                 ))}
                 {Boolean(can_remove_cell) && (
                   <Button
+                    mt={statuses.length > 0 ? 1 : 0}
                     icon="battery-half"
                     onClick={() => act('remove_cell')}
                   >
@@ -135,7 +121,7 @@ export const Wires = () => {
           )}
           {Boolean(tamper_resistant) && (
             <Stack.Item>
-              <NoticeBox info>
+              <NoticeBox info mb={0}>
                 Tamper-resistant electronics installed.
               </NoticeBox>
             </Stack.Item>

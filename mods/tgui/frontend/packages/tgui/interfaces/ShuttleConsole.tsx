@@ -33,6 +33,12 @@ type ShuttleConsoleData = {
   skilled_enough?: boolean;
 };
 
+const STATE_LABEL: Record<string, { text: string; color: string }> = {
+  idle: { text: 'Idle', color: 'average' },
+  warmup: { text: 'Igniting', color: 'average' },
+  in_transit: { text: 'In Transit', color: 'good' },
+};
+
 export const ShuttleConsole = () => {
   const { act, data } = useBackend<ShuttleConsoleData>();
   const {
@@ -58,154 +64,137 @@ export const ShuttleConsole = () => {
   } = data;
 
   const hasDestPicker = Boolean(is_multi || is_explore);
-  const windowHeight = is_explore ? 335 : hasDestPicker ? 275 : 235;
+  const stateInfo = STATE_LABEL[shuttle_state] || {
+    text: 'Idle',
+    color: 'bad',
+  };
+  const mins = String(Math.floor(timeleft / 60)).padStart(2, '0');
+  const secs = String(timeleft % 60).padStart(2, '0');
+  const timerStr = `${mins}:${secs}`;
+
+  const windowHeight = is_explore ? 295 : hasDestPicker ? 245 : 215;
 
   return (
-    <Window width={470} height={windowHeight}>
+    <Window width={360} height={windowHeight}>
       <Window.Content>
         {!connected ? (
           <NoticeBox danger>
             Unable to establish link with the shuttle.
           </NoticeBox>
         ) : (
-          <Stack fill vertical>
-            <Stack.Item>
-              <Section title="Shuttle Status">
-                <LabeledList>
-                  <LabeledList.Item label="Status">
-                    {shuttle_status || 'Unknown'}
-                  </LabeledList.Item>
-                  {shuttle_state !== 'idle' && (
-                    <LabeledList.Item label="ETA">
-                      <Box bold color="average">
-                        {timeleft}s
-                      </Box>
-                    </LabeledList.Item>
-                  )}
-                  {Boolean(has_docking) && (
-                    <LabeledList.Item
-                      label="Docking"
-                      buttons={
+          <Section>
+            <Box bold fontSize="26px" textAlign="center" fontFamily="monospace">
+              {timerStr}
+            </Box>
+            <Box textAlign="center" fontSize="14px" mb={1}>
+              <Box inline bold>
+                STATUS:
+              </Box>
+              <Box inline color={stateInfo.color} ml={1}>
+                {stateInfo.text}
+              </Box>
+            </Box>
+            <Section title="Shuttle Controls">
+              <LabeledList>
+                <LabeledList.Item label="Location">
+                  {shuttle_status || 'Not Available'}
+                </LabeledList.Item>
+                {hasDestPicker && (
+                  <LabeledList.Item
+                    label="Destination"
+                    buttons={
+                      <>
                         <Button
-                          icon="key"
-                          content={
-                            docking_codes
-                              ? `Codes: ${docking_codes}`
-                              : 'Set Codes'
-                          }
-                          onClick={() => act('set_codes')}
+                          icon="map-marker-alt"
+                          content="Select"
+                          disabled={!can_pick}
+                          onClick={() => act('pick')}
                         />
-                      }
-                    >
-                      <Box
-                        bold
-                        color={
-                          docking_override
-                            ? 'average'
-                            : docking_status === 'docked'
-                              ? 'good'
-                              : undefined
-                        }
-                      >
-                        {docking_status || 'Unknown'}
-                        {docking_override ? ' (Override)' : ''}
-                      </Box>
-                    </LabeledList.Item>
-                  )}
-                </LabeledList>
-              </Section>
-            </Stack.Item>
-
-            {hasDestPicker && (
-              <Stack.Item>
-                <Section title="Navigation">
-                  <LabeledList>
-                    <LabeledList.Item
-                      label="Destination"
-                      buttons={
-                        <>
+                        {Boolean(is_explore) && (
                           <Button
-                            icon="map-marker-alt"
-                            content="Select"
-                            disabled={!can_pick}
-                            onClick={() => act('pick')}
+                            icon="crosshairs"
+                            color="average"
+                            tooltip={
+                              skilled_enough
+                                ? 'Advanced Landing'
+                                : 'Requires experienced pilot skill'
+                            }
+                            disabled={!can_pick || !skilled_enough}
+                            onClick={() => act('advancedpick')}
                           />
-                          {Boolean(is_explore) && (
-                            <Button
-                              icon="crosshairs"
-                              color="average"
-                              content="Advanced Landing"
-                              disabled={!can_pick || !skilled_enough}
-                              tooltip={
-                                skilled_enough
-                                  ? 'Select manual landing coordinates'
-                                  : 'Requires experienced pilot skill'
-                              }
-                              onClick={() => act('advancedpick')}
-                            />
-                          )}
-                        </>
-                      }
-                    >
-                      {destination_name || 'No destination set.'}
-                    </LabeledList.Item>
-                    {Boolean(is_explore) && (
-                      <LabeledList.Item label="Fuel">
-                        <Box inline bold color={fuel_span}>
-                          {remaining_fuel ?? 0} units
-                        </Box>
-                        {typeof fuel_usage === 'number' && (
-                          <Box inline color="label" ml={1}>
-                            (Jump cost: {fuel_usage})
-                          </Box>
                         )}
-                      </LabeledList.Item>
+                      </>
+                    }
+                  >
+                    {destination_name || 'No destination set.'}
+                  </LabeledList.Item>
+                )}
+                {Boolean(is_explore) && (
+                  <LabeledList.Item label="Fuel">
+                    <Box inline bold color={fuel_span}>
+                      {remaining_fuel ?? 0}
+                    </Box>
+                    {typeof fuel_usage === 'number' && (
+                      <Box inline color="label" ml={0.5}>
+                        ({fuel_usage}/jump)
+                      </Box>
                     )}
-                  </LabeledList>
-                </Section>
-              </Stack.Item>
-            )}
-
-            <Stack.Item grow>
-              <Section fill title="Flight Controls">
-                <Stack>
+                  </LabeledList.Item>
+                )}
+                {Boolean(has_docking) && (
+                  <LabeledList.Item
+                    label="Docking"
+                    buttons={
+                      <Button
+                        icon="key"
+                        content={docking_codes || 'Codes'}
+                        onClick={() => act('set_codes')}
+                      />
+                    }
+                  >
+                    {docking_status || 'Unknown'}
+                    {docking_override ? ' (Override)' : ''}
+                  </LabeledList.Item>
+                )}
+              </LabeledList>
+              <Stack mt={1}>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    textAlign="center"
+                    icon="arrow-up"
+                    disabled={!can_launch}
+                    content="Depart"
+                    onClick={() => act('move')}
+                  />
+                </Stack.Item>
+                {Boolean(can_cancel) && (
                   <Stack.Item grow>
                     <Button
                       fluid
-                      icon="rocket"
-                      color="good"
                       textAlign="center"
-                      disabled={!can_launch}
-                      content="Launch"
-                      onClick={() => act('move')}
-                    />
-                  </Stack.Item>
-                  <Stack.Item grow>
-                    <Button
-                      fluid
                       icon="times"
                       color="bad"
-                      textAlign="center"
-                      disabled={!can_cancel}
                       content="Cancel"
                       onClick={() => act('cancel')}
                     />
                   </Stack.Item>
+                )}
+                {Boolean(can_force) && (
                   <Stack.Item grow>
                     <Button
                       fluid
+                      textAlign="center"
                       icon="exclamation-triangle"
                       color="average"
-                      textAlign="center"
-                      disabled={!can_force}
-                      content="Force Launch"
+                      content="Force"
                       onClick={() => act('force')}
                     />
                   </Stack.Item>
-                </Stack>
-              </Section>
-            </Stack.Item>
-          </Stack>
+                )}
+              </Stack>
+            </Section>
+          </Section>
         )}
       </Window.Content>
     </Window>

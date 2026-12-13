@@ -1,11 +1,9 @@
 import {
   Box,
   Button,
-  ColorBox,
   LabeledList,
   NumberInput,
   Section,
-  Slider,
   Stack,
 } from 'tgui-core/components';
 
@@ -35,26 +33,18 @@ type IntercomData = {
 };
 
 const SPAN_COLORS: Record<string, string> = {
-  radio: '#008000',
-  deptradio: '#993399',
-  comradio: '#395A9A',
-  syndradio: '#6D3F40',
-  centradio: '#5C5C8A',
-  airadio: '#FF00FF',
-  secradio: '#A30000',
-  engradio: '#A66300',
-  medradio: '#008160',
-  sciradio: '#993399',
-  supradio: '#7F6539',
-  srvradio: '#6eaa2c',
-  seciradio: '#935050',
-  mediradio: '#509190',
-  hailradio: '#cc00aa',
-  exampleradio: '#FF00FF',
-  voxradio: '#f32b06',
-  bearcatradio: '#590e2d',
-  colonyradio: '#ceaf3e',
-  verneradio: '#738465',
+  radio: 'green',
+  deptradio: 'purple',
+  comradio: 'blue',
+  syndradio: 'red',
+  centradio: 'teal',
+  airadio: 'pink',
+  secradio: 'red',
+  engradio: 'orange',
+  medradio: 'teal',
+  sciradio: 'purple',
+  supradio: 'brown',
+  srvradio: 'olive',
 };
 
 export const Intercom = () => {
@@ -74,6 +64,9 @@ export const Intercom = () => {
   } = data;
 
   const numericFreq = Number(rawfreq) || min_freq;
+  const tunedChannel = channels.find(
+    (ch) => !ch.secure_channel && String(ch.chan) === String(rawfreq),
+  );
   const tuneTo = (khzValue: number) => {
     const adjusted =
       min_freq + 2 * Math.round((Math.round(khzValue * 10) - min_freq) / 2);
@@ -83,153 +76,102 @@ export const Intercom = () => {
     }
   };
 
+  const height = 115 + (channels.length > 0 ? channels.length * 25 + 16 : 0);
+
   return (
     <Window
-      width={380}
-      height={channels.length > 0 ? 400 : 225}
+      width={330}
+      height={Math.min(460, height)}
       theme={use_synd_mode ? 'syndicate' : undefined}
     >
-      <Window.Content>
-        <Stack fill vertical>
-          <Stack.Item>
-            <Section title="Transceiver">
-              <LabeledList>
-                <LabeledList.Item label="Microphone">
-                  {mic_cut ? (
-                    <Box color="bad">Wire Cut</Box>
-                  ) : (
-                    <>
-                      <Button
-                        content="On"
-                        selected={mic_status}
-                        onClick={() => !mic_status && act('talk')}
-                      />
-                      <Button
-                        content="Off"
-                        selected={!mic_status}
-                        onClick={() => mic_status && act('talk')}
-                      />
-                    </>
-                  )}
-                </LabeledList.Item>
-                <LabeledList.Item label="Speaker">
-                  {spk_cut ? (
-                    <Box color="bad">Wire Cut</Box>
-                  ) : (
-                    <>
-                      <Button
-                        content="On"
-                        selected={speaker}
-                        onClick={() => !speaker && act('listen')}
-                      />
-                      <Button
-                        content="Off"
-                        selected={!speaker}
-                        onClick={() => speaker && act('listen')}
-                      />
-                    </>
-                  )}
-                </LabeledList.Item>
-                <LabeledList.Item label="Frequency">
-                  <Stack align="center" g={0.5}>
-                    <Stack.Item>
-                      <NumberInput
-                        value={Number(freq)}
-                        minValue={min_freq / 10}
-                        maxValue={max_freq / 10}
-                        step={0.2}
-                        stepPixelSize={10}
-                        width="72px"
-                        unit="kHz"
-                        format={(value) => value.toFixed(1)}
-                        onChange={tuneTo}
-                      />
-                    </Stack.Item>
-                    <Stack.Item grow>
-                      <Slider
-                        value={numericFreq / 10}
-                        minValue={min_freq / 10}
-                        maxValue={Math.max(max_freq / 10, min_freq / 10 + 0.2)}
-                        step={0.2}
-                        stepPixelSize={6}
-                        unit="kHz"
-                        format={(value) => value.toFixed(1)}
-                        onChange={(e, value) => tuneTo(value)}
-                      />
-                    </Stack.Item>
-                    {!!default_freq && (
-                      <Stack.Item>
-                        <Button
-                          icon="undo"
-                          content={default_freq}
-                          tooltip="Reset to default frequency"
-                          onClick={() => act('default_freq')}
-                        />
-                      </Stack.Item>
-                    )}
-                  </Stack>
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Stack.Item>
-          {channels.length > 0 && (
-            <Stack.Item grow>
-              <Section fill scrollable title="Channels">
-                <LabeledList>
+      <Window.Content scrollable>
+        <Section>
+          <LabeledList>
+            <LabeledList.Item label="Frequency">
+              <NumberInput
+                animated
+                unit="kHz"
+                step={0.2}
+                stepPixelSize={10}
+                minValue={min_freq / 10}
+                maxValue={max_freq / 10}
+                value={Number(freq)}
+                format={(value) => value.toFixed(1)}
+                onChange={tuneTo}
+              />
+              {!!default_freq && (
+                <Button
+                  ml={0.5}
+                  icon="undo"
+                  tooltip={`Reset to ${default_freq} kHz`}
+                  onClick={() => act('default_freq')}
+                />
+              )}
+              {tunedChannel && (
+                <Box
+                  inline
+                  color={
+                    (tunedChannel.chan_span &&
+                      SPAN_COLORS[tunedChannel.chan_span]) ||
+                    'green'
+                  }
+                  ml={1}
+                >
+                  [{tunedChannel.display_name}]
+                </Box>
+              )}
+            </LabeledList.Item>
+            <LabeledList.Item label="Audio">
+              <Button
+                textAlign="center"
+                width="37px"
+                icon={speaker ? 'volume-up' : 'volume-mute'}
+                selected={Boolean(speaker) && !spk_cut}
+                disabled={Boolean(spk_cut)}
+                tooltip={spk_cut ? 'Speaker wire cut' : 'Toggle speaker'}
+                onClick={() => act('listen')}
+              />
+              <Button
+                textAlign="center"
+                width="37px"
+                icon={mic_status ? 'microphone' : 'microphone-slash'}
+                selected={Boolean(mic_status) && !mic_cut}
+                disabled={Boolean(mic_cut)}
+                tooltip={mic_cut ? 'Microphone wire cut' : 'Toggle microphone'}
+                onClick={() => act('talk')}
+              />
+            </LabeledList.Item>
+            {channels.length > 0 && (
+              <LabeledList.Item label="Channels">
+                <Stack vertical>
                   {channels.map((channel) => (
-                    <LabeledList.Item
-                      key={channel.chan}
-                      label={channel.display_name}
-                    >
-                      <Stack align="center">
-                        <Stack.Item>
-                          <ColorBox
-                            mr={1}
-                            color={
-                              (channel.chan_span &&
-                                SPAN_COLORS[channel.chan_span]) ||
-                              '#008000'
-                            }
-                          />
-                        </Stack.Item>
-                        <Stack.Item>
-                          {channel.secure_channel ? (
-                            <>
-                              <Button
-                                content="On"
-                                selected={!channel.sec_channel_listen}
-                                onClick={() =>
-                                  act('listen', { ch_name: channel.chan })
-                                }
-                              />
-                              <Button
-                                content="Off"
-                                selected={!!channel.sec_channel_listen}
-                                onClick={() =>
-                                  act('listen', { ch_name: channel.chan })
-                                }
-                              />
-                            </>
-                          ) : (
-                            <Button
-                              content="Switch"
-                              selected={
-                                String(rawfreq) === String(channel.chan)
-                              }
-                              onClick={() =>
-                                act('spec_freq', { freq: channel.chan })
-                              }
-                            />
-                          )}
-                        </Stack.Item>
-                      </Stack>
-                    </LabeledList.Item>
+                    <Stack.Item key={channel.chan}>
+                      {channel.secure_channel ? (
+                        <Button.Checkbox
+                          checked={!channel.sec_channel_listen}
+                          onClick={() =>
+                            act('listen', { ch_name: channel.chan })
+                          }
+                        >
+                          {channel.display_name}
+                        </Button.Checkbox>
+                      ) : (
+                        <Button.Checkbox
+                          checked={String(rawfreq) === String(channel.chan)}
+                          onClick={() =>
+                            act('spec_freq', { freq: channel.chan })
+                          }
+                        >
+                          {channel.display_name}
+                        </Button.Checkbox>
+                      )}
+                    </Stack.Item>
                   ))}
-                </LabeledList>
-              </Section>
-            </Stack.Item>
-          )}
-        </Stack>
+                </Stack>
+              </LabeledList.Item>
+            )}
+          </LabeledList>
+        </Section>
       </Window.Content>
     </Window>
   );

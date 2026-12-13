@@ -40,6 +40,11 @@
 			if(!(value in list(-100, -10, -1, 1, 10, 100)))
 				return FALSE
 			set_temperature = clamp(set_temperature + value, 0, max_temperature)
+		if("target")
+			var/target_temp = istext(value) ? text2num(value) : value
+			if(!isnum(target_temp))
+				return FALSE
+			set_temperature = clamp(round(target_temp), 0, max_temperature)
 		else
 			return FALSE
 	update_icon()

@@ -19,6 +19,9 @@
 		if(!program.computer.on || !program.computer.host_status())
 			return STATUS_CLOSE
 		return min(..(), program.computer.tgui_status(user, state))
+	var/atom/host_atom = nano_host()
+	if(istype(host_atom, /obj/machinery))
+		return min(..(), host_atom.tgui_status(user, state))
 	return ..()
 
 /datum/nano_module/program/tgui_close(mob/user)
@@ -36,7 +39,11 @@
 /datum/nano_module/program/proc/get_ntos_header_data(mob/user)
 	if(program?.computer)
 		return program.computer.get_tgui_header_data(user, program)
-	return list()
+	var/theme = user?.get_preference_value(/datum/client_preference/ntos_theme)
+	return list(
+		"PC_hasheader" = FALSE,
+		"PC_device_theme" = (istext(theme) && length(theme)) ? theme : "ntos",
+	)
 
 /datum/nano_module/program/proc/handle_ntos_tgui_act(action, list/params, mob/user)
 	if(!program?.computer)

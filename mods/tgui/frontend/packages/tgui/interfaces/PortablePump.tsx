@@ -3,11 +3,8 @@ import {
   Box,
   Button,
   LabeledList,
-  NoticeBox,
-  ProgressBar,
+  NumberInput,
   Section,
-  Slider,
-  Stack,
 } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
@@ -45,173 +42,128 @@ export const PortablePump = () => {
     target_pressure,
     min_pressure,
     max_pressure,
-    power_draw,
-    flow_rate,
     has_cell,
     cell_percent,
     holding,
   } = data;
 
+  const pumpOrPort = connected ? 'Port' : 'Pump';
+  const areaOrTank = holding ? 'Tank' : 'Area';
+
   return (
-    <Window width={430} height={400}>
+    <Window width={310} height={350}>
       <Window.Content>
-        <Stack fill vertical>
-          <Stack.Item>
-            <Section
-              title="Status"
-              buttons={
-                <Button
-                  icon="power-off"
-                  content={on ? 'On' : 'Off'}
-                  selected={Boolean(on)}
-                  color={on ? (powered ? 'good' : 'average') : undefined}
-                  onClick={() => act('power')}
-                />
+        <Section
+          title="Status"
+          buttons={
+            <Button
+              icon={on ? 'power-off' : 'times'}
+              content={on ? 'On' : 'Off'}
+              selected={Boolean(on)}
+              color={on && !powered ? 'average' : undefined}
+              onClick={() => act('power')}
+            />
+          }
+        >
+          <LabeledList>
+            <LabeledList.Item label="Pressure">
+              <AnimatedNumber value={pressure} />
+              {' kPa'}
+            </LabeledList.Item>
+            <LabeledList.Item
+              label="Port"
+              color={connected ? 'good' : 'average'}
+            >
+              {connected ? 'Connected' : 'Not Connected'}
+            </LabeledList.Item>
+            <LabeledList.Item
+              label="Cell"
+              color={
+                !has_cell
+                  ? 'bad'
+                  : cell_percent >= 50
+                    ? 'good'
+                    : cell_percent >= 25
+                      ? 'average'
+                      : 'bad'
               }
             >
-              <LabeledList>
-                <LabeledList.Item label="Tank Pressure">
-                  <AnimatedNumber
-                    value={pressure}
-                    format={(val) => `${Math.round(val)} kPa`}
-                  />
-                </LabeledList.Item>
-                <LabeledList.Item label="Port Status">
-                  <Box bold color={connected ? 'good' : 'average'}>
-                    {connected ? 'Connected' : 'Disconnected'}
-                  </Box>
-                </LabeledList.Item>
-                <LabeledList.Item label="Load">
-                  {power_draw} W
-                  {flow_rate > 0 ? (
-                    <Box inline color="label" ml={1}>
-                      ({flow_rate} L/s)
-                    </Box>
-                  ) : null}
-                </LabeledList.Item>
-                <LabeledList.Item label="Cell Charge">
-                  {has_cell ? (
-                    <ProgressBar
-                      value={cell_percent / 100}
-                      ranges={{
-                        good: [0.5, Infinity],
-                        average: [0.25, 0.5],
-                        bad: [-Infinity, 0.25],
-                      }}
-                    >
-                      {cell_percent}%
-                    </ProgressBar>
-                  ) : (
-                    <Box bold color="bad">
-                      Removed
-                    </Box>
-                  )}
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Stack.Item>
+              {has_cell ? `${cell_percent}%` : 'Removed'}
+            </LabeledList.Item>
+          </LabeledList>
+        </Section>
 
-          <Stack.Item>
-            <Section title="Pressure Regulator">
-              <LabeledList>
-                <LabeledList.Item label="Pump Direction">
-                  <Stack align="center">
-                    <Stack.Item>
-                      <Button
-                        icon="arrow-down"
-                        content="In"
-                        tooltip="Siphon gas into internal tank"
-                        selected={!direction}
-                        onClick={() => Boolean(direction) && act('direction')}
-                      />
-                      <Button
-                        icon="arrow-up"
-                        content="Out"
-                        tooltip="Release gas from internal tank"
-                        selected={Boolean(direction)}
-                        onClick={() => !direction && act('direction')}
-                      />
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Box inline color="label" ml={1}>
-                        {direction ? 'Releasing' : 'Siphoning'}
-                      </Box>
-                    </Stack.Item>
-                  </Stack>
-                </LabeledList.Item>
-                <LabeledList.Item label="Target Pressure">
-                  <Stack align="center">
-                    <Stack.Item>
-                      <Button
-                        icon="fast-backward"
-                        tooltip="Minimum (0 kPa)"
-                        disabled={target_pressure <= min_pressure}
-                        onClick={() => act('pressure', { pressure: 'min' })}
-                      />
-                      <Button
-                        icon="undo"
-                        tooltip="Standard (101 kPa)"
-                        onClick={() => act('pressure', { pressure: 'reset' })}
-                      />
-                    </Stack.Item>
-                    <Stack.Item grow mx={0.5}>
-                      <Slider
-                        animated
-                        value={target_pressure}
-                        minValue={min_pressure}
-                        maxValue={max_pressure}
-                        unit="kPa"
-                        step={1}
-                        onChange={(e, value) =>
-                          act('pressure', { pressure: value })
-                        }
-                      />
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Button
-                        icon="fast-forward"
-                        tooltip="Maximum"
-                        disabled={target_pressure >= max_pressure}
-                        onClick={() => act('pressure', { pressure: 'max' })}
-                      />
-                    </Stack.Item>
-                  </Stack>
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Stack.Item>
-
-          <Stack.Item grow>
-            <Section
-              fill
-              title="Holding Tank"
-              buttons={
-                <Button
-                  icon="eject"
-                  content="Eject"
-                  disabled={!holding}
-                  onClick={() => act('eject')}
-                />
-              }
+        <Section
+          title="Holding Tank"
+          minHeight="82px"
+          buttons={
+            <Button
+              icon="eject"
+              disabled={!holding}
+              onClick={() => act('eject')}
             >
-              {holding ? (
-                <LabeledList>
-                  <LabeledList.Item label="Tank Label">
-                    {holding.name}
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Tank Pressure">
-                    <AnimatedNumber
-                      value={holding.pressure}
-                      format={(val) => `${Math.round(val)} kPa`}
-                    />
-                  </LabeledList.Item>
-                </LabeledList>
-              ) : (
-                <NoticeBox>No holding tank inserted.</NoticeBox>
-              )}
-            </Section>
-          </Stack.Item>
-        </Stack>
+              Eject
+            </Button>
+          }
+        >
+          {holding ? (
+            <LabeledList>
+              <LabeledList.Item label="Label">{holding.name}</LabeledList.Item>
+              <LabeledList.Item label="Pressure">
+                <AnimatedNumber value={holding.pressure} />
+                {' kPa'}
+              </LabeledList.Item>
+            </LabeledList>
+          ) : (
+            <Box color="average">No holding tank</Box>
+          )}
+        </Section>
+
+        <Section
+          title="Pumping"
+          buttons={
+            <Button
+              color={!direction && !holding ? 'caution' : undefined}
+              onClick={() => act('direction')}
+            >
+              {direction
+                ? `${areaOrTank} → ${pumpOrPort}`
+                : `${pumpOrPort} → ${areaOrTank}`}
+            </Button>
+          }
+        >
+          <LabeledList>
+            <LabeledList.Item label="Output">
+              <NumberInput
+                animated
+                value={target_pressure}
+                unit="kPa"
+                width="75px"
+                minValue={min_pressure}
+                maxValue={max_pressure}
+                step={10}
+                onChange={(value) => act('pressure', { pressure: value })}
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Presets">
+              <Button
+                icon="minus"
+                disabled={target_pressure <= min_pressure}
+                onClick={() => act('pressure', { pressure: 'min' })}
+              />
+              <Button
+                icon="sync"
+                disabled={target_pressure === 101}
+                onClick={() => act('pressure', { pressure: 'reset' })}
+              />
+              <Button
+                icon="plus"
+                disabled={target_pressure >= max_pressure}
+                onClick={() => act('pressure', { pressure: 'max' })}
+              />
+            </LabeledList.Item>
+          </LabeledList>
+        </Section>
       </Window.Content>
     </Window>
   );

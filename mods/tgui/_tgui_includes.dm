@@ -131,6 +131,12 @@
 #include "../_master_files/code/modules/overmap/ships/computers/helm.dm"
 #include "../_master_files/code/modules/library/lib_machines.dm"
 #include "../_master_files/code/modules/shuttles/shuttle_console.dm"
+#include "../_master_files/code/modules/power/sensors/sensor_monitoring.dm"
+#include "../_master_files/code/game/machinery/computer/atmos_control.dm"
+#include "../_master_files/code/game/machinery/computer/atmos_alert.dm"
+#include "../_master_files/code/game/machinery/computer/RCON_Console.dm"
+#include "../_master_files/code/game/machinery/computer/station_alert.dm"
+#include "../_master_files/code/game/machinery/computer/crew.dm"
 #ifdef CONTENT_PACK_INFINITY
 #include "../_master_files/packs/infinity/machinery/scrap_compactor/crusher_control.dm"
 #endif

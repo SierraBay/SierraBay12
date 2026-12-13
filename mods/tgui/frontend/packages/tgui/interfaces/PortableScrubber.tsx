@@ -3,11 +3,8 @@ import {
   Box,
   Button,
   LabeledList,
-  NoticeBox,
-  ProgressBar,
+  NumberInput,
   Section,
-  Slider,
-  Stack,
 } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
@@ -42,140 +39,112 @@ export const PortableScrubber = () => {
     rate,
     min_rate,
     max_rate,
-    power_draw,
     has_cell,
     cell_percent,
     holding,
   } = data;
 
   return (
-    <Window width={430} height={370}>
+    <Window width={310} height={350}>
       <Window.Content>
-        <Stack fill vertical>
-          <Stack.Item>
-            <Section
-              title="Status"
-              buttons={
-                <Button
-                  icon="power-off"
-                  content={on ? 'On' : 'Off'}
-                  selected={Boolean(on)}
-                  color={on ? (powered ? 'good' : 'average') : undefined}
-                  onClick={() => act('power')}
-                />
+        <Section
+          title="Status"
+          buttons={
+            <Button
+              icon={on ? 'power-off' : 'times'}
+              content={on ? 'On' : 'Off'}
+              selected={Boolean(on)}
+              color={on && !powered ? 'average' : undefined}
+              onClick={() => act('power')}
+            />
+          }
+        >
+          <LabeledList>
+            <LabeledList.Item label="Pressure">
+              <AnimatedNumber value={pressure} />
+              {' kPa'}
+            </LabeledList.Item>
+            <LabeledList.Item
+              label="Port"
+              color={connected ? 'good' : 'average'}
+            >
+              {connected ? 'Connected' : 'Not Connected'}
+            </LabeledList.Item>
+            <LabeledList.Item
+              label="Cell"
+              color={
+                !has_cell
+                  ? 'bad'
+                  : cell_percent >= 50
+                    ? 'good'
+                    : cell_percent >= 25
+                      ? 'average'
+                      : 'bad'
               }
             >
-              <LabeledList>
-                <LabeledList.Item label="Tank Pressure">
-                  <AnimatedNumber
-                    value={pressure}
-                    format={(val) => `${Math.round(val)} kPa`}
-                  />
-                </LabeledList.Item>
-                <LabeledList.Item label="Port Status">
-                  <Box bold color={connected ? 'good' : 'average'}>
-                    {connected ? 'Connected' : 'Disconnected'}
-                  </Box>
-                </LabeledList.Item>
-                <LabeledList.Item label="Power Draw">
-                  {power_draw} W
-                </LabeledList.Item>
-                <LabeledList.Item label="Cell Charge">
-                  {has_cell ? (
-                    <ProgressBar
-                      value={cell_percent / 100}
-                      ranges={{
-                        good: [0.5, Infinity],
-                        average: [0.25, 0.5],
-                        bad: [-Infinity, 0.25],
-                      }}
-                    >
-                      {cell_percent}%
-                    </ProgressBar>
-                  ) : (
-                    <Box bold color="bad">
-                      Removed
-                    </Box>
-                  )}
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Stack.Item>
+              {has_cell ? `${cell_percent}%` : 'Removed'}
+            </LabeledList.Item>
+          </LabeledList>
+        </Section>
 
-          <Stack.Item>
-            <Section title="Scrubbing Rate">
-              <LabeledList>
-                <LabeledList.Item label="Target Flow">
-                  <Stack align="center">
-                    <Stack.Item>
-                      <Button
-                        icon="fast-backward"
-                        tooltip={`Minimum (${min_rate} L/s)`}
-                        disabled={rate <= min_rate}
-                        onClick={() => act('rate', { rate: 'min' })}
-                      />
-                      <Button
-                        icon="undo"
-                        tooltip="Reset to default"
-                        onClick={() => act('rate', { rate: 'reset' })}
-                      />
-                    </Stack.Item>
-                    <Stack.Item grow mx={0.5}>
-                      <Slider
-                        animated
-                        value={rate}
-                        minValue={min_rate}
-                        maxValue={Math.max(max_rate, min_rate + 1)}
-                        unit="L/s"
-                        step={5}
-                        onChange={(e, value) => act('rate', { rate: value })}
-                      />
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Button
-                        icon="fast-forward"
-                        tooltip={`Maximum (${max_rate} L/s)`}
-                        disabled={rate >= max_rate}
-                        onClick={() => act('rate', { rate: 'max' })}
-                      />
-                    </Stack.Item>
-                  </Stack>
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Stack.Item>
-
-          <Stack.Item grow>
-            <Section
-              fill
-              title="Holding Tank"
-              buttons={
-                <Button
-                  icon="eject"
-                  content="Eject"
-                  disabled={!holding}
-                  onClick={() => act('eject')}
-                />
-              }
+        <Section
+          title="Holding Tank"
+          minHeight="82px"
+          buttons={
+            <Button
+              icon="eject"
+              disabled={!holding}
+              onClick={() => act('eject')}
             >
-              {holding ? (
-                <LabeledList>
-                  <LabeledList.Item label="Tank Label">
-                    {holding.name}
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Tank Pressure">
-                    <AnimatedNumber
-                      value={holding.pressure}
-                      format={(val) => `${Math.round(val)} kPa`}
-                    />
-                  </LabeledList.Item>
-                </LabeledList>
-              ) : (
-                <NoticeBox>No holding tank inserted.</NoticeBox>
-              )}
-            </Section>
-          </Stack.Item>
-        </Stack>
+              Eject
+            </Button>
+          }
+        >
+          {holding ? (
+            <LabeledList>
+              <LabeledList.Item label="Label">{holding.name}</LabeledList.Item>
+              <LabeledList.Item label="Pressure">
+                <AnimatedNumber value={holding.pressure} />
+                {' kPa'}
+              </LabeledList.Item>
+            </LabeledList>
+          ) : (
+            <Box color="average">No holding tank</Box>
+          )}
+        </Section>
+
+        <Section title="Scrubbing">
+          <LabeledList>
+            <LabeledList.Item label="Flow Rate">
+              <NumberInput
+                animated
+                value={rate}
+                unit="L/s"
+                width="75px"
+                minValue={min_rate}
+                maxValue={Math.max(max_rate, min_rate + 1)}
+                step={5}
+                onChange={(value) => act('rate', { rate: value })}
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Presets">
+              <Button
+                icon="minus"
+                disabled={rate <= min_rate}
+                onClick={() => act('rate', { rate: 'min' })}
+              />
+              <Button
+                icon="sync"
+                onClick={() => act('rate', { rate: 'reset' })}
+              />
+              <Button
+                icon="plus"
+                disabled={rate >= max_rate}
+                onClick={() => act('rate', { rate: 'max' })}
+              />
+            </LabeledList.Item>
+          </LabeledList>
+        </Section>
       </Window.Content>
     </Window>
   );
