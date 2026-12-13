@@ -31,7 +31,7 @@
 		return
 	if (driver?.using_scanner)
 		driver.data_buffer = html2pencode(data)
-		SSnano.update_uis(driver.NM)
+		SStgui.update_uis(driver.NM)
 
 /obj/item/stock_parts/computer/scanner/atmos/proc/scan_data(mob/user, atom/target, proximity = TRUE)
 	if(!can_use_scanner(user, target, proximity))

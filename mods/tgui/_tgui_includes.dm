@@ -115,6 +115,7 @@
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/news.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/wordprocessor.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/reports.dm"
+#include "../_master_files/code/modules/modular_computers/file_system/programs/generic/scanner.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/library.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/generic/nttransfer.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/antagonist/hacked_camera.dm"

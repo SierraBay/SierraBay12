@@ -28,7 +28,7 @@
 	var/dat = flora_scan_results(target)
 	if(driver && driver.using_scanner)
 		driver.data_buffer = jointext(dat, "\[br\]")
-		SSnano.update_uis(driver.NM)
+		SStgui.update_uis(driver.NM)
 
 
 /obj/item/stock_parts/computer/scanner/flora/proc/user_level_skillcheck(mob/user)
