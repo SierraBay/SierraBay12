@@ -61,7 +61,7 @@
 		if(user.unEquip(I, src))
 			disk = I
 			to_chat(user, SPAN_NOTICE("You insert [I] into \the [src]."))
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 			return TRUE
 
 	// Insert food item
@@ -73,51 +73,68 @@
 			loaded_food = I
 			to_chat(user, SPAN_NOTICE("You place \the [I] into \the [src]."))
 			flick("d_analyzer_la", src)
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 			return TRUE
 		return TRUE
 
 	return
 
-// --- NanoUI ---
+// --- TGUI ---
 
 /obj/machinery/recipe_analyzer/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/recipe_analyzer/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/recipe_analyzer/attack_ghost(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/recipe_analyzer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
+
+/obj/machinery/recipe_analyzer/tgui_interact(mob/user, datum/tgui/ui)
 	if(user.stat)
 		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RecipeAnalyzer", "Recipe Analyzer")
+		ui.open()
 
+/obj/machinery/recipe_analyzer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
-	data["busy"] = busy
+	data["busy"] = !!busy
 	data["has_disk"] = !!disk
 	data["disk_name"] = disk ? disk.get_disk_name() : null
 	data["has_food"] = !!loaded_food
 	data["food_name"] = loaded_food ? loaded_food.name : null
 
-	if(loaded_food && loaded_food.reagents)
+	if(loaded_food?.reagents)
 		var/nutriment_total = round(loaded_food.reagents.get_reagent_amount(/datum/reagent/nutriment, allow_subtypes = TRUE), 0.1)
 		data["nutriment_total"] = nutriment_total
-		data["nutriment_cost"] = round(nutriment_total * 1.5, 0.5)
+		data["nutriment_cost"] = max(1, round(nutriment_total * 1.5, 0.5))
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-recipe_analyzer.tmpl", "Recipe Analyzer", 380, 260)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
 
-/obj/machinery/recipe_analyzer/OnTopic(user, href_list, state)
-	if(href_list["eject_food"])
-		eject_food(user)
-		return TOPIC_REFRESH
-	if(href_list["eject_disk"])
-		eject_disk(user)
-		return TOPIC_REFRESH
-	if(href_list["analyze"])
-		start_analysis(user)
-		return TOPIC_HANDLED
+/obj/machinery/recipe_analyzer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("eject_food")
+			eject_food(user)
+			return TRUE
+		if("eject_disk")
+			eject_disk(user)
+			return TRUE
+		if("analyze")
+			start_analysis(user)
+			return TRUE
+
+	return FALSE
 
 // --- Analysis ---
 
@@ -137,7 +154,7 @@
 	flick("d_analyzer_process", src)
 	to_chat(user, SPAN_NOTICE("\The [src] begins analyzing \the [loaded_food]..."))
 	addtimer(new Callback(src, PROC_REF(finish_analysis), user), 3 SECONDS)
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/recipe_analyzer/proc/finish_analysis(mob/user)
 	busy = FALSE
@@ -145,7 +162,7 @@
 
 	if(!loaded_food || !disk)
 		on_update_icon()
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 		return
 
 	// Calculate nutriment cost
@@ -181,7 +198,7 @@
 
 	use_power_oneoff(active_power_usage)
 	on_update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 // --- Eject procs ---
 
@@ -194,6 +211,7 @@
 	loaded_food.forceMove(get_turf(src))
 	loaded_food = null
 	on_update_icon()
+	SStgui.update_uis(src)
 
 /obj/machinery/recipe_analyzer/proc/eject_disk(mob/user)
 	if(busy)
@@ -203,7 +221,7 @@
 		return
 	disk.forceMove(get_turf(src))
 	disk = null
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 // --- Dynamic design datum (created at runtime, not a singleton) ---
 

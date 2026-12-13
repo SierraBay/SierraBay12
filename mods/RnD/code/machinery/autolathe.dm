@@ -147,17 +147,17 @@
 	return data
 
 
-/obj/machinery/fabricator/ui_data(mob/user)
+/obj/machinery/fabricator/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 
-	data["have_disk"] = have_disk
-	data["have_disk2"] = have_disk2
-	data["have_reagents"] = have_reagents
-	data["have_materials"] = have_materials
-	data["have_design_selector"] = have_design_selector
+	data["have_disk"] = !!have_disk
+	data["have_disk2"] = !!have_disk2
+	data["have_reagents"] = !!have_reagents
+	data["have_materials"] = !!have_materials
+	data["have_design_selector"] = !!have_design_selector
 
 	data["error"] = error
-	data["paused"] = paused
+	data["paused"] = !!paused
 
 	data["unfolded"] = unfolded
 
@@ -166,15 +166,14 @@
 	if(disk)
 		data["disk"] = list(
 			"name" = disk.get_disk_name(),
-			"read_only" = disk.read_only
+			"read_only" = !!disk.read_only
 		)
 
 	if(disk2 && have_disk2)
 		data["disk2"] = list(
 			"name" = disk2.get_disk_name(),
-			"read_only" = disk2.read_only
+			"read_only" = !!disk2.read_only
 		)
-
 
 	if(categories)
 		data["categories"] = categories
@@ -213,21 +212,18 @@
 
 	data["designs"] = L
 
-
 	if(current_file)
 		data["current"] = current_file.ui_data()
 		data["progress"] = progress
 
 	var/list/Q = list()
-
 	var/list/qmats = stored_material.Copy()
 
-	for(var/i = 1; i <= LAZYLEN(queue); i++)
+	for(var/i = 1 to LAZYLEN(queue))
 		var/datum/computer_file/binary/design/design_file = queue[i]
 		var/list/QR = design_file.ui_data()
 
 		QR["ind"] = i
-
 		QR["error"] = 0
 
 		for(var/rmat in design_file.design.materials)
@@ -246,28 +242,16 @@
 	data["queue"] = Q
 	data["queue_max"] = queue_max
 
-
 	return data
 
 
 /obj/machinery/fabricator/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data(user, ui_key)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "mods-autolathe.tmpl", capitalize(name), 660, 720)
-
-		// template keys starting with _ are not appended to the UI automatically and have to be called manually
-		ui.add_template("_materials", "mods-autolathe_materials.tmpl")
-		ui.add_template("_reagents", "mods-autolathe_reagents.tmpl")
-		ui.add_template("_designs", "mods-autolathe_designs.tmpl")
-		ui.add_template("_queue", "mods-autolathe_queue.tmpl")
-
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
+		ui = new(user, src, "Fabricator", capitalize(name))
 		ui.open()
 
 /obj/machinery/fabricator/use_tool(obj/item/I, mob/living/user, list/click_params)
@@ -327,121 +311,144 @@
 	ui_interact(user)
 	wires.Interact(user)
 
-/obj/machinery/fabricator/Topic(href, href_list)
-	if(..())
-		return
-
-	usr.set_machine(src)
-
-	if(href_list["insert"])
-		eat(usr)
+/obj/machinery/fabricator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
 		return TRUE
 
-	if(href_list["disk"])
-		if(disk)
-			eject_disk(usr)
-		else
-			insert_disk(usr)
-		return TRUE
+	var/mob/user = ui.user
+	if(!check_user(user))
+		return FALSE
 
-	if(href_list["disk2"])
-		if(disk2)
-			eject_disk2(usr)
-		else
-			insert_disk2(usr)
-		return TRUE
+	user.set_machine(src)
 
-	if(href_list["container"])
-		if(container)
-			eject_beaker(usr)
-		else
-			insert_beaker(usr)
-		return TRUE
+	switch(action)
+		if("insert")
+			eat(user)
+			return TRUE
 
-	if(href_list["category"] && categories)
-		var/new_category = text2num(href_list["category"])
+		if("disk")
+			if(disk)
+				eject_disk(user)
+			else
+				insert_disk(user)
+			return TRUE
 
-		if(new_category && new_category <= length(categories))
-			show_category = categories[new_category]
-		return TRUE
+		if("disk2")
+			if(disk2)
+				eject_disk2(user)
+			else
+				insert_disk2(user)
+			return TRUE
 
-	if(href_list["eject_material"] && (!current_file || paused || error))
-		var/material = href_list["eject_material"]
-		var/material/M = SSmaterials.get_material_by_name(material)
+		if("container")
+			if(container)
+				eject_beaker(user)
+			else
+				insert_beaker(user)
+			return TRUE
 
-		if(!M.stack_type)
-			return
+		if("category")
+			if(!categories)
+				return FALSE
+			var/cat_name = params["name"]
+			if(istext(cat_name) && (cat_name in categories))
+				show_category = cat_name
+				return TRUE
+			var/new_category = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(new_category) && new_category >= 1 && new_category <= length(categories))
+				show_category = categories[new_category]
+				return TRUE
+			return FALSE
 
-		var/num = input("Enter sheets number to eject. 0-[round(stored_material[material]/2000)]","Eject",0) as num
-		if(!CanUseTopic(usr))
-			return
+		if("eject_material")
+			if(current_file && !paused && !error)
+				return FALSE
+			var/material = params["material"]
+			if(!istext(material))
+				return FALSE
+			var/material/M = SSmaterials.get_material_by_name(material)
+			if(!M?.stack_type)
+				return FALSE
 
-		num = min(max(num,0), stored_material[material])
+			var/max_sheets = round(stored_material[material] / 2000)
+			var/num = isnull(params["amount"]) ? tgui_input_number(user, "Enter sheets number to eject (0-[max_sheets]):", "Eject Material", 1, max_sheets, 0) : params["amount"]
+			if(QDELETED(src) || !istype(user) || isnull(num) || !isnum(num))
+				return TRUE
+			if(tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
 
-		eject(material, num)
-		return TRUE
+			num = clamp(round(num), 0, stored_material[material])
+			if(num > 0)
+				eject(material, num)
+			return TRUE
 
+		if("add_to_queue")
+			var/recipe_filename = params["filename"]
+			if(!istext(recipe_filename))
+				return FALSE
+			var/datum/computer_file/binary/design/design_file
+			var/list/DL = list()
+			DL |= design_list()
+			DL |= design_list_two()
 
-	if(href_list["add_to_queue"])
-		var/recipe_filename = href_list["add_to_queue"]
-		var/datum/computer_file/binary/design/design_file
+			for(var/f in DL)
+				var/datum/computer_file/temp_file = f
+				if(temp_file.filename == recipe_filename)
+					design_file = temp_file
+					break
 
-		var/list/DL = list()
+			if(!design_file)
+				return FALSE
 
-		DL |= design_list()
-		DL |= design_list_two()
-
-		for(var/f in DL)
-			var/datum/computer_file/temp_file = f
-			if(temp_file.filename == recipe_filename)
-				design_file = temp_file
-				break
-
-		if(design_file)
 			var/amount = 1
+			if(params["several"])
+				amount = tgui_input_number(user, "How many \"[design_file.design.name]\" would you like to print?", "Print Quantity", 1, queue_max, 1)
+				if(QDELETED(src) || isnull(amount) || !isnum(amount) || !(design_file in DL))
+					return TRUE
+				if(tgui_status(user, state) != STATUS_INTERACTIVE)
+					return FALSE
+			else if(!isnull(params["amount"]) && isnum(params["amount"]))
+				amount = params["amount"]
 
-			if(href_list["several"])
-				amount = input("How many \"[design_file.design.name]\" you want to print ?", "Print several") as null|num
-				if(!CanUseTopic(usr) || !(design_file in DL))
-					return
-
+			amount = clamp(round(amount), 1, queue_max)
 			queue_design(design_file, amount)
+			return TRUE
 
-		return TRUE
+		if("remove_from_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 1 && ind <= LAZYLEN(queue))
+				queue.Cut(ind, ind + 1)
+			return TRUE
 
-	if(href_list["remove_from_queue"])
-		var/ind = text2num(href_list["remove_from_queue"])
-		if(ind >= 1 && ind <= LAZYLEN(queue))
-			queue.Cut(ind, ind + 1)
-		return TRUE
+		if("move_up_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 2 && ind <= LAZYLEN(queue))
+				queue.Swap(ind, ind - 1)
+			return TRUE
 
-	if(href_list["move_up_queue"])
-		var/ind = text2num(href_list["move_up_queue"])
-		if(ind >= 2 && ind <= LAZYLEN(queue))
-			queue.Swap(ind, ind - 1)
-		return TRUE
+		if("move_down_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 1 && ind <= LAZYLEN(queue) - 1)
+				queue.Swap(ind, ind + 1)
+			return TRUE
 
-	if(href_list["move_down_queue"])
-		var/ind = text2num(href_list["move_down_queue"])
-		if(ind >= 1 && ind <= LAZYLEN(queue)-1)
-			queue.Swap(ind, ind + 1)
-		return TRUE
+		if("abort_print")
+			abort()
+			return TRUE
 
+		if("pause")
+			paused = !paused
+			return TRUE
 
-	if(href_list["abort_print"])
-		abort()
-		return TRUE
+		if("unfold")
+			var/target = params["filename"]
+			if(!istext(target))
+				return FALSE
+			unfolded = (unfolded == target) ? null : target
+			return TRUE
 
-	if(href_list["pause"])
-		paused = !paused
-		return TRUE
-
-	if(href_list["unfold"])
-		if(unfolded == href_list["unfold"])
-			unfolded = null
-		else
-			unfolded = href_list["unfold"]
-		return TRUE
+	return FALSE
 
 /obj/machinery/fabricator/proc/insert_disk(mob/living/user, obj/item/stock_parts/computer/hard_drive/portable/inserted_disk)
 	if(!inserted_disk && istype(user))
@@ -467,7 +474,7 @@
 	inserted_disk.forceMove(src)
 	disk = inserted_disk
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk] into [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/proc/insert_disk2(mob/living/user, obj/item/stock_parts/computer/hard_drive/portable/inserted_disk2)
 	if(!inserted_disk2 && istype(user))
@@ -493,7 +500,7 @@
 	inserted_disk2.forceMove(src)
 	disk2 = inserted_disk2
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk2] into slot B of [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/proc/insert_beaker(mob/living/user, obj/item/reagent_containers/glass/beaker)
 	if(!beaker && istype(user))
@@ -519,7 +526,7 @@
 	beaker.forceMove(src)
 	container = beaker
 	to_chat(user, SPAN_NOTICE("You put \the [beaker] into [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 
 /obj/machinery/fabricator/proc/eject_beaker(mob/living/user)
@@ -816,7 +823,7 @@
 	if(stat & MACHINE_STAT_NOPOWER)
 		working = FALSE
 	update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/Process()
 	if(stat & MACHINE_STAT_NOPOWER)
@@ -848,7 +855,7 @@
 
 	special_process()
 	update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 
 /obj/machinery/fabricator/proc/consume_materials(datum/design/design)
