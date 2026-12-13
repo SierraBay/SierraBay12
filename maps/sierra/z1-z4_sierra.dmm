@@ -2624,7 +2624,7 @@
 "eSW" = (/obj/floor_decal/spline/fancy/wood{dir = 1},/turf/simulated/floor/wood/walnut,/area/crew_quarters/cafe)
 "eTa" = (/obj/machinery/light,/obj/floor_decal/techfloor,/obj/structure/closet/crate/freezer/rations,/obj/random/maintenance/clean,/obj/random/maintenance/clean,/turf/simulated/floor/tiled/techfloor,/area/quartermaster/storage)
 "eTc" = (/turf/simulated/wall/prepainted,/area/quartermaster/exploration/eva)
-"eTd" = (/obj/floor_decal/techfloor{dir = 1},/obj/machinery/atmospherics/pipe/simple/visible/cyan,/obj/machinery/meter,/turf/simulated/floor/tiled/techfloor,/area/storage/eva)
+"eTd" = (/obj/floor_decal/techfloor{dir = 1},/obj/machinery/meter,/obj/machinery/atmospherics/pipe/simple/hidden/cyan,/turf/simulated/floor/tiled/techfloor,/area/storage/eva)
 "eTg" = (/obj/floor_decal/borderfloorblack{dir = 9},/obj/floor_decal/corner/darkblue/border{dir = 9},/obj/structure/table/steel_reinforced,/obj/item/storage/box/donut{pixel_x = 4; pixel_y = -4},/obj/item/hand_labeler{pixel_x = -4; pixel_y = 4},/obj/machinery/computer/guestpass{pixel_y = 30},/turf/simulated/floor/tiled/dark,/area/crew_quarters/heads/captain)
 "eTk" = (/obj/machinery/constructable_frame/computerframe{dir = 4},/mob/living/simple_animal/hostile/scarybat,/turf/simulated/floor/plating,/area/maintenance/seconddeck/aftport)
 "eTu" = (/obj/floor_decal/industrial/warning{dir = 1},/obj/machinery/alarm{pixel_y = 24},/obj/machinery/atmospherics/pipe/simple/visible/yellow{dir = 4},/turf/simulated/floor/plating,/area/engineering/engine_room)
