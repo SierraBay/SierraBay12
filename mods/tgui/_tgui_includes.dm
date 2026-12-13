@@ -81,6 +81,8 @@
 #include "../_master_files/code/modules/power/smes.dm"
 #include "../_master_files/code/modules/power/generator.dm"
 #include "../_master_files/code/modules/power/turbine.dm"
+#include "../_master_files/code/modules/power/port_gen.dm"
+#include "../_master_files/code/modules/power/cell_rack.dm"
 #include "../_master_files/code/game/machinery/kitchen/smartfridge.dm"
 #include "../_master_files/code/modules/reagents/dispenser/dispenser2.dm"
 #include "../_master_files/code/game/machinery/computer/guestpass.dm"
