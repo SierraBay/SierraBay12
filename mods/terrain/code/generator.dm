@@ -4,13 +4,16 @@
 	if(do_update_shadows)
 		update_shadows_around()
 
-/datum/random_map/noise/terrain
+/datum/random_map/noise/exoplanet/terrain
 	descriptor = "terrain heightmap"
 	random_variance_chance = 30
 	random_element = 1
 
-	var/terrain_turf = /turf/simulated/terrain
+	flora_prob = 0.1
+	large_flora_prob = 0
+	fauna_prob = 0
 
+	land_type = /turf/simulated/terrain
 
 	var/min_height = 1
 	var/max_height = 4
@@ -29,13 +32,13 @@
 	var/cliff_min_drop = 2    // минимальный перепад
 	var/cliff_max_drop = 3    // максимальный перепад
 
-/datum/random_map/noise/terrain/proc/value_to_height(value)
+/datum/random_map/noise/exoplanet/terrain/proc/value_to_height(value)
 	for(var/i = 1 to length(height_thresholds))
 		if(value < height_thresholds[i])
 			return i
 	return max_height
 
-/datum/random_map/noise/terrain/generate_map()
+/datum/random_map/noise/exoplanet/terrain/generate_map()
 	. = ..()
 	for(var/pass = 1 to smooth_passes)
 		smooth_heightmap()
@@ -43,7 +46,7 @@
 	generate_cliffs()
 	return 1
 
-/datum/random_map/noise/terrain/proc/smooth_heightmap()
+/datum/random_map/noise/exoplanet/terrain/proc/smooth_heightmap()
 	var/list/old_map = map.Copy()
 	for(var/x = 1 to limit_x)
 		for(var/y = 1 to limit_y)
@@ -60,22 +63,22 @@
 			if(count)
 				map[get_map_cell(x, y)] = round(sum / count)
 
-/datum/random_map/noise/terrain/proc/build_height_map()
+/datum/random_map/noise/exoplanet/terrain/proc/build_height_map()
 	height_map = new /list(limit_x * limit_y)
 	cliff_mask = new /list(limit_x * limit_y)
 	for(var/i = 1 to length(map))
 		height_map[i] = value_to_height(map[i])
 
-/datum/random_map/noise/terrain/proc/floor_div(a, b)
+/datum/random_map/noise/exoplanet/terrain/proc/floor_div(a, b)
 	return (a - (a % b)) / b
 
-/datum/random_map/noise/terrain/proc/step_x(x, d)
+/datum/random_map/noise/exoplanet/terrain/proc/step_x(x, d)
 	return x + ((d & EAST) ? 1 : ((d & WEST) ? -1 : 0))
 
-/datum/random_map/noise/terrain/proc/step_y(y, d)
+/datum/random_map/noise/exoplanet/terrain/proc/step_y(y, d)
 	return y + ((d & NORTH) ? 1 : ((d & SOUTH) ? -1 : 0))
 
-/datum/random_map/noise/terrain/proc/generate_cliffs()
+/datum/random_map/noise/exoplanet/terrain/proc/generate_cliffs()
 	if(cliff_density <= 0)
 		return
 	var/wanted = max(1, round(limit_x * limit_y * cliff_density / 1000))
@@ -86,7 +89,7 @@
 		if(try_add_cliff(rand(1, limit_x), rand(1, limit_y)))
 			made++
 
-/datum/random_map/noise/terrain/proc/try_add_cliff(sx, sy)
+/datum/random_map/noise/exoplanet/terrain/proc/try_add_cliff(sx, sy)
 	if(cliff_mask[get_map_cell(sx, sy)])
 		return FALSE
 
@@ -140,30 +143,22 @@
 		cliff_mask[cell] = TRUE
 	return TRUE
 
-/datum/random_map/noise/terrain/get_map_char(value)
-	return "[value_to_height(value)]"
+/datum/random_map/noise/exoplanet/terrain/apply_to_turf(x, y)
+	. = ..()
+	if(!.)
+		return
+	var/turf/simulated/terrain/terrain = locate((origin_x - 1) + x, (origin_y - 1) + y, origin_z)
+	if(!istype(terrain))
+		return
+	var/cell = get_map_cell(x, y)
+	if(cell && length(height_map))
+		terrain.set_height(height_map[cell], FALSE)
 
-/datum/random_map/noise/terrain/apply_to_turf(x, y)
-	var/current_cell = get_map_cell(x, y)
-	if(!current_cell)
-		return 0
-	var/turf/T = locate((origin_x - 1) + x, (origin_y - 1) + y, origin_z)
-	if(!T)
-		return 0
-
-	var/height = length(height_map) ? height_map[current_cell] : value_to_height(map[current_cell])
-
-	T.ChangeTurf(terrain_turf)
-	var/turf/simulated/terrain/new_turf = locate(T.x, T.y, T.z)
-	if(istype(new_turf))
-		new_turf.set_height(height, FALSE)
-	return new_turf
-
-/datum/random_map/noise/terrain/apply_to_map()
+/datum/random_map/noise/exoplanet/terrain/apply_to_map()
 	. = ..()
 	update_all_shadows()
 
-/datum/random_map/noise/terrain/proc/update_all_shadows()
+/datum/random_map/noise/exoplanet/terrain/proc/update_all_shadows()
 	for(var/x = 1 to limit_x)
 		for(var/y = 1 to limit_y)
 			if(!priority_process)
@@ -171,27 +166,3 @@
 			var/turf/simulated/terrain/T = locate((origin_x - 1) + x, (origin_y - 1) + y, origin_z)
 			if(istype(T))
 				T.update_shadows()
-
-/client/proc/generate_terrain()
-	set category = "Debug"
-	set name = "Generate Terrain"
-	set desc = "Generates a 4-level heightmap terrain on the current z-level."
-
-	if(!check_rights(R_FUN))
-		return
-
-	var/mob/M = mob
-	if(!M || !M.loc)
-		return
-	var/turf/T = get_turf(M)
-
-	var/size = input(src, "Map size (power of two + 1 is best: 33, 65, 129, 255).", "Terrain", 65) as null|num
-	if(!size)
-		return
-	size = max(9, min(size, 255))
-
-	if(alert(src, "Generate [size]x[size] terrain starting at your position? This replaces turfs.", "Terrain", "Yes", "No") != "Yes")
-		return
-
-	log_and_message_admins("generated a [size]x[size] terrain at [T.x],[T.y],[T.z].")
-	new /datum/random_map/noise/terrain(null, T.x, T.y, T.z, size, size)

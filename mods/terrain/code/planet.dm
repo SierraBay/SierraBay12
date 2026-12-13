@@ -1,12 +1,13 @@
 /obj/overmap/visitable/sector/exoplanet/bulging
-	name = "bulging exoplanet"
-	desc = "An exoplanet with cliffs."
+	name = "Dwarf exoplanet"
+	desc = "An exoplanet with rock surface."
 	color = "#4b2e2e"
 	planetary_area = /area/exoplanet/bulging
 	features_budget = 6
 	has_trees = FALSE
+	ruin_tags_blacklist = RUIN_CHUDO_ANOMALIES|RUIN_HOT_ANOMALIES|RUIN_ELECTRA_ANOMALIES|RUIN_GRAVI_ANOMALIES
+	map_generators = list(/datum/random_map/noise/exoplanet/terrain/stoney)
 
-	map_generators = list(/datum/random_map/noise/terrain/stoney)
 
 /area/exoplanet/bulging
 	name = "\improper Planetary surface"
@@ -14,8 +15,8 @@
 	base_turf = /turf/simulated/terrain/stone
 
 
-/datum/random_map/noise/terrain/stoney
-	terrain_turf = /turf/simulated/terrain/stone
+/datum/random_map/noise/exoplanet/terrain/stoney
+	land_type = /turf/simulated/terrain/stone
 
 /turf/simulated/terrain/stone
 	name = "stone floor"
