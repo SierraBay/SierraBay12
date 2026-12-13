@@ -47,7 +47,7 @@ export const Wires = () => {
   );
 
   return (
-    <Window width={400} height={height}>
+    <Window width={475} height={height}>
       <Window.Content scrollable>
         <Stack vertical>
           <Stack.Item>
@@ -68,24 +68,27 @@ export const Wires = () => {
                     buttons={
                       <>
                         <Button
-                          width={5}
+                          width={5.5}
                           textAlign="center"
+                          icon={wire.cut ? 'wrench' : 'cut'}
                           color={wire.cut ? 'bad' : undefined}
                           onClick={() => act('cut', { wire: wire.color })}
                         >
                           {wire.cut ? 'Mend' : 'Cut'}
                         </Button>
                         <Button
-                          width={5}
+                          width={5.5}
                           textAlign="center"
+                          icon="bolt"
                           disabled={wire.cut}
                           onClick={() => act('pulse', { wire: wire.color })}
                         >
                           Pulse
                         </Button>
                         <Button
-                          width={5}
+                          width={6}
                           textAlign="center"
+                          icon={wire.attached ? 'unlink' : 'plug'}
                           selected={wire.attached}
                           onClick={() => act('attach', { wire: wire.color })}
                         >

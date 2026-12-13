@@ -74,6 +74,7 @@
 #include "../_master_files/code/modules/shield_generators/shield_generator.dm"
 #include "../_master_files/code/modules/power/apc.dm"
 #include "../_master_files/code/game/machinery/atmoalter/pump.dm"
+#include "../_master_files/code/game/machinery/atmoalter/scrubber.dm"
 #include "../_master_files/code/modules/atmospherics/components/unary/heat_source.dm"
 #include "../_master_files/code/modules/power/smes.dm"
 #include "../_master_files/code/game/machinery/kitchen/smartfridge.dm"
@@ -96,6 +97,7 @@
 #include "../_master_files/code/modules/client/preference_setup/general/04_flavor.dm"
 #include "../_master_files/code/modules/client/preference_setup/loadout/gear_tweaks.dm"
 #include "../_master_files/code/game/objects/items/devices/paicard.dm"
+#include "../_master_files/code/game/objects/items/devices/scanners/_scanner.dm"
 #include "../_master_files/code/game/objects/items/devices/scanners/health.dm"
 #include "../_master_files/code/modules/paperwork/paper.dm"
 #include "../_master_files/code/modules/admin/permissionverbs/permissionedit.dm"
@@ -127,6 +129,8 @@
 #include "../_master_files/code/modules/modular_computers/file_system/programs/ship/engine_control.dm"
 #include "../_master_files/code/modules/modular_computers/file_system/programs/ship/sensors.dm"
 #include "../_master_files/code/modules/overmap/ships/computers/helm.dm"
+#include "../_master_files/code/modules/library/lib_machines.dm"
+#include "../_master_files/code/modules/shuttles/shuttle_console.dm"
 #ifdef CONTENT_PACK_INFINITY
 #include "../_master_files/packs/infinity/machinery/scrap_compactor/crusher_control.dm"
 #endif

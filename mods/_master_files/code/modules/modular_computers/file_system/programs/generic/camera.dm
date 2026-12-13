@@ -247,7 +247,9 @@
 		cam_screen.show_camera_static()
 		return
 	var/list/bounds = get_turfs_bbox(visible_turfs)
-	cam_screen.show_camera(visible_turfs, bounds[3] - bounds[1] + 1, bounds[4] - bounds[2] + 1)
+	var/offset_x = 7 - (new_cam_turf.x - bounds[1])
+	var/offset_y = 7 - (new_cam_turf.y - bounds[2])
+	cam_screen.show_camera(visible_turfs, offset_x, offset_y)
 
 /datum/nano_module/program/camera_monitor/proc/collect_visible_turfs(list/visible_things)
 	var/list/visible_turfs = list()

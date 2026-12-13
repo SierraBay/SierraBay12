@@ -65,15 +65,15 @@ type RouteInfo = {
 const CARDINAL_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
 const DIRECTIONS = [
-  { direction: 9, icon: 'arrow-up-left', label: 'Northwest' },
-  { direction: 1, icon: 'arrow-up', label: 'North' },
-  { direction: 5, icon: 'arrow-up-right', label: 'Northeast' },
-  { direction: 8, icon: 'arrow-left', label: 'West' },
-  { direction: 0, icon: 'hand-paper', label: 'Brake' },
-  { direction: 4, icon: 'arrow-right', label: 'East' },
-  { direction: 10, icon: 'arrow-down-left', label: 'Southwest' },
-  { direction: 2, icon: 'arrow-down', label: 'South' },
-  { direction: 6, icon: 'arrow-down-right', label: 'Southeast' },
+  { direction: 9, rotation: -45, label: 'Northwest' },
+  { direction: 1, rotation: 0, label: 'North' },
+  { direction: 5, rotation: 45, label: 'Northeast' },
+  { direction: 8, rotation: -90, label: 'West' },
+  { direction: 0, rotation: 0, label: 'Brake' },
+  { direction: 4, rotation: 90, label: 'East' },
+  { direction: 10, rotation: -135, label: 'Southwest' },
+  { direction: 2, rotation: 180, label: 'South' },
+  { direction: 6, rotation: 135, label: 'Southeast' },
 ] as const;
 
 const MONO_STYLE = {
@@ -551,12 +551,13 @@ const ManualControlPanel = (props: ManualControlPanelProps) => {
                 ].map((row, rowIndex) => (
                   <Stack.Item key={rowIndex}>
                     <Stack g={0.5}>
-                      {row.map(({ direction, icon, label }) => (
+                      {row.map(({ direction, rotation, label }) => (
                         <Stack.Item key={label}>
                           <Button
                             width="28px"
                             textAlign="center"
-                            icon={icon}
+                            icon={direction === 0 ? 'hand-paper' : 'arrow-up'}
+                            iconRotation={rotation}
                             tooltip={label}
                             disabled={!thrustersReady}
                             onClick={() =>

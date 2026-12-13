@@ -3,7 +3,9 @@ import {
   Button,
   ColorBox,
   LabeledList,
+  NumberInput,
   Section,
+  Slider,
   Stack,
 } from 'tgui-core/components';
 
@@ -26,6 +28,8 @@ type IntercomData = {
   freq: string;
   default_freq: string | null;
   rawfreq: string;
+  min_freq?: number;
+  max_freq?: number;
   use_synd_mode: boolean;
   channels: Channel[];
 };
@@ -63,14 +67,26 @@ export const Intercom = () => {
     freq,
     default_freq,
     rawfreq,
+    min_freq = 1441,
+    max_freq = 1489,
     use_synd_mode,
     channels = [],
   } = data;
 
+  const numericFreq = Number(rawfreq) || min_freq;
+  const tuneTo = (khzValue: number) => {
+    const adjusted =
+      min_freq + 2 * Math.round((Math.round(khzValue * 10) - min_freq) / 2);
+    const clamped = Math.max(min_freq, Math.min(max_freq, adjusted));
+    if (clamped !== numericFreq) {
+      act('freq', { target: clamped });
+    }
+  };
+
   return (
     <Window
       width={380}
-      height={channels.length > 0 ? 380 : 210}
+      height={channels.length > 0 ? 400 : 225}
       theme={use_synd_mode ? 'syndicate' : undefined}
     >
       <Window.Content>
@@ -115,36 +131,42 @@ export const Intercom = () => {
                   )}
                 </LabeledList.Item>
                 <LabeledList.Item label="Frequency">
-                  <Stack align="center">
-                    <Stack.Item width="55px" bold>
-                      {freq}
-                    </Stack.Item>
+                  <Stack align="center" g={0.5}>
                     <Stack.Item>
-                      <Button
-                        content="--"
-                        onClick={() => act('freq', { delta: -10 })}
+                      <NumberInput
+                        value={Number(freq)}
+                        minValue={min_freq / 10}
+                        maxValue={max_freq / 10}
+                        step={0.2}
+                        stepPixelSize={10}
+                        width="72px"
+                        unit="kHz"
+                        format={(value) => value.toFixed(1)}
+                        onChange={tuneTo}
                       />
-                      <Button
-                        content="-"
-                        onClick={() => act('freq', { delta: -2 })}
+                    </Stack.Item>
+                    <Stack.Item grow>
+                      <Slider
+                        value={numericFreq / 10}
+                        minValue={min_freq / 10}
+                        maxValue={Math.max(max_freq / 10, min_freq / 10 + 0.2)}
+                        step={0.2}
+                        stepPixelSize={6}
+                        unit="kHz"
+                        format={(value) => value.toFixed(1)}
+                        onChange={(e, value) => tuneTo(value)}
                       />
-                      <Button
-                        content="+"
-                        onClick={() => act('freq', { delta: 2 })}
-                      />
-                      <Button
-                        content="++"
-                        onClick={() => act('freq', { delta: 10 })}
-                      />
-                      {!!default_freq && (
+                    </Stack.Item>
+                    {!!default_freq && (
+                      <Stack.Item>
                         <Button
-                          ml={1}
+                          icon="undo"
                           content={default_freq}
                           tooltip="Reset to default frequency"
                           onClick={() => act('default_freq')}
                         />
-                      )}
-                    </Stack.Item>
+                      </Stack.Item>
+                    )}
                   </Stack>
                 </LabeledList.Item>
               </LabeledList>

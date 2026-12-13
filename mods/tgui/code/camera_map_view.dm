@@ -120,8 +120,6 @@
 		QDEL_NULL(cam_plane_masters)
 	cam_plane_masters = list()
 	var/list/standard_planes = list(
-		SPACE_PLANE,
-		SKYBOX_PLANE,
 		DUST_PLANE,
 		DEFAULT_PLANE,
 		GAME_PLANE_FOV_HIDDEN,
@@ -132,6 +130,10 @@
 	)
 	for(var/i in 0 to OPENTURF_MAX_DEPTH)
 		standard_planes += (OPENTURF_MAX_PLANE - i)
+	// Replace skybox parallax in camera views with a dark space tint so white space turfs render dark.
+	var/obj/screen/space_pm = build_plane_master(SPACE_PLANE)
+	space_pm.color = "#080a14"
+	cam_plane_masters += space_pm
 	for(var/target_plane in standard_planes)
 		cam_plane_masters += build_plane_master(target_plane)
 	cam_plane_masters += build_plane_master(HEAT_EFFECT_PLANE, offscreen_target = "*[assigned_map]_heat")
@@ -266,16 +268,20 @@
 	for(var/obj/screen/pm as anything in cam_plane_masters)
 		viewer.screen -= pm
 
-/obj/screen/map_view/camera/proc/show_camera(list/visible_turfs, size_x, size_y)
+/obj/screen/map_view/camera/proc/show_camera(list/visible_turfs, offset_x = 0, offset_y = 0)
 	vis_contents = visible_turfs
+	pixel_x = offset_x * world.icon_size
+	pixel_y = offset_y * world.icon_size
 	if(cam_background)
 		cam_background.icon = 'icons/mob/screen1.dmi'
 		cam_background.icon_state = "blank"
-		cam_background.fill_rect(1, 1, size_x, size_y)
-	update_camera_overlays(size_x, size_y, show_noise = TRUE)
+		cam_background.fill_rect(1, 1, CAMERA_DEFAULT_MAP_SIZE, CAMERA_DEFAULT_MAP_SIZE)
+	update_camera_overlays(CAMERA_DEFAULT_MAP_SIZE, CAMERA_DEFAULT_MAP_SIZE, show_noise = TRUE)
 
 /obj/screen/map_view/camera/proc/show_camera_static()
 	vis_contents.Cut()
+	pixel_x = 0
+	pixel_y = 0
 	if(cam_background)
 		cam_background.icon = 'icons/misc/static.dmi'
 		cam_background.icon_state = ""

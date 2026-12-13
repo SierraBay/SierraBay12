@@ -146,9 +146,12 @@ export const ComputerVendor = () => {
     },
   ];
 
+  const windowHeight =
+    state === 1 ? 520 : state === 2 ? 275 : state === 3 ? 250 : 285;
+
   return (
-    <Window width={520} height={540}>
-      <Window.Content scrollable>
+    <Window width={520} height={windowHeight}>
+      <Window.Content scrollable={state === 1}>
         <Stack fill vertical>
           <Stack.Item>
             <Section

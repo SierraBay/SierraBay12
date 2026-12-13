@@ -34,6 +34,8 @@
 	data["freq"] = format_frequency(frequency)
 	data["default_freq"] = default_frequency ? format_frequency(default_frequency) : null
 	data["rawfreq"] = num2text(frequency)
+	data["min_freq"] = PUBLIC_LOW_FREQ
+	data["max_freq"] = PUBLIC_HIGH_FREQ
 	data["use_synd_mode"] = !!syndie
 
 	var/list/chanlist = list_channels(user)
@@ -60,10 +62,17 @@
 					channels[chan_name] |= FREQ_LISTENING
 			return TRUE
 		if("freq")
-			var/delta = text2num(params["delta"])
-			if(isnull(delta))
-				return FALSE
-			var/new_frequency = frequency + delta
+			var/new_frequency = frequency
+			if(!isnull(params["target"]))
+				var/target = text2num(params["target"])
+				if(isnull(target))
+					return FALSE
+				new_frequency = target
+			else
+				var/delta = text2num(params["delta"])
+				if(isnull(delta))
+					return FALSE
+				new_frequency = frequency + delta
 			if(new_frequency < PUBLIC_LOW_FREQ || new_frequency > PUBLIC_HIGH_FREQ)
 				new_frequency = sanitize_frequency(new_frequency)
 			set_frequency(new_frequency)

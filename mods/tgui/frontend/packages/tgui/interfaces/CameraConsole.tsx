@@ -280,7 +280,7 @@ const CameraControls = (props: { searchText: string }) => {
             </Stack.Item>
           </Stack>
         </Stack.Item>
-        <Stack.Item grow>
+        <Stack.Item grow style={{ backgroundColor: '#000000' }}>
           {Boolean(mapRef) && (
             <ByondUi
               height="100%"
@@ -288,6 +288,7 @@ const CameraControls = (props: { searchText: string }) => {
               params={{
                 id: mapRef,
                 type: 'map',
+                'zoom-mode': 'normal',
               }}
             />
           )}
