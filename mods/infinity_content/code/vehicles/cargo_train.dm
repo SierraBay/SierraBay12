@@ -179,6 +179,9 @@
 //-------------------------------------------
 // Interaction procs
 //-------------------------------------------
+/obj/vehicle/train/cargo/engine/input_move_on_cooldown()
+	return on && is_train_head() && world.time <= l_move_time + move_delay
+
 /obj/vehicle/train/cargo/engine/relaymove(mob/user, direction)
 	if(user != load || user.incapacitated())
 		return 0

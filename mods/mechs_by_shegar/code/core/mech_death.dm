@@ -1,4 +1,5 @@
 /mob/living/exosuit/Destroy()
+	SSai.special_targets -= src // [SIERRA-ADD]
 	//Пассажиров сбрасываем первыми: всё, что останется внутри меха, удалится вместе с ним,
 	//а отрисовке оставшихся пассажиров нужен ещё не удалённый корпус
 	if(passenger_compartment)

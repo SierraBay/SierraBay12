@@ -560,6 +560,10 @@ default behaviour is:
 
 	if(pulling.loc == loc || pulling.loc == old_loc)
 		return
+	// [SIERRA-ADD] - GLIDING
+	if(moving_diagonally == SECOND_DIAG_STEP && get_dist(src, pulling) <= 1)
+		return
+	// [/SIERRA-ADD]
 
 	if (!isliving(pulling))
 		// [SIERRA-EDIT] - GLIDING
@@ -752,6 +756,9 @@ default behaviour is:
 /mob/living/adjustEarDamage(damage, deaf)
 	ear_damage = max(0, ear_damage + damage)
 	ear_deaf = max(0, ear_deaf + deaf)
+
+/mob/living/get_hearing_loss()
+	return clamp(ear_damage / 100, 0, 1)
 
 //pass a negative argument to skip one of the variable
 /mob/living/setEarDamage(damage = null, deaf = null)

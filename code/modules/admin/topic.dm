@@ -1657,7 +1657,9 @@
 		P.destinations += fax.department
 		P.sender = sender
 
-		P.generateInteractions()
+		// [SIERRA-TWEAK] - UTILITY_ITEMS - The adminbrowse override refreshes the actions.
+		// P.generateInteractions()
+		// [SIERRA-TWEAK-END]
 		P.adminbrowse()
 
 	else if(href_list["jumpto"])

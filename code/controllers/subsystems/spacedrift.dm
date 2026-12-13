@@ -50,7 +50,9 @@ SUBSYSTEM_DEF(spacedrift)
 		var/old_dir = AM.dir
 		var/old_loc = AM.loc
 		AM.inertia_moving = TRUE
-		step(AM, AM.inertia_dir)
+		// [SIERRA-EDIT] - GLIDING
+		step_glide(AM, AM.inertia_dir, MOVEMENT_ADJUSTED_GLIDE_SIZE(max(wait, AM.inertia_move_delay), 1))
+		// [/SIERRA-EDIT]
 		AM.inertia_moving = FALSE
 		AM.inertia_next_move = world.time + AM.inertia_move_delay
 		if (AM.loc == old_loc)

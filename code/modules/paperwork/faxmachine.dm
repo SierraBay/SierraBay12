@@ -178,7 +178,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 			if (destination in GLOB.admin_departments)
 				send_admin_fax(user, destination)
 			else
-				sendfax(destination)
+				// [SIERRA-TWEAK] - UTILITY_ITEMS - Tell the sender how long the cooldown has left.
+				// sendfax(destination)
+				sendfax(destination, user)
+				// [SIERRA-TWEAK-END]
 		return TOPIC_REFRESH
 
 	if(href_list["remove"])
@@ -215,11 +218,19 @@ GLOBAL_LIST_EMPTY(admin_departments)
 		authenticated = 0
 		return TOPIC_REFRESH
 
+// [SIERRA-TWEAK] - UTILITY_ITEMS - Share the send cooldown and power check across all machine send modes.
+/*
 /obj/machinery/photocopier/faxmachine/proc/sendfax(destination)
 	if(inoperable())
 		return
 
 	use_power_oneoff(200)
+*/
+
+/obj/machinery/photocopier/faxmachine/proc/sendfax(destination, mob/user)
+	if (!try_start_fax_send(user))
+		return
+	// [SIERRA-TWEAK-END]
 
 	var/success = send_fax_loop(copyitem, list(destination), department)
 
@@ -258,9 +269,13 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	if (istype(incoming, /obj/item/paper))
 		var/obj/item/paper/newcopy = copy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
-	else if (istype(incoming, /obj/item/paper))
-		var/obj/item/paper/newcopy = photocopy(incoming, FALSE)
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Route photos to the photo copier.
+	// else if (istype(incoming, /obj/item/paper))
+	//	var/obj/item/paper/newcopy = photocopy(incoming, FALSE)
+	else if (istype(incoming, /obj/item/photo))
+		var/obj/item/photo/newcopy = photocopy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
+	// [SIERRA-TWEAK-END]
 	else if (istype(incoming, /obj/item/paper_bundle))
 		var/obj/item/paper_bundle/newcopy = bundlecopy(incoming, FALSE)
 		newcopy.SetName("[origin_department] - [newcopy.name]")
@@ -272,10 +287,16 @@ GLOBAL_LIST_EMPTY(admin_departments)
 
 
 /obj/machinery/photocopier/faxmachine/proc/send_admin_fax(mob/sender, destination)
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Share the cooldown with local transmissions.
+	/*
 	if(inoperable())
 		return
 
 	use_power_oneoff(200)
+	*/
+	if (!try_start_fax_send(sender))
+		return
+	// [SIERRA-TWEAK-END]
 
 	//recieved copies should not use toner since it's being used by admins only.
 	var/obj/item/rcvdcopy
@@ -295,7 +316,10 @@ GLOBAL_LIST_EMPTY(admin_departments)
 	var/mob/intercepted = check_for_interception()
 
 	message_admins(sender, "[uppertext(destination)] FAX[intercepted ? "(Intercepted by [intercepted])" : null]", rcvdcopy, destination ? destination : "UNKNOWN")
-	send_fax_loop(copyitem, destination, department) // Forward to any listening fax machines
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - The delivery loop expects a list of departments.
+	// send_fax_loop(copyitem, destination, department) // Forward to any listening fax machines
+	send_fax_loop(copyitem, list(destination), department) // Forward to any listening fax machines
+	// [SIERRA-TWEAK-END]
 	visible_message("[src] beeps, \"Message transmitted successfully.\"")
 
 
