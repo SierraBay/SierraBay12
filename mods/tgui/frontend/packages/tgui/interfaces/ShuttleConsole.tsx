@@ -72,10 +72,10 @@ export const ShuttleConsole = () => {
   const secs = String(timeleft % 60).padStart(2, '0');
   const timerStr = `${mins}:${secs}`;
 
-  const windowHeight = is_explore ? 295 : hasDestPicker ? 245 : 215;
+  const windowHeight = is_explore ? 305 : hasDestPicker ? 260 : 225;
 
   return (
-    <Window width={360} height={windowHeight}>
+    <Window width={440} height={windowHeight}>
       <Window.Content>
         {!connected ? (
           <NoticeBox danger>
@@ -114,9 +114,10 @@ export const ShuttleConsole = () => {
                           <Button
                             icon="crosshairs"
                             color="average"
+                            content="Advanced Landing"
                             tooltip={
                               skilled_enough
-                                ? 'Advanced Landing'
+                                ? undefined
                                 : 'Requires experienced pilot skill'
                             }
                             disabled={!can_pick || !skilled_enough}
@@ -162,36 +163,35 @@ export const ShuttleConsole = () => {
                   <Button
                     fluid
                     textAlign="center"
-                    icon="arrow-up"
+                    icon="rocket"
+                    color="good"
                     disabled={!can_launch}
-                    content="Depart"
+                    content="Launch"
                     onClick={() => act('move')}
                   />
                 </Stack.Item>
-                {Boolean(can_cancel) && (
-                  <Stack.Item grow>
-                    <Button
-                      fluid
-                      textAlign="center"
-                      icon="times"
-                      color="bad"
-                      content="Cancel"
-                      onClick={() => act('cancel')}
-                    />
-                  </Stack.Item>
-                )}
-                {Boolean(can_force) && (
-                  <Stack.Item grow>
-                    <Button
-                      fluid
-                      textAlign="center"
-                      icon="exclamation-triangle"
-                      color="average"
-                      content="Force"
-                      onClick={() => act('force')}
-                    />
-                  </Stack.Item>
-                )}
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    textAlign="center"
+                    icon="times"
+                    color="bad"
+                    disabled={!can_cancel}
+                    content="Cancel"
+                    onClick={() => act('cancel')}
+                  />
+                </Stack.Item>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    textAlign="center"
+                    icon="exclamation-triangle"
+                    color="average"
+                    disabled={!can_force}
+                    content="Force Launch"
+                    onClick={() => act('force')}
+                  />
+                </Stack.Item>
               </Stack>
             </Section>
           </Section>
