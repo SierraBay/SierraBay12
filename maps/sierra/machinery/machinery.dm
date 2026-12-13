@@ -160,7 +160,12 @@
 	destination = pick(GLOB.alldepartments)
 	GLOB.admin_departments += src.department
 
-/obj/machinery/photocopier/faxmachine/centcomm/attack_hand(mob/user as mob)
+// [SIERRA-TWEAK] - Reuse the CentCom interface when the machine dialog refreshes.
+/obj/machinery/photocopier/faxmachine/centcomm/interface_interact(mob/user)
+	interact(user)
+	return TRUE
+
+/obj/machinery/photocopier/faxmachine/centcomm/interact(mob/user)
 	user.set_machine(src)
 	var/dat = "Fax Machine<BR>"
 	var/scan_name
@@ -192,6 +197,7 @@
 	show_browser(user, dat, "window=copier")
 	onclose(user, "copier")
 	return
+// [SIERRA-TWEAK-END]
 
 /obj/machinery/photocopier/faxmachine/centcomm/Topic(href, href_list)
 	var/mob/user = usr
@@ -200,7 +206,9 @@
 			if (destination in GLOB.admin_departments)
 				visible_message("[src] beeps, \"It's looks stupid...\"")
 			else
-				sendfax(destination)
+				// [SIERRA-TWEAK] - Report the cooldown to the current sender.
+				sendfax(destination, user)
+				// [SIERRA-TWEAK-END]
 
 	else if(href_list["remove"])
 		if(copyitem)
@@ -209,29 +217,32 @@
 			copyitem = null
 			updateUsrDialog()
 
-	if(href_list["secsend"])	//May cause some bad situations...
-		if (!destination)
+	// [SIERRA-TWEAK] - Draft a secure fax for the selected department without using an inserted sheet.
+	if(href_list["secsend"])
+		var/fax_destination = destination
+		if (!(fax_destination in GLOB.alldepartments))
 			visible_message("[src] beeps, \"No department selected.\"")
 			return
-		var/kek = user.client.holder
-		if (!istype(kek,/datum/admins))
+		var/datum/admins/administrator = user.client?.holder
+		if (!administrator)
 			visible_message("[src] beeps, \"DNA check failed! Heads was warned!\"")
 			log_admin("[key_name(user)] found admin fax machine and use it without admin rights!")
 			for(var/client/C in GLOB.admins)
 				if((R_INVESTIGATE) & C.holder.rights)
 					to_chat(C, "<span class='log_message'><span class='prefix'>FAX LOG:</span>[key_name(user)] found admin fax machine and use it without admin rights!([admin_jump_link(user, src)]))</span>")
 			return
-		var/exit
-		for(var/obj/machinery/photocopier/faxmachine/sendto in GLOB.allfaxes)
-			if(sendto.department == destination)
-				exit = sendto
 		var/replyorigin = input(user, "Please specify who the fax is coming from", "Origin") as text|null
-		var/obj/item/paper/admin/P = new /obj/item/paper/admin(user) //hopefully the null loc won't cause trouble for us
-		P.admindatum = user.client.holder
+		if (!replyorigin || QDELETED(src) || user.client?.holder != administrator)
+			return
+		var/obj/item/paper/admin/P = new /obj/item/paper/admin(null)
+		P.admindatum = administrator
 		P.origin = replyorigin
-		P.destinations = exit
+		// Delivery uses department names. The source machine enforces its cooldown when the draft is sent.
+		P.destinations = list(fax_destination)
+		P.source_fax = src
 		P.adminbrowse()
 		visible_message("[src] beeps, \"Setting up secure channel...\"")
+	// [SIERRA-TWEAK-END]
 
 	if(href_list["scan"])
 		if (scan)
@@ -244,7 +255,9 @@
 			var/obj/item/I = user.get_active_hand()
 			if (istype(I, /obj/item/card/id) && user.unEquip(I, src))
 				scan = I
+		// [SIERRA-TWEAK] - Changing the destination keeps the current ID session.
 		authenticated = 0
+		// [SIERRA-TWEAK-END]
 
 	if(href_list["dept"])
 		var/lastdestination = destination

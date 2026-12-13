@@ -1,0 +1,9 @@
+author: Jojorwells
+changes:
+  - rscadd: Hearing damage now obfuscates chat
+  - bugfix: Chat bubbles in a language you understand but that other listeners 
+      don't now are no longer inappropriately offset
+  - tweak: Temporary deafness now heals when hearing damage is below 100 instead
+      of just below 5
+  - tweak: Flashbangs deal less temporary deafness but more hearing damage
+delete-after: true

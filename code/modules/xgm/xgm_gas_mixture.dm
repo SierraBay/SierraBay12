@@ -498,41 +498,67 @@
 
 //Equalizes a list of gas mixtures.  Used for pipe networks.
 /proc/equalize_gases(list/datum/gas_mixture/gases)
-	//Calculate totals from individual components
+	// [SIERRA-EDIT] - Single-pass heat capacity/accumulation, static combined datum, inline multiply
 	var/total_volume = 0
 	var/total_thermal_energy = 0
 	var/total_heat_capacity = 0
 
 	var/list/total_gas = list()
-	for(var/datum/gas_mixture/gasmix in gases)
+	var/list/spec_heat = gas_data.specific_heat
+	for(var/datum/gas_mixture/gasmix as anything in gases)
 		total_volume += gasmix.volume
-		var/temp_heatcap = gasmix.heat_capacity()
+		var/list/mix_gas = gasmix.gas
+		if(!length(mix_gas))
+			continue
+		var/temp_heatcap = 0
+		for(var/g in mix_gas)
+			var/moles = mix_gas[g]
+			temp_heatcap += spec_heat[g] * moles
+			total_gas[g] += moles
+		if(gasmix.group_multiplier != 1)
+			temp_heatcap *= gasmix.group_multiplier
 		total_thermal_energy += gasmix.temperature * temp_heatcap
 		total_heat_capacity += temp_heatcap
-		for(var/g in gasmix.gas)
-			total_gas[g] += gasmix.gas[g]
 
 	if(total_volume > 0)
-		var/datum/gas_mixture/combined = new(total_volume)
-		combined.gas = total_gas
+		if(!length(total_gas))
+			for(var/datum/gas_mixture/gasmix as anything in gases)
+				if(length(gasmix.gas))
+					gasmix.gas = list()
+				gasmix.total_moles = 0
+				gasmix.temperature = 0
+			return 1
 
-		//Calculate temperature
-		if(total_heat_capacity > 0)
-			combined.temperature = total_thermal_energy / total_heat_capacity
+		var/static/datum/gas_mixture/combined = new()
+		combined.volume = total_volume
+		combined.gas = total_gas
+		combined.temperature = total_heat_capacity > 0 ? (total_thermal_energy / total_heat_capacity) : 0
+		combined.group_multiplier = 1
 		combined.update_values()
 
-		//Allow for reactions
-		combined.react()
+		if(combined.temperature > PHORON_MINIMUM_BURN_TEMPERATURE)
+			combined.react()
 
-		//Average out the gases
-		for(var/g in combined.gas)
-			combined.gas[g] /= total_volume
+		var/moles_per_vol = combined.total_moles / total_volume
+		var/list/combined_gas = combined.gas
+		var/combined_temp = combined.temperature
+		for(var/g in combined_gas)
+			combined_gas[g] /= total_volume
 
-		//Update individual gas_mixtures
-		for(var/datum/gas_mixture/gasmix in gases)
-			gasmix.gas = combined.gas.Copy()
-			gasmix.temperature = combined.temperature
-			gasmix.multiply(gasmix.volume)
+		for(var/datum/gas_mixture/gasmix as anything in gases)
+			var/gasmix_vol = gasmix.volume
+			if(gasmix_vol <= 0)
+				gasmix.gas = list()
+				gasmix.total_moles = 0
+			else
+				var/list/new_gas = combined_gas.Copy()
+				for(var/g in new_gas)
+					new_gas[g] *= gasmix_vol
+				gasmix.gas = new_gas
+				gasmix.total_moles = moles_per_vol * gasmix_vol
+			gasmix.temperature = combined_temp
+		combined.gas = null
+	// [/SIERRA-EDIT]
 
 	return 1
 

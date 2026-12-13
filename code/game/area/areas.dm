@@ -68,6 +68,8 @@
 	if (istype(simT))
 		if(T.is_outside == OUTSIDE_AREA)
 			simT.update_external_atmos_participation() // Refreshes outside status and adds exterior air to turf air if necessary.
+	else if(T.is_outside == OUTSIDE_AREA) // [SIERRA-ADD] - Non-simulated turfs also cache OUTSIDE_YES/OUTSIDE_NO
+		T.last_outside_check = OUTSIDE_UNCERTAIN
 	//Check again if turf is outside -> This isnt solely area based so we cant know based on area alone
 	if(T.is_outside() != old_outside)
 		T.update_weather()

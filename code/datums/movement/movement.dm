@@ -3,6 +3,7 @@ var/global/const/MOVEMENT_REMOVE  = FLAG_02
 
 var/global/const/MOVEMENT_PROCEED = FLAG_03
 var/global/const/MOVEMENT_STOP    = FLAG_04
+var/global/const/MOVEMENT_COOLDOWN = FLAG_05 // The movement target is still on cooldown.
 
 #define INIT_MOVEMENT_HANDLERS \
 if(LAZYLEN(movement_handlers) && ispath(movement_handlers[1])) { \
@@ -111,8 +112,9 @@ if(LAZYLEN(movement_handlers) && ispath(movement_handlers[1])) { \
 
 	for(var/mh in movement_handlers)
 		var/datum/movement_handler/movement_handler = mh
-		if(movement_handler.MayMove(mover, is_external) & MOVEMENT_STOP)
-			return MOVEMENT_HANDLED
+		var/may_move = movement_handler.MayMove(mover, is_external)
+		if(may_move & MOVEMENT_STOP)
+			return MOVEMENT_HANDLED | (may_move & MOVEMENT_COOLDOWN)
 
 		. = movement_handler.DoMove(direction, mover, is_external)
 		if(. & MOVEMENT_REMOVE)
@@ -122,7 +124,8 @@ if(LAZYLEN(movement_handlers) && ispath(movement_handlers[1])) { \
 
 // is_external means that something else (not inside us) is asking if we may move
 // This for example includes mobs bumping into each other
-/atom/movable/proc/MayMove(mob/mover, is_external)
+// Relay handlers can opt in to distinguishing a cooldown from other denials.
+/atom/movable/proc/MayMove(mob/mover, is_external, report_cooldown = FALSE)
 	INIT_MOVEMENT_HANDLERS
 	SET_MOVER(mover)
 	SET_IS_EXTERNAL(mover)
@@ -131,7 +134,7 @@ if(LAZYLEN(movement_handlers) && ispath(movement_handlers[1])) { \
 		var/datum/movement_handler/movement_handler = mh
 		var/may_move = movement_handler.MayMove(mover, is_external)
 		if(may_move & MOVEMENT_STOP)
-			return FALSE
+			return report_cooldown && (may_move & MOVEMENT_COOLDOWN) ? MOVEMENT_COOLDOWN : FALSE
 		if((may_move & (MOVEMENT_PROCEED|MOVEMENT_HANDLED)) == (MOVEMENT_PROCEED|MOVEMENT_HANDLED))
 			return TRUE
 	return TRUE

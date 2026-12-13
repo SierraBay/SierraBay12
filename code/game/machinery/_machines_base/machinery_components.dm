@@ -189,7 +189,13 @@ GLOBAL_LIST_AS(machine_path_to_circuit_type, cache_circuits_by_build_path())
 /obj/machinery/proc/component_destroyed(obj/item/component)
 	GLOB.destroyed_event.unregister(component, src)
 	LAZYREMOVE(component_parts, component)
+	SSmachines.processing_parts -= component
+	if(SSmachines.queue_parts_index && SSmachines.current_part != component)
+		SSmachines.aborted_parts[component] = TRUE
+		SSmachines.has_aborted_parts = TRUE
 	LAZYREMOVE(processing_parts, component)
+	if(!LAZYLEN(processing_parts))
+		STOP_PROCESSING_MACHINE(src, MACHINERY_PROCESS_COMPONENTS)
 	power_components -= component
 
 /// Returns the total combined component ratings for the provided `part_type`.

@@ -1,5 +1,7 @@
 /datum/movement_handler/mob/buckle_relay/DoMove(direction, mover)
-	..()
+	. = ..()
+	if(. & MOVEMENT_HANDLED)
+		return
 	if(istype(mob.buckled, /obj/vehicle))
 		. = MOVEMENT_HANDLED
 		if(mob.is_confused() && prob(20)) //vehicles tend to keep moving in the same direction

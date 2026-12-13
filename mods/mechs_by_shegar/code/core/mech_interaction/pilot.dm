@@ -4,6 +4,8 @@
 	user.forceMove(src)
 	user.PushClickHandler(/datum/click_handler/default/mech)
 	LAZYADD(pilots, user)
+	RegisterSignal(user, COMSIG_MOVABLE_KEYBIND_FACE_DIR, PROC_REF(on_pilot_turn))
+	user.client?.clear_move_buffer()
 	if (user.client)
 		user.client.screen |= hud_elements
 		if(menu_status)
@@ -32,6 +34,8 @@
 /mob/living/exosuit/proc/remove_pilot(mob/user)
 	if (!LAZYISIN(pilots, user))
 		return
+	UnregisterSignal(user, COMSIG_MOVABLE_KEYBIND_FACE_DIR)
+	user.client?.clear_move_buffer()
 	user.RemoveClickHandler(/datum/click_handler/default/mech)
 	if (!QDELETED(user))
 		user.dropInto(get_turf(src))
@@ -59,6 +63,11 @@
 	if(LAZYLEN(pilots) <= 0 )
 		process_mech_vision = FALSE
 	stop_ui_guide(user)
+
+/mob/living/exosuit/proc/on_pilot_turn(mob/user, direction)
+	SIGNAL_HANDLER
+	if(user.loc == src && LAZYISIN(pilots, user))
+		return COMSIG_IGNORE_MOVEMENT_LOCK
 
 /mob/living/exosuit/proc/eject(mob/user, silent)
 	if(!user || !(user in src.contents))
