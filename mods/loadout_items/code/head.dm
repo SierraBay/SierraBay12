@@ -140,3 +140,9 @@
 		)
 	icon_state = "barccap"
 	item_state = "barccap"
+
+// Фикс старого оффовского спрайта. WEST был сдвинут на 1 пиксель вправо.
+/obj/item/clothing/head/iccgn/service
+	item_icons = list(
+		slot_head_str = 'mods/loadout_items/icons/onmob_head.dmi'
+	)
