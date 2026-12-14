@@ -7233,7 +7233,7 @@
 "nor" = (/obj/structure/bed/sofa/r/beige,/obj/floor_decal/spline/fancy/black{dir = 5},/turf/simulated/floor/wood/ebony,/area/crew_quarters/cafe)
 "nox" = (/obj/machinery/portable_atmospherics/powered/pump/filled,/turf/simulated/floor/tiled/techfloor,/area/maintenance/firstdeck/centralport)
 "noA" = (/obj/structure/railing/mapped{dir = 4; icon_state = "railing0-1"},/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,/obj/structure/bed/sofa/m/beige{dir = 9},/obj/floor_decal/corner/lightgrey/mono,/turf/simulated/floor/tiled/dark/monotile,/area/crew_quarters/dockingport)
-"noC" = (/obj/structure/reagent_dispensers/fueltank,/obj/structure/sign/warning/secure_area{pixel_y = 32},/obj/structure/railing/mapped,/turf/simulated/floor/plating,/area/maintenance/fourthdeck/aft)
+"noC" = (/obj/structure/reagent_dispensers/fueltank,/obj/structure/sign/warning/secure_area{pixel_y = 32},/obj/structure/railing/mapped,/turf/simulated/floor/tiled/techfloor,/area/maintenance/fourthdeck/aft)
 "noD" = (/obj/machinery/atmospherics/pipe/simple/visible/green{dir = 4},/turf/simulated/floor/tiled/techfloor,/area/engineering/engine_room)
 "noH" = (/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{dir = 6},/obj/machinery/atmospherics/pipe/simple/hidden/supply{dir = 6},/obj/floor_decal/corner/purple{dir = 8},/obj/floor_decal/corner/b_green{dir = 4},/obj/structure/cable/green{d1 = 1; d2 = 2; icon_state = "1-2"},/turf/simulated/floor/tiled/white,/area/shuttle/petrov/anomaly_lab)
 "noJ" = (/obj/floor_decal/corner/red,/obj/machinery/light{dir = 4},/obj/machinery/atmospherics/unary/vent_pump/on{dir = 8},/turf/simulated/floor/tiled/steel_grid,/area/security/sierra/hallway/port)
