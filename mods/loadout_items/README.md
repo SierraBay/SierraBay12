@@ -48,6 +48,8 @@ ID мода: LOADOUT_ITEMS
 
 - `mods/_master_files/code/modules/clothing/spacesuits/spacesuits.dm`:
   - `/obj/item/clothing/suit/space/var/valid_accessory_slots`
+- `mods/loadout_items/code/head.dm`:
+  - `/obj/item/clothing/head/iccgn/service/item_icons` - фикс смещения спрайта
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`

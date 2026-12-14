@@ -671,3 +671,7 @@
 /datum/sprite_accessory/hair/modpack_hairs_port/messy_ponytail // CC-BY-SA-3.0
 	name = "Messy Ponytail"
 	icon_state = "messy_ponytail"
+
+// Фикс оффовского спрайта, EAST был сдвинут на 1 пиксель влево
+/datum/sprite_accessory/hair/himecutponytail
+	icon = 'mods/hairs_ports/icons/port_hair.dmi'
