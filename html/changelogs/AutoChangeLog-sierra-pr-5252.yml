@@ -1,0 +1,5 @@
+author: Userbaza
+changes:
+  - tweak: Исправил неправильное смещение спрайта шляпы флота ГКК и причёски 
+      Himecut Ponytail.
+delete-after: true
