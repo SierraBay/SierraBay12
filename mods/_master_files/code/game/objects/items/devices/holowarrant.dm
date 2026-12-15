@@ -30,8 +30,8 @@
 			.arrest {color: #ff6b6b; border-color: #ff6b6b; text-shadow: 0 0 6px #ff3b3b;}
 			.search {color: #ffc857; border-color: #ffc857; text-shadow: 0 0 6px #ffa600;}
 			table {width: 100%; border-collapse: collapse; font-size: 13px;}
-			th {text-align: left; font-weight: normal; color: #7fc8e8; width: 42%; vertical-align: top; padding: 3px 6px 3px 0;}
-			td {color: #e6faff; padding: 3px 0; vertical-align: top;}
+			th {text-align: left; font-weight: normal; color: #7fc8e8; width: 42%; vertical-align: middle; padding: 3px 6px 3px 0;}
+			td {color: #e6faff; padding: 3px 0; vertical-align: middle;}
 			tr {border-bottom: 1px dotted #24506a;}
 			.gap td, .gap th {padding-top: 10px;}
 			.ok {color: #6dffa8;}
