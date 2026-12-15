@@ -178,6 +178,10 @@ export const PunishmentsTab = (props: PunishmentsTabProps) => {
                 placeholder="Select from crew records..."
                 selected={crewRecordUid ? String(crewRecordUid) : ''}
                 options={crewOptions}
+                displayText={
+                  crewOptions.find((o) => o.value === String(crewRecordUid))
+                    ?.displayText
+                }
                 onSelected={(val) => {
                   const uidNum = Number(val);
                   setCrewRecordUid(uidNum);
@@ -268,6 +272,10 @@ export const PunishmentsTab = (props: PunishmentsTabProps) => {
               width="100%"
               selected={String(linkedCaseUid || 0)}
               options={caseOptions}
+              displayText={
+                caseOptions.find((o) => o.value === String(linkedCaseUid || 0))
+                  ?.displayText
+              }
               onSelected={(val) => setLinkedCaseUid(Number(val))}
             />
           </LabeledList.Item>

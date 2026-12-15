@@ -128,9 +128,9 @@ export const ArchiveTab = () => {
               <Table>
                 <Table.Row header>
                   <Table.Cell>ID</Table.Cell>
-                  <Table.Cell>Subject</Table.Cell>
+                  <Table.Cell>Suspect / Location</Table.Cell>
                   <Table.Cell>Type</Table.Cell>
-                  <Table.Cell>Charges</Table.Cell>
+                  <Table.Cell>Charges / Reason</Table.Cell>
                   <Table.Cell />
                 </Table.Row>
                 {matchingWarrants.map((w) => (

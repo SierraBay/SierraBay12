@@ -157,6 +157,15 @@
 	qdel(W)
 	return list("ok" = TRUE, "message" = "Warrant deleted.")
 
+// Printed warrants are longer than the default paper window, so open it taller.
+/obj/item/paper/secmate_warrant
+	var/window_size = "480x560"
+
+/obj/item/paper/secmate_warrant/show_content(mob/user, force, editable)
+	if(user)
+		show_browser(user, "", "window=[name];size=[window_size]")
+	return ..()
+
 /proc/secmate_warrant_to_text(datum/computer_file/data/warrant/W)
 	if(!istype(W))
 		return ""
@@ -166,13 +175,19 @@
 	var/wcharges = secmate_escape_pencode(W.fields["charges"])
 	var/wauth = secmate_escape_pencode(W.fields["auth"])
 	var/widauth = secmate_escape_pencode(W.fields["idauth"])
-	. = "\[center]\[h3][GLOB.using_map.station_name] [wtype] Warrant\[/center]\[/h3] \[b]System: \[/b][GLOB.using_map.system_name]"
-	. += "\n\n\[b]Suspect Name: \[/b][wname]"
-	. += "\n\[b]Suspect Job: \[/b][wjob]"
-	. += "\n\[b]Charges: \[/b][wcharges]"
+	var/is_search = W.fields["arrestsearch"] == "search"
+	var/datum/computer_file/data/security_case/linked_case = secmate_find_case_by_uid(W.linked_case_uid)
+	var/wcase = linked_case ? secmate_escape_pencode(linked_case.case_code) : "None"
+	. = "\[center]\[large]\[b][GLOB.using_map.station_name] [wtype] Warrant\[/b]\[/large]\[/center]\n\[b]System: \[/b][GLOB.using_map.system_name]"
+	. += "\n\[b]Warrant: \[/b]#[W.uid]"
+	. += "\n\n\[b][is_search ? "Suspect Name / Location" : "Suspect Name"]: \[/b][wname]"
+	. += "\n\[b]Position: \[/b][wjob]"
+	. += "\n\[b][is_search ? "Reason" : "Charges"]: \[/b][wcharges]"
+	. += "\n\[b]Linked Case: \[/b][wcase]"
 	. += "\n\n\[b]Authorized by: \[/b][wauth]"
-	. += "\n\[b]Access authorized by: \[/b][widauth]"
-	. += "\n\n\[small]THIS WARRANT IS ONLY VALID WITH PROPER AUTHORIZATION FROM AN APPROPRIATE HEAD OF STAFF ONBOARD THE VESSEL OR AS EXCEPTED IN SOLGOV LAW. THIS PAPER IS DESIGNED FOR RECORDKEEPING PURPOSES ONLY AND SHOULD NOT BE PRESENTED TO THE SUSPECT.\[/small]"
+	if(!is_search)
+		. += "\n\[b]Access authorized by: \[/b][widauth]"
+	. += "\n\n\[small]THIS WARRANT IS ONLY VALID WITH PROPER AUTHORIZATION FROM AN APPROPRIATE HEAD OF STAFF ONBOARD THE VESSEL OR AS EXCEPTED IN SOLGOV OR CORPORATE LAW. THIS PAPER IS DESIGNED FOR RECORDKEEPING PURPOSES ONLY AND SHOULD NOT BE PRESENTED TO THE SUSPECT.\[/small]"
 
 /proc/secmate_collect_fine(mob/user, datum/computer_file/data/punishment/P)
 	if(!istype(P) || QDELETED(P))
