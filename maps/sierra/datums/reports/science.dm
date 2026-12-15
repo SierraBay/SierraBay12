@@ -18,42 +18,42 @@
 	add_field(/datum/report_field/simple_text, "Уровень угрозы AO", required = 1)
 
 /datum/computer_file/report/recipient/sci/volunteer
-	form_name = "HR-NTCO-02b"
-	title = "Форма добровольца для исследований"
+	form_name = "DS-NTCO-VP"
+	title = "Договор на добровольное участие в исследовании"
 	available_on_ntnet = 1
 
 /datum/computer_file/report/recipient/sci/volunteer/generate_fields()
 	..()
-	var/list/rd_fields = list()
 	var/list/sci_fields = list()
 	add_field(/datum/report_field/text_label/header, "ИКН Сьерра - Научный департамент")
-	add_field(/datum/report_field/date, "Дата")
 	add_field(/datum/report_field/time, "Время")
-	add_field(/datum/report_field/people/from_manifest, "Имя и должность добровольца", required = 1)
-	add_field(/datum/report_field/text_label/instruction, "Фото обязательно")
+	add_field(/datum/report_field/date, "Дата")
 	add_field(/datum/report_field/simple_text, "Область исследования", required = 1)
-	sci_fields += add_field(/datum/report_field/people/from_manifest, "Полное имя и должность ответственного за проведения исследования", required = 1)
-	rd_fields += add_field(/datum/report_field/signature, "Подпись Директора Исследований")
-	sci_fields += add_field(/datum/report_field/signature, "Подпись ответственного", required = 1)
-	add_field(/datum/report_field/signature, "Подпись добровольца", required = 1)
-	for(var/datum/report_field/field in rd_fields)
-		field.set_access(access_edit = access_rd)
+	add_field(/datum/report_field/text_label/header, "Волонтёрская сторона")
+	add_field(/datum/report_field/people/from_manifest, "Имя, фамилия и должность", required = 1)
+	add_field(/datum/report_field/signature, "Подпись", required = 1)
+	add_field(/datum/report_field/text_label/header, "Ответственная сторона")
+	sci_fields += add_field(/datum/report_field/people/from_manifest, "Имя, фамилия и должность", required = 1)
+	sci_fields += add_field(/datum/report_field/signature, "Подпись", required = 1)
+	add_field(/datum/report_field/text_label/instruction, "Данная форма документа обязательно должна подтверждаться печатью ответственной стороны. В случае наличия опечаток и отсутствия подписей или печатей, договор будет являться недействительным.")
+	add_field(/datum/report_field/text_label/instruction, "К данному договору должна обязательно прилагаться фотография добровольца.")
 	for(var/datum/report_field/field in sci_fields)
 		field.set_access(access_edit = access_research)
 
 /datum/computer_file/report/recipient/sci/volunteer_denied
-	form_name = "HR-NTCO-02b-D"
-	title = "Прекращение добровольного исследования"
+	form_name = "DS-NTCO-VP-T"
+	title = "Документ на расторжение договора на добровольное участие в исследовании"
 	available_on_ntnet = 1
 
 /datum/computer_file/report/recipient/sci/volunteer_denied/generate_fields()
 	..()
 	add_field(/datum/report_field/text_label/header, "ИКН Сьерра - Научный департамент")
-	add_field(/datum/report_field/date, "Дата")
 	add_field(/datum/report_field/time, "Время")
-	add_field(/datum/report_field/people/from_manifest, "Имя и должность добровольца", required = 1)
-	add_field(/datum/report_field/simple_text, "Причина прекращения", required = 1)
+	add_field(/datum/report_field/date, "Дата")
+	add_field(/datum/report_field/people/from_manifest, "Имя добровольца", required = 1)
+	add_field(/datum/report_field/pencode_text, "Причина прекращения", required = 1)
 	add_field(/datum/report_field/signature, "Подпись", required = 1)
+	add_field(/datum/report_field/text_label/instruction, "В случае наличия опечаток и отсутствия подписей или печатей, документ будет являться недействительным.")
 
 /datum/computer_file/report/recipient/sci/prototype
 	form_name = "NT-SCI-07"
