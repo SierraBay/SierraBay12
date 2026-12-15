@@ -8,7 +8,7 @@
 	minimum_character_age = list(SPECIES_HUMAN = 28)
 	ideal_character_age = 45
 	economic_power = 9
-	skill_points = 26
+	skill_points = 20
 
 	total_positions = 2
 	spawn_positions = 2
@@ -32,7 +32,7 @@
 	)
 	min_skill = list(
 		SKILL_BUREAUCRACY = SKILL_BASIC,
-		SKILL_MEDICAL     = SKILL_TRAINED,
+		SKILL_MEDICAL     = SKILL_EXPERIENCED,
 		SKILL_ANATOMY     = SKILL_EXPERIENCED,
 		SKILL_CHEMISTRY   = SKILL_BASIC,
 		SKILL_VIROLOGY    = SKILL_BASIC
@@ -69,7 +69,7 @@
 	minimum_character_age = list(SPECIES_HUMAN = 19)
 	ideal_character_age = 26
 	economic_power = 6
-	skill_points = 22
+	skill_points = 17
 
 	alt_titles = list(
 		"Emergency Medical Technician" = /singleton/hierarchy/outfit/job/sierra/crew/medical/paramedic/emt
@@ -86,9 +86,10 @@
 		/datum/mil_rank/civ/probation_contractor
 	)
 	min_skill = list(
-		SKILL_EVA		=	SKILL_BASIC,
-		SKILL_MEDICAL	=	SKILL_BASIC,
-		SKILL_ANATOMY	=	SKILL_BASIC
+		SKILL_EVA		=	SKILL_TRAINED,
+		SKILL_MEDICAL	=	SKILL_TRAINED,
+		SKILL_ANATOMY	=	SKILL_BASIC,
+		SKILL_HAULING	=	SKILL_BASIC
 	)
 
 	max_skill = list(
@@ -118,7 +119,7 @@
 	minimum_character_age = list(SPECIES_HUMAN = 18)
 	ideal_character_age = 21
 	economic_power = 3
-	skill_points = 18
+	skill_points = 12
 
 	total_positions = 2
 	spawn_positions = 2
@@ -141,7 +142,8 @@
 	)
 	min_skill = list(
 		SKILL_EVA = SKILL_BASIC,
-		SKILL_MEDICAL = SKILL_BASIC
+		SKILL_MEDICAL = SKILL_TRAINED,
+		SKILL_ANATOMY = SKILL_BASIC
 	)
 	max_skill = list(
 		SKILL_MEDICAL = SKILL_MAX
