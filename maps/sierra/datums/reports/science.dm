@@ -19,7 +19,7 @@
 
 /datum/computer_file/report/recipient/sci/volunteer
 	form_name = "DS-NTCO-VP"
-	title = "Договор на добровольное участие в исследовании"
+	title = "Договор добровольного участия в исследовании"
 	available_on_ntnet = 1
 
 /datum/computer_file/report/recipient/sci/volunteer/generate_fields()
@@ -42,7 +42,7 @@
 
 /datum/computer_file/report/recipient/sci/volunteer_denied
 	form_name = "DS-NTCO-VP-T"
-	title = "Документ на расторжение договора на добровольное участие в исследовании"
+	title = "Документ о расторжении договора добровольного участия в исследовании"
 	available_on_ntnet = 1
 
 /datum/computer_file/report/recipient/sci/volunteer_denied/generate_fields()
