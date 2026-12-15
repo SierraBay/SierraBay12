@@ -9,7 +9,6 @@
 	name = "Trichopterax"
 	desc = "Signature indicates a small shuttle of unknown design."
 	color = COLOR_PURPLE
-	max_speed = 1/(2 SECONDS)
 	burn_delay = 1 SECONDS
 	vessel_mass = 5000
 	fore_dir = SOUTH
@@ -48,7 +47,6 @@
 	name = "Lepidopterax"
 	desc = "Signature indicates a small shuttle of unknown design."
 	color = COLOR_PURPLE
-	max_speed = 1/(2 SECONDS)
 	burn_delay = 1 SECONDS
 	vessel_mass = 5000
 	fore_dir = NORTH

@@ -529,7 +529,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/catwalk_plated/dark,
 /turf/simulated/floor/plating,
 /area/map_template/colony2/engineering)
@@ -869,6 +869,9 @@
 /obj/item/stack/material/plastic/ten,
 /obj/item/stack/material/glass/fifty,
 /obj/floor_decal/corner/paleblue/mono,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
+	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/colony2/engineering)
 "qI" = (
@@ -980,6 +983,8 @@
 /obj/floor_decal/corner/paleblue{
 	dir = 8
 	},
+/obj/machinery/drone_pad/rd_mission,
+/obj/item/device/drone_designator,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/colony2/engineering)
 "sK" = (
@@ -1367,6 +1372,11 @@
 	},
 /turf/simulated/floor/plating,
 /area/map_template/colony2/Hallway)
+"AX" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/catwalk_plated/dark,
+/turf/simulated/floor/plating,
+/area/map_template/colony2/engineering)
 "Bc" = (
 /obj/structure/closet/crate/freezer/rations,
 /obj/item/storage/mre/random,
@@ -1500,11 +1510,13 @@
 	dir = 10
 	},
 /obj/machinery/meter,
-/obj/machinery/light_switch{
-	pixel_x = 22
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 4
+	},
+/obj/machinery/light_switch{
+	pixel_x = 22;
+	dir = 8;
+	pixel_y = 6
 	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/colony2/atmospherics)
@@ -1744,11 +1756,13 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/machinery/light_switch{
-	pixel_x = 22
-	},
 /obj/floor_decal/corner/paleblue/mono,
 /obj/structure/closet/firecloset,
+/obj/machinery/light_switch{
+	pixel_x = 22;
+	dir = 8;
+	pixel_y = 6
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/colony2/storage)
 "Fn" = (
@@ -1768,11 +1782,13 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/machinery/light_switch{
-	pixel_x = -22
-	},
 /obj/floor_decal/corner/paleblue{
 	dir = 10
+	},
+/obj/machinery/light_switch{
+	pixel_x = -22;
+	dir = 4;
+	pixel_y = 6
 	},
 /turf/simulated/floor/tiled/dark,
 /area/map_template/colony2/commons)
@@ -2171,6 +2187,16 @@
 /obj/machinery/r_n_d/destructive_analyzer,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/colony2/engineering)
+"NF" = (
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/catwalk_plated/dark,
+/turf/simulated/floor/plating,
+/area/map_template/colony2/engineering)
 "NX" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 1
@@ -2277,10 +2303,11 @@
 	dir = 10
 	},
 /obj/machinery/light_switch{
-	pixel_x = -22
+	pixel_x = -22;
+	dir = 4;
+	pixel_y = 6
 	},
-/obj/machinery/drone_pad/rd_mission,
-/obj/item/device/drone_designator,
+/obj/machinery/atmospherics/pipe/simple/hidden/universal,
 /turf/simulated/floor/tiled/dark,
 /area/map_template/colony2/engineering)
 "Pa" = (
@@ -2352,7 +2379,9 @@
 	},
 /obj/floor_decal/corner/paleblue/mono,
 /obj/machinery/light_switch{
-	pixel_x = 22
+	pixel_x = 22;
+	dir = 8;
+	pixel_y = -6
 	},
 /obj/machinery/telecomms/processor/map_preset/playablecolony2,
 /turf/simulated/floor/tiled/dark/monotile,
@@ -2427,6 +2456,9 @@
 /obj/structure/cable,
 /obj/floor_decal/corner/paleblue/mono,
 /obj/machinery/power/smes/buildable/preset/colony,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/colony2/engineering)
 "Rw" = (
@@ -2494,6 +2526,9 @@
 	},
 /obj/floor_decal/corner/paleblue/mono,
 /obj/machinery/fabricator/hacked,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/colony2/engineering)
 "Sp" = (
@@ -2663,7 +2698,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible/scrubbers,
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -2673,6 +2707,12 @@
 	d1 = 2;
 	d2 = 8;
 	icon_state = "2-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/binary/pump/on{
+	name = "Air to Ports"
 	},
 /obj/catwalk_plated/dark,
 /turf/simulated/floor/plating,
@@ -3576,8 +3616,8 @@ Vv
 Jr
 ob
 lj
-Tr
-Wn
+NF
+AX
 Sl
 AE
 Og
