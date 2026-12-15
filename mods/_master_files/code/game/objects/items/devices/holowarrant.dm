@@ -9,7 +9,7 @@
 	var/name_label = "Suspect Name"
 	var/charges_label = "Charges"
 	if(warrant_type == "search")
-		name_label = "Suspect's /<br>Location name"
+		name_label = "Suspect Name /<br>Location"
 		charges_label = "Reason"
 	var/access_row = ""
 	if(warrant_type == "arrest")
@@ -48,7 +48,7 @@
 		<div class='stamp-wrap'><span class='stamp [warrant_type]'>[uppertext(warrant_type)] WARRANT</span></div>
 		<table>
 			<tr><th>[name_label]</th><td>[active.fields["namewarrant"]]</td></tr>
-			<tr><th>Suspect Job</th><td>[active.fields["jobwarrant"]]</td></tr>
+			<tr><th>Position</th><td>[active.fields["jobwarrant"]]</td></tr>
 			<tr><th>[charges_label]</th><td>[active.fields["charges"]]</td></tr>
 			<tr class='gap'><th>Authorized by</th><td class='[auth == "Unauthorized" ? "bad" : "ok"]'>[auth]</td></tr>
 			[access_row]
