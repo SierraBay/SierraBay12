@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Ящики нормально телепортируются и не вызывают залаг сервера
+delete-after: true

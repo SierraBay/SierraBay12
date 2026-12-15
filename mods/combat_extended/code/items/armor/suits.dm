@@ -15,3 +15,27 @@
 /obj/item/clothing/suit/armor/laserproof
 	// Абляционный жилет: покрытие выгорает вместо брони и отражает лучи, пока цело.
 	ce_armor_material = /singleton/ce_armor_material/ablative
+
+/obj/item/clothing/suit/space/vox/raider
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/space/syndicate
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/space/vox/pressure
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/space/vox/carapace
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/space/cult
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/cultrobes/magusred
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/space/changeling/armored
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/suit/champarmor
+	armor_type = /datum/extension/armor/hard_kinetic

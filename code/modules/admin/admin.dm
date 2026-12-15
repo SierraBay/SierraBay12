@@ -1847,6 +1847,10 @@ GLOBAL_VAR_AS(skip_allow_lists, FALSE)
 
 /datum/admins/proc/faxCallback(obj/item/paper/admin/P)
 	var/customname = input(src.owner, "Pick a title for the report", "Title") as text|null
+	// [SIERRA-TWEAK] - UTILITY_ITEMS - Finalize the draft after the title prompt.
+	if (QDELETED(P) || !P.prepare_fax_send(src.owner.mob))
+		return
+	// [SIERRA-TWEAK-END]
 
 	P.SetName("[customname]")
 

@@ -8,6 +8,8 @@
 */
 
 /datum/extension/armor
+/// Use hard kinetic conversion curves independently of armor classification.
+	var/ce_use_hard_kinetic_curves = FALSE
 	/// Sharp против пуль, мм RHA. Если задано: используется напрямую, минуя вывод по кривым.
 	var/armor_sharp_ballistic
 	/// Sharp против холодного оружия, мм RHA. Если задано: используется напрямую, минуя вывод по кривым.
@@ -115,7 +117,7 @@
 /datum/extension/armor/proc/ce_get_sharp_ballistic_curve()
 	RETURN_TYPE(/list)
 	var/singleton/ce_armor_material/material = ce_get_material()
-	if(material.ballistic_fiber || is_hard_armor())
+	if(material.ballistic_fiber || ce_use_hard_kinetic_curves || is_hard_armor())
 		return ce_sharp_ballistic_hard
 	return ce_sharp_ballistic_soft
 
@@ -164,7 +166,7 @@
 		return armor_sharp_melee
 
 	var/source = get_value("melee")
-	return ce_evaluate_curve(is_hard_armor() ? ce_sharp_melee_hard : ce_sharp_melee_soft, source)
+	return ce_evaluate_curve((ce_use_hard_kinetic_curves || is_hard_armor()) ? ce_sharp_melee_hard : ce_sharp_melee_soft, source)
 
 
 /// Blunt холодной брони, МПа.
@@ -173,7 +175,7 @@
 		return armor_blunt
 
 	var/source = get_value("melee")
-	var/from_melee = ce_evaluate_curve(is_hard_armor() ? ce_blunt_curve_hard : ce_blunt_curve_soft, source)
+	var/from_melee = ce_evaluate_curve((ce_use_hard_kinetic_curves || is_hard_armor()) ? ce_blunt_curve_hard : ce_blunt_curve_soft, source)
 	// Баллистическое волокно пулю останавливает, а удар пропускает: его пулевой рейтинг не толщина
 	// плиты, и границы от него нет.
 	var/singleton/ce_armor_material/material = ce_get_material()
@@ -183,3 +185,7 @@
 	// плиты, и `melee` в любом случае уже учтён строкой выше.
 	var/floor_value = ce_evaluate_curve(ce_blunt_from_sharp, ce_get_cold_sharp_ballistic())
 	return max(from_melee, floor_value)
+
+
+/datum/extension/armor/hard_kinetic
+	ce_use_hard_kinetic_curves = TRUE

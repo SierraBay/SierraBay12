@@ -1,0 +1,11 @@
+author: imjustkisik
+changes:
+  - tweak: Оптимизирован процессинг машинерии, шлюзов, атмосферных устройств и 
+      дисплеев (ленивое обновление и гибернация)
+  - bugfix: Исправлено каскадное мигание обесточенных APC в зонах только с 
+      ENVIRON-нагрузкой
+  - bugfix: Исправлен кеш turf/is_outside() и оптимизирована фильтрация в 
+      SSweather_atoms
+  - tweak: Оптимизирован поиск целей в ai_holder (list_targets) и проверка 
+      z-уровней в SSai/SSpresence
+delete-after: true

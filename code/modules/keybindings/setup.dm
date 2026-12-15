@@ -105,3 +105,5 @@
 	//In case one got stuck and the previous loop didn't clean it, somehow.
 	for(var/key in key_combos_held)
 		keyUp(key_combos_held[key])
+	calculate_move_dir()
+	clear_move_buffer()

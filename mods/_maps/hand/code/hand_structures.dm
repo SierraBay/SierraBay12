@@ -1,3 +1,36 @@
+/obj/machinery/power/apc/hand
+	req_access = list(access_away_hand)
+
+/obj/machinery/power/apc/hand/high
+	cell_type = /obj/item/cell/high
+
+/obj/machinery/power/apc/hand/critical
+	is_critical = 1
+
+/obj/machinery/power/apc/hand/critical/high
+	is_critical = 1
+	cell_type = /obj/item/cell/high
+
+/obj/machinery/power/smes/buildable/preset/hand/engine_main
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 3
+	)
+	_input_maxed = TRUE
+	_output_maxed = TRUE
+	_input_on = TRUE
+	_output_on = TRUE
+	_fully_charged = TRUE
+
+/obj/machinery/power/smes/buildable/preset/hand/shuttle
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 1
+	)
+	_input_maxed = TRUE
+	_output_maxed = TRUE
+	_input_on = TRUE
+	_output_on = TRUE
+	_fully_charged = TRUE
+
 	///////////
 	//CLOSETS//
 	///////////

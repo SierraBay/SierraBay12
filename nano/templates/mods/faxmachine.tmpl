@@ -89,7 +89,7 @@
                         Actions:
                     </div>
                     <div class="labelList-item-content">
-                        {{:helper.link('Send', null, {'send' : 1}, data.paper ? null : 'disabled')}}
+                        {{:helper.link(data.send_cooldown ? 'Send (' + data.send_cooldown + 's)' : 'Send', null, {'send' : 1}, data.paper && !data.send_cooldown ? null : 'disabled')}}
                     </div>
                 </div>
             </div>

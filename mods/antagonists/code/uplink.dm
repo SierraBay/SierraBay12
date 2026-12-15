@@ -45,7 +45,7 @@
 //
 
 /datum/uplink_item/item/tools/plastique_bag
-	name = "Box of holobombs"
+	name = "Dufflebag of C-4"
 	item_cost = 48
 	path =/obj/item/storage/backpack/dufflebag/syndie_kit/plastique
 	desc = "Contains 6 C-4 charges at 50% discount."

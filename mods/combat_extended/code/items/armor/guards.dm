@@ -11,3 +11,15 @@
 /obj/item/clothing/accessory/leg_guards/ablative
 	// Из комплекта абляционного жилета.
 	ce_armor_material = /singleton/ce_armor_material/ablative
+
+/obj/item/clothing/gloves/combat/changeling
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/shoes/boots/combat/changeling
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/gloves/guards
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/glasses/ballistic
+	armor_type = /datum/extension/armor/hard_kinetic

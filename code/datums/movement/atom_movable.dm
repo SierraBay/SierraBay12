@@ -14,7 +14,7 @@
 	. = AM.DoMove(direction, mover, FALSE)
 	if(!(. & MOVEMENT_HANDLED) && !(direction & (UP|DOWN)))
 		AM.relaymove(mover, direction)
-	return MOVEMENT_HANDLED
+	return MOVEMENT_HANDLED | (. & MOVEMENT_COOLDOWN)
 
 // Movement delay
 /datum/movement_handler/delay
@@ -29,7 +29,10 @@
 	next_move = world.time + delay
 
 /datum/movement_handler/delay/MayMove()
-	return world.time >= next_move ? MOVEMENT_PROCEED : MOVEMENT_STOP
+	return IsCoolingDown() ? (MOVEMENT_STOP | MOVEMENT_COOLDOWN) : MOVEMENT_PROCEED
+
+/datum/movement_handler/delay/proc/IsCoolingDown()
+	return world.time < next_move
 
 /datum/movement_handler/delay/proc/SetDelay(delay)
 	next_move = max(next_move, world.time + delay)

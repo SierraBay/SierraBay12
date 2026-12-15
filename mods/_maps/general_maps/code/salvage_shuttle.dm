@@ -35,3 +35,6 @@
 	)
 
 	skill_points = 21
+
+/datum/shuttle/autodock/overmap/salvage_shuttle
+	logging_home_tag = null

@@ -1,3 +1,7 @@
+/obj/item/ammo_magazine/speedloader/small/rubber
+	labels = list("rubber")
+	ammo_type = /obj/item/ammo_casing/pistol/small/rubber
+
 /* SHOTGUN - 12 GAUGE
  * ========
  */

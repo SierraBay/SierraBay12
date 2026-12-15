@@ -54,7 +54,7 @@ ID мода: GLIDING
 
 ### Дефайны
 
-- `code/__defines/~mods/~master_defines.dm`: `DELAY2GLIDESIZE`
+- `code/__defines/~mods/~master_defines.dm`: `DELAY_TO_GLIDE_SIZE`, `MOVEMENT_ADJUSTED_GLIDE_SIZE`, `DIAGONAL_MOVE_DELAY`
 <!--
   Если требовалось добавить какие-либо дефайны, укажи файлы,
   в которые ты их добавил, а также перечисли имена.

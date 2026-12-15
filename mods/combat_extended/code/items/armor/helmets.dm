@@ -10,3 +10,15 @@
 /obj/item/clothing/head/helmet/ablative
 	// "Advanced materials which protects against concentrated energy weapons".
 	ce_armor_material = /singleton/ce_armor_material/ablative
+
+/obj/item/clothing/head/culthood/magus
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/head/champhelm
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/head/hardhat
+	armor_type = /datum/extension/armor/hard_kinetic
+
+/obj/item/clothing/head/HoS/dermal
+	armor_type = /datum/extension/armor/hard_kinetic

@@ -15,7 +15,7 @@ from ruamel import yaml
 from github import Github, Auth
 import json
 
-CL_BODY = re.compile(r"(:cl:|🆑)\s*(.*)?\r\n((.|\n|\r)+?)\r\n\/(:cl:|🆑)", re.MULTILINE)
+CL_BODY = re.compile(r"(:cl:|🆑)\s*(.*)?\n((.|\n)+?)\n\/(:cl:|🆑)", re.MULTILINE)
 CL_SPLIT = re.compile(r"(^\w+):\s+(\S.+)", re.MULTILINE)
 
 # Blessed is the GoOnStAtIoN birb ZeWaKa for thinking of this first
@@ -45,7 +45,7 @@ def update_labels(remove=(), add=()):
         pr.add_to_labels(label)
 
 
-pr_body = pr.body or ""
+pr_body = (pr.body or "").replace("\r\n", "\n")
 pr_author = pr.user.login
 pr_labels = pr.labels
 
@@ -73,7 +73,9 @@ except AttributeError:
     # remove invalid, remove valid
     update_labels(
         remove=[CL_INVALID] if has_invalid_label else [],
-        add=[CL_VALID] if has_valid_label else [],
+    )
+    update_labels(
+        remove=[CL_VALID] if has_valid_label else [],
     )
     exit(0)
 
