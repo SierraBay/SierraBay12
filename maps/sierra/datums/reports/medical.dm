@@ -16,6 +16,7 @@
 	add_field(/datum/report_field/simple_text, "Наименование препарата", required = 1)
 	add_field(/datum/report_field/people/from_manifest, "Имя и должность пациента", required = 1)
 	add_field(/datum/report_field/simple_text, "Рекомендуемые дозировки", required = 1)
+	add_field(/datum/report_field/text_label, "")
 	add_field(/datum/report_field/text_label/instruction,"Рецепт действителен 30 (тридцать) стандартных земных суток с момента выдачи, начиная со дня получения.")
 	add_field(/datum/report_field/date, "Дата выдачи рецепта")
 	add_field(/datum/report_field/pencode_text, "Постановление врача", required = 1)
