@@ -35,8 +35,8 @@
 	add_field(/datum/report_field/text_label/header, "Ответственная сторона")
 	sci_fields += add_field(/datum/report_field/people/from_manifest, "Имя, фамилия и должность", required = 1)
 	sci_fields += add_field(/datum/report_field/signature, "Подпись", required = 1)
-	add_field(/datum/report_field/text_label/instruction, "Данная форма документа обязательно должна подтверждаться печатью ответственной стороны. В случае наличия опечаток и отсутствия подписей или печатей, договор будет являться недействительным.")
-	add_field(/datum/report_field/text_label/instruction, "К данному договору должна обязательно прилагаться фотография добровольца.")
+	add_field(/datum/report_field/text_label/instruction, "Документ должен подтверждаться печатью ответственной стороны. В случае наличия опечаток, отсутствия подписей или печатей, договор будет являться недействительным.")
+	add_field(/datum/report_field/text_label/instruction, "К данному договору должна прилагаться фотография добровольца.")
 	for(var/datum/report_field/field in sci_fields)
 		field.set_access(access_edit = access_research)
 
@@ -53,7 +53,7 @@
 	add_field(/datum/report_field/people/from_manifest, "Имя добровольца", required = 1)
 	add_field(/datum/report_field/pencode_text, "Причина прекращения", required = 1)
 	add_field(/datum/report_field/signature, "Подпись", required = 1)
-	add_field(/datum/report_field/text_label/instruction, "В случае наличия опечаток и отсутствия подписей или печатей, документ будет являться недействительным.")
+	add_field(/datum/report_field/text_label/instruction, "В случае наличия опечаток, отсутствия подписей или печатей, документ будет являться недействительным.")
 
 /datum/computer_file/report/recipient/sci/prototype
 	form_name = "NT-SCI-07"
