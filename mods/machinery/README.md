@@ -3,6 +3,7 @@
 
 - https://github.com/SierraBay/SierraBay12/pull/797
 - https://github.com/SierraBay/SierraBay12/pull/1847
+- https://github.com/SierraBay/SierraBay12/pull/5168
 <!--
   Ссылки на PRы, связанные с модом:
   - Создание
@@ -21,6 +22,9 @@ ID мода: MACHINERY
 ### Описание мода
 
 Машина, что генерирует гравитацию на главном корабле карты. Добавляет ему провода и более знакомое игрокам Infinity Sierra поведение.
+
+Электрохромная дверь: поляризуется мотком кабеля, ID задаётся мультитулом (`tint_id`), провод снимается кусачками.
+Электрохромный шлюз: поляризуется и снимается мотком кабеля при открытой панели.
 <!--
   Что он делает, что добавляет: что, куда, зачем и почему - всё здесь.
   А также любая полезная информация.
@@ -49,6 +53,17 @@ ID мода: MACHINERY
   - `/obj/machinery/gravity_generator/ex_act()`
   - `/obj/machinery/gravity_generator/emp_act()`
   - `/obj/machinery/gravity_generator/bullet_act()`
+- `mods/machinery/code/windoor_tint.dm`:
+  - `/obj/machinery/door/polarized`, `tint_id`, `tinted`, `/obj/machinery/door/airlock/tint_glass`, `tint_mask` (новые переменные)
+  - `/obj/machinery/door/set_density()`
+  - `/obj/machinery/door/examine()`
+  - `/obj/machinery/door/window/use_tool()`
+  - `/obj/machinery/door/airlock/use_tool()`
+  - `/obj/machinery/door/airlock/Destroy()`
+  - `/obj/machinery/door/airlock/on_update_icon()`
+  - `/obj/machinery/door/airlock/set_airlock_overlays()`
+  - `/obj/machinery/door/airlock/do_animate()`
+  - `/obj/machinery/button/windowtint/activate()`
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`
@@ -80,6 +95,7 @@ ID мода: MACHINERY
 ### Авторы:
 
 Сумасандаран Самалан Бабан
+GarryFlint - Electrochromic doors
 <!--
   Здесь находится твой никнейм
   Если работал совместно - никнеймы тех, кто помогал.

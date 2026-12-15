@@ -20,5 +20,6 @@
 #include "code/bluespace_drive/bluespace_drive.dm"
 #include "code/bluespace_drive/bluespace_console.dm"
 #include "code/bluespace_drive/bluespace_overlay.dm"
+#include "code/windoor_tint.dm"
 
 #endif
