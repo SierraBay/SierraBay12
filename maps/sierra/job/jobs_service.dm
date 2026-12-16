@@ -195,7 +195,7 @@
 	)
 	access = list(access_hydroponics, access_bar, access_commissary)
 	min_skill = list(
-		SKILL_COOKING = SKILL_BASIC,
+		SKILL_COOKING = SKILL_TRAINED,
 		SKILL_BOTANY = SKILL_BASIC,
 		SKILL_CHEMISTRY = SKILL_BASIC
 	)
