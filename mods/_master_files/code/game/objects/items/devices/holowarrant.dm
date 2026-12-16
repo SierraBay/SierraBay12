@@ -12,8 +12,17 @@
 		name_label = "Suspect Name /<br>Location"
 		charges_label = "Reason"
 	var/access_row = ""
+	var/notice = ""
 	if(warrant_type == "arrest")
 		access_row = "<tr><th>Access authorized by</th><td class='[idauth == "Unauthorized" ? "bad" : "ok"]'>[idauth]</td></tr>"
+	else
+		notice = {"<div class='notice'>
+			<p>The Security Officer(s) bearing this Warrant are hereby authorized by the Issuer to conduct a one time lawful search of the Suspect's person/belongings/premises and/or Department for any items and materials that could be connected to the suspected criminal act described above, pending an investigation in progress.</p>
+			<p>The Security Officer(s) are obligated to remove any and all such items from the Suspect's possession and/or Department and file it as evidence.</p>
+			<p>The Suspect/Department staff is expected to offer full co-operation.</p>
+			<p>In the event of the Suspect/Department staff attempting to resist/impede this search or flee, they must be taken into custody immediately.</p>
+			<p class='warn'>All confiscated items must be filed and taken to Evidence.</p>
+		</div>"}
 	var/output = {"
 		<HTML><HEAD><TITLE>[capitalize(warrant_type)] Warrant: [active.fields["namewarrant"]]</TITLE>
 		<style>
@@ -37,6 +46,9 @@
 			.ok {color: #6dffa8;}
 			.bad {color: #ff6b6b;}
 			.foot {margin-top: 12px; text-align: center; font-size: 10px; color: #5f8ea5;}
+			.notice {margin-top: 10px; padding-top: 8px; border-top: 1px dotted #24506a; text-align: center; font-size: 10px; font-style: italic; color: #8fb8cc;}
+			.notice p {margin: 0 0 6px 0;}
+			.notice .warn {margin: 0; font-weight: bold; color: #ffc857;}
 		</style></HEAD>
 		<BODY>
 		<div class='head'>
@@ -54,6 +66,8 @@
 			[access_row]
 		</table>
 		<div class='foot'>[GLOB.using_map.station_name] &middot; Warrant #[active.uid]</div>
+		[notice]
 		</BODY></HTML>
 	"}
-	show_browser(user, output, "window=[warrant_type] warrant for [active.fields["namewarrant"]]")
+	var/window_size = warrant_type == "search" ? "500x560" : "500x380"
+	show_browser(user, output, "window=holowarrant;size=[window_size]")
