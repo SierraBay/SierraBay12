@@ -41,6 +41,7 @@
 			.title {font-size: 30px; font-weight: 600; line-height: 1; color: [accent];}
 			.num {flex: none; font-size: 34px; font-weight: 300; line-height: 1;}
 			.f {display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.3;}
+			.grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;}
 			.name {font-size: 22px; font-weight: 600; line-height: 1.15;}
 			.job {font-weight: 400;}
 			.bad {color: #e0636c;}
@@ -62,12 +63,14 @@
 				<span class='name'>[active.fields["namewarrant"]][job_suffix]</span>
 			</div>
 			<div class='f'><span class='l'>[is_search ? "Reason" : "Charges"]</span><span>[active.fields["charges"]]</span></div>
-			<div class='f'><span class='l'>Authorized by</span><span[auth == "Unauthorized" ? " class='bad'" : ""]>[auth]</span></div>
-			[access_row]
+			<div class='grid'>
+				<div class='f'><span class='l'>Authorized by</span><span[auth == "Unauthorized" ? " class='bad'" : ""]>[auth]</span></div>
+				[access_row]
+			</div>
 			[notice]
 		</div>
 		<div class='foot'><span>Jurisdiction: [GLOB.using_map.company_name], [GLOB.using_map.system_name]</span><span>[GLOB.using_map.station_name]</span></div>
 		<div class='strip'></div>
 		</div></BODY></HTML>
 	"}
-	show_browser(user, output, "window=holowarrant;size=[is_search ? "655x633" : "655x665"]")
+	show_browser(user, output, "window=holowarrant;size=655x633")
