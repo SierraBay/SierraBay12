@@ -10,7 +10,7 @@
 	minimum_character_age = list(SPECIES_HUMAN = 38)
 	ideal_character_age = 42
 	economic_power = 20
-	skill_points = 25
+	skill_points = 19
 
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/command/captain
 	total_positions = 1
@@ -23,8 +23,11 @@
 		/datum/mil_rank/civ/nt
 	)
 	min_skill = list(
-		SKILL_BUREAUCRACY = SKILL_TRAINED,
-		SKILL_PILOT       = SKILL_TRAINED
+		SKILL_BUREAUCRACY = SKILL_EXPERIENCED,
+		SKILL_PILOT       = SKILL_EXPERIENCED,
+		SKILL_EVA         = SKILL_BASIC,
+		SKILL_SCIENCE     = SKILL_BASIC,
+		SKILL_WEAPONS     = SKILL_BASIC
 	)
 	max_skill = list(SKILL_PILOT = SKILL_MAX)
 	software_on_spawn = list(
@@ -51,7 +54,7 @@
 	minimal_player_age = 14
 	ideal_character_age = 45
 	economic_power = 12
-	skill_points = 30
+	skill_points = 28
 
 	minimum_character_age = list(SPECIES_HUMAN = 28)
 	ideal_character_age = 45
@@ -69,9 +72,11 @@
 		/datum/mil_rank/civ/acting_temp
 	)
 	min_skill = list(
-		SKILL_BUREAUCRACY = SKILL_TRAINED,
+		SKILL_BUREAUCRACY = SKILL_EXPERIENCED,
 		SKILL_COMPUTER    = SKILL_BASIC,
-		SKILL_PILOT       = SKILL_BASIC
+		SKILL_PILOT       = SKILL_BASIC,
+		SKILL_EVA         = SKILL_BASIC,
+		SKILL_WEAPONS     = SKILL_BASIC
 	)
 
 	max_skill = list(   SKILL_PILOT       = SKILL_MAX,
@@ -147,7 +152,8 @@
 		SKILL_BOTANY		=	SKILL_BASIC,
 		SKILL_ANATOMY		=	SKILL_BASIC,
 		SKILL_DEVICES		=	SKILL_BASIC,
-		SKILL_SCIENCE		=	SKILL_TRAINED
+		SKILL_SCIENCE		=	SKILL_TRAINED,
+		SKILL_EVA		=	SKILL_BASIC
 
 	)
 
@@ -208,11 +214,12 @@
 		/datum/mil_rank/civ/nt
 	)
 	min_skill = list(
-		SKILL_BUREAUCRACY	=	SKILL_BASIC,
+		SKILL_BUREAUCRACY	=	SKILL_TRAINED,
 		SKILL_MEDICAL		=	SKILL_TRAINED,
-		SKILL_ANATOMY		=	SKILL_EXPERIENCED,
+		SKILL_ANATOMY		=	SKILL_BASIC,
 		SKILL_CHEMISTRY		=	SKILL_BASIC,
-		SKILL_VIROLOGY		=	SKILL_BASIC
+		SKILL_VIROLOGY		=	SKILL_BASIC,
+		SKILL_EVA		=	SKILL_BASIC
 
 	)
 
@@ -222,7 +229,7 @@
 		SKILL_CHEMISTRY		=	SKILL_MAX,
 		SKILL_VIROLOGY		=	SKILL_MAX
 	)
-	skill_points = 36
+	skill_points = 48
 
 	access = list(
 		access_medical, access_morgue, access_maint_tunnels,
@@ -280,13 +287,14 @@
 		/datum/mil_rank/civ/acting_temp
 	)
 	min_skill = list(
-		SKILL_BUREAUCRACY	=	SKILL_BASIC,
+		SKILL_BUREAUCRACY	=	SKILL_TRAINED,
 		SKILL_COMPUTER		=	SKILL_TRAINED,
 		SKILL_EVA			=	SKILL_TRAINED,
 		SKILL_CONSTRUCTION	=	SKILL_TRAINED,
 		SKILL_ELECTRICAL	=	SKILL_TRAINED,
 		SKILL_ATMOS			=	SKILL_TRAINED,
-		SKILL_ENGINES		=	SKILL_EXPERIENCED
+		SKILL_ENGINES		=	SKILL_EXPERIENCED,
+		SKILL_DEVICES		=	SKILL_BASIC
 
 	)
 
@@ -294,7 +302,8 @@
 		SKILL_CONSTRUCTION	=	SKILL_MAX,
 		SKILL_ELECTRICAL	=	SKILL_MAX,
 		SKILL_ATMOS			=	SKILL_MAX,
-		SKILL_ENGINES		=	SKILL_MAX
+		SKILL_ENGINES		=	SKILL_MAX,
+		SKILL_DEVICES		=	SKILL_MASTER
 	)
 	skill_points = 30
 
@@ -357,10 +366,8 @@
 	allowed_branches = list(/datum/mil_branch/employee)
 	allowed_ranks = list(/datum/mil_rank/civ/nt, /datum/mil_rank/civ/acting, /datum/mil_rank/civ/acting_temp)
 	min_skill = list(
-		SKILL_BUREAUCRACY	=	SKILL_TRAINED,
+		SKILL_BUREAUCRACY	=	SKILL_EXPERIENCED,
 		SKILL_EVA			=	SKILL_BASIC,
-		SKILL_COMBAT		=	SKILL_TRAINED,
-		SKILL_WEAPONS		=	SKILL_TRAINED,
 		SKILL_FORENSICS		=	SKILL_BASIC
 
 	)
@@ -370,7 +377,7 @@
 		SKILL_WEAPONS	=	SKILL_MAX,
 		SKILL_FORENSICS	=	SKILL_MAX
 	)
-	skill_points = 28
+	skill_points = 36
 
 	access = list(
 		access_seceva, access_mech_security, access_guard, access_security, access_security_records,
@@ -427,7 +434,9 @@
 	min_skill = list(
 		SKILL_BUREAUCRACY	=	SKILL_EXPERIENCED,
 		SKILL_FORENSICS		=	SKILL_BASIC,
-		SKILL_FINANCE		=	SKILL_BASIC
+		SKILL_FINANCE		=	SKILL_BASIC,
+		SKILL_WEAPONS		=	SKILL_BASIC,
+		SKILL_SCIENCE		=	SKILL_BASIC
 	)
 	skill_points = 20
 
@@ -479,16 +488,17 @@
 		/datum/mil_rank/civ/nt
 	)
 	min_skill = list(
-		SKILL_BUREAUCRACY	=	SKILL_BASIC,
+		SKILL_BUREAUCRACY	=	SKILL_TRAINED,
 		SKILL_COMBAT		=	SKILL_BASIC,
 	    SKILL_WEAPONS		=	SKILL_TRAINED,
 		SKILL_FORENSICS		=	SKILL_BASIC,
-		SKILL_FINANCE		=	SKILL_BASIC
+		SKILL_FINANCE		=	SKILL_BASIC,
+		SKILL_HAULING		=	SKILL_TRAINED
 	)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
 	                    SKILL_WEAPONS     = SKILL_MAX)
-	skill_points = 20
+	skill_points = 19
 
 	access = list(
 		access_security, access_security_records, access_sec_doors, access_medical, access_medical_records,
