@@ -114,6 +114,7 @@
 
 
 /proc/get_sound_volume_by_key(key)
+	RETURN_TYPE(/singleton/sound_volume)
 	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
 		if (volume.key == key)
 			return volume
@@ -135,6 +136,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 
 
 /proc/get_sound_volume_by_preference(datum/client_preference/preference)
+	RETURN_TYPE(/singleton/sound_volume)
 	if (!preference)
 		return
 	if (!GLOB.sound_volumes_by_preference)
@@ -143,6 +145,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 
 
 /proc/get_sound_volume_by_channel(channel)
+	RETURN_TYPE(/singleton/sound_volume)
 	if (!channel)
 		return
 	if (!GLOB.sound_volumes_by_channel)

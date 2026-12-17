@@ -70,12 +70,12 @@
 		. += " <span id='[label_id]' style='display: inline-block; min-width: 40px; text-align: right;'>[value]%</span></td></tr>"
 
 
-/// Для Settings: вложенная таблица, чтобы ползунки не растягивали общие колонки
+/// Для Settings: отдельная таблица посреди общей, как в окне OOC, чтобы ползунки не растягивали общие колонки
 /proc/sound_volume_settings_html(datum/preferences/prefs)
 	var/rows = sound_volume_rows_html(prefs?.client, prefs?.sound_volume_item)
 	if (!rows)
 		return ""
-	return "<tr><td colspan='5' style='padding: 0;'><table style='border-collapse: collapse;'>[rows]</table></td></tr>"
+	return "</table><table>[rows]</table><table>"
 
 
 /// Перерисовывает открытые окна, skip - то, что обновится само ("setup" или "popup")
@@ -140,6 +140,7 @@
 
 
 /client/proc/get_sound_volume_panel()
+	RETURN_TYPE(/datum/sound_volume_panel)
 	if (!sound_volume_panel)
 		sound_volume_panel = new(src)
 	return sound_volume_panel
