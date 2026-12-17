@@ -73,7 +73,10 @@ GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/tray
 		if(get_dist(M, turf_source) <= (world.view + extrarange) * 2)
 			var/turf/T = get_turf(M)
 			if(T && T.z == turf_source.z && (!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES))
-				M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange)
+				// [SIERRA-EDIT] - SOUND_VOLUME
+				// M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange) // SIERRA-EDIT - ORIGINAL
+				M.playsound_local(turf_source, soundin, is_ambiance ? vol * M.client.get_sound_volume_multiplier(/singleton/sound_volume/ambience) : vol, vary, frequency, falloff, is_global, extrarange)
+				// [/SIERRA-EDIT]
 
 var/global/const/FALLOFF_SOUNDS = 0.5
 
@@ -162,11 +165,17 @@ var/global/const/FALLOFF_SOUNDS = 0.5
 			var/area/A = get_area(src)
 			S.environment = A.sound_env
 
-	sound_to(src, S)
+	// [SIERRA-EDIT] - SOUND_VOLUME
+	// sound_to(src, S) // SIERRA-EDIT - ORIGINAL
+	sound_to_volume(src, S) // Volume slider is picked by the sound channel (ambience etc.)
+	// [/SIERRA-EDIT]
 
 /client/proc/playtitlemusic()
 	if (get_preference_value(/datum/client_preference/play_lobby_music) == GLOB.PREF_YES)
-		sound_to(src, GLOB.using_map.lobby_track.get_sound())
+		// [SIERRA-EDIT] - SOUND_VOLUME
+		// sound_to(src, GLOB.using_map.lobby_track.get_sound()) // SIERRA-EDIT - ORIGINAL
+		sound_to_volume(src, GLOB.using_map.lobby_track.get_sound(), /singleton/sound_volume/lobby)
+		// [/SIERRA-EDIT]
 		to_chat(src, GLOB.using_map.lobby_track.get_info())
 
 /proc/get_rand_frequency()

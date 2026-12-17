@@ -26,9 +26,15 @@ GLOBAL_LIST(end_titles)
 			sound_to(mob, sound(null, channel = GLOB.lobby_sound_channel))
 			if(isnull(GLOB.end_credits_song))
 				var/title_song = pick('sound/music/THUNDERDOME.ogg', 'sound/music/europa/Chronox_-_03_-_In_Orbit.ogg', 'sound/music/europa/asfarasitgets.ogg')
-				sound_to(mob, sound(title_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel))
+				// [SIERRA-EDIT] - SOUND_VOLUME
+				// sound_to(mob, sound(title_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel)) // SIERRA-EDIT - ORIGINAL
+				sound_to_volume(mob, sound(title_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel), /singleton/sound_volume/lobby)
+				// [/SIERRA-EDIT]
 			else if(get_preference_value(/datum/client_preference/play_admin_midis) == GLOB.PREF_YES)
-				sound_to(mob, sound(GLOB.end_credits_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel))
+				// [SIERRA-EDIT] - SOUND_VOLUME
+				// sound_to(mob, sound(GLOB.end_credits_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel)) // SIERRA-EDIT - ORIGINAL
+				sound_to_volume(mob, sound(GLOB.end_credits_song, wait = 0, volume = 40, channel = GLOB.lobby_sound_channel), /singleton/sound_volume/lobby)
+				// [/SIERRA-EDIT]
 	sleep(50)
 	var/list/_credits = credits
 	verbs += /client/proc/ClearCredits

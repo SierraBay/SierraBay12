@@ -1,10 +1,7 @@
+// Music players share one preference and one volume slider (SOUND_VOLUME mod) with jukeboxes and boomboxes
 /datum/client_preference/play_jukeboxes
 	description ="Play jukeboxes and boomboxes"
 	key = "SOUND_JUKEBOXES"
-
-/datum/client_preference/play_pmps
-	description ="Play music players"
-	key = "SOUND_PMPS"
 
 /datum/sound_token
 	var/datum/client_preference/preference
