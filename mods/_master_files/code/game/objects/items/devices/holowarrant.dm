@@ -42,7 +42,7 @@
 			.num {flex: none; font-size: 34px; font-weight: 300; line-height: 1;}
 			.f {display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.3;}
 			.grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;}
-			.name {font-size: 22px; font-weight: 600; line-height: 1.15;}
+			.name {font-weight: 600;}
 			.job {font-weight: 400;}
 			.bad {color: #e0636c;}
 			.notice {padding-top: 12px; border-top: 1px solid rgba(170, 215, 235, 0.22); display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.5; color: #c0d6e1;}
