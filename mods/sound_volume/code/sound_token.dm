@@ -10,6 +10,6 @@
 		return ..()
 
 	var/base_volume = sound.volume
-	sound.volume = base_volume * M.client.get_sound_volume_multiplier(volume.type)
+	sound.volume = base_volume * M.client.get_volume_slider_multiplier(volume.type)
 	. = ..()
 	sound.volume = base_volume

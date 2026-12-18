@@ -35,16 +35,10 @@
 
 /// Через раздел настроек: те же права, что у всего Character Setup (сам игрок или админ)
 /datum/category_item/player_setup_item/player_global/sound_volume/OnTopic(href, list/href_list, mob/user)
-	var/switched
-	if (href_list["set_sound_volume"])
-		switched = pref.set_sound_volume(href_list["set_sound_volume"], href_list["value"])
-	else if (href_list["set_sound_toggle"])
-		switched = pref.set_sound_toggle(href_list["set_sound_toggle"], href_list["value"])
-	else
+	if (!pref.sound_volume_topic(href_list, "setup"))
 		return ..()
-	pref.client?.refresh_sound_volume_windows("setup")
-	// Перерисовка только при смене Yes/No, чтобы не сбивать ползунок под курсором
-	return switched ? TOPIC_REFRESH : TOPIC_HANDLED
+	// Окна перерисовываются там же и только при смене Yes/No, чтобы не сбивать ползунок под курсором
+	return TOPIC_HANDLED
 
 
 /proc/sound_volume_rows_html(client/C, datum/link_target)
@@ -120,19 +114,9 @@
 	if (href_list["stop_sounds"])
 		holder.stop_sounds()
 		return TRUE
-
-	var/switched
-	if (href_list["set_sound_volume"])
-		switched = holder.prefs.set_sound_volume(href_list["set_sound_volume"], href_list["value"])
-	else if (href_list["set_sound_toggle"])
-		switched = holder.prefs.set_sound_toggle(href_list["set_sound_toggle"], href_list["value"])
-	else
-		return ..()
-
-	holder.refresh_sound_volume_windows("popup")
-	if (switched)
-		open()
-	return TRUE
+	if (holder.prefs.sound_volume_topic(href_list, "popup"))
+		return TRUE
+	return ..()
 
 
 /client

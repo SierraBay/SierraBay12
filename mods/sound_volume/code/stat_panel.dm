@@ -25,16 +25,3 @@ var/global/stat_sound_volume_button/sound_volume_stat_button
 		var/value = get_preference_value(volume.preference)
 		scp.name = value == GLOB.PREF_YES ? "[value] ([client.get_sound_volume(volume.type)]%)" : value
 		stat(toggle.description, scp)
-
-
-/// Клик и верб Toggle Preference - как кнопки Yes/No в окнах
-/stat_client_preference/Click()
-	var/singleton/sound_volume/volume = get_sound_volume_by_preference(client_preference?.type)
-	var/datum/preferences/prefs = usr?.client?.prefs
-	if (!volume || !prefs)
-		return ..()
-	var/value = usr.get_preference_value(client_preference) == GLOB.PREF_YES ? GLOB.PREF_NO : GLOB.PREF_YES
-	if (!prefs.set_sound_toggle(volume.key, value))
-		return
-	usr.client.refresh_sound_volume_windows()
-	to_chat(usr, "[client_preference.description]: [value]")

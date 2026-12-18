@@ -55,7 +55,10 @@ GLOBAL_LIST_AS(chop_sound,list('sound/weapons/chop1.ogg','sound/weapons/chop2.og
 GLOBAL_LIST_AS(glasscrack_sound,list('sound/effects/glass_crack1.ogg','sound/effects/glass_crack2.ogg','sound/effects/glass_crack3.ogg','sound/effects/glass_crack4.ogg'))
 GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/trayhit2.ogg'))
 
-/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, is_global, frequency, is_ambiance = 0)
+// [SIERRA-EDIT] - SOUND_VOLUME - volume_type: ползунок громкости, его Yes/No тоже проверяется
+// /proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, is_global, frequency, is_ambiance = 0) // SIERRA-EDIT - ORIGINAL
+/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, is_global, frequency, is_ambiance = 0, volume_type)
+// [/SIERRA-EDIT]
 	if (isnull(soundin))
 		return
 	soundin = get_sfx(soundin) // same sound for everyone
@@ -65,6 +68,11 @@ GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/tray
 		return
 	frequency = vary && isnull(frequency) ? get_rand_frequency() : frequency // Same frequency for everybody
 	var/turf/turf_source = get_turf(source)
+	// [SIERRA-ADD] - SOUND_VOLUME
+	if (!volume_type && is_ambiance)
+		volume_type = /singleton/sound_volume/ambience
+	var/singleton/sound_volume/volume = volume_type ? GET_SINGLETON(volume_type) : null
+	// [/SIERRA-ADD]
 
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	for (var/mob/M in GLOB.player_list)
@@ -75,7 +83,10 @@ GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/tray
 			if(T && T.z == turf_source.z && (!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES))
 				// [SIERRA-EDIT] - SOUND_VOLUME
 				// M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange) // SIERRA-EDIT - ORIGINAL
-				M.playsound_local(turf_source, soundin, is_ambiance ? vol * M.client.get_sound_volume_multiplier(/singleton/sound_volume/ambience) : vol, vary, frequency, falloff, is_global, extrarange)
+				if (!volume)
+					M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange)
+				else if (!volume.preference || M.get_preference_value(volume.preference) == GLOB.PREF_YES)
+					M.playsound_local(turf_source, soundin, vol * M.client.get_volume_slider_multiplier(volume.type), vary, frequency, falloff, is_global, extrarange)
 				// [/SIERRA-EDIT]
 
 var/global/const/FALLOFF_SOUNDS = 0.5

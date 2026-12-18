@@ -19,14 +19,15 @@ ID мода: SOUND_VOLUME
 
 ### Описание мода
 
-Ползунки громкости для разных каналов: админская музыка, эмбиент, погода, оповещения, джукбоксы с бумбоксами и плеерами, инструменты
+Ползунки громкости для разных каналов: админская музыка, эмбиент, погода, оповещения, тревоги, джукбоксы с бумбоксами и плеерами, инструменты
 
 Где: Character Setup → Global, вкладка OOC → Sound Volume, вкладка Preferences → Sound Volume
 
 Как работает:
 - звуки на каналах идут через `sound_to_volume()`, ползунок выбирается по каналу;
-- одиночные звуки без канала получают ползунок явно;
-- sound token (джукбоксы, инструменты) масштабируются в `PrivUpdateListener()` по своему `preference`.
+- одиночные звуки без канала получают ползунок явно: `sound_to_volume(..., volume_type)` или `playsound(..., volume_type = ...)`, во втором случае проверяется и его Yes/No;
+- sound token (джукбоксы, инструменты) масштабируются в `PrivUpdateListener()` по своему `preference`;
+- все переключения Yes/No (окна, статпанель, верб Toggle Preference) проходят через `/client/proc/set_preference()`: там Yes при ползунке на 0 возвращает громкость по умолчанию и новая громкость применяется сразу.
 <!--
   Что он делает, что добавляет: что, куда, зачем и почему - всё здесь.
   А также любая полезная информация.
@@ -34,7 +35,10 @@ ID мода: SOUND_VOLUME
 
 ### Изменения *кор кода*
 
-- `code/game/sound.dm`: `/proc/playsound()`, `/mob/proc/playsound_local()`, `/client/proc/playtitlemusic()`
+- `code/game/sound.dm`: `/proc/playsound()` (аргумент `volume_type`), `/mob/proc/playsound_local()`, `/client/proc/playtitlemusic()`
+- `code/game/machinery/alarm.dm`: `/obj/machinery/alarm/Process()` (воздушная тревога), `/obj/machinery/firealarm/proc/alarm()`
+- `code/game/machinery/rotating_alarm.dm`: `/obj/machinery/rotating_alarm/proc/start_alarm_sound()`
+- `code/game/gamemodes/endgame/nuclear_explosion/nuclear_explosion.dm`: `/datum/universal_state/nuclear_explosion/proc/start_cinematic_intro()`, `/datum/universal_state/nuclear_explosion/malf/start_cinematic_intro()` - сирена перед взрывом
 - `code/controllers/subsystems/ticker.dm`: `/hook/roundstart/proc/PlayWelcomeSound()`
 - `code/game/movietitles.dm`: `/client/proc/RollCredits()`
 - `code/modules/admin/verbs/playsound.dm`: `/client/proc/play_sound()`
@@ -56,8 +60,7 @@ ID мода: SOUND_VOLUME
 ### Оверрайды
 
 - `mods/sound_volume/code/sound_token.dm`: `/datum/sound_token/proc/PrivUpdateListener()`, `/datum/sound_token/instrument/preference`
-- `mods/sound_volume/code/stat_panel.dm`: `/stat_client_preference/Click()`
-- `mods/sound_volume/code/sound_volume.dm`: `/datum/client_preference/proc/changed()`
+- `mods/sound_volume/code/sound_volume.dm`: `/client/proc/set_preference()`, `/datum/client_preference/play_admin_midis/changed()`, `/datum/client_preference/play_ambiance/changed()`
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`
@@ -79,6 +82,8 @@ ID мода: SOUND_VOLUME
 ### Используемые файлы, не содержащиеся в модпаке
 
 - `mods/hallucination_overhaul/code/hallucinations_station.dm`: `send_fake_announcement()` - ползунок оповещений
+- `mods/hallucination_overhaul/code/hallucinations_audio.dm`: `/datum/hallucination/facility_warning/fire_alarm/start()` - ползунок и настройка тревог
+- `mods/music_player/code/music_prefs.dm`: `PlayLoopingSound(..., preference)` - через него сигнал уровня тревоги получает настройку Play alarms
 - `mods/weather/code/weather_turfs/_weather_core.dm`: `update_sound()` - проверка Play weather ambience
 - `mods/music_player/code/music_player.dm`: плеер играет с настройкой `play_jukeboxes`
 - `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference`, `play_jukeboxes`; `play_pmps` удалена
