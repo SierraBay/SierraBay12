@@ -93,10 +93,21 @@
 	return GLOB.outside_state
 
 /obj/machinery/sleeper/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/sleeper/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.outside_state)
+/obj/machinery/sleeper/tgui_status(mob/user, datum/tgui_state/state)
+	if(user == occupant)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/machinery/sleeper/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Sleeper", "Sleeper")
+		ui.open()
+
+/obj/machinery/sleeper/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/data[0]
 
 	data["power"] = inoperable() ? 0 : 1
@@ -108,64 +119,71 @@
 		if(occupant && occupant.reagents)
 			reagent["amount"] = occupant.reagents.get_reagent_amount(available_chemicals[T])
 		reagents += list(reagent)
-	data["reagents"] = reagents.Copy()
+	data["reagents"] = reagents
 
 	if(istype(occupant))
 		var/scan = user.skill_check(SKILL_MEDICAL, SKILL_TRAINED) ? medical_scan_results(occupant) : SPAN_CLASS("white", "<b>Contains: \the [occupant]</b>")
 		scan = replacetext(scan,"'scan_notice'","'white'")
 		scan = replacetext(scan,"'scan_warning'","'average'")
 		scan = replacetext(scan,"'scan_danger'","'bad'")
-		data["occupant"] =scan
+		data["occupant"] = scan
+		data["dead"] = occupant.is_dead()
 	else
-		data["occupant"] = 0
+		data["occupant"] = null
+		data["dead"] = FALSE
 	if(beaker)
+		data["capacity"] = beaker.reagents.maximum_volume
 		data["beaker"] = beaker.reagents.get_free_space()
 	else
 		data["beaker"] = -1
+		data["capacity"] = null
 	data["filtering"] = filtering
 	data["pump"] = pump
+	data["settings"] = stasis_settings
 	data["stasis"] = stasis
 	data["skill_check"] = user.skill_check(SKILL_MEDICAL, SKILL_BASIC)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "sleeper.tmpl", "Sleeper UI", 600, 600, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
 
-/obj/machinery/sleeper/CanUseTopic(user)
-	if(user == occupant)
-		to_chat(usr, SPAN_WARNING("You can't reach the controls from the inside."))
-		return STATUS_CLOSE
+/obj/machinery/sleeper/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	. = ..()
-
-/obj/machinery/sleeper/OnTopic(user, href_list)
-	if(href_list["eject"])
+	if(.)
+		return
+	var/mob/user = ui.user
+	if(user == occupant)
+		return FALSE
+	if(action == "eject" && occupant)
 		go_out()
-		return TOPIC_REFRESH
-	if(href_list["beaker"])
-		remove_beaker()
-		return TOPIC_REFRESH
-	if(href_list["filter"])
-		if(filtering != text2num(href_list["filter"]))
-			toggle_filter()
-			return TOPIC_REFRESH
-	if(href_list["pump"])
-		if(filtering != text2num(href_list["pump"]))
-			toggle_pump()
-			return TOPIC_REFRESH
-	if(href_list["chemical"] && href_list["amount"])
-		if(occupant && !occupant.is_dead())
-			if(href_list["chemical"] in available_chemicals) // Your hacks are bad and you should feel bad
-				inject_chemical(user, href_list["chemical"], text2num(href_list["amount"]))
-				return TOPIC_REFRESH
-	if(href_list["stasis"])
-		var/nstasis = text2num(href_list["stasis"])
-		if(stasis != nstasis && (nstasis in stasis_settings))
-			stasis = text2num(href_list["stasis"])
+		return TRUE
+	if(inoperable())
+		return FALSE
+	switch(action)
+		if("beaker")
+			if(!beaker)
+				return FALSE
+			remove_beaker()
+		if("filter", "pump")
+			if(!occupant || !beaker || !user.skill_check(SKILL_MEDICAL, SKILL_BASIC))
+				return FALSE
+			if(action == "filter")
+				toggle_filter()
+			else
+				toggle_pump()
+		if("chemical")
+			var/chemical = params["chemical"]
+			var/dose = params["amount"]
+			if(!occupant || occupant.is_dead() || !(chemical in available_chemicals) || !(dose in list(5, 10)))
+				return FALSE
+			inject_chemical(user, chemical, dose)
+		if("stasis")
+			var/setting = params["value"]
+			if(!(setting in stasis_settings))
+				return FALSE
+			stasis = setting
 			change_power_consumption(initial(active_power_usage) + stasis_power * (stasis-1), POWER_USE_ACTIVE)
-			return TOPIC_REFRESH
+		else
+			return FALSE
+	return TRUE
 
 /obj/machinery/sleeper/state_transition(singleton/machine_construction/default/new_state)
 	. = ..()
