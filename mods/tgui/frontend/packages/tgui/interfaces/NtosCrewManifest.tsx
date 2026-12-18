@@ -116,12 +116,16 @@ const RoleIcon = (props: { rank: string }) => {
   return null;
 };
 
-export const NtosCrewManifest = () => {
-  const { act, data } = useBackend<NtosCrewManifestData>();
+type CrewManifestBodyProps = {
+  departments?: ManifestDepartment[];
+  hasPrinter?: BooleanLike;
+  onPrint?: () => void;
+};
+
+export const CrewManifestBody = (props: CrewManifestBodyProps) => {
+  const { departments = [], hasPrinter, onPrint } = props;
   const [filterText, setFilterText] = useState('');
   const [hideStored, setHideStored] = useState(false);
-
-  const { station_name, has_printer, departments = [] } = data;
 
   const query = filterText.trim().toLowerCase();
 
@@ -155,6 +159,135 @@ export const NtosCrewManifest = () => {
     0,
   );
 
+  return (
+    <Stack vertical g={1}>
+      <Stack.Item>
+        <Section>
+          <Stack align="center" g={1}>
+            <Stack.Item grow>
+              <Input
+                fluid
+                placeholder="Filter by name, position, rank, or status..."
+                value={filterText}
+                onInput={(_, value) => setFilterText(value)}
+                onChange={(_, value) => setFilterText(value)}
+              />
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                icon={hideStored ? 'eye-slash' : 'eye'}
+                selected={hideStored}
+                tooltip="Toggle stored personnel"
+                onClick={() => setHideStored((prev) => !prev)}
+              >
+                Hide Stored
+              </Button>
+            </Stack.Item>
+            {Boolean(onPrint) && (
+              <Stack.Item>
+                <Button
+                  icon="print"
+                  disabled={!hasPrinter}
+                  tooltip={
+                    hasPrinter ? 'Print crew manifest' : 'No printer installed'
+                  }
+                  onClick={onPrint}
+                >
+                  Print
+                </Button>
+              </Stack.Item>
+            )}
+          </Stack>
+          <Box mt={0.5} color="label" fontSize={0.9}>
+            {query || hideStored
+              ? `Showing ${shownCrew} of ${totalCrew} personnel`
+              : `Total personnel: ${totalCrew}`}
+          </Box>
+        </Section>
+      </Stack.Item>
+
+      {filteredDepartments.length === 0 ? (
+        <Stack.Item>
+          <NoticeBox info>
+            {totalCrew === 0
+              ? 'No crew records are currently registered.'
+              : 'No crew members match the current filter.'}
+          </NoticeBox>
+        </Stack.Item>
+      ) : (
+        filteredDepartments.map((dept) => {
+          const deptColor = DEPARTMENT_COLORS[dept.id] ?? '#94a3b8';
+          return (
+            <Stack.Item key={dept.id}>
+              <Section
+                className="CrewManifest__Section"
+                style={
+                  {
+                    '--department-color': deptColor,
+                  } as CSSProperties
+                }
+                title={dept.name}
+                buttons={<Box color="label">{dept.entries.length}</Box>}
+              >
+                <Table>
+                  {dept.entries.map((entry, idx) => (
+                    <Table.Row
+                      key={`${dept.id}-${idx}-${entry.name}-${entry.rank}`}
+                      className="candystripe"
+                    >
+                      <Table.Cell className="CrewManifest__Cell" width="44%">
+                        {!entry.mil_rank_job_prefix && (
+                          <MilRankPrefix
+                            milRank={entry.mil_rank}
+                            milRankTitle={entry.mil_rank_title}
+                          />
+                        )}
+                        {entry.name}
+                      </Table.Cell>
+                      <Table.Cell
+                        className="CrewManifest__Icons"
+                        collapsing
+                        width="24px"
+                      >
+                        <RoleIcon rank={entry.rank} />
+                      </Table.Cell>
+                      <Table.Cell
+                        className="CrewManifest__Cell CrewManifest__Cell--Rank"
+                        width="38%"
+                      >
+                        {Boolean(entry.mil_rank_job_prefix) && (
+                          <MilRankPrefix
+                            milRank={entry.mil_rank}
+                            milRankTitle={entry.mil_rank_title}
+                          />
+                        )}
+                        {entry.rank}
+                      </Table.Cell>
+                      <Table.Cell
+                        className="CrewManifest__Cell"
+                        collapsing
+                        textAlign="right"
+                      >
+                        <Box color={getStatusColor(entry.status)}>
+                          {entry.status || '—'}
+                        </Box>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table>
+              </Section>
+            </Stack.Item>
+          );
+        })
+      )}
+    </Stack>
+  );
+};
+
+export const NtosCrewManifest = () => {
+  const { act, data } = useBackend<NtosCrewManifestData>();
+  const { station_name, has_printer, departments = [] } = data;
+
   const windowTitle = station_name
     ? `${station_name} — Crew Manifest`
     : 'Crew Manifest';
@@ -162,130 +295,11 @@ export const NtosCrewManifest = () => {
   return (
     <NtosWindow width={530} height={620} title={windowTitle}>
       <NtosWindow.Content scrollable>
-        <Stack vertical g={1}>
-          <Stack.Item>
-            <Section>
-              <Stack align="center" g={1}>
-                <Stack.Item grow>
-                  <Input
-                    fluid
-                    placeholder="Filter by name, position, rank, or status..."
-                    value={filterText}
-                    onInput={(_, value) => setFilterText(value)}
-                    onChange={(_, value) => setFilterText(value)}
-                  />
-                </Stack.Item>
-                <Stack.Item>
-                  <Button
-                    icon={hideStored ? 'eye-slash' : 'eye'}
-                    selected={hideStored}
-                    tooltip="Toggle stored personnel"
-                    onClick={() => setHideStored((prev) => !prev)}
-                  >
-                    Hide Stored
-                  </Button>
-                </Stack.Item>
-                <Stack.Item>
-                  <Button
-                    icon="print"
-                    disabled={!has_printer}
-                    tooltip={
-                      has_printer
-                        ? 'Print crew manifest'
-                        : 'No printer installed'
-                    }
-                    onClick={() => act('print')}
-                  >
-                    Print
-                  </Button>
-                </Stack.Item>
-              </Stack>
-              <Box mt={0.5} color="label" fontSize={0.9}>
-                {query || hideStored
-                  ? `Showing ${shownCrew} of ${totalCrew} personnel`
-                  : `Total personnel: ${totalCrew}`}
-              </Box>
-            </Section>
-          </Stack.Item>
-
-          {filteredDepartments.length === 0 ? (
-            <Stack.Item>
-              <NoticeBox info>
-                {totalCrew === 0
-                  ? 'No crew records are currently registered.'
-                  : 'No crew members match the current filter.'}
-              </NoticeBox>
-            </Stack.Item>
-          ) : (
-            filteredDepartments.map((dept) => {
-              const deptColor = DEPARTMENT_COLORS[dept.id] ?? '#94a3b8';
-              return (
-                <Stack.Item key={dept.id}>
-                  <Section
-                    className="CrewManifest__Section"
-                    style={
-                      {
-                        '--department-color': deptColor,
-                      } as CSSProperties
-                    }
-                    title={dept.name}
-                    buttons={<Box color="label">{dept.entries.length}</Box>}
-                  >
-                    <Table>
-                      {dept.entries.map((entry, idx) => (
-                        <Table.Row
-                          key={`${dept.id}-${idx}-${entry.name}-${entry.rank}`}
-                          className="candystripe"
-                        >
-                          <Table.Cell
-                            className="CrewManifest__Cell"
-                            width="44%"
-                          >
-                            {!entry.mil_rank_job_prefix && (
-                              <MilRankPrefix
-                                milRank={entry.mil_rank}
-                                milRankTitle={entry.mil_rank_title}
-                              />
-                            )}
-                            {entry.name}
-                          </Table.Cell>
-                          <Table.Cell
-                            className="CrewManifest__Icons"
-                            collapsing
-                            width="24px"
-                          >
-                            <RoleIcon rank={entry.rank} />
-                          </Table.Cell>
-                          <Table.Cell
-                            className="CrewManifest__Cell CrewManifest__Cell--Rank"
-                            width="38%"
-                          >
-                            {Boolean(entry.mil_rank_job_prefix) && (
-                              <MilRankPrefix
-                                milRank={entry.mil_rank}
-                                milRankTitle={entry.mil_rank_title}
-                              />
-                            )}
-                            {entry.rank}
-                          </Table.Cell>
-                          <Table.Cell
-                            className="CrewManifest__Cell"
-                            collapsing
-                            textAlign="right"
-                          >
-                            <Box color={getStatusColor(entry.status)}>
-                              {entry.status || '—'}
-                            </Box>
-                          </Table.Cell>
-                        </Table.Row>
-                      ))}
-                    </Table>
-                  </Section>
-                </Stack.Item>
-              );
-            })
-          )}
-        </Stack>
+        <CrewManifestBody
+          departments={departments}
+          hasPrinter={has_printer}
+          onPrint={() => act('print')}
+        />
       </NtosWindow.Content>
     </NtosWindow>
   );
