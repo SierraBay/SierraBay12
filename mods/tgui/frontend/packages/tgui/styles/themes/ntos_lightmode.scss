@@ -12,7 +12,7 @@
   --primary-lightness: 100%;
   --color-base: var(--color-nanotrasen);
   --secondary-lightness-adjustment: -50;
-  --color-section: hsla(0, 0%, 50%, 0.33);
+  --color-section: rgba(234, 238, 243, 0.96);
   --color-text: var(--color-black);
   --color-label: hsl(
     var(--primary-hue) calc(var(--primary-saturation) - 20%) 40%

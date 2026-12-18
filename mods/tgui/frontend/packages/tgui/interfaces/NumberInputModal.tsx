@@ -37,7 +37,7 @@ export const NumberInputModal = () => {
   // Dynamically changes the window height based on the message.
   const windowHeight = Math.min(
     600,
-    120 + (message.length > 30 ? Math.ceil(message.length / 3) : 0),
+    136 + (message.length > 30 ? Math.ceil(message.length / 3) : 0),
   );
 
   return (

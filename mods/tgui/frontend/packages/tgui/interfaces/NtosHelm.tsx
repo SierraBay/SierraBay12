@@ -167,7 +167,7 @@ export const NtosHelm = () => {
   );
 
   return (
-    <NtosWindow title="Helm Control" width={760} height={630}>
+    <NtosWindow title="Helm Control" width={810} height={630}>
       <NtosWindow.Content scrollable>
         <Stack fill vertical g={0.75}>
           {!hasInterface && (
@@ -204,7 +204,7 @@ export const NtosHelm = () => {
 
               <Stack.Item>
                 <Stack g={0.75}>
-                  <Stack.Item grow basis={0}>
+                  <Stack.Item grow basis={0} minWidth="360px">
                     <ManualControlPanel
                       controlsLocked={controlsLocked}
                       destinationBearing={route?.bearing ?? null}

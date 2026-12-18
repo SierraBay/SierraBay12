@@ -11,15 +11,13 @@
     // Base
     --font-family: Consolas, monospace;
     --font-family-mono: Consolas, monospace;
-    --color-base: hsl(35, 100%, 50%);
+    --color-base: #773b20;
     --color-primary: var(--color-kitty);
     --color-secondary: var(--color-cuttie);
-    --color-section: hsl(from var(--color-base) h s calc(l - 42.5) / 0.33);
+    --color-section: rgba(54, 23, 40, 0.91);
     --color-text: hsl(from var(--color-kitty) h s calc(l + 10));
     --color-text-translucent: hsl(from var(--color-kitty) h s l / 0.75);
-    --color-label: hsl(
-      from var(--color-kitty) calc(h + 40) calc(s - 50) calc(l - 20)
-    );
+    --color-label: #ffd1dd;
     --color-good: var(--color-kitty);
     --color-action: var(--color-kitty);
     --base-gradient-spread: 12;
@@ -27,12 +25,13 @@
     // Components
     --button-background-default: hsl(from var(--color-kitty) h s 66);
     --button-background-selected: hsl(227.5, 37.5%, 45%);
-    --button-background-caution: hsl(30, 87.5%, 340%);
-    --input-background: hsl(0, 0%, 100%);
-    --input-color: hsl(from var(--color-kitty) h s calc(l - 10));
+    --button-background-caution: hsl(30, 87.5%, 34%);
+    --input-background: #371829;
+    --input-color: #ffe9f3;
     --tooltip-background-lightness: 50;
 
     .Layout__content {
+      background-color: #d87917;
       background-image: url('../../assets/bg-cat.svg');
       background-size: 100%;
       background-repeat: no-repeat;
@@ -45,7 +44,12 @@
 
   .Button {
     background-color: hsl(0, 0%, 100%);
-    color: var(--color-cuttie);
+    color: #8c2044;
+
+    &--selected {
+      background-color: #952453;
+      color: white;
+    }
   }
 
   .NtosWindow__header {

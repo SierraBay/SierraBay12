@@ -45,6 +45,34 @@
     background-image: none;
   }
 
+  .Layout__content.BridgeConsole {
+    --bridge-panel: var(--95-background);
+    --bridge-control: var(--95-outline);
+    --bridge-hover: #eeeeee;
+    --bridge-line: #808080;
+    --bridge-muted: #303030;
+    --bridge-accent: var(--color-primary);
+
+    .Section,
+    .Button,
+    .Input,
+    .NumberInput {
+      border-radius: 0;
+    }
+
+    .Button.Button--disabled {
+      opacity: 1;
+      color: #484848;
+      background-color: var(--95-background);
+      outline-style: solid;
+    }
+
+    .Button--selected:not(.Button--disabled) {
+      background-color: var(--color-primary);
+      color: white;
+    }
+  }
+
   .NtosWindow__header {
     background-color: var(--color-gray);
   }
@@ -63,7 +91,9 @@
       outline-style: inset;
     }
 
-    &--color--transparent:hover {
+    &--color--transparent:hover,
+    &--color--transparent.Button--selected {
+      background-color: var(--color-secondary);
       color: var(--color-white);
     }
   }

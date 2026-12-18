@@ -32,7 +32,7 @@ export const Photocopier = () => {
   } = data;
 
   return (
-    <Window width={380} height={265}>
+    <Window width={420} height={265}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>

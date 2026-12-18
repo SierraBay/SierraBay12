@@ -47,7 +47,7 @@ export const AlertModal = () => {
   // Dynamically sets window dimensions
   const windowHeight = Math.min(
     600,
-    110 +
+    126 +
       (message.length > 30 ? Math.ceil(message.length / 4) : 0) +
       (message.length && large_buttons ? 5 : 0),
   );

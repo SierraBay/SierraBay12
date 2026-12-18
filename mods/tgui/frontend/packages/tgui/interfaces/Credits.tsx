@@ -33,9 +33,9 @@ export const Credits = () => {
       style={{
         textAlign: 'center',
         fontSize: '1.15em',
-        backgroundColor: '#191919',
+        backgroundColor: 'rgba(0, 0, 0, 0.08)',
         borderRadius: '0.5em',
-        border: '0.1em solid #333333',
+        border: '0.1em solid var(--color-border-primary)',
         marginTop: '0.5em',
       }}
     >
@@ -122,10 +122,10 @@ export const Credits = () => {
                       borderBottomColor: '#1c71b1',
                     }}
                     style={{
-                      backgroundColor: '#222222',
+                      backgroundColor: 'var(--color-section)',
                       'margin-bottom': '1em',
                       borderRadius: '0.5em',
-                      border: '0.1em solid #333333',
+                      border: '0.1em solid var(--color-border-primary)',
                     }}
                   >
                     {credit.coders &&
