@@ -19,7 +19,7 @@ ID мода: SOUND_VOLUME
 
 ### Описание мода
 
-Ползунки громкости для разных каналов: музыка лобби, админская музыка, эмбиент, погода, оповещения, тревоги, джукбоксы с бумбоксами и плеерами, инструменты
+Ползунки громкости для разных каналов. Порядок в группе (`sort_order`): музыка лобби, админская музыка, тревоги, оповещения, эмбиент, погода, инструменты, джукбоксы с бумбоксами и плеерами, музыка, залитая игроками (только Yes/No)
 
 Где: Character Setup → Global, вкладка OOC → Sound Volume, вкладка Preferences → Sound Volume
 
@@ -28,6 +28,8 @@ ID мода: SOUND_VOLUME
 - одиночные звуки без канала получают ползунок явно: `sound_to_volume(..., volume_type)` или `playsound(..., volume_type = ...)`, во втором случае проверяется и его Yes/No;
 - sound token (джукбоксы, инструменты) масштабируются в `PrivUpdateListener()` по своему `preference`;
 - все переключения Yes/No (окна, статпанель, верб Toggle Preference) проходят через `/client/proc/set_preference()`: там Yes при ползунке на 0 возвращает громкость по умолчанию и новая громкость применяется сразу.
+
+«Play uploaded music» стоит в группе под джукбоксами, без ползунка (`slider = FALSE`, громкость берётся от ползунка джукбоксов). Она выключает треки, залитые игроками на кассеты, и в плеерах, и в джукбоксах. При No файл клиенту не отправляется. У кого была выключена удалённая «Play music players», у того выключается и она: плееры играли только залитые кассеты.
 <!--
   Что он делает, что добавляет: что, куда, зачем и почему - всё здесь.
   А также любая полезная информация.
@@ -84,8 +86,9 @@ ID мода: SOUND_VOLUME
 - `mods/hallucination_overhaul/code/hallucinations_station.dm`: `send_fake_announcement()` - ползунок оповещений
 - `mods/hallucination_overhaul/code/hallucinations_audio.dm`: `/datum/hallucination/facility_warning/fire_alarm/start()` - ползунок и настройка тревог
 - `mods/weather/code/weather_turfs/_weather_core.dm`: `update_sound()` - проверка Play weather ambience
-- `mods/music_player/code/music_player.dm`: плеер играет с настройкой `play_jukeboxes`
-- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference` и `PlayLoopingSound(..., preference)` (через него сигнал уровня тревоги получает настройку Play alarms); `play_jukeboxes` теперь и для плееров, `play_pmps` удалена
+- `mods/music_player/code/music_player.dm`: плеер играет с настройкой `play_jukeboxes` и передаёт токену `uploaded` трека
+- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference` и `PlayLoopingSound(..., preference)` (через него сигнал уровня тревоги получает настройку Play alarms); `play_jukeboxes` теперь и для плееров, `play_pmps` удалена, её No переносится в `/datum/client_preference/play_uploaded_music` (оверрайд `/datum/category_item/player_setup_item/player_global/settings/sanitize_preferences()`); `/datum/jukebox_track/var/uploaded`, `/datum/sound_token/var/uploaded`, `/datum/sound_token/proc/RecheckListener()` (им же пользуется `update_tokens()`)
+- `mods/music_player/code/subtypes_tape.dm`, `mods/music_player/code/music_writer.dm`: трек, залитый игроком, помечается `uploaded`
 <!--
   Будь то немодульный файл или модульный файл, который не содержится в папке,
   принадлежащей этому конкретному моду, он должен быть упомянут здесь.

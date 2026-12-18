@@ -24,5 +24,6 @@
 
 	if(new_sound && new_name && !track)
 		track = new /datum/jukebox_track(new_name, new_sound)
+		track.uploaded = TRUE
 		return TRUE
 	return FALSE

@@ -26,7 +26,8 @@
 	var/list/old_volumes = islist(pref.sound_volumes) ? pref.sound_volumes : list()
 	pref.sound_volumes = list()
 	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
-		pref.sound_volumes[volume.key] = sanitize_integer(old_volumes[volume.key], 0, 100, volume.default_volume)
+		if (volume.slider)
+			pref.sound_volumes[volume.key] = sanitize_integer(old_volumes[volume.key], 0, 100, volume.default_volume)
 
 
 /datum/category_item/player_setup_item/player_global/sound_volume/content(mob/user)
@@ -42,7 +43,7 @@
 	return user?.client == pref.client ? TOPIC_HANDLED : TOPIC_REFRESH
 
 
-/// Table rows: Yes/No and a slider for every available category
+/// Table rows: Yes/No and a slider (if the category has one) for every available category
 /proc/sound_volume_rows_html(client/C, datum/link_target)
 	RETURN_TYPE(/list)
 	. = list()
@@ -51,21 +52,22 @@
 		return
 	var/href = "byond://?src=\ref[link_target]"
 	var/slider_style = "accent-color: var(--accent, #40628a); background: none; border: none; box-shadow: none; padding: 0; margin: 0 4px; width: 160px; vertical-align: middle;"
-	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
+	for (var/singleton/sound_volume/volume as anything in get_sound_volumes())
 		var/datum/client_preference/toggle = get_client_preference(volume.preference)
 		if (!toggle || !toggle.may_set(C.mob))
 			continue
-		var/value = prefs.get_sound_volume(volume.type)
 		var/selected = C.get_preference_value(volume.preference)
-		var/label_id = "sound_volume_[volume.key]"
 		var/row = "<tr><td style='white-space: nowrap;'>[toggle.description]: </td>"
 		for (var/option in list(GLOB.PREF_YES, GLOB.PREF_NO))
 			row += "<td><a class='[selected == option ? "linkOn" : ""]' href='[href];set_sound_toggle=[volume.key];value=[option]'><b>[option]</b></a></td>"
-		row += "<td style='white-space: nowrap;'><input type='range' min='0' max='100' step='1' value='[value]' style='[slider_style]'"
-		row += " oninput=\"document.getElementById('[label_id]').innerHTML = this.value + '%';\""
-		row += " onchange=\"window.location.href = '[href];set_sound_volume=[volume.key];value=' + this.value;\">"
-		row += " <span id='[label_id]' style='display: inline-block; min-width: 40px; text-align: right;'>[value]%</span></td></tr>"
-		. += row
+		if (volume.slider)
+			var/value = prefs.get_sound_volume(volume.type)
+			var/label_id = "sound_volume_[volume.key]"
+			row += "<td style='white-space: nowrap;'><input type='range' min='0' max='100' step='1' value='[value]' style='[slider_style]'"
+			row += " oninput=\"document.getElementById('[label_id]').innerHTML = this.value + '%';\""
+			row += " onchange=\"window.location.href = '[href];set_sound_volume=[volume.key];value=' + this.value;\">"
+			row += " <span id='[label_id]' style='display: inline-block; min-width: 40px; text-align: right;'>[value]%</span></td>"
+		. += row + "</tr>"
 
 
 /// For Settings: a separate table inside the shared one, so the sliders don't stretch its columns

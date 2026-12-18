@@ -162,6 +162,7 @@
 		var/datum/jukebox_track/T = new(new_name, new_sound_file)
 
 		if(T)
+			T.uploaded = TRUE
 			disk.track = T
 			disk.uploader_ckey = customer.ckey
 			disk.rewrites_left--

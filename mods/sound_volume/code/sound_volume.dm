@@ -4,6 +4,10 @@
 	var/default_volume = 100
 	/// Yes/No preference; sound tokens are tagged with it too
 	var/datum/client_preference/preference
+	/// Position in the sound group (Settings, stat panel, Sound Volume window)
+	var/sort_order = 0
+	/// FALSE: only a Yes/No row, no volume slider
+	var/slider = TRUE
 
 
 /singleton/sound_volume/proc/get_channels()
@@ -45,16 +49,10 @@
 	var/mob/listener = C?.mob
 	if (!listener)
 		return
-	var/turf/listener_turf = get_turf(listener)
 	for (var/sound_id in GLOB.sound_player.sound_tokens_by_sound_id)
 		for (var/datum/sound_token/token as anything in GLOB.sound_player.sound_tokens_by_sound_id[sound_id])
-			if (token.preference != preference || !token.source)
-				continue
-			if (listener in token.listeners)
-				// Via Loc: the token's sound coordinates are shared and left over from the last listener it updated
-				token.PrivUpdateListenerLoc(listener)
-			else if (listener_turf && (listener_turf in token.can_be_heard_from) && (listener in all_hearers(token.source, token.range)))
-				token.PrivAddListener(listener) // the token checks the preference itself
+			if (token.preference == preference)
+				token.RecheckListener(listener)
 
 
 /// Every Yes/No toggle ends up here; Yes with the slider at 0 restores the default volume
@@ -65,7 +63,7 @@
 		return ..()
 
 	var/volume_reset = FALSE
-	if (set_preference == GLOB.PREF_YES && prefs.get_sound_volume(volume.type) <= 0)
+	if (volume.slider && set_preference == GLOB.PREF_YES && prefs.get_sound_volume(volume.type) <= 0)
 		prefs.sound_volumes[volume.key] = volume.default_volume
 		volume_reset = TRUE
 
@@ -81,6 +79,7 @@
 	key = "lobby"
 	default_volume = 30
 	preference = /datum/client_preference/play_lobby_music
+	sort_order = 1
 
 
 /singleton/sound_volume/lobby/get_channels()
@@ -90,6 +89,7 @@
 /singleton/sound_volume/admin
 	key = "admin"
 	preference = /datum/client_preference/play_admin_midis
+	sort_order = 2
 
 
 /singleton/sound_volume/admin/get_channels()
@@ -105,6 +105,7 @@
 /singleton/sound_volume/ambience
 	key = "ambience"
 	preference = /datum/client_preference/play_ambiance
+	sort_order = 5
 
 
 /singleton/sound_volume/ambience/get_channels()
@@ -133,6 +134,7 @@
 /singleton/sound_volume/weather
 	key = "weather"
 	preference = /datum/client_preference/play_weather_ambience
+	sort_order = 6
 
 
 /singleton/sound_volume/weather/get_channels()
@@ -142,6 +144,7 @@
 /singleton/sound_volume/announcement
 	key = "announcement"
 	preference = /datum/client_preference/play_announcement_sfx
+	sort_order = 4
 
 
 /datum/client_preference/play_alarms
@@ -152,34 +155,65 @@
 /singleton/sound_volume/alarm
 	key = "alarm"
 	preference = /datum/client_preference/play_alarms
-
-
-/singleton/sound_volume/jukebox
-	key = "jukebox"
-	preference = /datum/client_preference/play_jukeboxes
+	sort_order = 3
 
 
 /singleton/sound_volume/instrument
 	key = "instrument"
 	preference = /datum/client_preference/play_instruments
+	sort_order = 7
+
+
+/singleton/sound_volume/jukebox
+	key = "jukebox"
+	preference = /datum/client_preference/play_jukeboxes
+	sort_order = 8
+
+
+/// Tracks uploaded by players, under the jukebox row; their volume is the jukebox slider
+/singleton/sound_volume/uploaded_music
+	key = "uploaded_music"
+	preference = /datum/client_preference/play_uploaded_music
+	sort_order = 9
+	slider = FALSE
+
+
+/// Nothing to apply: play_uploaded_music/changed() rechecks the tokens itself
+/singleton/sound_volume/uploaded_music/apply(client/C)
+	return
 
 
 /// Category lookup tables, built on first use
 GLOBAL_LIST(sound_volumes_by_key)
 GLOBAL_LIST(sound_volumes_by_preference)
 GLOBAL_LIST(sound_volumes_by_channel)
+/// Categories in the order of the sound group
+GLOBAL_LIST(sound_volumes_sorted)
+
+
+/proc/cmp_sound_volume_order(singleton/sound_volume/a, singleton/sound_volume/b)
+	return a.sort_order - b.sort_order
 
 
 /proc/build_sound_volume_maps()
 	GLOB.sound_volumes_by_key = list()
 	GLOB.sound_volumes_by_preference = list()
 	GLOB.sound_volumes_by_channel = list()
-	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
+	var/list/volumes = GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume)
+	GLOB.sound_volumes_sorted = sortTim(volumes.Copy(), GLOBAL_PROC_REF(cmp_sound_volume_order))
+	for (var/singleton/sound_volume/volume as anything in GLOB.sound_volumes_sorted)
 		GLOB.sound_volumes_by_key[volume.key] = volume
 		if (volume.preference)
 			GLOB.sound_volumes_by_preference[volume.preference] = volume
 		for (var/channel in volume.get_channels())
 			GLOB.sound_volumes_by_channel["[channel]"] = volume
+
+
+/proc/get_sound_volumes()
+	RETURN_TYPE(/list)
+	if (!GLOB.sound_volumes_sorted)
+		build_sound_volume_maps()
+	return GLOB.sound_volumes_sorted
 
 
 /proc/get_sound_volume_by_key(key)
@@ -239,7 +273,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 /// 0 switches to No, above 0 to Yes. source is the window with the slider ("setup" or "popup"), it is not redrawn
 /datum/preferences/proc/set_sound_volume(key, value, source)
 	var/singleton/sound_volume/volume = get_sound_volume_by_key(key)
-	if (!volume)
+	if (!volume?.slider)
 		return
 	value = text2num(value)
 	if (!isnum(value))
