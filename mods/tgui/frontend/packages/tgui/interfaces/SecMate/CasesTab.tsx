@@ -413,6 +413,10 @@ export const CasesTab = (props: CasesTabProps) => {
                       placeholder="Select crew member..."
                       selected={partCrewUid ? String(partCrewUid) : ''}
                       options={crewOptions}
+                      displayText={
+                        crewOptions.find((o) => o.value === String(partCrewUid))
+                          ?.displayText
+                      }
                       onSelected={(val) => setPartCrewUid(Number(val))}
                     />
                   </Stack.Item>
@@ -618,6 +622,11 @@ export const CasesTab = (props: CasesTabProps) => {
                         placeholder="Link existing warrant..."
                         selected={linkWarrantUid ? String(linkWarrantUid) : ''}
                         options={unlinkedWarrants}
+                        displayText={
+                          unlinkedWarrants.find(
+                            (o) => o.value === String(linkWarrantUid),
+                          )?.displayText
+                        }
                         onSelected={(val) => setLinkWarrantUid(Number(val))}
                       />
                     </Stack.Item>
@@ -703,6 +712,11 @@ export const CasesTab = (props: CasesTabProps) => {
                         placeholder="Link existing punishment..."
                         selected={linkPunishUid ? String(linkPunishUid) : ''}
                         options={unlinkedPunishments}
+                        displayText={
+                          unlinkedPunishments.find(
+                            (o) => o.value === String(linkPunishUid),
+                          )?.displayText
+                        }
                         onSelected={(val) => setLinkPunishUid(Number(val))}
                       />
                     </Stack.Item>

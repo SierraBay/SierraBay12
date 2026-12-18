@@ -494,7 +494,8 @@
 			if(!W)
 				set_feedback(list("ok" = FALSE, "message" = "Warrant not found."))
 				return TRUE
-			program.computer.print_paper(secmate_warrant_to_text(W), "[capitalize(W.fields["arrestsearch"])] Warrant - [W.fields["namewarrant"]]")
+			var/obj/item/stock_parts/computer/nano_printer/printer = program.computer.get_component(PART_PRINTER)
+			printer?.print_text(secmate_warrant_to_text(W), "[capitalize(W.fields["arrestsearch"])] Warrant - [W.fields["namewarrant"]]", /obj/item/paper/secmate_warrant)
 			set_feedback(list("ok" = TRUE, "message" = "Warrant sent to printer."))
 			return TRUE
 		if("save_punishment")

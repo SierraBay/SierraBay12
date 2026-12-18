@@ -137,7 +137,7 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
               Search Warrant
             </Button>
           </LabeledList.Item>
-          <LabeledList.Item label="Subject Source">
+          <LabeledList.Item label="Suspect Source">
             <Button
               selected={subjectMode === 'crew'}
               onClick={() => setSubjectMode('crew')}
@@ -158,6 +158,10 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
                 placeholder="Select from crew records..."
                 selected={crewRecordUid ? String(crewRecordUid) : ''}
                 options={crewOptions}
+                displayText={
+                  crewOptions.find((o) => o.value === String(crewRecordUid))
+                    ?.displayText
+                }
                 onSelected={(val) => {
                   const uidNum = Number(val);
                   setCrewRecordUid(uidNum);
@@ -171,7 +175,11 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
             </LabeledList.Item>
           ) : (
             <>
-              <LabeledList.Item label="Name / Location">
+              <LabeledList.Item
+                label={
+                  warrantType === 'search' ? 'Suspect / Location' : 'Suspect'
+                }
+              >
                 <Input
                   fluid
                   value={nameWarrant}
@@ -191,7 +199,9 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
               </LabeledList.Item>
             </>
           )}
-          <LabeledList.Item label="Charges / Reason">
+          <LabeledList.Item
+            label={warrantType === 'search' ? 'Reason' : 'Charges'}
+          >
             <TextArea
               fluid
               height="90px"
@@ -206,6 +216,10 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
               width="100%"
               selected={String(linkedCaseUid || 0)}
               options={caseOptions}
+              displayText={
+                caseOptions.find((o) => o.value === String(linkedCaseUid || 0))
+                  ?.displayText
+              }
               onSelected={(val) => setLinkedCaseUid(Number(val))}
             />
           </LabeledList.Item>
@@ -276,13 +290,25 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
             }
           >
             <LabeledList>
-              <LabeledList.Item label="Subject / Location">
+              <LabeledList.Item
+                label={
+                  selected_warrant.arrestsearch === 'search'
+                    ? 'Suspect / Location'
+                    : 'Suspect'
+                }
+              >
                 {selected_warrant.namewarrant}
               </LabeledList.Item>
               <LabeledList.Item label="Position">
                 {selected_warrant.jobwarrant}
               </LabeledList.Item>
-              <LabeledList.Item label="Charges / Reason">
+              <LabeledList.Item
+                label={
+                  selected_warrant.arrestsearch === 'search'
+                    ? 'Reason'
+                    : 'Charges'
+                }
+              >
                 <Box preserveWhitespace>{selected_warrant.charges}</Box>
               </LabeledList.Item>
               <LabeledList.Item label="Authorization">
@@ -393,11 +419,27 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
                 Warrant
               </Box>
               <Box>System: {system_name || 'N/A'}</Box>
-              <Box>Suspect Name: {selected_warrant.namewarrant}</Box>
-              <Box>Suspect Job: {selected_warrant.jobwarrant}</Box>
-              <Box>Charges: {selected_warrant.charges}</Box>
+              <Box>Warrant: #{selected_warrant.uid}</Box>
+              <Box>
+                {selected_warrant.arrestsearch === 'search'
+                  ? 'Suspect Name / Location'
+                  : 'Suspect Name'}
+                : {selected_warrant.namewarrant}
+              </Box>
+              <Box>Position: {selected_warrant.jobwarrant}</Box>
+              <Box>
+                {selected_warrant.arrestsearch === 'search'
+                  ? 'Reason'
+                  : 'Charges'}
+                : {selected_warrant.charges}
+              </Box>
+              <Box>
+                Linked Case: {selected_warrant.linked_case_code || 'None'}
+              </Box>
               <Box mt={0.5}>Authorized by: {selected_warrant.auth}</Box>
-              <Box>Access authorized by: {selected_warrant.idauth}</Box>
+              {selected_warrant.arrestsearch !== 'search' && (
+                <Box>Access authorized by: {selected_warrant.idauth}</Box>
+              )}
             </Box>
           </Section>
         </Stack.Item>
@@ -465,7 +507,7 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
           ) : (
             <Table>
               <Table.Row header>
-                <Table.Cell>Subject</Table.Cell>
+                <Table.Cell>Suspect</Table.Cell>
                 <Table.Cell>Charges</Table.Cell>
                 <Table.Cell>Authorization</Table.Cell>
                 <Table.Cell />
@@ -501,7 +543,7 @@ export const WarrantsTab = (props: WarrantsTabProps) => {
           ) : (
             <Table>
               <Table.Row header>
-                <Table.Cell>Subject / Location</Table.Cell>
+                <Table.Cell>Suspect / Location</Table.Cell>
                 <Table.Cell>Reason</Table.Cell>
                 <Table.Cell>Authorization</Table.Cell>
                 <Table.Cell />
