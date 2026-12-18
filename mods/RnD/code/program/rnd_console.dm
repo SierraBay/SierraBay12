@@ -1668,6 +1668,8 @@ those devices access via linked_console.
 	var/template = is_lite() ? "mods-design_terminal.tmpl" : "mods-rdconsole.tmpl"
 	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, is_lite() ? FALSE : force_open)
 	if(!ui)
+		if(!is_lite())
+			get_asset_datum(/datum/asset/simple/sierra_designs).send(user)
 		ui = new(user, src, ui_key, template, "R&D Console", 1300, 800)
 		ui.auto_update_layout = 1
 		ui.set_initial_data(data)
