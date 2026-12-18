@@ -1,4 +1,4 @@
-// Конструктор инструментов не вызывает родительский, поэтому preference задаём здесь
+// The instrument token constructor doesn't call the parent, so preference is set here
 /datum/sound_token/instrument
 	preference = /datum/client_preference/play_instruments
 

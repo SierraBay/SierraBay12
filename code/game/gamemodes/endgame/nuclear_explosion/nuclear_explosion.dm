@@ -99,7 +99,7 @@
 //MALF
 /datum/universal_state/nuclear_explosion/malf/start_cinematic_intro()
 	for(var/mob/M in GLOB.player_list) //I guess so that people in the lobby only hear the explosion
-		// [SIERRA-EDIT] - SOUND_VOLUME - to_chat() не принимает звук (CRASH в SSchat.queue), сирена не играла
+		// [SIERRA-EDIT] - SOUND_VOLUME - to_chat() doesn't take sounds (CRASH in SSchat.queue), the siren never played
 		// to_chat(M, sound('sound/machines/Alarm.ogg')) // SIERRA-EDIT - ORIGINAL
 		if (M.get_preference_value(/datum/client_preference/play_alarms) == GLOB.PREF_YES)
 			sound_to_volume(M, sound('sound/machines/Alarm.ogg'), /singleton/sound_volume/alarm)

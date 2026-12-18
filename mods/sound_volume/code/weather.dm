@@ -1,5 +1,3 @@
-// Погода - отдельная настройка: раньше погода ядра шла под Play ambience, а погоду мода weather нельзя было выключить
-
 /datum/client_preference/play_weather_ambience
 	description = "Play weather ambience"
 	key = "SOUND_WEATHER"
@@ -10,7 +8,7 @@
 		return
 	sound_to(preference_mob, sound(null, channel = GLOB.weather_channel))
 	sound_to(preference_mob, sound(null, channel = GLOB.ambience_channel_weather))
-	// Погода ядра не шлёт звук, пока помнит, что он играет: забываем, на следующем Life вернётся
+	// Core weather won't resend the sound while it remembers it as playing: forget it, the next Life() brings it back
 	global.current_mob_ambience -= weakref(preference_mob)
 	if (new_value != GLOB.PREF_YES || !isliving(preference_mob))
 		return

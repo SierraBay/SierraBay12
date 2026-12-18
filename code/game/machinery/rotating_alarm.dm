@@ -124,23 +124,17 @@
 /obj/machinery/rotating_alarm/proc/start_alarm_sound()
 	if (sound_loop)
 		return
-	// [SIERRA-EDIT] - SOUND_VOLUME - Ползунок и настройка Play alarms
-	// sound_loop = GLOB.sound_player.PlayLoopingSound( // SIERRA-EDIT - ORIGINAL
-	// 	src,
-	// 	"\ref[src]",
-	// 	sound_file,
-	// 	50,
-	// 	7
-	// )
 	sound_loop = GLOB.sound_player.PlayLoopingSound(
 		src,
 		"\ref[src]",
 		sound_file,
 		50,
+		// [SIERRA-EDIT] - SOUND_VOLUME - Play alarms preference and volume slider
+		// 7 // SIERRA-EDIT - ORIGINAL
 		7,
 		preference = /datum/client_preference/play_alarms
+		// [/SIERRA-EDIT]
 	)
-	// [/SIERRA-EDIT]
 
 
 /obj/machinery/rotating_alarm/proc/set_on()

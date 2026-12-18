@@ -3,7 +3,7 @@
 	var/datum/category_item/player_setup_item/player_global/sound_volume/sound_volume_item
 
 
-// Раздел без своего содержимого: хранит громкость и принимает ссылки из группы звука в Settings
+// Item with no content of its own: stores the volumes and takes links from the sound group in Settings
 /datum/category_item/player_setup_item/player_global/sound_volume
 	name = "Sound"
 	sort_order = 6
@@ -33,21 +33,24 @@
 	return ""
 
 
-/// Через раздел настроек: те же права, что у всего Character Setup (сам игрок или админ)
+/// Goes through the setup item: same access as the rest of Character Setup (the player or an admin)
 /datum/category_item/player_setup_item/player_global/sound_volume/OnTopic(href, list/href_list, mob/user)
 	if (!pref.sound_volume_topic(href_list, "setup"))
 		return ..()
-	// Окна перерисовываются там же и только при смене Yes/No, чтобы не сбивать ползунок под курсором
-	return TOPIC_HANDLED
+	// The owner's window is not redrawn so the slider under the cursor isn't reset (set_preference redraws on Yes/No).
+	// An admin editing someone else's setup gets their window redrawn here
+	return user?.client == pref.client ? TOPIC_HANDLED : TOPIC_REFRESH
 
 
+/// Table rows: Yes/No and a slider for every available category
 /proc/sound_volume_rows_html(client/C, datum/link_target)
+	RETURN_TYPE(/list)
+	. = list()
 	var/datum/preferences/prefs = C?.prefs
 	if (!prefs || !link_target)
-		return ""
+		return
 	var/href = "byond://?src=\ref[link_target]"
 	var/slider_style = "accent-color: var(--accent, #40628a); background: none; border: none; box-shadow: none; padding: 0; margin: 0 4px; width: 160px; vertical-align: middle;"
-	. = ""
 	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
 		var/datum/client_preference/toggle = get_client_preference(volume.preference)
 		if (!toggle || !toggle.may_set(C.mob))
@@ -55,24 +58,25 @@
 		var/value = prefs.get_sound_volume(volume.type)
 		var/selected = C.get_preference_value(volume.preference)
 		var/label_id = "sound_volume_[volume.key]"
-		. += "<tr><td style='white-space: nowrap;'>[toggle.description]: </td>"
+		var/row = "<tr><td style='white-space: nowrap;'>[toggle.description]: </td>"
 		for (var/option in list(GLOB.PREF_YES, GLOB.PREF_NO))
-			. += "<td><a class='[selected == option ? "linkOn" : ""]' href='[href];set_sound_toggle=[volume.key];value=[option]'><b>[option]</b></a></td>"
-		. += "<td style='white-space: nowrap;'><input type='range' min='0' max='100' step='1' value='[value]' style='[slider_style]'"
-		. += " oninput=\"document.getElementById('[label_id]').innerHTML = this.value + '%';\""
-		. += " onchange=\"window.location.href = '[href];set_sound_volume=[volume.key];value=' + this.value;\">"
-		. += " <span id='[label_id]' style='display: inline-block; min-width: 40px; text-align: right;'>[value]%</span></td></tr>"
+			row += "<td><a class='[selected == option ? "linkOn" : ""]' href='[href];set_sound_toggle=[volume.key];value=[option]'><b>[option]</b></a></td>"
+		row += "<td style='white-space: nowrap;'><input type='range' min='0' max='100' step='1' value='[value]' style='[slider_style]'"
+		row += " oninput=\"document.getElementById('[label_id]').innerHTML = this.value + '%';\""
+		row += " onchange=\"window.location.href = '[href];set_sound_volume=[volume.key];value=' + this.value;\">"
+		row += " <span id='[label_id]' style='display: inline-block; min-width: 40px; text-align: right;'>[value]%</span></td></tr>"
+		. += row
 
 
-/// Для Settings: отдельная таблица посреди общей, как в окне OOC, чтобы ползунки не растягивали общие колонки
+/// For Settings: a separate table inside the shared one, so the sliders don't stretch its columns
 /proc/sound_volume_settings_html(datum/preferences/prefs)
-	var/rows = sound_volume_rows_html(prefs?.client, prefs?.sound_volume_item)
-	if (!rows)
+	var/list/rows = sound_volume_rows_html(prefs?.client, prefs?.sound_volume_item)
+	if (!length(rows))
 		return ""
-	return "</table><table>[rows]</table><table>"
+	return "</table><table>[jointext(rows, "")]</table><table>"
 
 
-/// Перерисовывает открытые окна, skip - то, что обновится само ("setup" или "popup")
+/// Redraws open windows; skip is the one that updates itself ("setup" or "popup")
 /client/proc/refresh_sound_volume_windows(skip)
 	set waitfor = FALSE
 	if (skip != "popup" && winget(src, "sound_volume", "is-visible") == "true")
@@ -90,20 +94,12 @@
 	holder = C
 
 
-/datum/sound_volume_panel/Destroy()
-	if (holder?.sound_volume_panel == src)
-		holder.sound_volume_panel = null
-	holder = null
-	return ..()
-
-
 /datum/sound_volume_panel/proc/open()
 	if (!holder?.mob)
 		return
-	var/rows = sound_volume_rows_html(holder, src)
-	var/row_count = length(splittext(rows, "<tr>")) - 1
-	var/datum/browser/popup = new(holder.mob, "sound_volume", "Sound Volume", 570, 86 + 28 * max(row_count, 1))
-	popup.set_content("<table>[rows]</table><div style='margin-top: 8px;'><a href='byond://?src=\ref[src];stop_sounds=1'><b>Stop All Sounds</b></a></div>")
+	var/list/rows = sound_volume_rows_html(holder, src)
+	var/datum/browser/popup = new(holder.mob, "sound_volume", "Sound Volume", 570, 86 + 28 * max(length(rows), 1))
+	popup.set_content("<table>[jointext(rows, "")]</table><div style='margin-top: 8px;'><a href='byond://?src=\ref[src];stop_sounds=1'><b>Stop All Sounds</b></a></div>")
 	popup.open(FALSE)
 
 

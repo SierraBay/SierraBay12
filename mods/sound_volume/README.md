@@ -19,7 +19,7 @@ ID мода: SOUND_VOLUME
 
 ### Описание мода
 
-Ползунки громкости для разных каналов: админская музыка, эмбиент, погода, оповещения, тревоги, джукбоксы с бумбоксами и плеерами, инструменты
+Ползунки громкости для разных каналов: музыка лобби, админская музыка, эмбиент, погода, оповещения, тревоги, джукбоксы с бумбоксами и плеерами, инструменты
 
 Где: Character Setup → Global, вкладка OOC → Sound Volume, вкладка Preferences → Sound Volume
 
@@ -83,10 +83,9 @@ ID мода: SOUND_VOLUME
 
 - `mods/hallucination_overhaul/code/hallucinations_station.dm`: `send_fake_announcement()` - ползунок оповещений
 - `mods/hallucination_overhaul/code/hallucinations_audio.dm`: `/datum/hallucination/facility_warning/fire_alarm/start()` - ползунок и настройка тревог
-- `mods/music_player/code/music_prefs.dm`: `PlayLoopingSound(..., preference)` - через него сигнал уровня тревоги получает настройку Play alarms
 - `mods/weather/code/weather_turfs/_weather_core.dm`: `update_sound()` - проверка Play weather ambience
 - `mods/music_player/code/music_player.dm`: плеер играет с настройкой `play_jukeboxes`
-- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference`, `play_jukeboxes`; `play_pmps` удалена
+- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference` и `PlayLoopingSound(..., preference)` (через него сигнал уровня тревоги получает настройку Play alarms); `play_jukeboxes` теперь и для плееров, `play_pmps` удалена
 <!--
   Будь то немодульный файл или модульный файл, который не содержится в папке,
   принадлежащей этому конкретному моду, он должен быть упомянут здесь.

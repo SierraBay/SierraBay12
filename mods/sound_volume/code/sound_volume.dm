@@ -2,7 +2,7 @@
 	abstract_type = /singleton/sound_volume
 	var/key
 	var/default_volume = 100
-	/// Настройка Yes/No; ею же помечены sound token
+	/// Yes/No preference; sound tokens are tagged with it too
 	var/datum/client_preference/preference
 
 
@@ -16,7 +16,8 @@
 	var/list/channels = get_channels()
 	if (length(channels))
 		update_channels(C, channels)
-	update_tokens(C)
+	else // Channel categories have no sound tokens
+		update_tokens(C)
 
 
 /singleton/sound_volume/proc/update_channels(client/C, list/channels)
@@ -27,8 +28,7 @@
 	for (var/sound/playing_sound as anything in playing)
 		if (!(playing_sound.channel in channels))
 			continue
-		// SOUND_UPDATE применяет все настройки датума, а SoundQuery не отдаёт ни громкость, ни 3D.
-		// Поэтому шлём копию того, что отправили: иначе звук теряет положение и «центрируется»
+		// SoundQuery returns no volume or 3D, and SOUND_UPDATE applies every field: resend a copy of what was sent
 		var/sound/update = C.sound_by_channel?["[playing_sound.channel]"]
 		if (!update)
 			continue
@@ -40,8 +40,7 @@
 		update.status = 0
 
 
-/// Sound token: новая громкость, при No отключение, при Yes - подключение к тому, что играет рядом
-/// (сам токен подключает только при входе в зону слышимости или новом треке)
+/// Updates sound tokens; on Yes adds the listener at once, the token itself waits for them to enter range
 /singleton/sound_volume/proc/update_tokens(client/C)
 	var/mob/listener = C?.mob
 	if (!listener)
@@ -52,14 +51,13 @@
 			if (token.preference != preference || !token.source)
 				continue
 			if (listener in token.listeners)
-				// Через Loc: координаты звука у токена общие и остаются от последнего слушателя, которого он пересчитал
+				// Via Loc: the token's sound coordinates are shared and left over from the last listener it updated
 				token.PrivUpdateListenerLoc(listener)
 			else if (listener_turf && (listener_turf in token.can_be_heard_from) && (listener in all_hearers(token.source, token.range)))
-				token.PrivAddListener(listener) // настройку проверяет сам токен
+				token.PrivAddListener(listener) // the token checks the preference itself
 
 
-/// Все переключения Yes/No проходят здесь: окна, статпанель, верб Toggle Preference, Settings ядра.
-/// Yes при ползунке на 0 возвращает громкость по умолчанию, иначе звука не будет
+/// Every Yes/No toggle ends up here; Yes with the slider at 0 restores the default volume
 /client/set_preference(preference, set_preference)
 	var/datum/client_preference/cp = get_client_preference(preference)
 	var/singleton/sound_volume/volume = get_sound_volume_by_preference(cp?.type)
@@ -68,8 +66,6 @@
 
 	var/volume_reset = FALSE
 	if (set_preference == GLOB.PREF_YES && prefs.get_sound_volume(volume.type) <= 0)
-		if (!islist(prefs.sound_volumes))
-			prefs.sound_volumes = list()
 		prefs.sound_volumes[volume.key] = volume.default_volume
 		volume_reset = TRUE
 
@@ -100,7 +96,7 @@
 	return list(GLOB.admin_sound_channel)
 
 
-/// В ядре No не глушил уже играющую админскую музыку
+/// In core, No didn't stop admin music that was already playing
 /datum/client_preference/play_admin_midis/changed(mob/preference_mob, new_value)
 	if (preference_mob && new_value == GLOB.PREF_NO)
 		sound_to(preference_mob, sound(null, channel = GLOB.admin_sound_channel))
@@ -115,8 +111,7 @@
 	return list(GLOB.ambience_channel_vents, GLOB.ambience_channel_forced, GLOB.ambience_channel_common)
 
 
-/// В ядре No глушил гул вентиляции, но не сбрасывал флаг playing_vent_ambience,
-/// и после Yes гул не возвращался, пока не побываешь в зоне без вентиляции
+/// In core, vent hum and forced ambience didn't come back after No -> Yes until the area changed
 /datum/client_preference/play_ambiance/changed(mob/preference_mob, new_value)
 	..()
 	var/client/C = preference_mob?.client
@@ -126,7 +121,13 @@
 	if (new_value != GLOB.PREF_YES || !isliving(preference_mob))
 		return
 	var/area/A = get_area(preference_mob)
-	A?.play_ambience(preference_mob) // гул сразу, а не при следующей смене зоны
+	if (!A)
+		return
+	// play_ambience() starts forced ambience only on an area change
+	var/area/last_area = preference_mob.lastarea
+	preference_mob.lastarea = null
+	A.play_ambience(preference_mob)
+	preference_mob.lastarea = last_area
 
 
 /singleton/sound_volume/weather
@@ -143,7 +144,6 @@
 	preference = /datum/client_preference/play_announcement_sfx
 
 
-/// Сигнал уровня тревоги и суперматерии (sound token), пожарная и воздушная тревоги (playsound с volume_type)
 /datum/client_preference/play_alarms
 	description = "Play alarms"
 	key = "SOUND_ALARMS"
@@ -164,26 +164,31 @@
 	preference = /datum/client_preference/play_instruments
 
 
-/proc/get_sound_volume_by_key(key)
-	RETURN_TYPE(/singleton/sound_volume)
-	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
-		if (volume.key == key)
-			return volume
-
-
-/// Таблицы для частых вызовов (каждый звук, каждый шаг у джукбокса), строятся при первом обращении
+/// Category lookup tables, built on first use
+GLOBAL_LIST(sound_volumes_by_key)
 GLOBAL_LIST(sound_volumes_by_preference)
 GLOBAL_LIST(sound_volumes_by_channel)
 
 
 /proc/build_sound_volume_maps()
+	GLOB.sound_volumes_by_key = list()
 	GLOB.sound_volumes_by_preference = list()
 	GLOB.sound_volumes_by_channel = list()
 	for (var/singleton/sound_volume/volume as anything in GET_SINGLETON_SUBTYPE_LIST(/singleton/sound_volume))
+		GLOB.sound_volumes_by_key[volume.key] = volume
 		if (volume.preference)
 			GLOB.sound_volumes_by_preference[volume.preference] = volume
 		for (var/channel in volume.get_channels())
 			GLOB.sound_volumes_by_channel["[channel]"] = volume
+
+
+/proc/get_sound_volume_by_key(key)
+	RETURN_TYPE(/singleton/sound_volume)
+	if (!key)
+		return
+	if (!GLOB.sound_volumes_by_key)
+		build_sound_volume_maps()
+	return GLOB.sound_volumes_by_key[key]
 
 
 /proc/get_sound_volume_by_preference(datum/client_preference/preference)
@@ -205,11 +210,12 @@ GLOBAL_LIST(sound_volumes_by_channel)
 
 
 /client
-	/// Канал = копия последнего звука на нём, с громкостью до ползунка, для update_channels()
+	/// Channel = copy of the last sound sent on it (volume before the slider), for update_channels().
+	/// So sounds on slider channels must only be sent through sound_to_volume()
 	var/list/sound_by_channel
 
 
-/// Копия звука со всеми настройками, которые применяет SOUND_UPDATE
+/// Copy of a sound with every setting that SOUND_UPDATE applies
 /proc/copy_sound_settings(sound/S, volume)
 	var/sound/copy = sound(S.file, S.repeat, FALSE, S.channel, volume)
 	copy.frequency = S.frequency
@@ -226,13 +232,11 @@ GLOBAL_LIST(sound_volumes_by_channel)
 
 /datum/preferences/proc/get_sound_volume(volume_type)
 	var/singleton/sound_volume/volume = GET_SINGLETON(volume_type)
-	if (!volume)
-		return 100
-	var/value = sound_volumes?[volume.key]
+	var/value = sound_volumes?[volume.key] // null if loading the preferences failed before sanitize
 	return isnum(value) ? value : volume.default_volume
 
 
-/// 0 переключает на No, больше 0 - на Yes. source - окно с ползунком ("setup" или "popup"), его не перерисовываем
+/// 0 switches to No, above 0 to Yes. source is the window with the slider ("setup" or "popup"), it is not redrawn
 /datum/preferences/proc/set_sound_volume(key, value, source)
 	var/singleton/sound_volume/volume = get_sound_volume_by_key(key)
 	if (!volume)
@@ -241,8 +245,6 @@ GLOBAL_LIST(sound_volumes_by_channel)
 	if (!isnum(value))
 		return
 	value = clamp(round(value, 1), 0, 100)
-	if (!islist(sound_volumes))
-		sound_volumes = list()
 	if (sound_volumes[volume.key] == value)
 		return
 	sound_volumes[volume.key] = value
@@ -250,7 +252,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 	if (!client)
 		return
 
-	// Переключение Yes/No само применит громкость и перерисует окна (/client/set_preference)
+	// The Yes/No toggle applies the volume and redraws the windows itself (/client/set_preference)
 	var/wanted = value > 0 ? GLOB.PREF_YES : GLOB.PREF_NO
 	if (volume.preference && client.get_preference_value(volume.preference) != wanted)
 		client.set_preference(volume.preference, wanted)
@@ -259,7 +261,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 	client.refresh_sound_volume_windows(source)
 
 
-/// Ссылки ползунков и кнопок Yes/No - общие для окна Sound Volume и раздела Settings. TRUE, если ссылка наша
+/// Slider and Yes/No links, shared by the Sound Volume window and Settings. TRUE if the link is ours
 /datum/preferences/proc/sound_volume_topic(list/href_list, source)
 	if (href_list["set_sound_volume"])
 		set_sound_volume(href_list["set_sound_volume"], href_list["value"], source)
@@ -267,7 +269,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 	if (href_list["set_sound_toggle"])
 		var/singleton/sound_volume/volume = get_sound_volume_by_key(href_list["set_sound_toggle"])
 		if (volume?.preference && client)
-			client.set_preference(volume.preference, href_list["value"]) // значение проверяет set_preference
+			client.set_preference(volume.preference, href_list["value"]) // set_preference validates the value
 		return TRUE
 	return FALSE
 
@@ -279,12 +281,12 @@ GLOBAL_LIST(sound_volumes_by_channel)
 	return volume ? volume.default_volume : 100
 
 
-/// Множитель ползунка (0-1). Не путать с /mob/proc/get_sound_volume_multiplier() - это глухота и защита ушей
+/// Slider multiplier (0-1). Not to be confused with /mob/proc/get_sound_volume_multiplier(), which is deafness and ear protection
 /client/proc/get_volume_slider_multiplier(volume_type)
 	return get_sound_volume(volume_type) / 100
 
 
-/// sound_to() с громкостью по ползунку; без volume_type ползунок берётся по каналу. Датум не меняется.
+/// sound_to() scaled by the volume slider; without volume_type the slider is picked by channel. The datum is left unchanged
 /proc/sound_to_volume(target, sound/S, volume_type)
 	if (S && !istype(S))
 		S = sound(S)

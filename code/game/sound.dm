@@ -55,7 +55,7 @@ GLOBAL_LIST_AS(chop_sound,list('sound/weapons/chop1.ogg','sound/weapons/chop2.og
 GLOBAL_LIST_AS(glasscrack_sound,list('sound/effects/glass_crack1.ogg','sound/effects/glass_crack2.ogg','sound/effects/glass_crack3.ogg','sound/effects/glass_crack4.ogg'))
 GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/trayhit2.ogg'))
 
-// [SIERRA-EDIT] - SOUND_VOLUME - volume_type: ползунок громкости, его Yes/No тоже проверяется
+// [SIERRA-EDIT] - SOUND_VOLUME - volume_type: volume slider, its Yes/No is checked too
 // /proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, is_global, frequency, is_ambiance = 0) // SIERRA-EDIT - ORIGINAL
 /proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, is_global, frequency, is_ambiance = 0, volume_type)
 // [/SIERRA-EDIT]
