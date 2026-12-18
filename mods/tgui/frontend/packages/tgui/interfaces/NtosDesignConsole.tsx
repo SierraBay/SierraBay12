@@ -1,4 +1,4 @@
-﻿import { useId, useState } from 'react';
+﻿import { useState } from 'react';
 import {
   Box,
   Button,
@@ -13,12 +13,20 @@ import { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
 import { sanitizeText } from '../sanitize';
+import { LabView } from './DesignConsole/LabView';
+import {
+  CatalogView,
+  CorporationsView,
+  FabricatorView,
+  TechnologyView,
+} from './DesignConsole/OperationsViews';
+import { catalogChoices, labResultText } from './DesignConsole/primitives';
+import { ConsoleSidebar } from './DesignConsole/Sidebar';
+import { CorporationMark, TechnologyTree } from './DesignConsole/TechTree';
 
 type Entry = { id: string; name: string };
 type Design = Entry & { banned?: BooleanLike; on_disk?: BooleanLike };
 type Cost = Entry & { req: number };
-const labResultText = (value: string) =>
-  sanitizeText(value.replace(/<br\s*\/?\s*>/gi, '\n'), []);
 
 type NodeDetail = {
   name: string;
@@ -157,63 +165,73 @@ export type NtosDesignConsoleData = NTOSData & {
   report_value?: number;
   report_collapsed?: BooleanLike;
   can_compile?: BooleanLike;
+  tech_trees?: {
+    id: string;
+    name: string;
+    shortname?: string;
+    level: number;
+    maxlevel: number;
+  }[];
 };
 
 export const NtosDesignConsole = ({ fallbackTitle = 'Design Console' }) => {
   const { act, data } = useBackend<NtosDesignConsoleData>();
+  const title = sanitizeText(data.program_title || fallbackTitle, []);
   const screen = data.lite ? data.dt_screen : data.screen;
   const navigate = (value: string) => act('go_screen', { value });
 
   return (
-    <NtosWindow
-      title={sanitizeText(data.program_title || fallbackTitle, [])}
-      width={900}
-      height={720}
-    >
-      <NtosWindow.Content scrollable>
+    <NtosWindow title={title} width={1040} height={720}>
+      <NtosWindow.Content>
         {screen === 'locked' ? (
-          <NoticeBox>
-            Console locked.{' '}
-            <Button onClick={() => act('unlock')}>Unlock</Button>
-          </NoticeBox>
+          <div className="DesignConsole__stateScreen">
+            <div className="DesignConsole__stateCard">
+              <Icon name="lock" size={2} />
+              <Box bold fontSize={1.2}>
+                Console locked
+              </Box>
+              <Box color="label">
+                Swipe an authorized ID and unlock to resume lab operations.
+              </Box>
+              <Button icon="unlock" onClick={() => act('unlock')}>
+                Unlock
+              </Button>
+            </div>
+          </div>
         ) : screen === 'working' ? (
-          <NoticeBox>Operation in progress…</NoticeBox>
+          <div className="DesignConsole__stateScreen">
+            <div className="DesignConsole__stateCard">
+              <Icon name="cog" size={2} spin />
+              <Box bold fontSize={1.2}>
+                Operation in progress…
+              </Box>
+              <Box color="label">
+                Stand by while the linked equipment finishes processing.
+              </Box>
+            </div>
+          </div>
         ) : (
-          <>
-            <Box mb={1}>
-              <Button
-                selected={screen === 'main' || screen === 'designs'}
-                onClick={() => navigate(data.lite ? 'designs' : 'main')}
-              >
-                {data.lite ? 'Designs' : 'Lab'}
-              </Button>
-              <Button
-                selected={screen === 'tech_trees'}
-                onClick={() => navigate('tech_trees')}
-                disabled={!!data.lite}
-              >
-                Technology
-              </Button>
-              <Button
-                selected={screen === 'corps'}
-                onClick={() => navigate('corps')}
-              >
-                Corporations
-              </Button>
-            </Box>
-            <Connection />
-            {screen === 'tech_trees' || (data.lite && screen === 'corps') ? (
-              <Technology />
-            ) : screen === 'corps' ? (
-              <Corporations />
-            ) : screen === 'designs' || screen === 'disk_management_designs' ? (
-              <DesignCatalog key={screen} />
-            ) : screen === 'main' ? (
-              <Lab />
-            ) : (
-              <Fabricator key={screen} />
-            )}
-          </>
+          <div className="DesignConsole">
+            <ConsoleSidebar
+              title={title}
+              screen={screen}
+              onNavigate={navigate}
+            />
+            <main className="DesignConsole__main">
+              {screen === 'tech_trees' || (data.lite && screen === 'corps') ? (
+                <TechnologyView />
+              ) : screen === 'corps' ? (
+                <CorporationsView />
+              ) : screen === 'designs' ||
+                screen === 'disk_management_designs' ? (
+                <CatalogView key={screen} />
+              ) : screen === 'main' ? (
+                <LabView />
+              ) : (
+                <FabricatorView key={screen} />
+              )}
+            </main>
+          </div>
         )}
       </NtosWindow.Content>
     </NtosWindow>
@@ -531,108 +549,6 @@ export const Technology = () => {
   );
 };
 
-const CorporationMark = ({ className }: { className: string }) => {
-  const { data } = useBackend<NtosDesignConsoleData>();
-  const logo = data.selected_corp_logo?.replace(/\.png$/, '');
-  return logo ? (
-    <div aria-hidden className={`${className} RndTree__logo--${logo}`} />
-  ) : null;
-};
-
-const TechnologyTree = () => {
-  const { act, data } = useBackend<NtosDesignConsoleData>();
-  const gridId = useId();
-  if (!data.corp_nodes?.length) {
-    return <NoticeBox>No unlocks in this category.</NoticeBox>;
-  }
-  return (
-    <Box mx={2} my={2}>
-      <div className="RndTree">
-        <svg aria-hidden className="RndTree__grid">
-          <defs>
-            <pattern
-              id={gridId}
-              width="96"
-              height="96"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M0 24H96 M0 48H96 M0 72H96 M24 0V96 M48 0V96 M72 0V96"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.065"
-              />
-              <path
-                d="M0 0H96 M0 0V96"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.18"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={'url(#' + gridId + ')'} />
-        </svg>
-        <CorporationMark className="RndTree__watermark" />
-        {data.corp_lines?.map((line, index) => (
-          <div
-            key={index}
-            aria-hidden
-            style={{
-              position: 'absolute',
-              left: `${line.line_x}%`,
-              bottom: `${line.line_y}%`,
-              width: `${line.width}%`,
-              height: `${line.height}%`,
-              borderStyle: 'solid',
-              borderWidth: 0,
-              [line.istop ? 'borderTopWidth' : 'borderBottomWidth']: 1,
-              [line.isright ? 'borderRightWidth' : 'borderLeftWidth']: 1,
-              opacity: 0.4,
-            }}
-          />
-        ))}
-        {data.corp_nodes.map((entry) => (
-          <div
-            key={entry.id}
-            style={{
-              position: 'absolute',
-              left: `${entry.x}%`,
-              bottom: `${entry.y}%`,
-              transform: 'translate(-50%, 50%)',
-            }}
-          >
-            <Button
-              aria-label={sanitizeText(entry.name)}
-              tooltip={sanitizeText(entry.name)}
-              selected={entry.id === data.selected_node_id}
-              color={
-                entry.isresearched ? 'good' : entry.canunlock ? 'blue' : 'bad'
-              }
-              onClick={() => act('select_corp_node', { value: entry.id })}
-            >
-              <span
-                aria-hidden
-                className={`RndTree__sprite RndTree__sprite--${entry.icon}`}
-              />
-              <span aria-hidden className="RndTree__fallback">
-                <Icon
-                  name={
-                    entry.isresearched
-                      ? 'check'
-                      : entry.canunlock
-                        ? 'lock-open'
-                        : 'lock'
-                  }
-                />
-              </span>
-            </Button>
-          </div>
-        ))}
-      </div>
-    </Box>
-  );
-};
-
 export const Corporations = () => {
   const { act, data } = useBackend<NtosDesignConsoleData>();
   const corporation = data.selected_corp_dialogue;
@@ -816,14 +732,6 @@ export const Fabricator = () => {
   );
 };
 
-const Lab = () => (
-  <>
-    <LabEquipment />
-    <Analyzer />
-    <Research />
-  </>
-);
-
 export const LabEquipment = ({ researchConsole = false }) => {
   const { act, data } = useBackend<NtosDesignConsoleData>();
   const fabrication = researchConsole
@@ -998,21 +906,6 @@ export const Analyzer = () => {
     </Section>
   );
 };
-
-const catalogChoices = [
-  [
-    'Unidentified',
-    'Energetic',
-    'Psionic',
-    'Electromagnetic',
-    'Corpuscular',
-    'Organic',
-    'Bluespace',
-    'Synthetic',
-  ],
-  ['Touch', 'Aura', 'Pulse'],
-  ['Short (1–2)', 'Medium (3–4)', 'Long (5+)'],
-];
 
 export const Research = () => {
   const { act, data } = useBackend<NtosDesignConsoleData>();

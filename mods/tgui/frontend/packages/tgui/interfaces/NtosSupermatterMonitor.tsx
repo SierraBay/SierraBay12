@@ -1,7 +1,7 @@
 import {
   Box,
   Button,
-  LabeledList,
+  Icon,
   NoticeBox,
   ProgressBar,
   Section,
@@ -80,6 +80,56 @@ function normalizeStatusColor(color?: string): string | undefined {
   return undefined;
 }
 
+const STATUS_BADGE: Record<string, { bg: string; fg: string; label: string }> =
+  {
+    good: { bg: '#207a3c', fg: '#ffffff', label: 'OK' },
+    average: { bg: '#b86800', fg: '#ffffff', label: 'WARN' },
+    bad: { bg: '#b32424', fg: '#ffffff', label: 'CRIT' },
+  };
+
+function StatusBadge({
+  color,
+  text,
+  compactMargin = true,
+}: {
+  color?: string;
+  text?: string;
+  compactMargin?: boolean;
+}) {
+  const normalized = normalizeStatusColor(color);
+  if (!normalized) {
+    return text ? <b>{text}</b> : null;
+  }
+  const badge = STATUS_BADGE[normalized];
+  return (
+    <span
+      style={{
+        display: 'inline-block',
+        padding: '0 5px',
+        marginLeft: compactMargin ? '6px' : undefined,
+        fontSize: '0.8em',
+        fontWeight: 'bold',
+        lineHeight: '1.45',
+        borderRadius: '2px',
+        backgroundColor: badge.bg,
+        color: badge.fg,
+        verticalAlign: 'middle',
+      }}
+    >
+      {text || badge.label}
+    </span>
+  );
+}
+
+const GAS_COLORS: Record<string, string> = {
+  O2: '#2185d0',
+  CO2: '#6e7b85',
+  N2: '#3f51b5',
+  PH: '#a333c8',
+  H2: '#e66a17',
+  N2O: '#009688',
+};
+
 function formatNumber(value: number | undefined, decimals = 2): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     return '0';
@@ -128,8 +178,10 @@ export const NtosSupermatterMonitor = () => {
     { label: 'N2O', value: SM_gas_N2O },
   ];
 
+  const totalGas = gases.reduce((sum, gas) => sum + Math.max(0, gas.value), 0);
+
   return (
-    <NtosWindow width={600} height={560}>
+    <NtosWindow width={600} height={460}>
       <NtosWindow.Content scrollable>
         {!isActive ? (
           <Section
@@ -277,75 +329,184 @@ export const NtosSupermatterMonitor = () => {
                   </>
                 }
               >
-                <LabeledList>
+                <Table>
                   {safeAreaName && (
-                    <LabeledList.Item label="Area">
-                      <Box bold>{safeAreaName}</Box>
-                    </LabeledList.Item>
+                    <Table.Row>
+                      <Table.Cell collapsing color="label">
+                        Area
+                      </Table.Cell>
+                      <Table.Cell colSpan={3}>
+                        <b>{safeAreaName}</b>
+                      </Table.Cell>
+                    </Table.Row>
                   )}
-                  <LabeledList.Item label="Core Integrity">
-                    <ProgressBar
-                      value={SM_integrity}
-                      minValue={0}
-                      maxValue={100}
-                      ranges={INTEGRITY_RANGES}
-                    >
-                      {formatNumber(SM_integrity, 1)}%
-                    </ProgressBar>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Relative EER">
-                    <Box bold color={normalizeStatusColor(SM_power_label)}>
-                      {formatNumber(SM_power, 2)} MeV/cm3
-                    </Box>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Temperature">
-                    <Box
-                      bold
-                      color={normalizeStatusColor(SM_ambienttemp_label)}
-                    >
-                      {formatNumber(SM_ambienttemp, 2)} K
-                    </Box>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Pressure">
-                    <Box
-                      bold
-                      color={normalizeStatusColor(SM_ambientpressure_label)}
-                    >
-                      {formatNumber(SM_ambientpressure, 2)} kPa
-                    </Box>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Chamber EPR">
-                    <Box bold color={normalizeStatusColor(SM_EPR_label)}>
-                      {formatNumber(SM_EPR, 2)}
-                    </Box>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Shutdown Phase">
-                    <Box
-                      bold
-                      color={normalizeStatusColor(SM_shutdown_phase_color)}
-                    >
-                      {sanitizeText(SM_shutdown_phase || 'UNKNOWN')}
-                    </Box>
-                  </LabeledList.Item>
-                </LabeledList>
+                  <Table.Row>
+                    <Table.Cell collapsing color="label">
+                      Core Integrity
+                    </Table.Cell>
+                    <Table.Cell colSpan={3}>
+                      <ProgressBar
+                        value={SM_integrity}
+                        minValue={0}
+                        maxValue={100}
+                        ranges={INTEGRITY_RANGES}
+                      >
+                        {formatNumber(SM_integrity, 1)}%
+                      </ProgressBar>
+                    </Table.Cell>
+                  </Table.Row>
+                  <Table.Row>
+                    <Table.Cell width="50%" colSpan={2} py={0.5}>
+                      <span style={{ opacity: 0.75, fontSize: '0.85em' }}>
+                        Relative EER
+                      </span>
+                      <div>
+                        <b style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {formatNumber(SM_power, 2)} MeV/cm3
+                        </b>
+                        <StatusBadge color={SM_power_label} />
+                      </div>
+                    </Table.Cell>
+                    <Table.Cell width="50%" colSpan={2} py={0.5}>
+                      <span style={{ opacity: 0.75, fontSize: '0.85em' }}>
+                        Temperature
+                      </span>
+                      <div>
+                        <b style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {formatNumber(SM_ambienttemp, 2)} K
+                        </b>
+                        <StatusBadge color={SM_ambienttemp_label} />
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                  <Table.Row>
+                    <Table.Cell width="50%" colSpan={2} py={0.5}>
+                      <span style={{ opacity: 0.75, fontSize: '0.85em' }}>
+                        Pressure
+                      </span>
+                      <div>
+                        <b style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {formatNumber(SM_ambientpressure, 2)} kPa
+                        </b>
+                        <StatusBadge color={SM_ambientpressure_label} />
+                      </div>
+                    </Table.Cell>
+                    <Table.Cell width="50%" colSpan={2} py={0.5}>
+                      <span style={{ opacity: 0.75, fontSize: '0.85em' }}>
+                        Chamber EPR
+                      </span>
+                      <div>
+                        <b style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {formatNumber(SM_EPR, 2)}
+                        </b>
+                        <StatusBadge color={SM_EPR_label} />
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                  <Table.Row>
+                    <Table.Cell collapsing color="label" pt={0.5}>
+                      Shutdown Phase
+                    </Table.Cell>
+                    <Table.Cell colSpan={3} pt={0.5}>
+                      <StatusBadge
+                        color={SM_shutdown_phase_color}
+                        text={sanitizeText(SM_shutdown_phase || 'UNKNOWN')}
+                        compactMargin={false}
+                      />
+                    </Table.Cell>
+                  </Table.Row>
+                </Table>
               </Section>
             </Stack.Item>
 
             <Stack.Item>
-              <Section title="Gas Composition">
-                <LabeledList>
-                  {gases.map((gas) => (
-                    <LabeledList.Item key={gas.label} label={gas.label}>
-                      <ProgressBar
-                        value={gas.value}
-                        minValue={0}
-                        maxValue={100}
+              <Section
+                title={
+                  <span>
+                    Gas Composition
+                    {totalGas <= 0 && (
+                      <span
+                        style={{
+                          marginLeft: '8px',
+                          fontSize: '0.78em',
+                          fontWeight: 'normal',
+                          opacity: 0.75,
+                        }}
                       >
-                        {formatNumber(gas.value, 2)}%
-                      </ProgressBar>
-                    </LabeledList.Item>
-                  ))}
-                </LabeledList>
+                        <Icon name="wind" mr={0.4} />
+                        Vacuum / No gas
+                      </span>
+                    )}
+                  </span>
+                }
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    height: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                    border: '1px solid rgba(128, 128, 128, 0.45)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {gases.map((gas) =>
+                    gas.value > 0 ? (
+                      <div
+                        key={gas.label}
+                        title={`${gas.label}: ${formatNumber(gas.value, 2)}%`}
+                        style={{
+                          width: `${Math.min(100, gas.value)}%`,
+                          backgroundColor: GAS_COLORS[gas.label] || '#6e7b85',
+                        }}
+                      />
+                    ) : null,
+                  )}
+                </div>
+                <Table>
+                  {[0, 1, 2].map((rowIdx) => {
+                    const left = gases[rowIdx];
+                    const right = gases[rowIdx + 3];
+                    return (
+                      <Table.Row key={rowIdx}>
+                        {[left, right].map((gas) => (
+                          <Table.Cell key={gas.label} width="50%" py={0.25}>
+                            <Stack align="center" g={0.5}>
+                              <Stack.Item width="44px">
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    width: '8px',
+                                    height: '8px',
+                                    marginRight: '4px',
+                                    backgroundColor:
+                                      GAS_COLORS[gas.label] || '#6e7b85',
+                                    verticalAlign: 'middle',
+                                  }}
+                                />
+                                <b>{gas.label}</b>
+                              </Stack.Item>
+                              <Stack.Item grow minWidth={0}>
+                                <ProgressBar
+                                  value={gas.value}
+                                  minValue={0}
+                                  maxValue={100}
+                                  color={
+                                    gas.value > 0
+                                      ? GAS_COLORS[gas.label]
+                                      : undefined
+                                  }
+                                >
+                                  {formatNumber(gas.value, 2)}%
+                                </ProgressBar>
+                              </Stack.Item>
+                            </Stack>
+                          </Table.Cell>
+                        ))}
+                      </Table.Row>
+                    );
+                  })}
+                </Table>
               </Section>
             </Stack.Item>
           </Stack>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Box,
   Button,
+  Icon,
   Input,
   LabeledList,
   NoticeBox,
@@ -102,7 +103,7 @@ export const Newscaster = () => {
     null;
 
   return (
-    <Window width={575} height={560}>
+    <Window width={640} height={560}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -202,39 +203,58 @@ export const Newscaster = () => {
           </Stack.Item>
 
           {tab === 'channels' && (
-            <Stack.Item grow>
+            <Stack.Item grow minHeight={0}>
               <Stack fill>
-                <Stack.Item basis="155px" shrink={0}>
+                <Stack.Item basis="190px" shrink={0} minHeight={0}>
                   <Section fill scrollable title="Channels">
-                    {channels.length === 0 && (
+                    {channels.length === 0 ? (
                       <Box color="label">No channels</Box>
+                    ) : (
+                      <Stack vertical g={0.5}>
+                        {channels.map((channel) => (
+                          <Stack.Item key={channel.ref}>
+                            <Button
+                              fluid
+                              textAlign="left"
+                              selected={selectedChannelRef === channel.ref}
+                              tooltip={channel.name}
+                              onClick={() => {
+                                if (selectedChannelRef !== channel.ref) {
+                                  setSelectedChannelRef(channel.ref);
+                                  act('view_channel', {
+                                    channel_ref: channel.ref,
+                                  });
+                                }
+                              }}
+                            >
+                              <Stack align="center" g={0.75}>
+                                <Stack.Item shrink={0}>
+                                  <Icon
+                                    name={
+                                      channel.censored ? 'ban' : 'newspaper'
+                                    }
+                                  />
+                                </Stack.Item>
+                                <Stack.Item grow minWidth={0}>
+                                  <Box
+                                    overflow="hidden"
+                                    style={{
+                                      whiteSpace: 'nowrap',
+                                      textOverflow: 'ellipsis',
+                                    }}
+                                  >
+                                    {channel.name}
+                                  </Box>
+                                </Stack.Item>
+                              </Stack>
+                            </Button>
+                          </Stack.Item>
+                        ))}
+                      </Stack>
                     )}
-                    {channels.map((channel) => (
-                      <Button
-                        key={channel.ref}
-                        fluid
-                        textAlign="left"
-                        icon={channel.censored ? 'ban' : 'newspaper'}
-                        selected={selectedChannelRef === channel.ref}
-                        tooltip={channel.name}
-                        onClick={() => {
-                          if (selectedChannelRef !== channel.ref) {
-                            setSelectedChannelRef(channel.ref);
-                            act('view_channel', { channel_ref: channel.ref });
-                          }
-                        }}
-                      >
-                        <Box
-                          overflow="hidden"
-                          style={{ textOverflow: 'ellipsis' }}
-                        >
-                          {channel.name}
-                        </Box>
-                      </Button>
-                    ))}
                   </Section>
                 </Stack.Item>
-                <Stack.Item grow basis={0}>
+                <Stack.Item grow basis={0} minWidth={0} minHeight={0}>
                   {selectedChannel ? (
                     <FeedChannelContent
                       channel={selectedChannel}
@@ -681,19 +701,23 @@ const FeedChannelContent = ({
   companyName,
   onPost,
 }: FeedChannelContentProps) => (
-  <Section
-    fill
-    scrollable
-    title={channel.name}
-    buttons={
-      Boolean(channel.can_post) && (
-        <Button icon="pen" content="Post" onClick={onPost} />
-      )
-    }
-  >
-    <Box color="label" mb={1}>
-      By {channel.author} · {channel.views} views
-    </Box>
+  <Section fill scrollable title="Feed">
+    <Stack align="center" justify="space-between" g={1} mb={1}>
+      <Stack.Item grow minWidth={0}>
+        <Box bold fontSize="14px" style={{ overflowWrap: 'anywhere' }}>
+          {channel.name}
+        </Box>
+        <Box color="label">
+          By {channel.author} · {channel.views}{' '}
+          {channel.views === 1 ? 'view' : 'views'}
+        </Box>
+      </Stack.Item>
+      {Boolean(channel.can_post) && (
+        <Stack.Item shrink={0}>
+          <Button icon="pen" content="Post" onClick={onPost} />
+        </Stack.Item>
+      )}
+    </Stack>
     {channel.censored ? (
       <NoticeBox danger>
         ATTENTION: This channel has been marked with a {companyName} D-Notice.

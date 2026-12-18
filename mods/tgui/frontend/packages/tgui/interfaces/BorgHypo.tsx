@@ -26,6 +26,8 @@ type Data = {
 };
 export function BorgHypo() {
   const { data, act } = useBackend<Data>();
+  const synthReagents = data.synthReagents ?? [];
+  const bottles = data.bottles ?? [];
   const source = ({
     name,
     volume,
@@ -73,10 +75,10 @@ export function BorgHypo() {
   return (
     <Window theme="medical" width={440} height={425}>
       <Window.Content scrollable>
-        <Section title="Synthesizer">{data.synthReagents.map(source)}</Section>
+        <Section title="Synthesizer">{synthReagents.map(source)}</Section>
         <Section title="External containers">
-          {data.bottles.length ? (
-            data.bottles.map(source)
+          {bottles.length ? (
+            bottles.map(source)
           ) : (
             <Box color="label">No containers available</Box>
           )}

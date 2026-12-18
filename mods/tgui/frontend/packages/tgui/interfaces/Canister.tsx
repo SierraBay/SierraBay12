@@ -63,7 +63,7 @@ export const Canister = () => {
   } = data;
 
   return (
-    <Window width={350} height={290}>
+    <Window width={360} height={305}>
       <Window.Content>
         <Stack vertical fill g={1}>
           <Stack.Item>
@@ -132,6 +132,15 @@ export const Canister = () => {
                         act('pressure', { pressure: defaultReleasePressure })
                       }
                     />
+                    <Box
+                      bold
+                      fontSize={0.9}
+                      mt={0.25}
+                      textAlign="center"
+                      color={valveOpen ? 'yellow' : undefined}
+                    >
+                      {formatPressure(releasePressure)}
+                    </Box>
                   </Box>
                 </LabeledControls.Item>
                 <LabeledControls.Item label="Valve">

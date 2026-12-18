@@ -2,6 +2,7 @@
   Box,
   Button,
   Dropdown,
+  Icon,
   LabeledList,
   NoticeBox,
   Section,
@@ -56,165 +57,273 @@ export const SuitCycler = () => {
     { length: max_radiation_level },
     (_, index) => index + 1,
   );
+  const canRefit = !active && Boolean(suit || helmet);
+  const baseHeight = locked ? 235 : emagged ? 425 : 400;
+  const alertHeight = (active ? 44 : 0) + (has_occupant ? 48 : 0);
 
   return (
-    <Window width={412} height={440}>
-      <Window.Content scrollable>
-        {Boolean(active) && (
-          <NoticeBox info>
-            Processing equipment. Controls are locked during the cycle.
-          </NoticeBox>
-        )}
-        <Section title={model_text || 'Controls'}>
-          <Button
-            icon={locked ? 'unlock' : 'lock'}
-            selected={locked}
-            disabled={active}
-            onClick={() => act('toggle_lock')}
-          >
-            {locked ? 'Unlock Unit' : 'Lock Unit'}
-          </Button>
-          {Boolean(has_occupant) && (
-            <Button
-              icon="eject"
-              color="bad"
-              disabled={locked || active}
-              onClick={() => act('eject_occupant')}
-            >
-              Eject occupant
-            </Button>
+    <Window width={420} height={baseHeight + alertHeight}>
+      <Window.Content>
+        <Stack fill vertical>
+          {Boolean(active) && (
+            <Stack.Item>
+              <NoticeBox info mb={0}>
+                Processing equipment. Controls are locked during the cycle.
+              </NoticeBox>
+            </Stack.Item>
           )}
-        </Section>
-        {Boolean(has_occupant) && (
-          <NoticeBox danger>Occupant: {occupant_name}</NoticeBox>
-        )}
-        {!locked && (
-          <>
+          {Boolean(has_occupant) && (
+            <Stack.Item>
+              <NoticeBox danger mb={0}>
+                <Stack align="center">
+                  <Stack.Item grow minWidth={0}>
+                    Occupant: <b>{occupant_name}</b>
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Button
+                      icon="eject"
+                      color="bad"
+                      disabled={locked || active}
+                      onClick={() => act('eject_occupant')}
+                    >
+                      Eject
+                    </Button>
+                  </Stack.Item>
+                </Stack>
+              </NoticeBox>
+            </Stack.Item>
+          )}
+
+          <Stack.Item>
             <Section
-              title="Decontamination"
+              title={model_text ? `${model_text} Unit` : 'Unit Status'}
               buttons={
                 <Button
-                  icon="sun"
-                  disabled={active || (safeties && has_occupant)}
-                  onClick={() => act('begin_decontamination')}
+                  icon={locked ? 'unlock' : 'lock'}
+                  selected={locked}
+                  disabled={active}
+                  onClick={() => act('toggle_lock')}
                 >
-                  Start Cycle
+                  {locked ? 'Unlock' : 'Lock'}
                 </Button>
               }
             >
-              <LabeledList>
-                <LabeledList.Item label="UV output">
-                  {levels.map((level) => (
-                    <Button
-                      key={level}
-                      selected={radiation_level === level}
-                      color={level > 3 ? 'bad' : undefined}
-                      disabled={active}
-                      onClick={() => act('select_rad_level', { level })}
-                    >
-                      {level}
-                    </Button>
-                  ))}
-                </LabeledList.Item>
-                {Boolean(emagged) && (
-                  <LabeledList.Item label="Occupant safety">
-                    <Button.Checkbox
-                      checked={safeties}
-                      disabled={active}
-                      onClick={() => act('toggle_safeties')}
-                    >
-                      Interlock
-                    </Button.Checkbox>
-                  </LabeledList.Item>
-                )}
-              </LabeledList>
+              <Stack justify="space-between" align="center" g={1}>
+                <Stack.Item>
+                  <Icon
+                    name={active ? 'cog' : 'check-circle'}
+                    spin={active}
+                    color={active ? 'average' : 'good'}
+                    mr={0.5}
+                  />
+                  <Box inline color={active ? 'average' : 'good'} bold>
+                    {active ? 'Cycling' : 'Ready'}
+                  </Box>
+                </Stack.Item>
+                <Stack.Item>
+                  <Icon
+                    name={locked ? 'lock' : 'unlock'}
+                    color={locked ? 'average' : 'good'}
+                    mr={0.5}
+                  />
+                  <Box inline color={locked ? 'average' : 'good'}>
+                    {locked ? 'Locked' : 'Unlocked'}
+                  </Box>
+                </Stack.Item>
+                <Stack.Item>
+                  <Icon
+                    name="sun"
+                    color={radiation_level > 3 ? 'bad' : 'label'}
+                    mr={0.5}
+                  />
+                  <Box inline color={radiation_level > 3 ? 'bad' : 'default'}>
+                    UV {radiation_level}/{max_radiation_level}
+                  </Box>
+                </Stack.Item>
+              </Stack>
             </Section>
+          </Stack.Item>
+
+          <Stack.Item>
             <Section title="Stored Equipment">
               <LabeledList>
                 <LabeledList.Item
                   label="Helmet"
                   buttons={
-                    <Button
-                      icon="eject"
-                      disabled={!helmet || active}
-                      onClick={() => act('eject_helmet')}
-                    >
-                      Eject
-                    </Button>
+                    !locked && (
+                      <Button
+                        icon="eject"
+                        disabled={!helmet || active}
+                        onClick={() => act('eject_helmet')}
+                      >
+                        Eject
+                      </Button>
+                    )
                   }
                 >
-                  {helmet || <Box color="label">Empty</Box>}
+                  <Box
+                    inline
+                    color={helmet ? 'default' : 'label'}
+                    style={{ overflowWrap: 'anywhere' }}
+                  >
+                    {helmet || 'Empty'}
+                  </Box>
                 </LabeledList.Item>
                 <LabeledList.Item
                   label="Suit"
                   buttons={
-                    <>
-                      {Boolean(can_repair && suit && suit_damage > 0) && (
+                    !locked && (
+                      <>
+                        {Boolean(can_repair && suit && suit_damage > 0) && (
+                          <Button
+                            icon="wrench"
+                            disabled={active}
+                            onClick={() => act('repair_suit')}
+                          >
+                            Repair
+                          </Button>
+                        )}
                         <Button
-                          icon="wrench"
-                          disabled={active}
-                          onClick={() => act('repair_suit')}
+                          icon="eject"
+                          disabled={!suit || active}
+                          onClick={() => act('eject_suit')}
                         >
-                          Repair
+                          Eject
                         </Button>
-                      )}
-                      <Button
-                        icon="eject"
-                        disabled={!suit || active}
-                        onClick={() => act('eject_suit')}
-                      >
-                        Eject
-                      </Button>
-                    </>
+                      </>
+                    )
                   }
                 >
-                  {suit || <Box color="label">Empty</Box>}
+                  <Box
+                    inline
+                    color={suit ? 'default' : 'label'}
+                    style={{ overflowWrap: 'anywhere' }}
+                  >
+                    {suit || 'Empty'}
+                  </Box>
+                  {Boolean(suit && suit_damage > 0) && (
+                    <Box inline color="average" ml={1}>
+                      (Damaged)
+                    </Box>
+                  )}
                 </LabeledList.Item>
               </LabeledList>
             </Section>
-            <Section
-              title="Refit"
-              buttons={
-                <Button
-                  icon="paint-brush"
-                  color="good"
-                  disabled={active || (!suit && !helmet)}
-                  onClick={() => act('apply_paintjob')}
+          </Stack.Item>
+
+          {!locked && (
+            <>
+              <Stack.Item>
+                <Section
+                  title="Decontamination"
+                  buttons={
+                    <Button
+                      icon="sun"
+                      disabled={active || (safeties && has_occupant)}
+                      tooltip={
+                        active
+                          ? 'Cycle in progress'
+                          : safeties && has_occupant
+                            ? 'Eject occupant first'
+                            : undefined
+                      }
+                      onClick={() => act('begin_decontamination')}
+                    >
+                      Start Cycle
+                    </Button>
+                  }
                 >
-                  Apply Refit
-                </Button>
-              }
-            >
-              {active ? (
-                <Stack>
-                  <Stack.Item>{target_department}</Stack.Item>
-                  <Stack.Item>{target_species}</Stack.Item>
-                </Stack>
-              ) : (
-                <LabeledList>
-                  <LabeledList.Item label="Department">
-                    <Dropdown
-                      selected={target_department}
-                      options={departments}
-                      onSelected={(department) =>
-                        act('select_department', { department })
+                  <LabeledList>
+                    <LabeledList.Item label="UV output">
+                      <Stack g={0.5} align="center">
+                        {levels.map((level) => (
+                          <Stack.Item key={level}>
+                            <Button
+                              minWidth="26px"
+                              textAlign="center"
+                              selected={radiation_level === level}
+                              color={level > 3 ? 'bad' : undefined}
+                              disabled={active}
+                              onClick={() =>
+                                act('select_rad_level', { level })
+                              }
+                            >
+                              {level}
+                            </Button>
+                          </Stack.Item>
+                        ))}
+                      </Stack>
+                    </LabeledList.Item>
+                    {Boolean(emagged) && (
+                      <LabeledList.Item label="Occupant safety">
+                        <Button.Checkbox
+                          checked={safeties}
+                          disabled={active}
+                          onClick={() => act('toggle_safeties')}
+                        >
+                          Interlock
+                        </Button.Checkbox>
+                      </LabeledList.Item>
+                    )}
+                  </LabeledList>
+                </Section>
+              </Stack.Item>
+
+              <Stack.Item>
+                <Section
+                  title="Refit"
+                  buttons={
+                    <Button
+                      icon="paint-brush"
+                      color="good"
+                      disabled={!canRefit}
+                      tooltip={
+                        active
+                          ? 'Cycle in progress'
+                          : !suit && !helmet
+                            ? 'Insert a helmet or suit to refit'
+                            : undefined
                       }
-                    />
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Species">
-                    <Dropdown
-                      selected={target_species}
-                      options={species}
-                      onSelected={(species) =>
-                        act('select_species', { species })
-                      }
-                    />
-                  </LabeledList.Item>
-                </LabeledList>
-              )}
-            </Section>
-          </>
-        )}
+                      onClick={() => act('apply_paintjob')}
+                    >
+                      Apply Refit
+                    </Button>
+                  }
+                >
+                  {active ? (
+                    <Stack g={1}>
+                      <Stack.Item color="label">Target:</Stack.Item>
+                      <Stack.Item>{target_department}</Stack.Item>
+                      <Stack.Item color="label">·</Stack.Item>
+                      <Stack.Item>{target_species}</Stack.Item>
+                    </Stack>
+                  ) : (
+                    <LabeledList>
+                      <LabeledList.Item label="Department">
+                        <Dropdown
+                          selected={target_department}
+                          options={departments}
+                          onSelected={(department) =>
+                            act('select_department', { department })
+                          }
+                        />
+                      </LabeledList.Item>
+                      <LabeledList.Item label="Species">
+                        <Dropdown
+                          selected={target_species}
+                          options={species}
+                          onSelected={(species) =>
+                            act('select_species', { species })
+                          }
+                        />
+                      </LabeledList.Item>
+                    </LabeledList>
+                  )}
+                </Section>
+              </Stack.Item>
+            </>
+          )}
+        </Stack>
       </Window.Content>
     </Window>
   );

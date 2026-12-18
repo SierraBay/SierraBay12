@@ -88,7 +88,11 @@ export const Intercom = () => {
   return (
     <Window
       width={360}
-      height={channels.length > 0 ? 355 : 190}
+      height={
+        channels.length > 0
+          ? Math.min(460, 196 + channels.length * 26)
+          : 190
+      }
       theme={use_synd_mode ? 'syndicate' : undefined}
     >
       <Window.Content>
@@ -108,7 +112,7 @@ export const Intercom = () => {
                       />
                       <Button
                         content="Off"
-                        selected={!mic_status}
+                        color={!mic_status ? 'bad' : undefined}
                         onClick={() => mic_status && act('talk')}
                       />
                     </>
@@ -126,7 +130,7 @@ export const Intercom = () => {
                       />
                       <Button
                         content="Off"
-                        selected={!speaker}
+                        color={!speaker ? 'bad' : undefined}
                         onClick={() => speaker && act('listen')}
                       />
                     </>
@@ -169,56 +173,76 @@ export const Intercom = () => {
             </Section>
           </Stack.Item>
           {channels.length > 0 && (
-            <Stack.Item grow>
+            <Stack.Item grow minHeight={0}>
               <Section fill scrollable title="Channels">
                 <LabeledList>
-                  {channels.map((channel) => (
-                    <LabeledList.Item
-                      key={channel.chan}
-                      label={channel.display_name}
-                    >
-                      <Stack align="center">
-                        <Stack.Item>
-                          <ColorBox
-                            mr={1}
-                            color={
-                              (channel.chan_span &&
-                                SPAN_COLORS[channel.chan_span]) ||
-                              '#008000'
-                            }
-                          />
-                        </Stack.Item>
-                        <Stack.Item>
-                          {channel.secure_channel ? (
-                            <>
-                              <Button
-                                content="On"
-                                selected={!channel.sec_channel_listen}
-                                onClick={() =>
-                                  act('listen', { ch_name: channel.chan })
-                                }
-                              />
-                              <Button
-                                content="Off"
-                                selected={!!channel.sec_channel_listen}
-                                onClick={() =>
-                                  act('listen', { ch_name: channel.chan })
-                                }
-                              />
-                            </>
-                          ) : (
-                            <Button
-                              content="Switch"
-                              selected={String(rawfreq) === String(channel.chan)}
-                              onClick={() =>
-                                act('spec_freq', { freq: channel.chan })
+                  {channels.map((channel) => {
+                    const isTuned =
+                      !channel.secure_channel &&
+                      String(rawfreq) === String(channel.chan);
+                    const chanFreq = Number(channel.chan);
+                    const freqLabel =
+                      Number.isFinite(chanFreq) && chanFreq > 0
+                        ? `${(chanFreq / 10).toFixed(1)} kHz`
+                        : null;
+                    return (
+                      <LabeledList.Item
+                        key={channel.chan}
+                        label={channel.display_name}
+                      >
+                        <Stack align="center" g={0.75}>
+                          <Stack.Item shrink={0}>
+                            <ColorBox
+                              color={
+                                (channel.chan_span &&
+                                  SPAN_COLORS[channel.chan_span]) ||
+                                '#008000'
                               }
                             />
+                          </Stack.Item>
+                          <Stack.Item shrink={0}>
+                            {channel.secure_channel ? (
+                              <>
+                                <Button
+                                  content="On"
+                                  selected={!channel.sec_channel_listen}
+                                  onClick={() =>
+                                    act('listen', { ch_name: channel.chan })
+                                  }
+                                />
+                                <Button
+                                  content="Off"
+                                  color={
+                                    channel.sec_channel_listen
+                                      ? 'bad'
+                                      : undefined
+                                  }
+                                  onClick={() =>
+                                    act('listen', { ch_name: channel.chan })
+                                  }
+                                />
+                              </>
+                            ) : (
+                              <Button
+                                minWidth="56px"
+                                textAlign="center"
+                                content={isTuned ? 'Tuned' : 'Tune'}
+                                selected={isTuned}
+                                onClick={() =>
+                                  act('spec_freq', { freq: channel.chan })
+                                }
+                              />
+                            )}
+                          </Stack.Item>
+                          {!channel.secure_channel && freqLabel && (
+                            <Stack.Item>
+                              <Box color="label">{freqLabel}</Box>
+                            </Stack.Item>
                           )}
-                        </Stack.Item>
-                      </Stack>
-                    </LabeledList.Item>
-                  ))}
+                        </Stack>
+                      </LabeledList.Item>
+                    );
+                  })}
                 </LabeledList>
               </Section>
             </Stack.Item>

@@ -35,7 +35,6 @@ type SmesData = {
 export const Smes = () => {
   const { act, data } = useBackend<SmesData>();
   const {
-    nameTag,
     capacity,
     capacityPercent,
     charge,
@@ -70,7 +69,7 @@ export const Smes = () => {
         : 'bad';
 
   return (
-    <Window width={340} height={355}>
+    <Window width={385} height={355}>
       <Window.Content>
         {failTime > 0 ? (
           <Section title="SYSTEM FAILURE">
@@ -87,9 +86,7 @@ export const Smes = () => {
           </Section>
         ) : (
           <>
-            <Section
-              title={nameTag ? `Stored Energy (${nameTag})` : 'Stored Energy'}
-            >
+            <Section title="Stored Energy">
               <ProgressBar
                 value={capacityPercent * 0.01}
                 ranges={{
@@ -131,18 +128,20 @@ export const Smes = () => {
                     <Stack.Item>
                       <Button
                         icon="fast-backward"
+                        tooltip="Set to 0 kW"
                         disabled={inputLevel <= 0}
                         onClick={() => act('input', { target: 'min' })}
                       />
                       <Button
                         icon="backward"
+                        tooltip="-10 kW"
                         disabled={inputLevel <= 0}
                         onClick={() =>
                           act('input', { target: Math.max(0, inputLevel - 10) })
                         }
                       />
                     </Stack.Item>
-                    <Stack.Item grow mx={0.5}>
+                    <Stack.Item grow mx={0.75}>
                       <Slider
                         disabled={inputLevelMax <= 0}
                         value={inputLevel}
@@ -157,6 +156,7 @@ export const Smes = () => {
                     <Stack.Item>
                       <Button
                         icon="forward"
+                        tooltip="+10 kW"
                         disabled={inputLevel >= inputLevelMax}
                         onClick={() =>
                           act('input', {
@@ -166,6 +166,7 @@ export const Smes = () => {
                       />
                       <Button
                         icon="fast-forward"
+                        tooltip={`Set to max (${inputLevelMax} kW)`}
                         disabled={inputLevel >= inputLevelMax}
                         onClick={() => act('input', { target: 'max' })}
                       />
@@ -173,7 +174,12 @@ export const Smes = () => {
                   </Stack>
                 </LabeledList.Item>
                 <LabeledList.Item label="Available">
-                  {inputAvailable} kW
+                  <Box inline style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {inputAvailable} kW
+                  </Box>
+                  <Box inline color="label" ml={1} fontSize={0.85}>
+                    (max {inputLevelMax} kW)
+                  </Box>
                 </LabeledList.Item>
               </LabeledList>
             </Section>
@@ -207,11 +213,13 @@ export const Smes = () => {
                     <Stack.Item>
                       <Button
                         icon="fast-backward"
+                        tooltip="Set to 0 kW"
                         disabled={outputLevel <= 0}
                         onClick={() => act('output', { target: 'min' })}
                       />
                       <Button
                         icon="backward"
+                        tooltip="-10 kW"
                         disabled={outputLevel <= 0}
                         onClick={() =>
                           act('output', {
@@ -220,7 +228,7 @@ export const Smes = () => {
                         }
                       />
                     </Stack.Item>
-                    <Stack.Item grow mx={0.5}>
+                    <Stack.Item grow mx={0.75}>
                       <Slider
                         disabled={outputLevelMax <= 0}
                         value={outputLevel}
@@ -237,6 +245,7 @@ export const Smes = () => {
                     <Stack.Item>
                       <Button
                         icon="forward"
+                        tooltip="+10 kW"
                         disabled={outputLevel >= outputLevelMax}
                         onClick={() =>
                           act('output', {
@@ -246,6 +255,7 @@ export const Smes = () => {
                       />
                       <Button
                         icon="fast-forward"
+                        tooltip={`Set to max (${outputLevelMax} kW)`}
                         disabled={outputLevel >= outputLevelMax}
                         onClick={() => act('output', { target: 'max' })}
                       />
@@ -253,7 +263,12 @@ export const Smes = () => {
                   </Stack>
                 </LabeledList.Item>
                 <LabeledList.Item label="Outputting">
-                  {outputUsed} kW
+                  <Box inline style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {outputUsed} kW
+                  </Box>
+                  <Box inline color="label" ml={1} fontSize={0.85}>
+                    (max {outputLevelMax} kW)
+                  </Box>
                 </LabeledList.Item>
               </LabeledList>
             </Section>

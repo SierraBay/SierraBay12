@@ -82,7 +82,7 @@
 					ID.dropInto(loc)
 				ID = null
 				uniforms = list()
-
+				selected_outfit.Cut()
 				return TRUE
 			var/obj/item/card/id/I = usr.get_active_hand()
 			if(istype(I) && usr.unEquip(I, src))

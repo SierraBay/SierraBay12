@@ -4,6 +4,27 @@
 /obj/machinery/computer/area_atmos/attack_ghost(mob/user)
 	tgui_interact(user)
 
+/obj/machinery/computer/area_atmos/attack_hand(mob/user)
+	// Bypass the legacy HTML fallback in code/game/machinery/atmoalter/area_atmos_computer.dm.
+	if(!CanPhysicallyInteract(user))
+		return FALSE
+	if(!user.IsAdvancedToolUser())
+		return TRUE
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		if(H.getBrainLoss() >= 80)
+			visible_message(SPAN_WARNING("\The [H] stares cluelessly at \the [src]."))
+			return TRUE
+	if((. = component_attack_hand(user)))
+		return TRUE
+	if(wires && (. = wires.Interact(user)))
+		return TRUE
+	if((. = physical_attack_hand(user)))
+		return TRUE
+	if(CanUseTopic(user, DefaultTopicState()) > STATUS_CLOSE)
+		return interface_interact(user)
+	return FALSE
+
 /obj/machinery/computer/area_atmos/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE

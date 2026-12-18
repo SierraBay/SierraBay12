@@ -92,9 +92,8 @@
 			if(selected_category)
 				data["category"] = selected_category
 				data["possible_purchases"] = category_contents[selected_category]
-				if(showing_contents_of_ref)
-					data["showing_contents_of"] = showing_contents_of_ref
-					data["contents_of_order"] = contents_of_order
+				data["showing_contents_of"] = showing_contents_of_ref
+				data["contents_of_order"] = showing_contents_of_ref ? contents_of_order : list()
 
 		if(2)// Statistics screen with credit overview
 			var/list/point_breakdown = list()

@@ -273,7 +273,7 @@ const BrowseGoodsTab = () => {
               <Table.Row header>
                 <Table.Cell>Item</Table.Cell>
                 <Table.Cell width="140px">Cost</Table.Cell>
-                <Table.Cell width="170px" textAlign="right">
+                <Table.Cell width="180px" textAlign="right">
                   Options
                 </Table.Cell>
               </Table.Row>
@@ -312,6 +312,8 @@ const BrowseGoodsTab = () => {
                             </Stack.Item>
                             <Stack.Item>
                               <Button
+                                width="88px"
+                                textAlign="left"
                                 icon={isExpanded ? 'chevron-up' : 'search'}
                                 selected={isExpanded}
                                 onClick={() =>

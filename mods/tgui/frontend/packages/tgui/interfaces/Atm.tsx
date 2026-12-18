@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Box,
   Button,
+  Divider,
   Input,
   LabeledList,
   NoticeBox,
@@ -89,17 +90,34 @@ export const Atm = () => {
   const [transferPurpose, setTransferPurpose] =
     useState<string>('Funds transfer');
 
+  const isBlocked = Boolean(emagged) || ticks_left_locked_down > 0;
+  const isSuspended = !isBlocked && Boolean(authenticated) && Boolean(suspended);
+  const isReady = !isBlocked && Boolean(authenticated) && !suspended;
+  const windowWidth = isReady ? 510 : 400;
+  const windowHeight = isBlocked
+    ? 170
+    : isSuspended
+      ? 250
+      : !authenticated
+        ? account_security_level > 0
+          ? 275
+          : 245
+        : tab === 'logs'
+          ? 490
+          : 440;
+
   return (
-    <Window width={500} height={540}>
-      <Window.Content scrollable>
+    <Window width={windowWidth} height={windowHeight}>
+      <Window.Content>
         <Stack fill vertical>
-          <Stack.Item>
+          <Stack.Item grow={!isReady ? true : undefined}>
             <Section
-              title="Card Reader"
+              fill={!isReady}
+              title={authenticated ? 'Account' : 'Automatic Teller Machine'}
               buttons={
                 !emagged && (
                   <Button
-                    icon={held_card ? 'eject' : 'credit-card'}
+                    icon={held_card ? 'eject' : 'id-card'}
                     content={held_card ? `Eject: ${held_card}` : 'Insert Card'}
                     onClick={() => act('insert_card')}
                   />
@@ -107,108 +125,119 @@ export const Atm = () => {
               }
             >
               {emagged ? (
-                <NoticeBox danger>
+                <NoticeBox danger mb={0}>
                   LOCKED — Unauthorized terminal access detected! This ATM has
                   been locked down.
                 </NoticeBox>
               ) : ticks_left_locked_down > 0 ? (
-                <NoticeBox danger>
+                <NoticeBox danger mb={0}>
                   Maximum number of PIN attempts exceeded! Access to this ATM
                   has been temporarily disabled ({ticks_left_locked_down}s).
                 </NoticeBox>
               ) : authenticated ? (
-                <LabeledList>
-                  <LabeledList.Item label="Account Holder">
-                    <Box bold>{owner_name}</Box>
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Account Number">
-                    #{account_number}
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Balance">
-                    <Box bold color="good">
+                <Stack align="center" justify="space-between" g={1}>
+                  <Stack.Item minWidth={0}>
+                    <Box style={{ overflowWrap: 'anywhere' }}>
+                      Welcome, <strong>{owner_name}</strong>
+                    </Box>
+                    <Box fontSize={0.85} color="label">
+                      Account #{account_number}
+                    </Box>
+                  </Stack.Item>
+                  <Stack.Item textAlign="right">
+                    <Box fontSize={0.8} color="label">
+                      Balance
+                    </Box>
+                    <Box
+                      bold
+                      fontSize={1.25}
+                      color="good"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
                       {currency}
                       {money}
                     </Box>
-                  </LabeledList.Item>
-                </LabeledList>
+                  </Stack.Item>
+                </Stack>
               ) : (
-                <Box color="label">
-                  {account_security_level === 0 &&
-                    'Press Login with your ID clearly displayed, or enter an account number below.'}
-                  {account_security_level === 1 &&
-                    'This account requires a PIN to access.'}
-                  {account_security_level === 2 &&
-                    'Maximum security: enter account number, PIN, and insert the bound ID card.'}
-                </Box>
+                <Stack vertical g={0.75}>
+                  <Stack.Item>
+                    <NoticeBox info mb={0}>
+                      {account_security_level === 0 &&
+                        'Press Login with your ID clearly displayed, or enter an account number below.'}
+                      {account_security_level === 1 &&
+                        'This account requires a PIN to access.'}
+                      {account_security_level === 2 &&
+                        'Maximum security: enter account number, PIN, and insert the bound ID card.'}
+                    </NoticeBox>
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Divider />
+                  </Stack.Item>
+                  <Stack.Item>
+                    <LabeledList>
+                      <LabeledList.Item label="Account #">
+                        <Input
+                          fluid
+                          value={accountNum}
+                          placeholder="Optional if ID visible"
+                          onInput={(_, val) => setAccountNum(val)}
+                        />
+                      </LabeledList.Item>
+                      {account_security_level > 0 && (
+                        <LabeledList.Item label="PIN">
+                          <Input
+                            fluid
+                            value={accountPin}
+                            placeholder="Enter PIN"
+                            onInput={(_, val) => setAccountPin(val)}
+                          />
+                        </LabeledList.Item>
+                      )}
+                      <LabeledList.Item label="">
+                        <Button
+                          fluid
+                          textAlign="center"
+                          icon="sign-in-alt"
+                          color="good"
+                          content="Login"
+                          onClick={() =>
+                            act('attempt_auth', {
+                              account_num: accountNum,
+                              account_pin: accountPin,
+                            })
+                          }
+                        />
+                      </LabeledList.Item>
+                    </LabeledList>
+                  </Stack.Item>
+                </Stack>
               )}
             </Section>
           </Stack.Item>
 
-          {!emagged && ticks_left_locked_down <= 0 && !authenticated && (
+          {isSuspended && (
             <Stack.Item>
-              <Section title="Login">
-                <LabeledList>
-                  <LabeledList.Item label="Account #">
-                    <Input
-                      fluid
-                      value={accountNum}
-                      placeholder="Optional if ID visible"
-                      onChange={(_, val) => setAccountNum(val)}
-                    />
-                  </LabeledList.Item>
-                  {account_security_level > 0 && (
-                    <LabeledList.Item label="PIN">
-                      <Input
-                        fluid
-                        value={accountPin}
-                        placeholder="Enter PIN"
-                        onChange={(_, val) => setAccountPin(val)}
-                      />
-                    </LabeledList.Item>
-                  )}
-                  <LabeledList.Item label="">
-                    <Button
-                      icon="sign-in-alt"
-                      color="good"
-                      content="Login"
-                      onClick={() =>
-                        act('attempt_auth', {
-                          account_num: accountNum,
-                          account_pin: accountPin,
-                        })
-                      }
-                    />
-                  </LabeledList.Item>
-                </LabeledList>
-              </Section>
-            </Stack.Item>
-          )}
-
-          {!emagged &&
-            ticks_left_locked_down <= 0 &&
-            Boolean(authenticated) &&
-            Boolean(suspended) && (
-              <Stack.Item>
+              <Section>
                 <NoticeBox danger>
                   Access to this account has been suspended, and the funds
                   within frozen.
                 </NoticeBox>
+                <Divider />
                 <Button
                   icon="sign-out-alt"
                   content="Logout"
                   onClick={() => act('logout')}
                 />
-              </Stack.Item>
-            )}
+              </Section>
+            </Stack.Item>
+          )}
 
-          {!emagged &&
-            ticks_left_locked_down <= 0 &&
-            Boolean(authenticated) &&
-            !suspended && (
+          {isReady && (
               <>
                 <Stack.Item>
-                  <Stack align="center" justify="space-between">
-                    <Stack.Item grow>
+                  <Stack align="center" justify="space-between" g={0.5}>
+                    <Stack.Item grow minWidth={0}>
                       <Tabs>
                         <Tabs.Tab
                           icon="money-bill-wave"
@@ -257,8 +286,8 @@ export const Atm = () => {
                 </Stack.Item>
 
                 {tab === 'withdraw' && (
-                  <Stack.Item>
-                    <Section title="Withdraw Funds">
+                  <Stack.Item grow minHeight={0}>
+                    <Section fill title="Withdraw Funds">
                       <LabeledList>
                         <LabeledList.Item label="Amount">
                           <NumberInput
@@ -267,19 +296,23 @@ export const Atm = () => {
                             maxValue={Math.max(1, money)}
                             step={10}
                             unit={currency}
-                            width="100px"
+                            width="110px"
                             onChange={(val) => setWithdrawAmount(val)}
                           />
                         </LabeledList.Item>
                         <LabeledList.Item label="Quick Select">
-                          {QUICK_AMOUNTS.map((amt) => (
-                            <Button
-                              key={amt}
-                              content={`${currency}${amt}`}
-                              disabled={amt > money}
-                              onClick={() => setWithdrawAmount(amt)}
-                            />
-                          ))}
+                          <Stack wrap g={0.5}>
+                            {QUICK_AMOUNTS.map((amt) => (
+                              <Stack.Item key={amt}>
+                                <Button
+                                  selected={withdrawAmount === amt}
+                                  content={`${currency}${amt}`}
+                                  disabled={amt > money}
+                                  onClick={() => setWithdrawAmount(amt)}
+                                />
+                              </Stack.Item>
+                            ))}
+                          </Stack>
                         </LabeledList.Item>
                         <LabeledList.Item label="Action">
                           <Button
@@ -310,15 +343,15 @@ export const Atm = () => {
                 )}
 
                 {tab === 'transfer' && (
-                  <Stack.Item>
-                    <Section title="Transfer Funds">
+                  <Stack.Item grow minHeight={0}>
+                    <Section fill title="Transfer Funds">
                       <LabeledList>
                         <LabeledList.Item label="Target Account #">
                           <Input
                             fluid
                             value={targetAcc}
                             placeholder="Account number"
-                            onChange={(_, val) => setTargetAcc(val)}
+                            onInput={(_, val) => setTargetAcc(val)}
                           />
                         </LabeledList.Item>
                         <LabeledList.Item label="Amount">
@@ -328,7 +361,7 @@ export const Atm = () => {
                             maxValue={Math.max(0, money)}
                             step={10}
                             unit={currency}
-                            width="100px"
+                            width="110px"
                             onChange={(val) => setTransferAmount(val)}
                           />
                         </LabeledList.Item>
@@ -336,7 +369,7 @@ export const Atm = () => {
                           <Input
                             fluid
                             value={transferPurpose}
-                            onChange={(_, val) => setTransferPurpose(val)}
+                            onInput={(_, val) => setTransferPurpose(val)}
                           />
                         </LabeledList.Item>
                         <LabeledList.Item label="">
@@ -364,9 +397,11 @@ export const Atm = () => {
                 )}
 
                 {tab === 'logs' && (
-                  <Stack.Item>
+                  <Stack.Item grow minHeight={0}>
                     <Section
-                      title="Transaction Logs"
+                      fill
+                      scrollable
+                      title={`Transaction Logs (${transaction_log.length})`}
                       buttons={
                         <Button
                           icon="print"
@@ -376,7 +411,9 @@ export const Atm = () => {
                       }
                     >
                       {transaction_log.length === 0 ? (
-                        <NoticeBox>No transactions recorded.</NoticeBox>
+                        <NoticeBox info mb={0}>
+                          No transactions recorded.
+                        </NoticeBox>
                       ) : (
                         <Table>
                           <Table.Row header>
@@ -384,16 +421,19 @@ export const Atm = () => {
                             <Table.Cell>Time</Table.Cell>
                             <Table.Cell>Target</Table.Cell>
                             <Table.Cell>Purpose</Table.Cell>
-                            <Table.Cell>Amount</Table.Cell>
+                            <Table.Cell textAlign="right">Amount</Table.Cell>
                             <Table.Cell>Terminal</Table.Cell>
                           </Table.Row>
                           {transaction_log.map((t, idx) => (
-                            <Table.Row key={idx}>
+                            <Table.Row key={idx} className="candystripe">
                               <Table.Cell>{t.date}</Table.Cell>
                               <Table.Cell>{t.time}</Table.Cell>
                               <Table.Cell>{t.target}</Table.Cell>
                               <Table.Cell>{t.purpose}</Table.Cell>
-                              <Table.Cell>
+                              <Table.Cell
+                                textAlign="right"
+                                style={{ fontVariantNumeric: 'tabular-nums' }}
+                              >
                                 {currency}
                                 {t.amount}
                               </Table.Cell>
@@ -407,9 +447,9 @@ export const Atm = () => {
                 )}
 
                 {tab === 'security' && (
-                  <Stack.Item>
-                    <Section title="Account Security Level">
-                      <Stack vertical>
+                  <Stack.Item grow minHeight={0}>
+                    <Section fill title="Account Security Level">
+                      <Stack vertical g={0.5}>
                         {SECURITY_LEVELS.map((sec) => (
                           <Stack.Item key={sec.level}>
                             <Button
@@ -420,13 +460,21 @@ export const Atm = () => {
                                   ? sec.color
                                   : undefined
                               }
+                              style={{
+                                whiteSpace: 'normal',
+                                textAlign: 'left',
+                                lineHeight: '1.35',
+                                padding: '6px 8px',
+                              }}
                               onClick={() =>
                                 act('change_security_level', {
                                   new_security_level: sec.level,
                                 })
                               }
                             >
-                              <Box bold>{sec.name}</Box>
+                              <Box bold mb={0.25}>
+                                {sec.name}
+                              </Box>
                               <Box fontSize="0.9em">{sec.desc}</Box>
                             </Button>
                           </Stack.Item>

@@ -123,7 +123,7 @@ export const Vending = () => {
           )}
 
           {Boolean(on_vend) && vend_product ? (
-            <Stack.Item grow>
+            <Stack.Item grow minHeight={0}>
               <Section
                 fill
                 title="Payment"
@@ -173,7 +173,7 @@ export const Vending = () => {
               </Section>
             </Stack.Item>
           ) : (
-            <Stack.Item grow>
+            <Stack.Item grow minHeight={0}>
               <Section
                 fill
                 scrollable
@@ -199,7 +199,22 @@ export const Vending = () => {
                 }
               >
                 {filteredProducts.length === 0 ? (
-                  <NoticeBox>No items available!</NoticeBox>
+                  searchText.trim() && products.length > 0 ? (
+                    <Stack vertical align="center" g={1} py={2}>
+                      <Stack.Item color="label">
+                        No items match &ldquo;{searchText}&rdquo;.
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          icon="times"
+                          content="Clear search"
+                          onClick={() => setSearchText('')}
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  ) : (
+                    <NoticeBox>No items available!</NoticeBox>
+                  )
                 ) : gridView ? (
                   <Flex wrap="wrap" justify="flex-start">
                     {filteredProducts.map((product) => {
@@ -253,7 +268,10 @@ export const Vending = () => {
                             <Box
                               bold
                               color={product.color || undefined}
-                              style={{ opacity: outOfStock ? 0.45 : 1 }}
+                              style={{
+                                opacity: outOfStock ? 0.45 : 1,
+                                overflowWrap: 'anywhere',
+                              }}
                             >
                               {product.name}
                             </Box>

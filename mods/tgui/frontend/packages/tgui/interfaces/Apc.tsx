@@ -106,7 +106,7 @@ export const Apc = () => {
   }
 
   return (
-    <Window width={450} height={415}>
+    <Window width={450} height={435}>
       <Window.Content scrollable>
         <InterfaceLockNoticeBox
           siliconUser={siliconUser}
@@ -128,7 +128,7 @@ export const Apc = () => {
                 <Button
                   icon={isOperating ? 'power-off' : 'times'}
                   content={isOperating ? 'On' : 'Off'}
-                  selected={isOperating && canControl}
+                  selected={isOperating}
                   disabled={!canControl}
                   onClick={() => act('breaker')}
                 />
@@ -142,7 +142,14 @@ export const Apc = () => {
                   Removed
                 </Box>
               ) : (
-                <ProgressBar color="good" value={powerCellStatus / 100}>
+                <ProgressBar
+                  value={powerCellStatus / 100}
+                  ranges={{
+                    good: [0.5, Infinity],
+                    average: [0.25, 0.5],
+                    bad: [-Infinity, 0.25],
+                  }}
+                >
                   {powerCellStatus}%
                 </ProgressBar>
               )}
@@ -154,6 +161,7 @@ export const Apc = () => {
                 <Button
                   icon={chargeMode ? 'sync' : 'times'}
                   content={chargeMode ? 'Auto' : 'Off'}
+                  selected={chargeMode}
                   disabled={!canControl}
                   onClick={() => act('cmode')}
                 />
@@ -191,21 +199,21 @@ export const Apc = () => {
                       <Button
                         icon="sync"
                         content="Auto"
-                        selected={canControl && ch.auto}
+                        selected={ch.auto}
                         disabled={!canControl}
                         onClick={() => act('channel', { id: ch.id, val: 2 })}
                       />
                       <Button
                         icon="power-off"
                         content="On"
-                        selected={canControl && isManualOn}
+                        selected={isManualOn}
                         disabled={!canControl}
                         onClick={() => act('channel', { id: ch.id, val: 1 })}
                       />
                       <Button
                         icon="times"
                         content="Off"
-                        selected={canControl && isManualOff}
+                        selected={isManualOff}
                         disabled={!canControl}
                         onClick={() => act('channel', { id: ch.id, val: 0 })}
                       />

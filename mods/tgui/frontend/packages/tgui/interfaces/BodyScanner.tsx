@@ -17,7 +17,7 @@ type Data = {
 export function BodyScanner() {
   const { data: d, act } = useBackend<Data>();
   return (
-    <Window theme="medical" width={620} height={740}>
+    <Window theme="medical" width={620} height={600}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -53,46 +53,52 @@ export function BodyScanner() {
               </Section>
             ) : (
               <Section>
-                <Button
-                  icon="x-ray"
-                  disabled={!d.scanEnabled || !d.isCompatible}
-                  onClick={() => act('scan')}
-                >
-                  {!d.scanEnabled
-                    ? 'Scanner empty'
-                    : d.isCompatible
-                      ? 'Scan occupant'
-                      : 'Incompatible lifeform'}
-                </Button>
-                <Button
-                  icon="print"
-                  disabled={!d.header}
-                  onClick={() => act('print')}
-                >
-                  Print
-                </Button>
-                <Button
-                  icon="desktop"
-                  disabled={!d.header}
-                  onClick={() => act('push')}
-                >
-                  Send to displays
-                </Button>
-                <Button.Confirm
-                  icon="trash"
-                  disabled={!d.header}
-                  color="bad"
-                  onClick={() => act('erase')}
-                >
-                  Erase
-                </Button.Confirm>
-                <Button
-                  icon="eject"
-                  disabled={!d.has_disk}
-                  onClick={() => act('eject')}
-                >
-                  {d.has_disk ? 'Eject disk' : 'No disk'}
-                </Button>
+                <Stack align="center" justify="space-between">
+                  <Stack.Item>
+                    <Button
+                      icon="x-ray"
+                      disabled={!d.scanEnabled || !d.isCompatible}
+                      onClick={() => act('scan')}
+                    >
+                      {!d.scanEnabled
+                        ? 'Scanner empty'
+                        : d.isCompatible
+                          ? 'Scan occupant'
+                          : 'Incompatible lifeform'}
+                    </Button>
+                    <Button
+                      icon="print"
+                      disabled={!d.header}
+                      onClick={() => act('print')}
+                    >
+                      Print
+                    </Button>
+                    <Button
+                      icon="desktop"
+                      disabled={!d.header}
+                      onClick={() => act('push')}
+                    >
+                      Send to displays
+                    </Button>
+                    <Button.Confirm
+                      icon="trash"
+                      disabled={!d.header}
+                      color="bad"
+                      onClick={() => act('erase')}
+                    >
+                      Erase
+                    </Button.Confirm>
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Button
+                      icon="eject"
+                      disabled={!d.has_disk}
+                      onClick={() => act('eject')}
+                    >
+                      {d.has_disk ? 'Eject disk' : 'No disk'}
+                    </Button>
+                  </Stack.Item>
+                </Stack>
               </Section>
             )}
           </Stack.Item>
@@ -117,7 +123,7 @@ export function BodyScanner() {
               </Tabs>
             </Stack.Item>
           )}
-          <Stack.Item grow>
+          <Stack.Item grow minHeight={0}>
             <Section key={d.active_tab} fill scrollable>
               {d.details ? (
                 <div className={'BodyScanner--' + d.active_tab}>

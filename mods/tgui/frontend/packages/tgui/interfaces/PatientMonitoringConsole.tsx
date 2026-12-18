@@ -127,23 +127,127 @@ export const PatientMonitoringConsole = () => {
                 </Tabs>
               </Stack.Item>
               <Stack.Item pr={0.5}>
-                <Box fontSize={0.95} color={connected_table ? 'good' : 'label'}>
-                  <Icon name={connected_table ? 'link' : 'unlink'} mr={0.5} />
-                  {victim ? victim.name : 'NO PATIENT'}
-                </Box>
+                <Stack g={1} align="center">
+                  <Stack.Item>
+                    <Box
+                      fontSize={0.85}
+                      color={connected_table ? 'good' : 'label'}
+                    >
+                      <Icon
+                        name={connected_table ? 'link' : 'unlink'}
+                        mr={0.4}
+                      />
+                      {connected_table ? 'TABLE LINKED' : 'UNLINKED'}
+                    </Box>
+                  </Stack.Item>
+                  <Stack.Item color="label">·</Stack.Item>
+                  <Stack.Item>
+                    <Box
+                      fontSize={0.95}
+                      bold={Boolean(victim)}
+                      color={victim ? 'default' : 'label'}
+                    >
+                      {victim ? victim.name : 'NO PATIENT'}
+                    </Box>
+                  </Stack.Item>
+                </Stack>
               </Stack.Item>
             </Stack>
           </Stack.Item>
 
           {!victim && (
-            <Stack.Item grow>
-              <Section fill>
-                <NoticeBox info>
-                  {connected_table
-                    ? 'Waiting for patient placement on operating table.'
-                    : 'Waiting for connection or patient placement...'}
-                </NoticeBox>
-              </Section>
+            <Stack.Item grow minHeight={0}>
+              <Box
+                p={1}
+                style={{
+                  backgroundColor: '#050708',
+                  border: '1px solid #1e272c',
+                  height: '100%',
+                  fontFamily: 'monospace',
+                }}
+              >
+                <Stack vertical fill justify="space-between">
+                  <Stack.Item>
+                    <NoticeBox info mb={1}>
+                      {connected_table
+                        ? 'Standby — waiting for patient placement on operating table.'
+                        : 'Standby — waiting for connection or patient placement.'}
+                    </NoticeBox>
+                    <Stack vertical g={1}>
+                      {[
+                        { label: 'II · ECG', readout: 'HR (BPM)', color: '#3f5a4b' },
+                        { label: 'Pleth', readout: 'SpO2 (%)', color: '#2b4f60' },
+                        { label: 'Resp', readout: 'RESP', color: '#455259' },
+                      ].map((ch) => (
+                        <Stack.Item
+                          key={ch.label}
+                          py={0.5}
+                          style={{ borderBottom: '1px solid #141c20' }}
+                        >
+                          <Stack align="center">
+                            <Stack.Item grow>
+                              <Box fontSize={0.85} style={{ color: ch.color }}>
+                                {ch.label}
+                              </Box>
+                              <Box
+                                mt={2.5}
+                                style={{
+                                  borderTop: `1px dashed ${ch.color}`,
+                                  opacity: 0.55,
+                                }}
+                              />
+                              <Box
+                                mt={2.5}
+                                fontSize={0.8}
+                                color="label"
+                                textAlign="center"
+                              >
+                                NO SIGNAL
+                              </Box>
+                            </Stack.Item>
+                            <Stack.Item width="115px" pl={1}>
+                              <Box fontSize={0.85} style={{ color: ch.color }}>
+                                {ch.readout}
+                              </Box>
+                              <Box
+                                bold
+                                fontSize={2.4}
+                                lineHeight={1.1}
+                                style={{ color: '#324148' }}
+                              >
+                                ---
+                              </Box>
+                            </Stack.Item>
+                          </Stack>
+                        </Stack.Item>
+                      ))}
+                    </Stack>
+                  </Stack.Item>
+
+                  <Stack.Item pt={0.75}>
+                    <Stack>
+                      {[
+                        { label: 'NBP (mmHg)', color: '#5d3434' },
+                        { label: 'TEMP (°C)', color: '#5d5334' },
+                        { label: 'EEG / BRAIN', color: '#455259' },
+                      ].map((item) => (
+                        <Stack.Item key={item.label} grow basis={0}>
+                          <Box fontSize={0.85} style={{ color: item.color }}>
+                            {item.label}
+                          </Box>
+                          <Box
+                            bold
+                            fontSize={1.8}
+                            style={{ color: '#324148' }}
+                          >
+                            ---
+                          </Box>
+                        </Stack.Item>
+                      ))}
+                    </Stack>
+                  </Stack.Item>
+                </Stack>
+              </Box>
             </Stack.Item>
           )}
 
@@ -326,7 +430,7 @@ export const PatientMonitoringConsole = () => {
           )}
 
           {Boolean(victim && activeTab === 'anatomical') && (
-            <Stack.Item grow>
+            <Stack.Item grow minHeight={0}>
               <Section
                 fill
                 scrollable
@@ -367,7 +471,7 @@ export const PatientMonitoringConsole = () => {
                 </Stack.Item>
                 <Stack.Item>
                   <Button
-                    icon="bell"
+                    icon={read_alerts ? 'bell' : 'bell-slash'}
                     selected={read_alerts}
                     onClick={() => act('toggle_alerts')}
                   >

@@ -44,8 +44,18 @@ export const Fax = () => {
     destination !== 'Nobody' &&
     send_cooldown <= 0;
 
+  const sendBlockReason = !isAuthenticated
+    ? 'Authenticate with an ID card first'
+    : !paper
+      ? 'Insert a document to send'
+      : !destination || destination === 'Nobody'
+        ? 'Select a destination'
+        : send_cooldown > 0
+          ? `Ready in ${send_cooldown}s`
+          : undefined;
+
   return (
-    <Window width={400} height={370}>
+    <Window width={400} height={340}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -76,7 +86,7 @@ export const Fax = () => {
                 </LabeledList.Item>
                 <LabeledList.Item label="Status">
                   {isAuthenticated ? (
-                    <Stack align="center">
+                    <Stack align="center" justify="space-between" g={1}>
                       <Stack.Item>
                         <Box bold color="good">
                           Authenticated
@@ -92,13 +102,23 @@ export const Fax = () => {
                       </Stack.Item>
                     </Stack>
                   ) : (
-                    <Button
-                      icon="sign-in-alt"
-                      color="good"
-                      disabled={!scan}
-                      content="Authenticate"
-                      onClick={() => act('auth')}
-                    />
+                    <Stack align="center" justify="space-between" g={1}>
+                      <Stack.Item>
+                        <Box color="label">Not authenticated</Box>
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          icon="sign-in-alt"
+                          color="good"
+                          disabled={!scan}
+                          tooltip={
+                            !scan ? 'Insert an ID card first' : undefined
+                          }
+                          content="Authenticate"
+                          onClick={() => act('auth')}
+                        />
+                      </Stack.Item>
+                    </Stack>
                   )}
                 </LabeledList.Item>
               </LabeledList>
@@ -106,23 +126,21 @@ export const Fax = () => {
           </Stack.Item>
 
           <Stack.Item grow>
-            <Section fill title="Transmission">
+            <Section
+              fill
+              title="Transmission"
+              buttons={
+                <Button
+                  icon="eject"
+                  disabled={!paper}
+                  content="Remove"
+                  onClick={() => act('remove')}
+                />
+              }
+            >
               <LabeledList>
                 <LabeledList.Item label="Document">
-                  {paper ? (
-                    <Stack align="center">
-                      <Stack.Item grow>{paper}</Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          icon="eject"
-                          content="Remove"
-                          onClick={() => act('remove')}
-                        />
-                      </Stack.Item>
-                    </Stack>
-                  ) : (
-                    <Box color="label">No document inserted</Box>
-                  )}
+                  {paper || <Box color="label">No document inserted</Box>}
                 </LabeledList.Item>
                 <LabeledList.Item label="Destination">
                   <Dropdown
@@ -138,6 +156,7 @@ export const Fax = () => {
                     icon="paper-plane"
                     color="good"
                     disabled={!canSend}
+                    tooltip={sendBlockReason}
                     content={
                       send_cooldown > 0
                         ? `Send Fax (${send_cooldown}s)`

@@ -124,7 +124,7 @@ export const AirAlarm = () => {
   const [tab, setTab] = useState<string>('modes');
 
   return (
-    <Window width={480} height={600}>
+    <Window width={480} height={locked ? 405 : 540}>
       <Window.Content scrollable>
         <Stack fill vertical>
           <Stack.Item>
@@ -191,7 +191,7 @@ export const AirAlarm = () => {
           </Stack.Item>
 
           <Stack.Item>
-            <Section>
+            <Section title="Controls">
               <LabeledList>
                 <LabeledList.Item label="Remote Control">
                   <Button
@@ -217,11 +217,14 @@ export const AirAlarm = () => {
                     maxValue={max_temperature}
                     step={1}
                     unit="°C"
-                    width="70px"
+                    width="84px"
                     onChange={(value) =>
                       act('temperature', { temperature: value, value })
                     }
-                  />
+                  />{' '}
+                  <Box inline color="label" fontSize="11px">
+                    ({min_temperature}–{max_temperature} °C)
+                  </Box>
                 </LabeledList.Item>
               </LabeledList>
             </Section>

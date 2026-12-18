@@ -1,6 +1,7 @@
 import { sortBy } from 'common/collections';
 import { Component, useState } from 'react';
 import {
+  Box,
   Button,
   ByondUi,
   Dropdown,
@@ -128,7 +129,7 @@ export const CameraConsole = () => {
   const CameraWindow = data.PC_activeprogram ? NtosWindow : Window;
 
   return (
-    <CameraWindow width={850} height={708}>
+    <CameraWindow width={920} height={708}>
       <CameraWindow.Content>
         <CameraContent />
       </CameraWindow.Content>
@@ -143,14 +144,25 @@ export const CameraContent = () => {
   return (
     <Stack fill>
       <MapSync mapRef={data.mapRef} onReady={() => act('refresh_map')} />
-      <Stack.Item grow basis={0} minWidth="200px">
+      <Stack.Item width="265px" shrink={0}>
         <CameraSelector searchText={searchText} setSearchText={setSearchText} />
       </Stack.Item>
-      <Stack.Item grow={3} basis={0}>
+      <Stack.Item grow minWidth={0}>
         <CameraControls searchText={searchText} />
       </Stack.Item>
     </Stack>
   );
+};
+
+const formatCameraLabel = (name: string, currentNetwork?: string | null) => {
+  if (!currentNetwork) {
+    return name;
+  }
+  const prefix = `${currentNetwork} - `;
+  if (name.startsWith(prefix) && name.length > prefix.length) {
+    return name.slice(prefix.length);
+  }
+  return name;
 };
 
 const CameraSelector = (props: {
@@ -160,6 +172,7 @@ const CameraSelector = (props: {
   const { act, data } = useBackend<Data>();
   const { searchText, setSearchText } = props;
   const { activeCamera, networks = [], current_network } = data;
+  const totalCameras = (data.cameras || []).filter((c) => Boolean(c.name));
   const cameras = selectCameras(data.cameras || [], searchText);
 
   return (
@@ -185,38 +198,67 @@ const CameraSelector = (props: {
           autoFocus
           fluid
           mt={networks.length ? 0 : 1}
-          placeholder="Search for a camera"
+          placeholder={`Search ${totalCameras.length} cameras...`}
           onInput={(e, value) => setSearchText(value)}
           onChange={(e, value) => setSearchText(value)}
           value={searchText}
         />
       </Stack.Item>
-      <Stack.Item grow>
+      <Stack.Item grow minHeight={0}>
         <Section fill scrollable>
-          {cameras.map((camera) => (
-            // We're not using the Button component here because performance
-            // would be absolutely abysmal (50+ ms for each re-render).
-            <div
-              key={camera.ref}
-              title={camera.name}
-              className={classes([
-                'Button',
-                'Button--fluid',
-                'Button--color--transparent',
-                'Button--ellipsis',
-                activeCamera?.ref === camera.ref
-                  ? 'Button--selected'
-                  : 'candystripe',
-              ])}
-              onClick={() =>
-                act('switch_camera', {
-                  camera: camera.ref,
-                })
-              }
-            >
-              {camera.name}
-            </div>
-          ))}
+          {cameras.length === 0 ? (
+            <Stack vertical align="center" g={1} py={2}>
+              <Stack.Item color="label" textAlign="center">
+                {searchText.trim() && totalCameras.length > 0
+                  ? `No cameras match "${searchText}".`
+                  : 'No cameras available.'}
+              </Stack.Item>
+              {Boolean(searchText.trim() && totalCameras.length > 0) && (
+                <Stack.Item>
+                  <Button icon="times" onClick={() => setSearchText('')}>
+                    Clear search
+                  </Button>
+                </Stack.Item>
+              )}
+            </Stack>
+          ) : (
+            cameras.map((camera) => {
+              const displayName = formatCameraLabel(
+                camera.name,
+                current_network,
+              );
+              const isSelected = activeCamera?.ref === camera.ref;
+              // We're not using the Button component here because performance
+              // would be absolutely abysmal (50+ ms for each re-render).
+              return (
+                <div
+                  key={camera.ref}
+                  title={camera.name}
+                  className={classes([
+                    'Button',
+                    'Button--fluid',
+                    'Button--color--transparent',
+                    isSelected ? 'Button--selected' : 'candystripe',
+                  ])}
+                  style={{
+                    whiteSpace: 'normal',
+                    lineHeight: '1.25',
+                    padding: '3px 6px',
+                    textAlign: 'left',
+                    overflowWrap: 'anywhere',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() =>
+                    act('switch_camera', {
+                      camera: camera.ref,
+                    })
+                  }
+                >
+                  {displayName}
+                </div>
+              );
+            })
+          )}
         </Section>
       </Stack.Item>
     </Stack>
@@ -229,21 +271,45 @@ const CameraControls = (props: { searchText: string }) => {
   const { searchText } = props;
 
   const cameras = selectCameras(data.cameras || [], searchText);
-
   const [prevCamera, nextCamera] = prevNextCamera(cameras, activeCamera);
+  const activeIndex = activeCamera
+    ? cameras.findIndex((camera) => camera.ref === activeCamera.ref)
+    : -1;
 
   return (
     <Section fill>
       <Stack fill vertical>
         <Stack.Item>
-          <Stack fill>
-            <Stack.Item grow>
+          <Stack align="center" g={0.5}>
+            <Stack.Item grow minWidth={0}>
               {activeCamera?.status ? (
-                <NoticeBox info>{activeCamera.name}</NoticeBox>
+                <NoticeBox info mb={0} style={{ overflowWrap: 'anywhere' }}>
+                  {activeCamera.name}
+                </NoticeBox>
               ) : (
-                <NoticeBox danger>No input signal</NoticeBox>
+                <NoticeBox danger mb={0} style={{ overflowWrap: 'anywhere' }}>
+                  {activeCamera
+                    ? `Signal lost: ${activeCamera.name}`
+                    : 'No input signal'}
+                </NoticeBox>
               )}
             </Stack.Item>
+
+            {activeIndex >= 0 && cameras.length > 0 && (
+              <Stack.Item>
+                <Box
+                  px={0.5}
+                  fontSize={0.85}
+                  color="label"
+                  style={{
+                    fontVariantNumeric: 'tabular-nums',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {activeIndex + 1}/{cameras.length}
+                </Box>
+              </Stack.Item>
+            )}
 
             {Boolean(can_spy) && (
               <Stack.Item>
@@ -258,6 +324,7 @@ const CameraControls = (props: { searchText: string }) => {
             <Stack.Item>
               <Button
                 icon="chevron-left"
+                tooltip="Previous camera"
                 disabled={!prevCamera}
                 onClick={() =>
                   act('switch_camera', {
@@ -270,6 +337,7 @@ const CameraControls = (props: { searchText: string }) => {
             <Stack.Item>
               <Button
                 icon="chevron-right"
+                tooltip="Next camera"
                 disabled={!nextCamera}
                 onClick={() =>
                   act('switch_camera', {
@@ -280,7 +348,7 @@ const CameraControls = (props: { searchText: string }) => {
             </Stack.Item>
           </Stack>
         </Stack.Item>
-        <Stack.Item grow style={{ backgroundColor: '#000000' }}>
+        <Stack.Item grow minHeight={0} style={{ backgroundColor: '#000000' }}>
           {Boolean(mapRef) && (
             <ByondUi
               height="100%"

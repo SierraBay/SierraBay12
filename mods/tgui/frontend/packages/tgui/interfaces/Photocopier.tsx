@@ -32,7 +32,7 @@ export const Photocopier = () => {
   } = data;
 
   return (
-    <Window width={420} height={265}>
+    <Window width={420} height={is_ai ? 260 : 230}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -65,13 +65,12 @@ export const Photocopier = () => {
               fill
               title="Controls"
               buttons={
-                Boolean(copyitem) && (
-                  <Button
-                    icon="eject"
-                    content="Remove Document"
-                    onClick={() => act('eject_item')}
-                  />
-                )
+                <Button
+                  icon="eject"
+                  disabled={!copyitem}
+                  content="Remove Document"
+                  onClick={() => act('eject_item')}
+                />
               }
             >
               <LabeledList>
@@ -86,7 +85,10 @@ export const Photocopier = () => {
                     step={1}
                     width="60px"
                     onChange={(val) => act('set_count', { copies: val })}
-                  />
+                  />{' '}
+                  <Box inline color="label" fontSize="11px">
+                    (max {max_copies})
+                  </Box>
                 </LabeledList.Item>
                 <LabeledList.Item label="Action">
                   <Stack vertical>
@@ -95,6 +97,13 @@ export const Photocopier = () => {
                         icon="copy"
                         color="good"
                         disabled={!copyitem || toner <= 0}
+                        tooltip={
+                          !copyitem
+                            ? 'Insert a document to copy'
+                            : toner <= 0
+                              ? 'Out of toner'
+                              : undefined
+                        }
                         content="Copy"
                         onClick={() => act('copy_item')}
                       />

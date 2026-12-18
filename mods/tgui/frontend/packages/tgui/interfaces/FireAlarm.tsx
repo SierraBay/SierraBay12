@@ -30,21 +30,29 @@ export const FireAlarm = () => {
   const { act, data } = useBackend<FireAlarmData>();
   const { alarm, security_level, timing, time, detecting, working } = data;
 
+  const noticeDanger = alarm || !working;
+  const noticeText = !working
+    ? alarm
+      ? 'FIRE ALARM ACTIVE · Offline'
+      : 'Alarm Unit Offline'
+    : alarm
+      ? 'FIRE ALARM ACTIVE'
+      : 'No Fire Detected';
+
   return (
-    <Window width={360} height={240}>
+    <Window width={360} height={210}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
-            <NoticeBox {...(alarm ? { danger: true } : { info: true })}>
+            <NoticeBox {...(noticeDanger ? { danger: true } : { info: true })}>
               <Stack align="center" justify="space-between">
-                <Stack.Item bold>
-                  {alarm ? 'FIRE ALARM ACTIVE' : 'No Fire Detected'}
-                </Stack.Item>
+                <Stack.Item bold>{noticeText}</Stack.Item>
                 <Stack.Item>
                   <Button
                     icon={alarm ? 'bell-slash' : 'bell'}
                     color={alarm ? 'good' : 'bad'}
                     disabled={!working}
+                    tooltip={!working ? 'Alarm unit is offline' : undefined}
                     content={alarm ? 'Reset Lockdown' : 'Trigger Lockdown'}
                     onClick={() => act(alarm ? 'reset' : 'alarm')}
                   />
@@ -56,7 +64,9 @@ export const FireAlarm = () => {
             <Section fill title="Controls">
               <LabeledList>
                 <LabeledList.Item label="Security Level">
-                  <Box bold>{security_level}</Box>
+                  <Box bold style={{ textTransform: 'capitalize' }}>
+                    {security_level}
+                  </Box>
                 </LabeledList.Item>
                 <LabeledList.Item label="Detector">
                   <Box color={detecting ? 'good' : 'bad'}>
@@ -74,7 +84,11 @@ export const FireAlarm = () => {
                 </LabeledList.Item>
                 <LabeledList.Item label="Time Left">
                   <Stack align="center">
-                    <Stack.Item width="45px" bold>
+                    <Stack.Item
+                      width="40px"
+                      bold
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
                       {formatTime(time)}
                     </Stack.Item>
                     <Stack.Item>

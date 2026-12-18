@@ -128,7 +128,7 @@
 		environment_data += list(list(
 			"name" = "Temperature",
 			"value" = round(environment.temperature - T0C, 0.1),
-			"unit" = "C ([round(environment.temperature, 0.1)] K)",
+			"unit" = "°C ([round(environment.temperature, 0.1)] K)",
 			"danger_level" = temperature_dangerlevel,
 		))
 
@@ -256,7 +256,9 @@
 				apply_mode()
 			return TRUE
 		if("set_power", "set_checks", "panic_siphon")
-			send_signal(params["id_tag"], list(action = text2num(params["val"])))
+			var/list/command = list()
+			command[action] = text2num(params["val"])
+			send_signal(params["id_tag"], command)
 			return TRUE
 		if("set_external_pressure")
 			var/new_pressure = text2num(params["value"])

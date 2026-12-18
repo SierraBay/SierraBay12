@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   ColorBox,
+  Icon,
   NumberInput,
   Section,
   Stack,
@@ -46,7 +47,7 @@ export function ChemMaster() {
   const { data: d, act } = useBackend<Data>();
   const [custom, setCustom] = useState(30);
   return (
-    <Window theme="medical" width={615} height={710}>
+    <Window theme="medical" width={615} height={580}>
       <Window.Content scrollable>
         <Section
           title="Transfer · custom amount"
@@ -174,9 +175,14 @@ function MixturePanel({
           <Stack align="center" mb={0.5}>
             <Stack.Item grow>
               <Box
-                height="1.25em"
-                backgroundColor="rgba(0,0,0,0.35)"
-                style={{ display: 'flex' }}
+                height="1.35em"
+                backgroundColor="rgba(0,0,0,0.4)"
+                style={{
+                  display: 'flex',
+                  border: '1px solid rgba(140, 185, 210, 0.25)',
+                  borderRadius: '2px',
+                  overflow: 'hidden',
+                }}
               >
                 {mix.chemicals.map((r) => (
                   <Box
@@ -187,7 +193,12 @@ function MixturePanel({
                 ))}
               </Box>
             </Stack.Item>
-            <Stack.Item bold>
+            <Stack.Item
+              bold
+              minWidth="74px"
+              textAlign="right"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
               {+mix.volume.toFixed(2)} / {mix.capacity} u
             </Stack.Item>
           </Stack>
@@ -263,88 +274,154 @@ function Production() {
     const image = sprites.find((s) => s.id === selected)?.image;
     return (
       <Button
+        width="36px"
+        height="26px"
+        p={0}
+        textAlign="center"
         disabled={!d.container}
         selected={picker === type}
         tooltip={'Choose ' + type + ' appearance'}
         onClick={() => setPicker(picker === type ? '' : type)}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         {image ? (
-          <img height={20} alt={type} src={'data:image/png;base64,' + image} />
+          <img
+            height={20}
+            alt={type}
+            src={'data:image/png;base64,' + image}
+            style={{ imageRendering: 'pixelated' }}
+          />
         ) : (
-          'Style'
+          '?'
         )}
       </Button>
     );
   };
   return (
     <Section title="Production · maximum dose">
-      <Stack vertical>
+      <Stack vertical g={0.75}>
         <Stack.Item>
-          {sprite('pill', d.pills, d.pillSprite)}
-          {dose('pill', d.pillDosage, d.maxPill)}
-          <Button
-            disabled={!d.container || d.buffer.volume < 1}
-            onClick={() => act('createpill', { value: 1 })}
-          >
-            Create pill
-          </Button>
-          <NumberInput
-            width="55px"
-            value={count}
-            minValue={1}
-            maxValue={d.maxCount}
-            step={1}
-            onChange={setCount}
-          />
-          <Button
-            disabled={!d.container || d.buffer.volume < count}
-            onClick={() => act('createpill', { value: count })}
-          >
-            Create {count} pills
-          </Button>
+          <Stack align="center" g={0.5}>
+            <Stack.Item width="36px">
+              {sprite('pill', d.pills, d.pillSprite)}
+            </Stack.Item>
+            <Stack.Item>{dose('pill', d.pillDosage, d.maxPill)}</Stack.Item>
+            <Stack.Item>
+              <Button
+                disabled={!d.container || d.buffer.volume < 1}
+                onClick={() => act('createpill', { value: 1 })}
+              >
+                Create pill
+              </Button>
+            </Stack.Item>
+            <Stack.Item>
+              <NumberInput
+                width="55px"
+                value={count}
+                minValue={1}
+                maxValue={d.maxCount}
+                step={1}
+                onChange={setCount}
+              />
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                disabled={!d.container || d.buffer.volume < count}
+                onClick={() => act('createpill', { value: count })}
+              >
+                Create {count} pills
+              </Button>
+            </Stack.Item>
+          </Stack>
         </Stack.Item>
         <Stack.Item>
-          {dose('blister', d.blisterDosage, d.maxBlister)}
-          {[2, 4, 6].map((value) => (
-            <Button
-              key={value}
-              disabled={!d.container}
-              selected={value === d.slots}
-              onClick={() => act('blister_type', { value })}
-            >
-              {value} slots
-            </Button>
-          ))}
-          <Button
-            disabled={!d.container || d.buffer.volume < d.slots}
-            onClick={() => act('createkonvalutka')}
-          >
-            Create blister
-          </Button>
+          <Stack align="center" g={0.5}>
+            <Stack.Item width="36px" textAlign="center" color="label">
+              <Icon name="th" size={1.2} />
+            </Stack.Item>
+            <Stack.Item>
+              {dose('blister', d.blisterDosage, d.maxBlister)}
+            </Stack.Item>
+            <Stack.Item>
+              <Stack g={0.5}>
+                {[2, 4, 6].map((value) => (
+                  <Stack.Item key={value}>
+                    <Button
+                      disabled={!d.container}
+                      selected={value === d.slots}
+                      onClick={() => act('blister_type', { value })}
+                    >
+                      {value} slots
+                    </Button>
+                  </Stack.Item>
+                ))}
+              </Stack>
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                disabled={!d.container || d.buffer.volume < d.slots}
+                onClick={() => act('createkonvalutka')}
+              >
+                Create blister
+              </Button>
+            </Stack.Item>
+          </Stack>
         </Stack.Item>
         <Stack.Item>
-          {sprite('bottle', d.bottles, d.bottleSprite)}
-          {dose('bottle', d.bottleDosage, d.maxBottle)}
-          <Button disabled={!d.container} onClick={() => act('createbottle')}>
-            Create bottle
-          </Button>
+          <Stack align="center" g={0.5}>
+            <Stack.Item width="36px">
+              {sprite('bottle', d.bottles, d.bottleSprite)}
+            </Stack.Item>
+            <Stack.Item>
+              {dose('bottle', d.bottleDosage, d.maxBottle)}
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                disabled={!d.container || d.buffer.volume <= 0}
+                tooltip={
+                  !d.container
+                    ? 'Insert a container first'
+                    : d.buffer.volume <= 0
+                      ? 'Buffer is empty'
+                      : undefined
+                }
+                onClick={() => act('createbottle')}
+              >
+                Create bottle
+              </Button>
+            </Stack.Item>
+          </Stack>
         </Stack.Item>
         {picker && (
           <Stack.Item>
-            {(picker === 'pill' ? d.pills : d.bottles).map(({ image, id }) => (
-              <Button
-                key={id}
-                selected={
-                  id === (picker === 'pill' ? d.pillSprite : d.bottleSprite)
-                }
-                onClick={() => {
-                  act(picker + '_sprite', { value: id });
-                  setPicker('');
-                }}
-              >
-                <img width={32} src={'data:image/png;base64,' + image} />
-              </Button>
-            ))}
+            <Stack wrap g={0.5}>
+              {(picker === 'pill' ? d.pills : d.bottles).map(
+                ({ image, id }) => (
+                  <Stack.Item key={id}>
+                    <Button
+                      selected={
+                        id ===
+                        (picker === 'pill' ? d.pillSprite : d.bottleSprite)
+                      }
+                      onClick={() => {
+                        act(picker + '_sprite', { value: id });
+                        setPicker('');
+                      }}
+                    >
+                      <img
+                        width={32}
+                        src={'data:image/png;base64,' + image}
+                        style={{ imageRendering: 'pixelated' }}
+                      />
+                    </Button>
+                  </Stack.Item>
+                ),
+              )}
+            </Stack>
           </Stack.Item>
         )}
       </Stack>

@@ -202,4 +202,154 @@ describe('NtosDesignConsole', () => {
     expect(button('Disconnect')).toBeUndefined();
     expect(button('Print invoice')).toBeUndefined();
   });
+
+  it('shows tech level bars on Lab and guards Deconstruct with confirmation', () => {
+    Object.assign(mockData, {
+      screen: 'main',
+      has_server: 1,
+      server_name: 'core R&D server',
+      has_disk: 1,
+      disk_used: 83,
+      disk_size: 128,
+      has_robotics_fab: 1,
+      has_mech_fab: 0,
+      has_circuit_imprinter: 0,
+      has_dest_analyzer: 1,
+      tech_trees: [
+        {
+          id: 'mat',
+          name: 'Materials',
+          shortname: 'Materials',
+          level: 3,
+          maxlevel: 5,
+        },
+      ],
+      destroy_data: {
+        has_item: 1,
+        item_name: 'Laser capacitor',
+        can_spectral: 1,
+        tech_data: [{ id: 'power', name: 'Power', level: 4 }],
+      },
+      report_tech_data: [
+        { name: 'Materials', level: 3, compiled: 2, new_levels: 1, value: 5 },
+      ],
+      report_value: 75,
+      can_compile: 1,
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    expect(container.textContent).toContain('Materials');
+    expect(container.textContent).toContain('3/5');
+    expect(container.textContent).toContain('83/128 GQ');
+    expect(container.textContent).toContain('2/4 online');
+    expect(container.textContent).toContain('Laser capacitor');
+
+    act(() => button('Deconstruct').click());
+    expect(mockAct).not.toHaveBeenCalledWith('deconstruct');
+    act(() => button('Destroy item?').click());
+    expect(mockAct).toHaveBeenCalledWith('deconstruct');
+  });
+
+  it('does not falsely label stations offline outside the Lab tab', () => {
+    Object.assign(mockData, {
+      screen: 'tech_trees',
+      has_server: 1,
+      has_disk: 0,
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    const roboBtn = Array.from(
+      container.querySelectorAll<HTMLElement>('.DesignConsole__deviceBtn'),
+    ).find((el) => el.textContent?.includes('Robofabricator'))!;
+    expect(roboBtn.textContent).toContain('—');
+    expect(roboBtn.textContent).not.toContain('OFF');
+  });
+
+  it('renders material hopper proportions and confirms Clear queue on fabricator', () => {
+    Object.assign(mockData, {
+      screen: 'robotics_fabricator',
+      has_server: 1,
+      queue: ['Left arm', 'Right arm'],
+      device_current: 'Chassis',
+      materials_data: {
+        speed: 2,
+        mat_efficiency: 1,
+        mat_efficiency_percent: 100,
+        mat_capacity: 100,
+        materials: [
+          { id: 'steel', name: 'Steel', amount: 20, ejectable: 1 },
+          { id: 'glass', name: 'Glass', amount: 10, ejectable: 1 },
+        ],
+      },
+      possible_designs: [
+        {
+          id: 'arm',
+          data: {
+            name: 'Cyborg arm',
+            desc: 'Standard limb',
+            adjust_materials: 1,
+            materials: [{ id: 'steel', name: 'Steel', req: 5 }],
+          },
+          can_create: 4,
+          banned: 0,
+          missing_materials: [],
+          missing_chemicals: [],
+        },
+      ],
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    expect(container.textContent).toContain('Used: 30');
+    expect(container.textContent).toContain('Free: 70');
+    const segs = container.querySelectorAll<HTMLElement>(
+      '.DesignConsole__hopperSeg',
+    );
+    expect(segs.length).toBe(2);
+    expect(segs[0].style.width).toBe('20%');
+    expect(segs[1].style.width).toBe('10%');
+
+    act(() => button('Build').click());
+    expect(mockAct).toHaveBeenCalledWith('build', { value: 'arm', amount: 1 });
+    mockAct.mockClear();
+
+    act(() => button('Clear queue').click());
+    expect(mockAct).not.toHaveBeenCalled();
+    act(() => button('Clear all?').click());
+    expect(mockAct).toHaveBeenCalledWith('clear_queue');
+  });
+
+  it('guards disk Delete with confirmation and displays corporations dossier', () => {
+    Object.assign(mockData, {
+      screen: 'disk_management_designs',
+      has_disk: 1,
+      has_server: 1,
+      disk_designs: [{ id: 'd1', name: 'Servo' }],
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    act(() => button('Delete').click());
+    expect(mockAct).not.toHaveBeenCalled();
+    act(() => button('Delete?').click());
+    expect(mockAct).toHaveBeenCalledWith('delete_disk_file', { value: 'd1' });
+
+    mockAct.mockClear();
+    mockData = {
+      PC_device_theme: 'ntos',
+      currency_short: 'Th',
+      screen: 'corps',
+      corporations: [{ id: 'nt', name: 'NanoTrasen', reputation: 35 }],
+      selected_dialogue_corp_id: 'nt',
+      selected_corp_dialogue: {
+        name: 'NanoTrasen',
+        reputation: 35,
+        info: 'Priority contractor.',
+      },
+    };
+    act(() => root.render(<NtosDesignConsole />));
+    expect(container.textContent).toContain('Priority contractor.');
+    expect(container.textContent).toContain('35/50');
+  });
+
+  it('hides navigation while an operation is in progress', () => {
+    mockData.screen = 'working';
+    act(() => root.render(<NtosDesignConsole />));
+    expect(button('Lab')).toBeUndefined();
+    expect(container.textContent).toContain('Operation in progress…');
+  });
 });
