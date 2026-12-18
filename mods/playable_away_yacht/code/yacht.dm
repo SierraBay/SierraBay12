@@ -122,3 +122,13 @@
 	G.noblend_objects = list(/obj/machinery/door/window, /obj/machinery/door/blast)
 	G.update_connections()
 	G.update_icon()
+
+
+// Затычки потому что юниттесты
+/obj/floor_decal/corner/darkblue/diagonal
+
+/obj/item/storage/firstaid/brute
+
+/obj/structure/bed/sofa/l/black
+
+/obj/structure/bed/sofa/r/black

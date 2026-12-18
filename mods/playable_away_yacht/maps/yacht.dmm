@@ -1199,12 +1199,6 @@
 	dir = 1;
 	icon_state = "1-2"
 	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	dir = 1;
-	icon_state = "1-2"
-	},
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/playable_yacht/engine)
