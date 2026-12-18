@@ -25,7 +25,10 @@ GLOBAL_TYPED_NEW(moved_event, /singleton/observ/moved)
 	. = ..()
 
 	// Unregister from the parent if possible.
-	if(. && istype(mover.loc, expected_type))
+	// [SIERRA-EDIT] - SOUND_VOLUME - Keep the relay while the mover has other listeners (a carried sound source stopped following its carrier)
+	// if(. && istype(mover.loc, expected_type)) // SIERRA-EDIT - ORIGINAL
+	if(. && istype(mover.loc, expected_type) && !has_listeners(mover))
+	// [/SIERRA-EDIT]
 		unregister(mover.loc, mover, TYPE_PROC_REF(/atom/movable, recursive_move))
 
 

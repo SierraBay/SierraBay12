@@ -51,6 +51,8 @@ ID мода: SOUND_VOLUME
 - `code/modules/mob/new_player/new_player.dm`: `/mob/new_player/verb/next_lobby_track()`
 - `code/modules/weather/weather_effects.dm`: `/obj/abstract/weather_system/proc/lightning_strike()`
 - `code/procs/announce.dm`: `/datum/announcement/proc/Announce()`
+- `code/datums/sound_player.dm`: `/datum/sound_token/proc/PrivUpdateListeners()` - позиция пересчитывается каждому слушателю (после громкости или паузы всем уходили координаты последнего), `/datum/sound_token/proc/PrivRemoveListener()` - слушатель убирается из `listener_status`
+- `code/datums/observation/moved.dm`: `/singleton/observ/moved/unregister()` - передача движений от контейнера не снимается, пока у объекта есть другие подписчики (плеер в руках переставал следовать за несущим)
 <!--
   Если вы редактировали какие-либо процедуры или переменные в кор коде,
   они должны быть указаны здесь.
@@ -87,7 +89,7 @@ ID мода: SOUND_VOLUME
 - `mods/hallucination_overhaul/code/hallucinations_audio.dm`: `/datum/hallucination/facility_warning/fire_alarm/start()` - ползунок и настройка тревог
 - `mods/weather/code/weather_turfs/_weather_core.dm`: `update_sound()` - проверка Play weather ambience
 - `mods/music_player/code/music_player.dm`: плеер играет с настройкой `play_jukeboxes` и передаёт токену `uploaded` трека
-- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference` и `PlayLoopingSound(..., preference)` (через него сигнал уровня тревоги получает настройку Play alarms); `play_jukeboxes` теперь и для плееров, `play_pmps` удалена, её No переносится в `/datum/client_preference/play_uploaded_music` (оверрайд `/datum/category_item/player_setup_item/player_global/settings/sanitize_preferences()`); `/datum/jukebox_track/var/uploaded`, `/datum/sound_token/var/uploaded`, `/datum/sound_token/proc/RecheckListener()` (им же пользуется `update_tokens()`)
+- `mods/music_player/code/music_prefs.dm`: `/datum/sound_token/var/preference` и `PlayLoopingSound(..., preference)` (через него сигнал уровня тревоги получает настройку Play alarms); `play_jukeboxes` теперь и для плееров, `play_pmps` удалена, её No переносится в `/datum/client_preference/play_uploaded_music` (оверрайд `/datum/category_item/player_setup_item/player_global/settings/sanitize_preferences()`); `/datum/jukebox_track/var/uploaded`, `/datum/sound_token/var/uploaded`, `/datum/sound_token/proc/RecheckListener()` (им пользуется `update_tokens()`)
 - `mods/music_player/code/subtypes_tape.dm`, `mods/music_player/code/music_writer.dm`: трек, залитый игроком, помечается `uploaded`
 <!--
   Будь то немодульный файл или модульный файл, который не содержится в папке,

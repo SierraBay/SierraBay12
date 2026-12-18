@@ -3,19 +3,11 @@
 	description ="Play jukeboxes and boomboxes"
 	key = "SOUND_JUKEBOXES"
 
-/// Tracks uploaded by players (every tape track), in music players and jukeboxes alike.
-/// On No the file is not sent to the client at all. Shown in the sound group of the SOUND_VOLUME mod, without a slider
+/// Tracks uploaded by players (every tape track), in music players and jukeboxes alike. On No the file is never sent to the client.
+/// A toggle is applied at once by the SOUND_VOLUME mod
 /datum/client_preference/play_uploaded_music
 	description = "Play uploaded music"
 	key = "SOUND_UPLOADED_MUSIC"
-
-/datum/client_preference/play_uploaded_music/changed(mob/preference_mob, new_value)
-	if(!preference_mob)
-		return
-	for(var/sound_id in GLOB.sound_player.sound_tokens_by_sound_id)
-		for(var/datum/sound_token/token as anything in GLOB.sound_player.sound_tokens_by_sound_id[sound_id])
-			if(token.uploaded)
-				token.RecheckListener(preference_mob)
 
 /// "Play music players" (SOUND_PMPS) was removed. Music players only ever played uploaded tapes, so its No carries over here
 /datum/category_item/player_setup_item/player_global/settings/sanitize_preferences()
@@ -34,20 +26,26 @@
 	var/uploaded = FALSE
 
 /datum/sound_token/proc/check_preference(atom/listener)
-	if(preference)
-		var/mob/M = listener
-		if(istype(M))
-			if((M.get_preference_value(preference) != GLOB.PREF_YES))
-				return FALSE
-	if(uploaded && ismob(listener))
-		var/mob/M = listener
-		if(M.get_preference_value(/datum/client_preference/play_uploaded_music) != GLOB.PREF_YES)
-			return FALSE
+	// Core PrivAddListener swaps a virtual mob for its host only after this check
+	if(isvirtualmob(listener))
+		var/mob/observer/virtual/v = listener
+		listener = v.host
+	var/mob/M = listener
+	if(!istype(M))
+		return TRUE
+	if(preference && M.get_preference_value(preference) != GLOB.PREF_YES)
+		return FALSE
+	if(uploaded && M.get_preference_value(/datum/client_preference/play_uploaded_music) != GLOB.PREF_YES)
+		return FALSE
 	return TRUE
 
 /// After a preference change: drops the listener on No, on Yes adds them at once if they are in range
 /datum/sound_token/proc/RecheckListener(mob/listener)
 	if(!source || !listener)
+		return
+	if(!check_preference(listener))
+		if(listener in listeners)
+			PrivRemoveListener(listener)
 		return
 	if(listener in listeners)
 		// Via Loc: the token's sound coordinates are shared and left over from the last listener it updated
@@ -55,7 +53,7 @@
 		return
 	var/turf/listener_turf = get_turf(listener)
 	if(listener_turf && (listener_turf in can_be_heard_from) && (listener in all_hearers(source, range)))
-		PrivAddListener(listener) // checks the preferences itself
+		PrivAddListener(listener)
 
 /singleton/sound_player/PlaySoundDatum(atom/source, sound_id, sound/sound, range, prefer_mute, datum/client_preference/preference, uploaded)
 	var/token_type = isnum(sound.environment) ? /datum/sound_token : /datum/sound_token/static_environment
@@ -84,7 +82,9 @@
 
 /datum/sound_token/PrivUpdateListener(listener, update_sound = TRUE)
 	if(!check_preference(listener))
-		PrivRemoveListener(listener)
+		// Core PrivLocateListeners also updates hearers that were never added: nothing to remove for them
+		if(listener in listeners)
+			PrivRemoveListener(listener)
 		return
 	..()
 

@@ -44,14 +44,19 @@
 		update.status = 0
 
 
-/// Updates sound tokens; on Yes adds the listener at once, the token itself waits for them to enter range
+/// TRUE if the sound token belongs to this category, for update_tokens()
+/singleton/sound_volume/proc/owns_token(datum/sound_token/token)
+	return token.preference == preference
+
+
+/// Rechecks this category's sound tokens for the client's mob
 /singleton/sound_volume/proc/update_tokens(client/C)
 	var/mob/listener = C?.mob
 	if (!listener)
 		return
 	for (var/sound_id in GLOB.sound_player.sound_tokens_by_sound_id)
 		for (var/datum/sound_token/token as anything in GLOB.sound_player.sound_tokens_by_sound_id[sound_id])
-			if (token.preference == preference)
+			if (owns_token(token))
 				token.RecheckListener(listener)
 
 
@@ -178,9 +183,9 @@
 	slider = FALSE
 
 
-/// Nothing to apply: play_uploaded_music/changed() rechecks the tokens itself
-/singleton/sound_volume/uploaded_music/apply(client/C)
-	return
+/// Uploaded tracks play on play_jukeboxes tokens, so they are picked by the flag
+/singleton/sound_volume/uploaded_music/owns_token(datum/sound_token/token)
+	return token.uploaded
 
 
 /// Category lookup tables, built on first use
