@@ -2,11 +2,185 @@
 "aa" = (
 /turf/space,
 /area/space)
-"ac" = (
-/obj/machinery/light{
-	dir = 4;
-	icon_state = "tube_map"
+"ab" = (
+/obj/structure/table/rack{
+	dir = 8
 	},
+/obj/item/rig/zero,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/machinery/door/window/southleft{
+	name = "suit storage"
+	},
+/obj/item/tank/jetpack/carbondioxide,
+/obj/item/tank/jetpack/carbondioxide,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ac" = (
+/obj/random/trash,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ad" = (
+/obj/wingrille_spawn/reinforced/full/playable_yacht,
+/obj/paint/sun,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plating,
+/area/playable_yacht/bridge)
+"ae" = (
+/obj/shuttle_landmark/nav_playable_yacht/nav2,
+/turf/space,
+/area/space)
+"af" = (
+/obj/shuttle_landmark/nav_playable_yacht/nav1,
+/turf/space,
+/area/space)
+"ag" = (
+/obj/structure/catwalk,
+/obj/structure/closet/emcloset,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ah" = (
+/turf/simulated/wall/walnut,
+/area/playable_yacht/bridge)
+"ai" = (
+/obj/machinery/computer/modular/preset/helm,
+/obj/floor_decal/corner/brown/full,
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"aj" = (
+/obj/machinery/computer/ship/helm,
+/obj/floor_decal/corner/brown/full,
+/obj/item/book/manual/playable_yacht{
+	pixel_x = -9
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"ak" = (
+/obj/floor_decal/corner/brown/full,
+/obj/machinery/computer/modular/preset/sensors,
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"al" = (
+/obj/item/material/ashtray/bronze{
+	pixel_y = 10
+	},
+/obj/machinery/button/blast_door{
+	dir = 2;
+	id_tag = "yachtlock";
+	name = "Meteor Shielding";
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/obj/structure/table/reinforced,
+/obj/floor_decal/corner/brown/full,
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"am" = (
+/obj/floor_decal/corner/brown/full,
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/obj/structure/bed/chair/comfy/brown{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"an" = (
+/obj/machinery/photocopier/faxmachine{
+	density = 0;
+	department = "Yacht";
+	send_access = list()
+	},
+/obj/structure/table/reinforced,
+/obj/floor_decal/corner/brown/full,
+/obj/item/folder/blue,
+/turf/simulated/floor/tiled/steel_grid,
+/area/playable_yacht/bridge)
+"ao" = (
+/obj/floor_decal/spline/fancy/wood/corner{
+	dir = 1
+	},
+/obj/machinery/disposal/small{
+	dir = 4
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"ap" = (
+/obj/floor_decal/spline/fancy/wood{
+	dir = 1
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"aq" = (
+/obj/floor_decal/spline/fancy/wood{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/hologram/holopad/longrange,
+/obj/overmap/visitable/ship/playable_yacht,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"ar" = (
+/obj/machinery/light/small{
+	dir = 8
+	},
+/obj/machinery/radio_beacon,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"as" = (
+/obj/floor_decal/spline/fancy/wood/corner{
+	dir = 4
+	},
+/obj/structure/bed/chair/comfy/brown,
+/obj/structure/disposalpipe/segment{
+	dir = 2;
+	icon_state = "pipe-c"
+	},
+/obj/structure/panic_button{
+	pixel_y = 32
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"at" = (
+/obj/machinery/shipsensors,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 9
+	},
+/obj/structure/railing/mapped{
+	dir = 1
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/turf/simulated/floor/airless,
+/area/playable_yacht/bridge)
+"au" = (
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/item/reagent_containers/pill/cyanide,
 /obj/structure/safe{
 	open = 1;
 	tumbler_1_open = 15;
@@ -14,2369 +188,2876 @@
 	tumbler_2_open = 10;
 	tumbler_2_pos = 10
 	},
+/obj/random/cash,
+/obj/item/spacecash/bundle/c500,
+/obj/item/spacecash/bundle/c1000,
+/obj/item/spacecash/bundle/c1000,
+/obj/item/spacecash/bundle/c1000,
+/obj/item/spacecash/bundle/c1000,
+/obj/item/spacecash/bundle/c1000,
+/obj/item/gun/projectile/revolver/holdout,
+/obj/item/reagent_containers/food/drinks/bottle/premiumwine,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"av" = (
+/obj/machinery/alarm/playable_yacht{
+	dir = 1;
+	pixel_y = -22
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"aw" = (
+/obj/structure/cable{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"ax" = (
+/obj/structure/cable{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/machinery/power/apc/playable_yacht{
+	dir = 2;
+	name = "Yacht bridge";
+	pixel_x = 0;
+	pixel_y = -24
+	},
+/obj/machinery/light_switch{
+	dir = 1;
+	pixel_x = -11;
+	pixel_y = -21
+	},
+/obj/structure/bed/chair/comfy/brown{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"ay" = (
+/obj/structure/table/woodentable/walnut,
+/obj/random/cash,
+/obj/item/modular_computer/telescreen/preset/navigation{
+	pixel_x = 32
+	},
+/obj/machinery/light,
+/obj/item/reagent_containers/food/drinks/glass2/coffeecup,
+/obj/structure/disposalpipe/segment,
+/obj/item/reagent_containers/food/snacks/monkeycube/cat{
+	pixel_y = 9;
+	pixel_x = 6
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"az" = (
+/obj/structure/disposaloutlet{
+	dir = 4
+	},
+/obj/structure/disposalpipe/trunk,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 5
+	},
+/obj/structure/railing/mapped{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/bridge)
+"aA" = (
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/living)
+"aB" = (
+/obj/structure/closet,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"aC" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/airlock/silver,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"aD" = (
+/turf/simulated/wall/walnut,
+/area/playable_yacht/living)
+"aE" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4;
+	icon_state = "pipe-c"
+	},
+/turf/simulated/wall/walnut,
+/area/playable_yacht/living)
+"aF" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/living)
+"aG" = (
+/obj/structure/disposalpipe/segment{
+	dir = 8;
+	icon_state = "pipe-c"
+	},
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/living)
+"aH" = (
+/obj/structure/hygiene/sink{
+	dir = 8;
+	pixel_x = -22;
+	pixel_y = 0
+	},
+/obj/item/storage/mirror{
+	dir = 1;
+	pixel_x = -32
+	},
+/obj/floor_decal/corner/blue/diagonal{
+	dir = 4
+	},
+/obj/item/soap/diamond_soap,
+/turf/simulated/floor/tiled/freezer,
+/area/playable_yacht/living)
+"aI" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/structure/table/standard,
+/obj/item/towel/random,
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/floor_decal/corner/blue/diagonal{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/playable_yacht/living)
+"aJ" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/recharger/wallcharger{
+	dir = 4;
+	pixel_x = -22
+	},
 /turf/simulated/floor/wood/walnut,
 /area/playable_yacht/living)
-"ad" = (
-/obj/item/beach_ball,
+"aK" = (
+/obj/floor_decal/spline/plain/brown{
+	dir = 4
+	},
+/obj/machinery/media/music_writer{
+	pixel_y = 27
+	},
+/obj/structure/flora/pottedplant/tropical,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aL" = (
+/obj/structure/table/marble,
+/obj/structure/noticeboard{
+	pixel_y = 32
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 2
+	},
+/obj/machinery/jukebox/custom_tape,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aM" = (
+/obj/structure/table/marble,
+/obj/structure/sign/monkey_painting{
+	pixel_y = 28
+	},
+/obj/machinery/fabricator/micro/bartender{
+	fab_status_flags = 1;
+	pixel_x = 5
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aN" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/wall/walnut,
+/area/playable_yacht/living)
+"aP" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4;
+	level = 2
+	},
+/obj/structure/hygiene/shower{
+	dir = 4;
+	pixel_x = 5
+	},
+/obj/structure/curtain/open/shower,
+/obj/item/bikehorn/rubberducky,
+/obj/floor_decal/corner/blue/diagonal{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"ae" = (
-/obj/machinery/power/apc{
+/area/playable_yacht/living)
+"aQ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/floor_decal/corner/blue/diagonal{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/playable_yacht/living)
+"aR" = (
+/obj/structure/hygiene/toilet{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/machinery/alarm/playable_yacht{
+	dir = 8;
+	pixel_x = 23
+	},
+/obj/floor_decal/corner/blue/diagonal{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/freezer,
+/area/playable_yacht/living)
+"aS" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4;
+	icon_state = "pipe-c"
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aT" = (
+/obj/floor_decal/spline/plain/brown{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aU" = (
+/turf/simulated/floor/carpet/red,
+/area/playable_yacht/living)
+"aV" = (
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/carpet/red,
+/area/playable_yacht/living)
+"aX" = (
+/obj/machinery/door/airlock/silver,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/tiled/freezer,
+/area/playable_yacht/living)
+"aY" = (
+/obj/item/stool/bar/padded,
+/obj/floor_decal/spline/plain/brown{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"aZ" = (
+/obj/structure/table/marble,
+/obj/item/deck/cards{
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/glass/rag,
+/obj/structure/disposalpipe/junction/mirrored{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bb" = (
+/obj/machinery/chemical_dispenser/bar_alc/full{
+	dir = 8
+	},
+/obj/structure/table/woodentable_reinforced/walnut,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bc" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/vending/wallmed1{
+	dir = 4;
+	pixel_x = -26
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bd" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"be" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/button/alternate/door/bolts{
+	id_tag = "lockroom";
+	name = "Lock";
+	pixel_y = 28
+	},
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"bf" = (
+/obj/structure/closet/cabinet,
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 4
+	},
+/obj/item/clothing/under/blackjumpskirt,
+/obj/item/clothing/under/color/blackjumpshorts,
+/obj/item/clothing/under/shortjumpskirt,
+/obj/item/clothing/under/skrelljumpsuit,
+/obj/item/clothing/accessory/toggleable/hawaii,
+/obj/item/clothing/accessory/toggleable/hawaii/red,
+/obj/item/clothing/under/shorts/jeans/classic,
+/obj/item/clothing/under/shorts/jeans/classic,
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"bg" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bi" = (
+/obj/structure/table/marble,
+/obj/random/drinkbottle{
+	pixel_x = -5;
+	pixel_y = 4
+	},
+/obj/item/paper_bin{
+	pixel_x = 8;
+	pixel_y = -5
+	},
+/obj/item/pen{
+	pixel_x = 8;
+	pixel_y = -5
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bk" = (
+/obj/machinery/chemical_dispenser/bar_soft/full{
+	dir = 8
+	},
+/obj/structure/table/woodentable_reinforced/walnut,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bl" = (
+/obj/structure/bed/padded,
+/obj/item/bedsheet/blue,
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/obj/structure/sign/poster/number4{
+	pixel_x = -32
+	},
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"bm" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/machinery/light/small,
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"bn" = (
+/obj/machinery/alarm/playable_yacht{
+	dir = 8;
+	pixel_x = 23
+	},
+/obj/structure/bed/padded,
+/obj/item/bedsheet/rd,
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/turf/simulated/floor/carpet/blue2,
+/area/playable_yacht/living)
+"bo" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/alarm/playable_yacht{
+	alarm_id = "playable_yacht_alarm_1";
+	dir = 4;
+	pixel_x = -25;
+	pixel_y = 0;
+	rcon_setting = 3
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bp" = (
+/obj/floor_decal/spline/plain/brown{
+	dir = 4
+	},
+/obj/item/stool/bar/padded,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bq" = (
+/obj/structure/table/marble,
+/obj/item/material/ashtray/plastic{
+	pixel_x = -6;
+	pixel_y = 8
+	},
+/obj/item/music_tape/custom,
+/obj/item/music_tape/custom,
+/obj/item/modular_computer/telescreen/preset/navigation{
+	pixel_y = -32
+	},
+/obj/machinery/recharger,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"br" = (
+/obj/machinery/disposal/small,
+/obj/structure/disposalpipe/trunk{
+	dir = 1
+	},
+/turf/simulated/floor/carpet/red,
+/area/playable_yacht/living)
+"bs" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/chemical_dispenser/bar_coffee/full{
+	dir = 8
+	},
+/obj/structure/table/woodentable_reinforced/walnut,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bt" = (
+/obj/machinery/atmospherics/unary/tank/carbon_dioxide,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"bu" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
+/obj/machinery/light_switch{
+	dir = 4;
+	pixel_x = -23
+	},
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/carpet/green,
+/area/playable_yacht/living)
+"bv" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/structure/window/reinforced/tinted/frosted{
+	dir = 1
+	},
+/obj/structure/reagent_dispensers/beerkeg,
+/obj/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bw" = (
+/obj/machinery/vending/boozeomat{
+	req_access = newlist()
+	},
+/obj/machinery/light/small{
+	dir = 1
+	},
+/turf/simulated/wall/walnut,
+/area/playable_yacht/living)
+"by" = (
+/obj/wingrille_spawn/reinforced/full/playable_yacht,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plating,
+/area/playable_yacht/living)
+"bz" = (
+/obj/structure/table/marble,
+/obj/machinery/appliance/cooker/microwave{
+	pixel_y = 8
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bA" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/appliance/cooker/grill,
+/obj/machinery/alarm/playable_yacht{
+	alarm_id = "playable_yacht_alarm_2";
+	pixel_y = 10
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bB" = (
+/obj/machinery/chem_master/condimaster,
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bC" = (
+/obj/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bD" = (
+/obj/structure/bookcase,
+/obj/item/book/manual/anomaly_spectroscopy,
+/obj/item/book/manual/barman_recipes,
+/obj/item/book/manual/engineering_construction,
+/obj/item/book/manual/engineering_particle_accelerator,
+/obj/item/book/manual/engineering_hacking,
+/obj/item/book/manual/atmospipes,
+/obj/machinery/light/small{
+	dir = 8
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bE" = (
+/obj/structure/bookcase,
+/obj/item/book/manual/anomaly_testing,
+/obj/item/book/manual/chef_recipes,
+/obj/item/book/manual/engineering_guide,
+/obj/item/book/manual/engineering_singularity_safety,
+/obj/item/book/manual/hydroponics_pod_people,
+/obj/item/book/manual/materials_chemistry_analysis,
+/obj/item/book/manual/evaguide,
+/obj/item/book/manual/detective,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bF" = (
+/obj/structure/undies_wardrobe,
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bH" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
+/obj/submap_landmark/joinable_submap/yachtman,
+/obj/structure/disposalpipe/segment{
+	dir = 8;
+	icon_state = "pipe-c"
+	},
+/turf/simulated/floor/carpet/green,
+/area/playable_yacht/living)
+"bI" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/structure/closet/cabinet,
+/obj/item/clothing/under/bluepyjamas,
+/obj/item/clothing/under/redpyjamas,
+/obj/item/clothing/shoes/slippers,
+/obj/item/gun/energy/gun,
+/obj/item/clothing/shoes/slippers,
+/obj/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bJ" = (
+/obj/machinery/alarm/playable_yacht{
+	alarm_id = "playable_yacht_alarm_1";
+	dir = 4;
+	pixel_x = -25;
+	pixel_y = 0;
+	rcon_setting = 3
+	},
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bK" = (
+/obj/machinery/atmospherics/unary/vent_pump/on,
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bL" = (
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bO" = (
+/obj/structure/hygiene/sink{
+	dir = 4;
+	pixel_x = 22;
+	pixel_y = 0
+	},
+/obj/item/storage/mirror{
+	pixel_x = 32
+	},
+/obj/structure/disposalpipe/segment,
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bP" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
+/obj/structure/cable{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/turf/simulated/floor/carpet/green,
+/area/playable_yacht/living)
+"bQ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/floor_decal/spline/fancy/black/corner,
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 1
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bR" = (
+/obj/wallframe_spawn/no_grille,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plating,
+/area/playable_yacht/living)
+"bS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 4
+	},
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bT" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/structure/cable{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bU" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"bV" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/door/airlock/silver{
+	id_tag = "lockroom"
+	},
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bW" = (
+/obj/structure/table/marble,
+/obj/machinery/appliance/mixer/cereal,
+/obj/machinery/light,
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"bY" = (
+/obj/machinery/firealarm{
+	dir = 4;
+	pixel_x = 25
+	},
+/obj/structure/flora/pottedplant/large,
+/obj/floor_decal/spline/fancy/black{
+	dir = 6
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"bZ" = (
+/obj/machinery/light/small{
+	dir = 8
+	},
+/obj/machinery/computer/cryopod{
+	pixel_y = -32
+	},
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 4
+	},
+/obj/machinery/cryopod{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"ca" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"cb" = (
+/obj/structure/flora/pottedplant/tropical,
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"cc" = (
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"cd" = (
+/obj/paint/sun,
+/turf/simulated/wall/titanium,
+/area/playable_yacht/engine)
+"ce" = (
+/obj/structure/closet/fridge,
+/obj/item/pizzabox,
+/obj/item/pizzabox,
+/obj/item/reagent_containers/food/snacks/fish,
+/obj/item/reagent_containers/food/snacks/fish,
+/obj/item/reagent_containers/food/snacks/fish,
+/obj/item/reagent_containers/food/snacks/fish,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/item/reagent_containers/food/snacks/meat/beef,
+/obj/machinery/disposal/small{
+	dir = 8
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 1
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"cf" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/airlock/silver,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"ch" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 9
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped{
+	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
+/obj/random/trash,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"ci" = (
+/obj/machinery/power/solar_control{
+	id = "yachtsolar";
+	name = "Yacht Solar control";
+	track = 0
+	},
+/obj/structure/cable/yellow{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/machinery/light/small{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cj" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/airlock/hatch,
+/obj/machinery/door/firedoor,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/living)
+"ck" = (
+/obj/structure/table/steel,
+/obj/decal/cleanable/dirt,
+/obj/item/book/manual/engineering_guide,
+/obj/item/cell/hyper,
+/obj/structure/cable{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cl" = (
+/obj/machinery/power/apc/playable_yacht{
 	dir = 1;
-	name = "north bump";
+	name = "Yacht engine";
+	pixel_x = 0;
 	pixel_y = 24
 	},
+/obj/machinery/portable_atmospherics/powered/pump/filled,
+/obj/structure/cable{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/machinery/light/small{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cm" = (
+/obj/structure/table/woodentable/walnut,
+/obj/item/shovel/spade,
+/obj/item/reagent_containers/glass/bucket,
+/obj/item/material/hatchet,
+/obj/item/storage/plants,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cn" = (
+/obj/machinery/seed_storage/garden,
+/obj/floor_decal/spline/fancy/black{
+	dir = 5
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"co" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 6
+	},
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cp" = (
+/obj/decal/cleanable/dirt,
+/obj/machinery/power/smes/buildable/preset/playable_yacht,
 /obj/structure/cable{
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"ah" = (
-/obj/random/drinkbottle,
-/obj/structure/railing/mapped{
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cq" = (
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/machinery/portable_atmospherics/canister/air/airlock,
+/obj/machinery/atmospherics/portables_connector{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"aj" = (
-/obj/item/inflatable_duck,
-/turf/simulated/floor/pool,
-/area/playable_yacht/relax_zone)
-"ak" = (
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ct" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 1
+	},
+/obj/floor_decal/industrial/warning/dust,
+/obj/floor_decal/industrial/warning/dust{
+	dir = 8
+	},
+/obj/structure/cable/yellow{
+	d2 = 4;
+	icon_state = "0-4"
+	},
+/obj/machinery/power/tracker,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"cw" = (
+/obj/structure/lattice,
+/turf/space,
+/area/space)
+"cx" = (
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
+	dir = 4;
+	icon_state = "2-8"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cy" = (
+/obj/machinery/power/terminal{
+	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cz" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 6
+	},
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cA" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
-	icon_state = "4-8";
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cB" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/hatch,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cC" = (
+/obj/structure/cable{
+	icon_state = "2-8"
+	},
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cD" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cE" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 8
+	},
+/mob/living/bot/farmbot,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cF" = (
+/obj/structure/hygiene/sink{
+	dir = 4;
+	pixel_x = 22;
 	pixel_y = 0
 	},
-/obj/machinery/alarm{
-	dir = 1;
-	req_access = list();
-	locked = 0;
-	pixel_y = -24
+/obj/floor_decal/spline/fancy/black{
+	dir = 4
 	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"al" = (
-/obj/structure/dispenser,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"am" = (
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/light/small{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cH" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/door/airlock/hatch,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plating,
+/area/playable_yacht/living)
+"cI" = (
+/obj/decal/cleanable/dirt,
+/obj/decal/cleanable/dirt,
+/obj/structure/table/steel,
+/obj/random/cash,
+/obj/machinery/light/small/red{
+	dir = 4
+	},
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"cJ" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 8
+	},
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 1
+	},
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"cN" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 1
+	},
 /obj/structure/railing/mapped{
 	dir = 1
 	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"ap" = (
-/obj/structure/closet/crate/med_crate/toxin,
-/obj/machinery/light/small{
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
 	dir = 4;
-	icon_state = "bulb1"
+	icon_state = "2-8"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"as" = (
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"cO" = (
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "solar_yacht_outer"
+	},
+/obj/machinery/access_button/airlock_exterior{
+	frequency = 1380;
+	master_tag = "solar_yacht_airlock";
+	pixel_x = -9;
+	pixel_y = 23
+	},
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 1
+	},
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "solar_yacht_outer"
+	},
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "solar_yacht_outer"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cP" = (
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
+	dir = 4;
+	id_tag = "yacht_solar_pump"
+	},
+/obj/machinery/airlock_sensor{
+	frequency = 1380;
+	id_tag = "solar_yacht_sensor";
+	pixel_y = -25
+	},
+/obj/machinery/embedded_controller/radio/airlock/airlock_controller{
+	frequency = 1380;
+	id_tag = "solar_yacht_airlock";
+	pixel_y = 25;
+	tag_airpump = "yacht_solar_pump";
+	tag_chamber_sensor = "solar_yacht_sensor";
+	tag_exterior_door = "solar_yacht_outer";
+	tag_interior_door = "solar_yacht_inner"
+	},
+/obj/structure/catwalk,
+/obj/structure/handrail{
+	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cQ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "solar_yacht_inner"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 10
+	},
+/obj/machinery/access_button/airlock_interior{
+	frequency = 1380;
+	master_tag = "solar_yacht_airlock";
+	pixel_x = -24;
+	pixel_y = 23
+	},
+/obj/structure/catwalk,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cS" = (
+/obj/structure/catwalk,
+/obj/item/storage/toolbox/electrical,
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cT" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cU" = (
+/obj/machinery/alarm/playable_yacht{
+	alarm_id = "playable_yacht_alarm_2";
+	dir = 8;
+	pixel_x = 25
+	},
+/obj/structure/closet/hydrant,
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 1
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cV" = (
+/obj/structure/cable,
+/obj/machinery/power/apc/playable_yacht{
+	dir = 8;
+	name = "Yacht living";
+	pixel_x = -24
+	},
+/obj/machinery/portable_atmospherics/hydroponics,
+/obj/floor_decal/spline/plain/brown,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cW" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/portable_atmospherics/hydroponics,
+/obj/floor_decal/spline/plain/brown,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cX" = (
+/obj/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/obj/floor_decal/spline/plain/brown,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"cY" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 5
+	},
+/obj/machinery/access_button/airlock_interior{
+	frequency = 1380;
+	master_tag = "playable_yacht_airlock";
+	pixel_x = 23;
+	pixel_y = 25
+	},
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"cZ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "playable_yacht_inner"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"da" = (
+/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
+	dir = 8;
+	id_tag = "playable_yacht_pump"
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"db" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dc" = (
+/obj/structure/catwalk,
+/obj/machinery/embedded_controller/radio/airlock/docking_port_multi{
+	frequency = 1380;
+	id_tag = "playable_yacht_airlock";
+	pixel_y = 28;
+	tag_airpump = "playable_yacht_pump";
+	tag_chamber_sensor = "playable_yacht_sensor";
+	tag_exterior_door = "playable_yacht_outer";
+	tag_interior_door = "playable_yacht_inner"
+	},
+/obj/machinery/light/small/red,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dd" = (
+/obj/machinery/access_button/airlock_exterior{
+	frequency = 1380;
+	master_tag = "playable_yacht_airlock";
+	pixel_x = 9;
+	pixel_y = 23
+	},
+/obj/machinery/door/airlock/external/glass/bolted/cycling{
+	frequency = 1380;
+	id_tag = "playable_yacht_outer"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"de" = (
+/obj/paint/sun,
+/obj/machinery/door/firedoor,
+/obj/wingrille_spawn/reinforced/full/playable_yacht,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"df" = (
+/obj/machinery/airlock_sensor{
+	frequency = 1380;
+	id_tag = "playable_yacht_sensor";
+	master_tag = "playable_yacht_airlock";
+	pixel_y = -25
+	},
+/obj/structure/catwalk,
+/obj/structure/handrail,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dg" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/door/airlock/hatch,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/firedoor,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dh" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"di" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/door/firedoor,
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/door/airlock/hatch,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dj" = (
+/obj/structure/sign/warning/airlock,
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"dk" = (
+/obj/machinery/atmospherics/portables_connector{
+	dir = 1
+	},
+/obj/machinery/portable_atmospherics/canister/air/airlock,
+/obj/machinery/light/small{
+	dir = 8
+	},
+/obj/structure/sign/warning/high_voltage{
+	dir = 4;
+	pixel_x = -37
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dl" = (
+/obj/machinery/suit_storage_unit/engineering/salvage{
+	req_access = null
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dm" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/light/small{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dn" = (
+/obj/decal/cleanable/dirt,
+/obj/machinery/suit_cycler{
+	req_access = list()
+	},
+/obj/machinery/light/small{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"do" = (
+/obj/machinery/alarm/playable_yacht{
+	dir = 4;
+	pixel_x = -25;
+	pixel_y = -32
+	},
+/obj/floor_decal/borderfloorwhite{
+	dir = 9
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 9
+	},
+/obj/structure/iv_stand,
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dp" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/floor_decal/borderfloorwhite{
+	dir = 1
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 1
+	},
+/obj/structure/closet/crate/medical,
+/obj/item/storage/firstaid/regular,
+/obj/item/storage/firstaid/brute,
+/obj/item/storage/firstaid/o2,
+/obj/item/storage/firstaid/toxin,
+/obj/item/storage/firstaid/fire,
+/obj/item/storage/firstaid/adv,
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dq" = (
+/obj/structure/table/rack,
+/obj/item/storage/box/bodybags,
+/obj/item/storage/box/freezer,
+/obj/item/storage/box/masks,
+/obj/item/storage/box/syringes,
+/obj/floor_decal/borderfloorwhite{
+	dir = 1
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 1
+	},
+/obj/floor_decal/borderfloorwhite/corner2{
+	dir = 1
+	},
+/obj/floor_decal/corner/paleblue/bordercorner2{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dr" = (
+/obj/floor_decal/borderfloorwhite/corner,
+/obj/floor_decal/corner/paleblue/bordercorner,
+/obj/floor_decal/industrial/firstaid{
+	dir = 1
+	},
+/obj/structure/extinguisher_cabinet{
+	dir = 8;
+	pixel_y = 0;
+	pixel_x = 24
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dt" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 8
+	},
+/obj/floor_decal/industrial/warning/dust/corner,
 /obj/structure/railing/mapped{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"at" = (
-/obj/machinery/shipsensors,
-/obj/structure/railing/mapped{
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"du" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dv" = (
+/obj/structure/roller_bed,
+/obj/floor_decal/borderfloorwhite{
+	dir = 10
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dw" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/structure/railing/mapped{
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dx" = (
+/obj/floor_decal/borderfloorwhite{
+	dir = 4
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 4
+	},
+/obj/structure/closet/walllocker{
+	pixel_x = 24;
+	pixel_y = 4
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dy" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/catwalk,
+/obj/machinery/firealarm{
 	dir = 8;
-	icon_state = "railing0-1"
+	pixel_x = -24;
+	pixel_y = 0
 	},
-/turf/simulated/floor/airless,
-/area/playable_yacht/relax_zone)
-"au" = (
-/obj/machinery/light{
-	icon_state = "tube_map";
-	dir = 6
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"av" = (
-/obj/structure/bed/sofa/m/light/yacht{
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dA" = (
+/obj/structure/dispenser/oxygen,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dB" = (
+/obj/shuttle_landmark/nav_playable_yacht/charon,
+/turf/space,
+/area/space)
+"dC" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"ax" = (
-/turf/simulated/floor/pool,
-/area/playable_yacht/relax_zone)
-"ay" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/bridge)
-"az" = (
-/obj/structure/railing/mapped{
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dD" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/catwalk,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dI" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dJ" = (
+/obj/machinery/vending/tool,
+/obj/decal/cleanable/cobweb,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dK" = (
+/obj/structure/table/steel,
+/obj/random/bomb_supply,
+/obj/random/bomb_supply,
+/obj/item/stack/cable_coil,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dL" = (
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/binary/pump/on{
+	dir = 1
 	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dM" = (
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dN" = (
+/obj/structure/table/glass,
+/obj/floor_decal/borderfloorwhite{
+	dir = 10
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 10
+	},
+/obj/item/storage/firstaid/surgery{
+	pixel_y = 6
+	},
+/obj/item/stack/medical/advanced/bruise_pack,
+/obj/item/reagent_containers/spray/sterilizine,
+/obj/item/reagent_containers/spray/cleaner{
+	pixel_x = -5;
+	pixel_y = 4
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dO" = (
+/obj/floor_decal/borderfloorwhite{
+	dir = 6
+	},
+/obj/floor_decal/corner/paleblue/border{
+	dir = 6
+	},
+/obj/structure/sign/warning/nosmoking_1{
+	dir = 8;
+	pixel_x = 32
+	},
+/obj/structure/closet/crate/freezer,
+/obj/item/reagent_containers/ivbag/blood/human/oneg,
+/obj/item/reagent_containers/ivbag/blood/human/oneg,
+/obj/item/reagent_containers/ivbag/blood/human/oneg,
+/obj/item/reagent_containers/ivbag/blood/human/oneg,
+/obj/item/reagent_containers/food/snacks/candy/donor,
+/obj/item/reagent_containers/food/snacks/candy/donor,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"dP" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 6
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dQ" = (
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/universal,
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dT" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/universal{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dU" = (
+/obj/structure/sign/warning/airlock,
+/obj/paint/sun,
+/obj/paint_stripe/blue,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"dV" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 6
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dW" = (
+/obj/structure/window/reinforced,
+/obj/structure/table/rack{
+	dir = 8
+	},
+/obj/random/toolbox,
+/obj/random/powercell,
+/obj/random/cash,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dX" = (
+/obj/structure/window/reinforced,
+/obj/machinery/portable_atmospherics/canister/oxygen,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dY" = (
+/obj/machinery/recharge_station,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"dZ" = (
+/obj/structure/closet/toolcloset,
+/obj/random/cash,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/obj/random/tech_supply,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ea" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/binary/pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eb" = (
+/obj/machinery/atmospherics/portables_connector,
+/obj/machinery/portable_atmospherics/canister/empty,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ec" = (
+/obj/machinery/atmospherics/unary/tank/air{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ed" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/decal/cleanable/dirt,
+/obj/structure/railing/mapped,
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/full,
+/obj/machinery/atmospherics/binary/pump/on{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ee" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/cyan{
+	dir = 1
+	},
+/obj/decal/cleanable/dirt,
+/obj/machinery/space_heater,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ef" = (
+/obj/machinery/alarm/playable_yacht{
+	pixel_w = 0;
+	pixel_x = 0;
+	pixel_y = 25
+	},
+/obj/machinery/atmospherics/binary/pump{
+	dir = 8
+	},
+/obj/structure/railing/mapped,
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/full,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eg" = (
+/obj/machinery/atmospherics/portables_connector{
+	dir = 8
+	},
+/obj/machinery/portable_atmospherics/canister/air,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eh" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ei" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/item/wrench,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ej" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/cable{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/floor_decal/industrial/warning/full,
+/obj/machinery/power/port_gen/pacman/mrs,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ek" = (
+/obj/floor_decal/industrial/warning/dust{
+	dir = 10
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped,
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
+	dir = 1;
+	icon_state = "2-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"el" = (
+/obj/floor_decal/industrial/warning/dust,
+/obj/structure/railing/mapped,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"em" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"en" = (
+/obj/structure/table/rack,
+/obj/item/device/flashlight,
+/obj/item/device/flashlight,
+/obj/item/device/flashlight,
+/obj/item/device/radio,
+/obj/item/device/radio,
+/obj/item/device/radio,
+/obj/item/crowbar/prybar,
+/obj/item/crowbar/prybar,
+/obj/item/crowbar/prybar,
+/obj/structure/fireaxecabinet{
+	pixel_x = -32
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eo" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 1
+	},
+/obj/structure/catwalk,
+/obj/item/caution/cone,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ep" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 6
+	},
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/obj/item/wirecutters,
+/obj/structure/disposalpipe/trunk{
+	dir = 8
+	},
+/obj/machinery/disposal/small{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eq" = (
+/obj/structure/catwalk,
+/obj/machinery/atmospherics/pipe/manifold/visible/black{
+	dir = 1
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/obj/machinery/disposal/small{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"er" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black,
+/obj/machinery/light/small{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"es" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black,
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"et" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/black{
+	dir = 8
+	},
+/obj/random/coin,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eu" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/black{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ev" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/full,
+/obj/machinery/atmospherics/portables_connector{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ew" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/closet/crate/radiation,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/item/stack/material/tritium/ten,
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 10
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ey" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 6
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/floor_decal/industrial/warning/dust{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"ez" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"eA" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 4
+	},
+/obj/structure/table/rack{
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eC" = (
+/obj/machinery/atmospherics/valve{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/full,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eD" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden,
+/obj/machinery/portable_atmospherics/canister/carbon_dioxide,
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eE" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 9
+	},
+/obj/machinery/portable_atmospherics/canister/carbon_dioxide,
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eG" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 5
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/machinery/portable_atmospherics/canister/air,
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eH" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/machinery/portable_atmospherics/powered/scrubber,
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eK" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/closet/crate/solar,
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/black,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eL" = (
+/obj/machinery/atmospherics/unary/outlet_injector{
+	dir = 1;
+	injecting = 1;
+	use_power = 1
+	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/floor_decal/industrial/warning/dust{
+	dir = 10
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eM" = (
+/obj/machinery/atmospherics/unary/heater,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eN" = (
+/obj/machinery/atmospherics/unary/engine{
+	dir = 1
+	},
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"eT" = (
+/obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/manifold4w/visible/black,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"eV" = (
+/obj/machinery/atmospherics/pipe/manifold/visible/black,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fb" = (
+/obj/machinery/atmospherics/unary/heater{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fc" = (
+/obj/structure/disposaloutlet{
+	dir = 8
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning/dust{
+	dir = 10
+	},
+/obj/structure/railing/mapped,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fd" = (
+/obj/machinery/pipedispenser/disposal,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fh" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 10
+	},
+/obj/structure/janitorialcart,
+/obj/item/mop,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fj" = (
+/obj/machinery/atmospherics/pipe/simple/visible/black{
+	dir = 6
+	},
+/obj/machinery/vending/cigarette{
+	dir = 4
+	},
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"fm" = (
+/obj/shuttle_landmark/nav_playable_yacht/nav4,
+/turf/space,
+/area/space)
+"fn" = (
+/obj/shuttle_landmark/nav_playable_yacht/nav3,
+/turf/space,
+/area/space)
+"gc" = (
+/obj/structure/catwalk,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"gI" = (
+/obj/structure/handrail{
+	dir = 8
+	},
+/turf/space,
+/area/space)
+"ij" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/floor_decal/spline/fancy/black/corner{
+	dir = 1
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"kq" = (
+/obj/structure/table/marble,
+/obj/machinery/reagent_temperature{
+	pixel_x = 7
+	},
+/obj/machinery/reagent_temperature{
+	pixel_x = -7
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"ky" = (
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"lv" = (
+/obj/structure/table/marble,
+/obj/machinery/appliance/mixer/candy,
+/obj/item/reagent_containers/food/condiment/flour{
+	pixel_x = 11;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/food/condiment/enzyme{
+	pixel_x = -11;
+	pixel_y = 19
+	},
+/obj/item/reagent_containers/food/condiment/small/peppermill{
+	pixel_x = -11;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/food/condiment/small/saltshaker{
+	pixel_x = -8;
+	pixel_y = 10
+	},
+/obj/item/material/rollingpin,
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"lF" = (
+/obj/machinery/door/airlock/silver,
+/obj/machinery/door/firedoor,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/floor_decal/corner/grey/diagonal{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"of" = (
+/obj/paint/sun,
+/obj/machinery/atmospherics/pipe/simple/hidden/black{
+	dir = 9
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"og" = (
+/obj/item/stool/bar/padded,
+/obj/floor_decal/spline/plain/brown{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"oi" = (
+/obj/machinery/vending/dinnerware{
+	dir = 1
+	},
+/obj/machinery/light,
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"oN" = (
+/obj/paint/sun,
+/obj/machinery/atmospherics/pipe/simple/hidden/black,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"rf" = (
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 4;
+	icon_state = "1-2"
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
+	dir = 4;
+	icon_state = "2-8"
+	},
+/obj/decal/cleanable/dirt,
+/obj/random/trash,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"sg" = (
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/structure/reagent_dispensers/fueltank,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"uW" = (
+/obj/floor_decal/spline/fancy/wood{
+	dir = 1
+	},
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/bridge)
+"vb" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/disposalpipe/segment,
+/turf/simulated/floor/carpet/green,
+/area/playable_yacht/living)
+"vx" = (
+/obj/machinery/door/blast/regular/open{
+	dir = 2;
+	id_tag = "yachtlock";
+	name = "Meteor Shielding"
+	},
+/turf/simulated/floor/airless,
+/area/playable_yacht/bridge)
+"xT" = (
+/obj/floor_decal/borderfloorwhite,
+/obj/floor_decal/corner/paleblue/border,
+/obj/machinery/sleeper{
+	dir = 1
+	},
+/obj/structure/sign/bluecross_2{
+	pixel_y = -25
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"yj" = (
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 1
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"yo" = (
+/obj/paint/sun,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"zA" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4;
+	icon_state = "pipe-c"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"zJ" = (
+/obj/structure/bed/sofa/l/black{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"Ar" = (
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 8
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	dir = 1;
+	icon_state = "1-2"
+	},
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"Bu" = (
+/obj/machinery/door/blast/regular/open{
+	dir = 8;
+	id_tag = "yachtlock";
+	name = "Meteor Shielding"
+	},
+/obj/floor_decal/industrial/warning/dust{
+	dir = 4
+	},
+/turf/simulated/floor/airless,
+/area/playable_yacht/living)
+"Ca" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/door/airlock/silver,
+/obj/machinery/door/firedoor,
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/floor_decal/spline/fancy/black{
+	dir = 1
+	},
+/obj/floor_decal/spline/fancy/black,
+/turf/simulated/floor/wood/walnut,
+/area/playable_yacht/living)
+"Db" = (
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"DA" = (
+/obj/machinery/fabricator{
+	fab_status_flags = 1
+	},
+/obj/item/storage/box/autolathe_designs,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"EW" = (
+/obj/structure/disposalpipe/segment,
+/turf/simulated/wall/walnut,
+/area/playable_yacht/living)
+"Fa" = (
+/obj/structure/table/woodentable/walnut,
+/obj/random/cash,
+/obj/item/storage/bible,
+/obj/item/pen/blue,
+/obj/machinery/light/small{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"Fb" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/floor_decal/spline/fancy/black/corner,
+/turf/simulated/floor/carpet/green,
+/area/playable_yacht/living)
+"Gq" = (
+/obj/structure/closet/toolcloset,
+/obj/decal/cleanable/dirt,
+/obj/structure/sign/warning/high_voltage{
+	dir = 8;
+	pixel_x = 37
+	},
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"Gu" = (
+/obj/machinery/pipelayer,
+/obj/machinery/light/small,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"GU" = (
+/obj/structure/table/marble,
+/obj/machinery/reagentgrinder/juicer,
+/obj/floor_decal/corner/darkblue/diagonal,
+/obj/item/reagent_containers/food/condiment/enzyme{
+	pixel_y = 6;
+	pixel_x = -12
+	},
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"Hx" = (
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/reagent_dispensers/watertank,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"HD" = (
+/obj/paint/sun,
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/bridge)
+"Iz" = (
 /obj/structure/disposaloutlet{
 	dir = 4
 	},
 /obj/structure/disposalpipe/trunk{
 	dir = 8
 	},
-/turf/simulated/floor/airless,
-/area/playable_yacht/relax_zone)
-"aA" = (
-/obj/wallframe_spawn/reinforced/titanium,
-/obj/machinery/door/firedoor{
-	req_access = list()
+/obj/floor_decal/industrial/warning/dust{
+	dir = 6
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"aC" = (
-/obj/machinery/door/window/eastright{
-	name = "suit storage";
-	dir = 1
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aD" = (
-/obj/structure/disposalpipe/segment{
-	dir = 8;
-	icon_state = "pipe-c"
-	},
-/obj/machinery/vending/boozeomat{
-	req_access = newlist()
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aH" = (
-/obj/structure/bed/sofa/m/light/yacht,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aJ" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aK" = (
-/obj/item/stool/bar/padded,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aL" = (
-/obj/structure/table/marble,
-/obj/random/drinkbottle,
-/obj/item/reagent_containers/food/drinks/bottle/tequilla{
-	pixel_x = -10
-	},
-/obj/item/reagent_containers/food/drinks/bottle/vodka{
-	pixel_x = 10
-	},
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aM" = (
-/obj/machinery/fabricator/micro/bartender{
-	fab_status_flags = 1;
-	pixel_x = 5
-	},
-/obj/structure/table/marble,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aP" = (
-/obj/random/drinkbottle{
-	pixel_x = -5;
-	pixel_y = 4
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
-/obj/item/reagent_containers/food/drinks/bottle/goldschlager,
-/obj/structure/table/marble,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aQ" = (
-/obj/item/reagent_containers/food/drinks/bottle/tadmorwine,
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	level = 2
-	},
-/obj/structure/table/marble,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aR" = (
-/obj/overmap/visitable/ship/playable_yacht,
-/turf/space,
-/area/space)
-"aS" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aU" = (
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aV" = (
-/obj/structure/table/marble,
-/obj/item/storage/bar_fruit_jar{
-	pixel_x = 4;
-	pixel_y = 12
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aX" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 1
-	},
-/obj/structure/bed/sofa/m/light/yacht{
-	dir = 1
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"aY" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"aZ" = (
-/obj/structure/table/marble,
-/obj/item/flame/lighter/zippo/fancy/gold,
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"bb" = (
-/obj/structure/table/marble,
-/obj/item/reagent_containers/cooking_container/board,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"bd" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"be" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	dir = 4;
-	id_tag = "yacht_pump"
-	},
-/obj/structure/handrail{
-	dir = 4
-	},
-/obj/floor_decal/techfloor{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/playable_yacht/main_corridor)
-"bg" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"bi" = (
-/obj/machinery/vending/wallbartender/colony{
-	dir = 1;
-	pixel_y = -32
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"bl" = (
-/obj/wallframe_spawn/reinforced/titanium,
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"bm" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/door/airlock/silver,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"bp" = (
-/obj/wallframe_spawn/reinforced/titanium,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/bridge)
-"bt" = (
-/obj/machinery/door/airlock/external/glass/bolted/cycling{
-	frequency = 1380;
-	id_tag = "yacht_inter_doors"
-	},
-/turf/simulated/floor/tiled/dark,
-/area/playable_yacht/main_corridor)
-"bu" = (
-/obj/machinery/computer/ship/helm,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bv" = (
-/obj/machinery/computer/modular/preset/sensors,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bw" = (
-/obj/structure/noticeboard{
-	pixel_y = 32
-	},
-/obj/machinery/disposal,
-/obj/structure/disposalpipe/trunk{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"by" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/machinery/chemical_dispenser/bar_coffee/full{
-	dir = 8
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"bB" = (
-/obj/structure/bed/sofa/r/black/yacht{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"bC" = (
-/obj/machinery/button/blast_door{
-	id_tag = "YachtBar";
-	name = "Bar external blasts";
-	pixel_y = 8;
-	pixel_x = 27
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 8
-	},
-/obj/structure/table/reinforced,
-/obj/machinery/button/blast_door{
-	dir = 2;
-	id_tag = "YachtBeach";
-	name = "Meteor Shielding";
-	pixel_x = 27;
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bD" = (
-/obj/structure/closet/fridge/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/obj/item/reagent_containers/food/snacks/meat,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"bE" = (
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/obj/structure/towel/blue_stripped,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"bF" = (
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"bG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"bH" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad/longrange/remoteship,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bI" = (
-/obj/machinery/power/apc{
-	dir = 4;
-	name = "west bump";
-	pixel_x = 24
-	},
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/table/reinforced,
-/obj/random/drinkbottle,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bJ" = (
-/obj/structure/closet/fridge/meat,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"bO" = (
-/obj/machinery/power/apc{
-	dir = 4;
-	name = "west bump";
-	pixel_x = 24
-	},
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/curtain/open/bed,
-/obj/structure/bed/padded,
-/obj/item/bedsheet/green,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"bP" = (
-/obj/machinery/door/airlock/silver,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"bR" = (
-/obj/structure/table/reinforced,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/item/clothing/gloves/wristwatch/gold/yacht,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"bS" = (
-/obj/structure/closet/fridge/meat,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/obj/item/storage/fancy/egg_box/full,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"bT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	icon_state = "map_vent_out";
-	dir = 1
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/snacks/sliceable/bread,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/structure/closet/fridge,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"bV" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"bY" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"bZ" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/closet/crate,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"ca" = (
-/obj/item/book/manual/barman_recipes,
-/obj/item/book/manual/engineering_particle_accelerator,
-/obj/item/book/manual/engineering_construction,
-/obj/item/book/manual/engineering_hacking,
-/obj/item/book/manual/atmospipes,
-/obj/item/book/manual/anomaly_spectroscopy,
-/obj/item/book/manual/detective,
-/obj/item/book/manual/evaguide,
-/obj/item/book/manual/materials_chemistry_analysis,
-/obj/item/book/manual/hydroponics_pod_people,
-/obj/item/book/manual/engineering_singularity_safety,
-/obj/item/book/manual/engineering_guide,
-/obj/item/book/manual/chef_recipes,
-/obj/item/book/manual/anomaly_testing,
-/obj/item/storage/bible,
-/obj/structure/bookcase,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"cb" = (
-/obj/machinery/alarm{
-	req_access = list();
-	locked = 0;
-	dir = 8;
-	pixel_x = 24
-	},
-/obj/machinery/portable_atmospherics/powered/pump/filled,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"cc" = (
-/obj/machinery/door/airlock/external/glass/bolted/cycling{
-	frequency = 1380;
-	id_tag = "yacht_outer_doors"
-	},
+/obj/structure/railing/mapped,
 /turf/simulated/floor/plating,
-/area/playable_yacht/main_corridor)
-"cd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	desc = "A flexible superconducting cable for heavy-duty power transfer. It's been labeled 'chaos reigns'.";
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"ci" = (
-/obj/structure/table/marble,
+/area/playable_yacht/engine)
+"IE" = (
 /obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
+	dir = 1
 	},
-/obj/machinery/appliance/cooker/microwave{
-	pixel_y = 8;
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"ck" = (
 /obj/machinery/appliance/cooker/oven,
+/obj/floor_decal/corner/darkblue/diagonal,
 /obj/structure/extinguisher_cabinet{
 	pixel_y = 28
 	},
 /turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cl" = (
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/obj/machinery/appliance/cooker/fryer{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cm" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"cn" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/main_corridor)
-"co" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"cp" = (
-/obj/machinery/appliance/cooker/grill,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cq" = (
-/obj/structure/hygiene/drain/bath,
-/turf/simulated/floor/pool,
 /area/playable_yacht/living)
-"cx" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"cA" = (
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cB" = (
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/living)
-"cC" = (
-/obj/shuttle_landmark/nav_playable_yacht/nav1,
-/turf/space,
-/area/space)
-"cH" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"cI" = (
-/obj/machinery/access_button/airlock_interior{
-	master_tag = "yacht_controller";
-	pixel_x = -24;
-	frequency = 1380
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"cQ" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/right_engine)
-"cR" = (
-/obj/structure/hygiene/sink/kitchen{
-	dir = 4;
-	pixel_x = -20
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cS" = (
-/obj/structure/table/marble,
-/obj/machinery/appliance/mixer/candy,
-/obj/item/reagent_containers/food/condiment/enzyme{
-	pixel_x = -11;
-	pixel_y = 19
-	},
-/obj/item/reagent_containers/food/condiment/flour{
-	pixel_x = 11;
-	pixel_y = 9
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cT" = (
-/obj/structure/table/marble,
-/obj/item/reagent_containers/food/condiment/small/saltshaker{
-	pixel_x = -8;
-	pixel_y = 10
-	},
-/obj/item/reagent_containers/food/condiment/small/peppermill{
-	pixel_x = -11;
-	pixel_y = 10
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cU" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"cX" = (
-/obj/machinery/door/airlock/silver,
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"cY" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"cZ" = (
-/obj/structure/bed/chair/comfy/red,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"da" = (
-/obj/structure/closet/cabinet,
-/obj/item/device/radio/map_preset/playablecolony2,
-/obj/item/device/radio/map_preset/playablecolony2,
-/obj/random/cash,
-/obj/item/device/radio/map_preset/playablecolony2,
-/obj/item/device/radio/map_preset/playablecolony2,
-/obj/machinery/light{
-	dir = 4;
-	icon_state = "tube_map"
-	},
-/obj/item/crowbar/red,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"db" = (
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
-/turf/simulated/floor/tiled/dark,
-/area/playable_yacht/main_corridor)
-"dd" = (
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/obj/structure/bed/sofa/l/black/yacht{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"de" = (
-/obj/structure/hygiene/toilet{
-	dir = 4
-	},
-/obj/item/soap/golden_soap,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/living)
-"df" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/obj/structure/bed/sofa/m/light/yacht{
-	dir = 1
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"dh" = (
-/obj/structure/table/marble,
-/obj/machinery/reagentgrinder/juicer,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"dj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+"Jh" = (
+/obj/floor_decal/industrial/warning/dust{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"dk" = (
-/obj/machinery/power/apc{
-	dir = 8;
-	name = "north bump";
-	pixel_x = -24
-	},
-/obj/structure/cable,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"dl" = (
-/obj/item/material/rollingpin,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/structure/table/marble,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"dm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/table/woodentable/walnut,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"do" = (
-/obj/shuttle_landmark/nav_playable_yacht/nav2,
-/turf/space,
-/area/space)
-"dp" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"dr" = (
-/obj/machinery/nav_light,
-/obj/floor_decal/corner/black/bordercee,
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/space)
-"du" = (
-/obj/structure/table/woodentable/walnut,
-/obj/random/drinkbottle,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 1
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"dx" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/machinery/chemical_dispenser/bar_soft/full{
-	dir = 8
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"dA" = (
-/obj/structure/bed/padded,
-/obj/item/bedsheet/green,
-/obj/structure/curtain/open/bed,
-/obj/item/storage/secure/safe{
-	pixel_x = 30
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"dB" = (
 /obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/obj/structure/towel/pink_stripped,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"dC" = (
-/obj/structure/cable/green{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/button/blast_door{
-	dir = 2;
-	id_tag = "YachtReactorFirst";
-	name = "Reactor blast";
-	pixel_x = -5;
-	pixel_y = 32
-	},
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"dD" = (
-/obj/machinery/portable_atmospherics/canister/oxygen,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"dI" = (
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/fireaxecabinet{
-	pixel_x = -32
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"dJ" = (
-/obj/machinery/light,
-/obj/machinery/chem_master/condimaster{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"dK" = (
-/obj/structure/table/marble,
-/obj/machinery/appliance/mixer/cereal,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"dN" = (
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"dQ" = (
-/obj/shuttle_landmark/nav_playable_yacht/nav4,
-/turf/space,
-/area/space)
-"dR" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"dT" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/airlock/silver,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"dV" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"dW" = (
-/obj/item/modular_computer/telescreen/preset/navigation{
-	dir = 3;
-	pixel_y = 32
-	},
-/obj/structure/bed/sofa/m/light/yacht,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"dY" = (
-/obj/machinery/power/port_gen/pacman/super/potato/reactor,
-/obj/structure/cable/green{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"dZ" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/window{
-	dir = 4
-	},
-/obj/machinery/door/blast/regular/open{
-	id_tag = "YachtReactorFirst"
-	},
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"ec" = (
-/obj/machinery/suit_storage_unit/engineering/salvage{
-	req_access = null
-	},
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"eh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable/green,
-/obj/machinery/power/terminal{
 	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"ei" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/window{
-	autoset_access = 0;
-	dir = 8
-	},
-/obj/machinery/door/blast/regular/open{
-	id_tag = "YachtReactorSecond"
-	},
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"ej" = (
-/obj/machinery/power/port_gen/pacman/super/potato/reactor,
-/obj/structure/cable/green{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"em" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/power/terminal{
-	dir = 4
-	},
-/obj/structure/cable/green,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"eq" = (
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"et" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 9
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"eu" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"ev" = (
-/obj/machinery/power/apc{
-	dir = 8;
-	name = "north bump";
-	pixel_x = -24
-	},
-/obj/structure/cable,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"ew" = (
-/obj/wallframe_spawn/reinforced/titanium,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4;
-	icon_state = "pipe-c"
-	},
-/obj/machinery/door/blast/regular{
-	id_tag = "YachtBeach"
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"eA" = (
-/obj/machinery/power/smes/buildable/preset/colony,
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"eC" = (
-/obj/machinery/power/apc{
-	dir = 4;
-	name = "west bump";
-	pixel_x = 24
-	},
-/obj/structure/cable,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"eH" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/right_engine)
-"eN" = (
-/obj/paint/red,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/right_engine)
-"eV" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	dir = 8;
-	id_tag = "yacht_pump"
-	},
-/obj/structure/handrail{
-	dir = 8
-	},
-/obj/floor_decal/techfloor{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/playable_yacht/main_corridor)
-"fd" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/obj/item/storage/belt/utility/full,
-/obj/item/storage/belt/utility/full,
-/obj/item/storage/backpack/dufflebag/eng,
-/obj/item/clothing/gloves/insulated,
-/obj/item/clothing/gloves/insulated,
-/obj/item/device/suit_cooling_unit,
-/obj/item/storage/backpack/dufflebag/eng,
-/obj/item/device/suit_cooling_unit,
-/obj/structure/closet/crate,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"fj" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"fr" = (
-/obj/machinery/access_button/airlock_exterior{
-	master_tag = "yacht_controller";
-	pixel_x = -24;
-	frequency = 1380
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/space)
-"fR" = (
-/obj/machinery/door/airlock/silver,
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"fW" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/door/airlock/silver,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"ga" = (
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/obj/machinery/jukebox,
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"gc" = (
-/obj/structure/bed/sofa/m/light/yacht{
-	dir = 6
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"gh" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/right_engine)
-"gm" = (
-/obj/structure/hygiene/sink{
-	dir = 1;
-	pixel_y = 16
-	},
-/obj/item/storage/mirror{
-	pixel_y = 32
-	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/living)
-"go" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"gE" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/turf/simulated/floor/tiled/dark,
-/area/playable_yacht/main_corridor)
-"gI" = (
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen,
-/area/playable_yacht/kitchen)
-"gM" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"hK" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/relax_zone)
-"ij" = (
-/obj/structure/closet/crate/med_crate/oxyloss,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"iy" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"iP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"jg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
-/obj/structure/table/gamblingtable,
-/obj/random/drinkbottle,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"jx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/universal{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"jV" = (
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/obj/structure/table/marble,
-/obj/item/storage/toolbox/mechanical{
-	pixel_y = -12
 	},
 /obj/item/storage/toolbox/electrical,
-/obj/item/storage/toolbox/syndicate{
-	pixel_y = 12
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"kj" = (
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"kq" = (
-/obj/structure/bed/chair/comfy/red{
-	dir = 1
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"ky" = (
-/obj/machinery/door/airlock/external/glass/bolted/cycling{
-	frequency = 1380;
-	id_tag = "yacht_inter_doors"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/tiled/dark,
-/area/playable_yacht/main_corridor)
-"kV" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"lv" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/machinery/chemical_dispenser/bar_alc/full{
-	dir = 8;
-	icon_state = "booze_dispenser"
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"lF" = (
-/obj/machinery/radio_beacon,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"lW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 8
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"nv" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/left_engine)
-"nP" = (
-/obj/paint/nt_white,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/relax_zone)
-"oi" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"oN" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/reagent_dispensers/fueltank,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"pk" = (
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"pM" = (
-/obj/machinery/power/apc{
-	name = "south bump";
-	pixel_y = -24
-	},
-/obj/structure/cable,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"ro" = (
-/obj/machinery/cryopod{
-	dir = 2
-	},
-/obj/structure/curtain/open/shower,
-/obj/submap_landmark/spawnpoint/yachtman_spawn,
-/obj/machinery/computer/cryopod{
-	pixel_y = 25
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"tf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 8
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"tz" = (
-/obj/structure/cable/green{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
-/obj/machinery/button/blast_door{
-	dir = 2;
-	id_tag = "YachtReactorSecond";
-	name = "Reactor blast";
-	pixel_x = -5;
-	pixel_y = 32
-	},
-/obj/machinery/light{
-	dir = 1;
-	icon_state = "tube_map"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"tF" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/living)
-"uO" = (
-/obj/machinery/recharge_station,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"uW" = (
-/obj/structure/railing/mapped{
-	dir = 1
-	},
-/obj/machinery/light{
-	icon_state = "tube_map";
-	dir = 6
-	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"vb" = (
-/obj/structure/bed/chair/comfy/captain,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"vo" = (
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/wallframe_spawn/reinforced/titanium,
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/bridge)
-"vX" = (
-/obj/structure/cable{
+/obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
+	dir = 1;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"wU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"xT" = (
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"Jy" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
 	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"xZ" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/left_engine)
-"ym" = (
-/obj/machinery/light{
-	dir = 4;
-	icon_state = "tube_map"
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"za" = (
-/obj/machinery/door/airlock/silver,
-/turf/simulated/floor/tiled/freezer,
+/obj/structure/closet/crate,
+/obj/item/stack/material/steel/fifty,
+/obj/item/stack/material/steel/fifty,
+/obj/item/stack/material/rods/fifty,
+/obj/item/stack/material/rods/fifty,
+/obj/item/stack/material/plastic/fifty,
+/obj/item/stack/material/titanium/fifty,
+/obj/item/stack/material/ocp/fifty,
+/obj/item/stack/material/glass/fifty,
+/obj/item/stack/material/glass/fifty,
+/obj/item/stack/material/glass/reinforced/fifty,
+/obj/item/stack/material/aluminium/fifty,
+/obj/item/stack/material/plasteel/fifty,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"KV" = (
+/obj/machinery/floodlight,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"Lb" = (
+/obj/machinery/light,
+/obj/structure/table/glass,
+/obj/floor_decal/borderfloorwhite,
+/obj/floor_decal/corner/paleblue/border,
+/obj/item/defibrillator/loaded,
+/turf/simulated/floor/tiled/white,
 /area/playable_yacht/living)
-"zz" = (
-/obj/paint/red,
+"Mn" = (
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"Mu" = (
+/obj/paint/sun,
+/obj/paint_stripe/blue,
 /turf/simulated/wall/r_titanium,
-/area/playable_yacht/left_engine)
-"zJ" = (
-/obj/machinery/recharger/wallcharger{
+/area/playable_yacht/engine)
+"MB" = (
+/obj/structure/cable/yellow,
+/obj/machinery/power/solar,
+/obj/floor_decal/solarpanel,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"Ol" = (
+/obj/machinery/door/blast/regular/open{
 	dir = 8;
-	pixel_x = 22
+	id_tag = "yachtlock";
+	name = "Meteor Shielding"
 	},
-/obj/random/ironing_board_structure,
-/obj/item/ironing_iron,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"BH" = (
-/obj/machinery/door/airlock/silver,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"BY" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+/obj/floor_decal/industrial/warning/dust{
 	dir = 8
 	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"Db" = (
-/obj/structure/table/gamblingtable,
-/obj/item/dice{
-	pixel_x = 5;
-	pixel_y = -5
-	},
-/obj/item/dice,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"Dk" = (
-/obj/structure/bed/chair/comfy/red{
-	dir = 1
-	},
-/obj/machinery/light{
+/turf/simulated/floor/airless,
+/area/playable_yacht/living)
+"Ot" = (
+/obj/floor_decal/industrial/warning/dust{
 	dir = 8
 	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"Dm" = (
-/obj/machinery/light{
+/obj/floor_decal/industrial/warning/dust/corner{
+	dir = 4
+	},
+/obj/structure/railing/mapped{
 	dir = 8
 	},
-/obj/machinery/fabricator/hacked,
-/obj/item/stack/material/glass/ten,
-/obj/item/stack/material/steel/ten,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"DA" = (
-/obj/structure/closet/crate/med_crate/trauma,
-/obj/item/storage/belt/medical,
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"DR" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/relax_zone)
-"Ek" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable{
+/obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
-/obj/structure/reagent_dispensers/beerkeg,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"EF" = (
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
+	dir = 1;
 	icon_state = "1-2"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"PD" = (
+/obj/structure/disposalpipe/junction{
+	dir = 1;
+	icon_state = "pipe-j2"
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"Fa" = (
-/obj/machinery/light/small{
-	dir = 4;
-	icon_state = "bulb1"
-	},
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
+/turf/simulated/floor/carpet/red,
 /area/playable_yacht/living)
-"Fb" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
+"PY" = (
+/obj/machinery/pipedispenser,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"QT" = (
+/obj/decal/cleanable/dirt,
+/obj/structure/railing/mapped,
+/obj/floor_decal/industrial/warning/dust,
+/obj/machinery/floodlight{
+	dir = 8
 	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"QY" = (
+/obj/structure/handrail{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"Fs" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"FX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/universal,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"Gq" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"Gt" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/sklad)
-"HD" = (
-/obj/wallframe_spawn/reinforced/titanium,
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/machinery/door/blast/regular{
-	id_tag = "YachtBeach"
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"Ig" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/living)
-"Ir" = (
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/obj/wallframe_spawn/reinforced/titanium,
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"Iz" = (
-/obj/shuttle_landmark/nav_playable_yacht/nav3,
 /turf/space,
 /area/space)
-"IE" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+"Rh" = (
+/obj/machinery/portable_atmospherics/hydroponics,
+/obj/floor_decal/spline/plain/brown,
 /turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"IP" = (
-/obj/item/stool/bar/padded,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+/area/playable_yacht/living)
+"Ry" = (
+/obj/structure/closet{
+	name = "gloves closet"
+	},
+/obj/item/clothing/gloves/insulated/black,
+/obj/item/clothing/gloves/insulated/cheap,
+/obj/item/clothing/gloves/thick/duty,
+/obj/item/clothing/gloves/thick/botany,
+/turf/simulated/floor/plating,
+/area/playable_yacht/engine)
+"Rz" = (
+/turf/simulated/wall/r_titanium,
+/area/playable_yacht/engine)
+"RW" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/light/small{
+	dir = 4
+	},
+/obj/item/device/flashlight/lamp/green{
+	on = 0
+	},
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"RY" = (
+/obj/structure/handrail{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
+/turf/space,
+/area/space)
+"Tu" = (
+/obj/machinery/atmospherics/unary/vent_pump/on{
+	dir = 4
 	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"IU" = (
-/obj/floor_decal/techfloor{
-	dir = 8
-	},
-/obj/machinery/airlock_sensor{
-	id_tag = "yacht_outer_sensor";
-	master_tag = "ZHPWestSolar";
-	pixel_x = 24;
-	frequency = 1380
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/playable_yacht/main_corridor)
-"IZ" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"Jh" = (
-/obj/machinery/computer/modular/preset/helm,
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/bridge)
-"Jv" = (
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/right_engine)
-"JJ" = (
-/obj/machinery/power/smes/buildable/preset/colony,
-/obj/structure/cable{
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
+/obj/floor_decal/corner/darkblue/diagonal,
+/turf/simulated/floor/tiled/white,
+/area/playable_yacht/living)
+"Uz" = (
+/obj/structure/cable/yellow{
 	d2 = 2;
 	icon_state = "0-2"
 	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"Kd" = (
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/power/solar,
+/obj/floor_decal/solarpanel,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"UX" = (
+/obj/wingrille_spawn/reinforced/full/playable_yacht,
+/obj/machinery/door/firedoor,
+/obj/paint/sun,
+/turf/simulated/floor/plating,
 /area/playable_yacht/living)
-"Kg" = (
-/obj/structure/curtain/open/shower,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/living)
-"KF" = (
-/obj/machinery/light{
-	icon_state = "tube_map";
-	dir = 6
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"KJ" = (
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"KV" = (
-/obj/machinery/light,
-/obj/structure/closet/fridge,
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"Lb" = (
-/obj/structure/bed/sofa/m/light/yacht{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
-"Lg" = (
-/obj/paint/nt_white,
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 4
-	},
-/turf/simulated/wall/r_titanium,
-/area/playable_yacht/right_engine)
-"Lq" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/structure/cable{
+"YE" = (
+/obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"LB" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"LL" = (
-/obj/machinery/door/airlock/silver,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/living)
-"LU" = (
-/obj/structure/railing/mapped{
-	dir = 8
-	},
-/obj/machinery/light{
 	dir = 4;
-	icon_state = "tube_map"
+	icon_state = "1-2"
 	},
-/obj/structure/hygiene/faucet,
-/turf/simulated/floor/pool,
-/area/playable_yacht/living)
-"Mn" = (
-/obj/structure/table/gamblingtable,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/obj/random/cash,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"MJ" = (
-/obj/machinery/door/airlock/silver,
-/obj/structure/cable{
-	d1 = 4;
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
+/obj/structure/cable/yellow{
+	d1 = 2;
 	d2 = 8;
-	icon_state = "4-8"
+	dir = 4;
+	icon_state = "2-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/door/firedoor{
-	req_access = list()
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"MU" = (
-/obj/random/drinkbottle,
-/obj/machinery/light{
-	icon_state = "tube_map";
-	dir = 6
-	},
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"NE" = (
-/obj/structure/railing/mapped{
-	dir = 8;
-	icon_state = "railing0-1"
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/left_engine)
-"NO" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/tiled/dark,
-/area/playable_yacht/main_corridor)
-"Pe" = (
-/obj/machinery/portable_atmospherics/powered/scrubber,
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"Pj" = (
-/obj/structure/closet/hydrant{
-	pixel_x = 24
-	},
-/obj/structure/table/steel_reinforced,
-/obj/machinery/cell_charger,
+/obj/decal/cleanable/dirt,
+/turf/simulated/floor/airless,
+/area/playable_yacht/engine)
+"YJ" = (
+/obj/submap_landmark/spawnpoint/yachtman_spawn,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"PY" = (
-/obj/floor_decal/techfloor{
-	dir = 4
-	},
-/obj/machinery/embedded_controller/radio/airlock/airlock_controller{
-	id_tag = "yacht_controller";
-	tag_airpump = "yacht_pump";
-	tag_chamber_sensor = "yacht_outer_sensor";
-	tag_exterior_door = "yacht_outer_doors";
-	tag_interior_door = "yacht_inter_doors";
-	dir = 4;
-	pixel_x = -24;
-	frequency = 1380
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/playable_yacht/main_corridor)
-"PZ" = (
-/obj/structure/railing/mapped,
-/obj/structure/railing/mapped{
-	dir = 4;
-	icon_state = "railing0-1"
-	},
-/obj/structure/railing/mapped{
-	dir = 1
-	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	icon_state = "map_vent_in";
-	pump_direction = 0;
+/obj/structure/bed/sofa/r/black{
 	dir = 8
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
+/turf/simulated/floor/carpet/purple,
+/area/playable_yacht/living)
+"Zs" = (
+/obj/wingrille_spawn/reinforced/full/playable_yacht,
+/obj/paint/sun,
+/turf/simulated/floor/plating,
+/area/playable_yacht/living)
+"ZN" = (
+/obj/machinery/vending/hydronutrients,
+/obj/machinery/light{
+	dir = 1
 	},
-/area/playable_yacht/right_engine)
-"Qy" = (
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -24;
-	req_access = list();
-	locked = 0
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"QI" = (
-/obj/machinery/atmospherics/unary/tank/air{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"QY" = (
-/obj/machinery/door/blast/regular{
-	id_tag = "YachtBar"
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/relax_zone)
-"Rv" = (
-/obj/submap_landmark/joinable_submap/yachtman,
-/turf/space,
-/area/space)
-"RR" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
+/obj/floor_decal/spline/fancy/black{
+	dir = 1
 	},
 /turf/simulated/floor/wood/walnut,
 /area/playable_yacht/living)
-"RW" = (
-/obj/machinery/washing_machine,
-/obj/item/storage/box/detergent,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"RY" = (
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/space)
-"Sr" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/closet/hydrant{
-	pixel_x = 24
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"SA" = (
-/obj/structure/hygiene/drain/bath,
-/turf/simulated/floor/pool,
-/area/playable_yacht/relax_zone)
-"SI" = (
-/obj/machinery/ion_engine{
-	dir = 1
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/playable_yacht/left_engine)
-"SS" = (
-/obj/structure/hygiene/faucet{
-	dir = 1
-	},
-/turf/simulated/floor/pool,
-/area/playable_yacht/relax_zone)
-"Td" = (
-/obj/machinery/atmospherics/binary/pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"To" = (
-/obj/machinery/sleeper,
-/obj/machinery/vending/wallmed1{
-	pixel_y = 32
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"Tu" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 4;
-	icon_state = "tube_map"
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"Uo" = (
-/obj/shuttle_landmark/nav_playable_yacht,
-/turf/space,
-/area/space)
-"Vc" = (
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/left_engine)
-"Wk" = (
-/obj/structure/bed/padded,
-/obj/structure/towel/green_stripped,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"WZ" = (
-/obj/structure/table/gamblingtable,
-/obj/item/deck/cards,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"Xa" = (
-/obj/paint/nt_white,
-/turf/simulated/wall/titanium,
-/area/playable_yacht/sklad)
-"Xm" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/universal,
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/main_corridor)
-"YH" = (
-/turf/simulated/floor/tiled/monotile,
-/area/playable_yacht/right_engine)
-"YJ" = (
-/obj/machinery/power/apc{
-	dir = 4;
-	name = "west bump";
-	pixel_x = 24
-	},
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/closet/crate/med_crate/burn,
-/obj/item/stack/tile/carpet/fifty,
-/obj/item/stack/tile/carpetblack/fifty,
-/obj/item/stack/tile/carpetblue/fifty,
-/obj/item/stack/tile/carpetblue2/fifty,
-/obj/item/stack/tile/carpetblue3/fifty,
-/obj/item/stack/tile/carpetgreen/fifty,
-/obj/item/stack/tile/carpetmagenta/fifty,
-/obj/item/stack/tile/carpetorange/fifty,
-/obj/item/stack/tile/carpetpurple/fifty,
-/obj/item/stack/tile/carpetred/fifty,
-/obj/item/stack/tile/floor_dark/fifty,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/playable_yacht/sklad)
-"YT" = (
-/obj/structure/bed/padded,
-/obj/structure/towel/ilove,
-/turf/simulated/floor/tiled/freezer,
-/area/playable_yacht/relax_zone)
-"YY" = (
-/obj/structure/closet/hydrant{
-	pixel_x = 24
-	},
-/turf/simulated/floor/tiled/white,
-/area/playable_yacht/kitchen)
-"ZH" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
-/turf/simulated/floor/wood/walnut,
-/area/playable_yacht/relax_zone)
-"ZM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/light{
-	icon_state = "tube_map";
-	dir = 6
-	},
-/turf/simulated/floor/wood,
-/area/playable_yacht/relax_zone)
 
 (1,1,1) = {"
 aa
@@ -3649,7 +4330,7 @@ aa
 aa
 aa
 aa
-Uo
+aa
 aa
 aa
 aa
@@ -4993,7 +5674,7 @@ aa
 aa
 aa
 aa
-aa
+fn
 aa
 aa
 aa
@@ -5076,7 +5757,7 @@ aa
 aa
 aa
 aa
-aa
+cw
 aa
 aa
 aa
@@ -5176,11 +5857,11 @@ aa
 aa
 aa
 aa
-aa
-aa
-aa
-aa
-aa
+cw
+cw
+ct
+cw
+cw
 aa
 aa
 aa
@@ -5278,11 +5959,11 @@ aa
 aa
 aa
 aa
-aa
-aa
-aa
-aa
-aa
+ch
+dt
+cJ
+Ot
+ek
 aa
 aa
 aa
@@ -5378,15 +6059,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
+cw
 aa
 aa
 aa
@@ -5481,13 +6162,13 @@ aa
 aa
 aa
 aa
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
 aa
 aa
 aa
@@ -5582,15 +6263,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+rf
+MB
+cw
 aa
 aa
 aa
@@ -5668,6 +6349,7 @@ aa
 aa
 aa
 aa
+af
 aa
 aa
 aa
@@ -5684,14 +6366,13 @@ aa
 aa
 aa
 aa
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
 aa
 aa
 aa
@@ -5786,15 +6467,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
+cw
 aa
 aa
 aa
@@ -5889,13 +6570,13 @@ aa
 aa
 aa
 aa
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
 aa
 aa
 aa
@@ -5990,15 +6671,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+rf
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
+cw
 aa
 aa
 aa
@@ -6092,15 +6773,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
+cw
 aa
 aa
 aa
@@ -6194,15 +6875,15 @@ aa
 aa
 aa
 aa
+cw
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
+cw
 aa
 aa
 aa
@@ -6297,13 +6978,13 @@ aa
 aa
 aa
 aa
+Uz
+YE
+MB
 aa
-aa
-aa
-aa
-aa
-aa
-aa
+Uz
+YE
+MB
 aa
 aa
 aa
@@ -6398,13 +7079,13 @@ aa
 aa
 aa
 aa
+cw
 aa
-aa
-aa
-aa
-aa
-aa
-aa
+cN
+Ar
+Jh
+yj
+el
 aa
 aa
 aa
@@ -6494,21 +7175,21 @@ aa
 aa
 aa
 aa
+gI
 aa
 aa
 aa
 aa
+gI
+cw
+cc
+cO
+dj
+Gq
+cI
+QT
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+gI
 aa
 aa
 aa
@@ -6595,27 +7276,27 @@ aa
 aa
 aa
 aa
-DR
-DR
-DR
-DR
-DR
-DR
-hK
-DR
-DR
-DR
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-NE
-NE
-NE
-NE
-xZ
+aa
+aA
+Bu
+Bu
+Bu
+Bu
+cc
+cc
+cc
+cP
+cc
+cc
+cc
+cc
+cc
+cc
+ey
+eL
+aa
+aa
+aa
 aa
 aa
 aa
@@ -6692,33 +7373,31 @@ aa
 aa
 aa
 aa
-DR
-QY
-QY
-QY
-QY
-DR
-DR
-DR
-DR
-DR
-DR
-hK
-DR
-DR
-DR
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
+gI
+aa
+aa
+aa
+aa
+aA
+aA
+UX
+UX
+UX
+Zs
+cc
+cc
+cc
+cQ
+cc
+cc
+cc
+cc
+cc
+cc
+ez
+cc
+fc
+gI
 aa
 aa
 aa
@@ -6738,7 +7417,9 @@ aa
 aa
 aa
 aa
-cC
+aa
+aa
+aa
 aa
 aa
 aa
@@ -6794,34 +7475,34 @@ aa
 aa
 aa
 at
-DR
 aA
 aA
 aA
-Ir
-DR
-To
-cZ
+aA
+aA
+aA
+aD
+lv
 Mn
-WZ
-Dk
-hK
+Mn
+kq
+aD
 ci
-Qy
+cx
 cR
 dk
-cA
+cd
 dJ
-nv
+ar
 dY
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
-xZ
+cc
+ez
+cc
+yo
+cc
+cc
+aa
+aa
 aa
 aa
 aa
@@ -6892,39 +7573,39 @@ aa
 aa
 aa
 aa
+aa
+aa
+RY
 HD
-HD
-HD
-HD
-DR
-gc
-Lb
-av
-KF
-hK
-ca
-cZ
-jg
-Db
-kq
-hK
+aA
+aD
+aD
+aD
+aD
+aD
+aD
+bB
+Tu
+Mn
+bW
+aD
 cp
-gI
+cy
 cS
 dl
-cA
+cd
 dK
-nv
+dM
 dZ
-xZ
+en
 eA
-fd
-jV
-uO
-QI
-zz
-zz
-RY
+cc
+yo
+cc
+cc
+cc
+aa
+aa
 aa
 aa
 aa
@@ -6995,39 +7676,39 @@ aa
 aa
 aa
 HD
-ad
-kj
-MU
-hK
-dW
+HD
+HD
+HD
+aD
+aD
 aP
-df
-aU
+aD
+bf
 bl
-ZH
-KJ
+aD
+bz
 bG
-KJ
-KJ
-hK
+Mn
+GU
+aD
 ck
-cA
+cz
 cT
-bb
-cA
 dh
-nv
+dg
+dh
+dh
 dC
 dI
 eh
-aY
-FX
-Td
+gc
+ep
+er
 et
-zz
-SI
-RY
-RY
+eN
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7094,42 +7775,42 @@ aa
 aa
 aa
 aa
+aa
 HD
 HD
-HD
-dB
-bE
-au
-hK
+ah
+ah
+ah
+aD
 aH
 aQ
 aX
 bd
 bm
-vX
-Sr
-Tu
+aD
 IE
+bG
+Mn
 oi
-hK
+aD
 cl
-YY
-cU
-fj
 cA
+cU
+dn
+cd
 KV
-nv
-Pj
-cx
+DA
+Jy
+ky
 eC
-lW
-eq
-al
-Vc
-zz
-SI
-RY
-RY
+eM
+eT
+fb
+fh
+eN
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7197,41 +7878,41 @@ aa
 aa
 aa
 HD
-ax
-ax
-ax
-ax
-am
-hK
-ga
-aU
-iP
-ak
-ay
-ay
-ay
-ay
-ay
-cX
-hK
-cn
-cn
-MJ
-cn
-cn
-cn
-nv
-nv
-dT
-nv
-xZ
-xZ
-xZ
-xZ
-zz
-zz
-RY
-RY
+HD
+ah
+ah
+ao
+au
+aD
+aI
+aR
+aD
+be
+bn
+aD
+bA
+zA
+bO
+ce
+aD
+aD
+cH
+aD
+aD
+aD
+aD
+aD
+eb
+dL
+eD
+aB
+db
+Hx
+Rz
+cc
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7297,43 +7978,43 @@ aa
 aa
 aa
 aa
-dr
-HD
-ax
-ax
-ax
-SS
-am
-hK
-ae
-aU
-iP
+aa
+vx
+ad
+ai
+al
+ap
+av
+aD
+aD
+aD
+aD
 bV
-vo
-Jh
+aD
+aD
 bR
 lF
-ay
-bY
+aD
+aD
+aD
+cm
+cC
+cV
+do
+dv
 dN
-kV
-dN
-bY
-pk
-Lq
-pM
-cn
+aD
 ec
-bY
-cI
+dP
+eE
 bt
-be
-PY
-be
+eV
+fd
+Rz
 cc
-fr
-RY
-RY
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7398,44 +8079,44 @@ aa
 aa
 aa
 aa
-aR
-Rv
-HD
-ax
-SA
+aa
+aa
+vx
+ad
 aj
-ax
-kj
+am
+aq
+aw
 aC
 aJ
+bc
 aS
-Fs
 bg
-bp
+bo
 bu
 vb
 bH
-fW
-gM
-dp
-dp
-dp
-Fb
-iy
-dp
-BY
 bP
+Fb
+cf
+ij
+cD
+cW
 dp
+dw
+Lb
+aD
+ed
 dR
-Xm
+ag
 ky
 db
-NO
-gE
+Gu
+Rz
 cc
-RY
-RY
-RY
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7501,43 +8182,43 @@ aa
 aa
 aa
 aa
-dr
-HD
+aa
+vx
+ad
+ak
+an
+uW
 ax
-ax
-ax
-ax
-am
-hK
+aD
 aK
-aK
-IP
-cH
+aT
+og
+aY
 bp
 bv
 bC
 bI
-ay
-tf
-dN
-ym
-dN
-dN
-go
-ym
-xT
-cn
-ec
+bQ
 bY
-dN
+aD
+ZN
+cE
+Rh
+dq
+Db
+xT
+aD
+ee
+dS
+eG
 bt
 eV
-IU
-eV
+PY
+Rz
 cc
-RY
-RY
-RY
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7605,41 +8286,41 @@ aa
 aa
 aa
 HD
-ax
-ax
-ax
-ax
-uW
-hK
+HD
+ah
+ah
+as
+ay
+EW
 aL
 aV
 aZ
 bi
-ay
-ay
-ay
-ay
-ay
-tF
-tF
-tF
-tF
-tF
-LL
-tF
-tF
+bq
+aD
+aD
+aD
+Ca
+aD
+aD
+cn
+cF
+cX
+dr
+dx
+dO
+aD
+ef
+dT
 eH
-eH
-fR
-eH
-cQ
-cQ
-cQ
-cQ
-eN
-eN
-RY
-RY
+Ry
+db
+sg
+Rz
+cc
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7706,42 +8387,42 @@ aa
 aa
 aa
 aa
-HD
+aa
 HD
 HD
 ah
-as
-kj
-hK
+ah
+ah
+aE
 aM
-aU
-aU
-ZM
-Xa
-DA
+aV
+PD
+aV
+br
+aD
 bD
 bJ
 bS
-tF
-de
-tF
-ro
-Kd
-Gq
-bB
-dd
-eH
-co
+bZ
+aD
+aD
+aD
+aD
+aD
+aD
+aD
+aD
+eg
 dV
 ev
-wU
-Dm
-Pe
-dD
+eM
+eT
+fb
+fj
 eN
-gh
-RY
-RY
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7811,39 +8492,39 @@ aa
 aa
 aa
 HD
-YT
-Wk
-au
-hK
+HD
+HD
+HD
+aN
 bw
 aU
-aU
-cd
-BH
-cm
-cm
-Ek
+bb
+bk
+bs
+aD
+bE
+bK
 bT
-tF
-Kg
-tF
-tF
-Kd
-RR
+ca
+cj
+co
+cG
+cY
+di
 dm
 du
-eH
-tz
-EF
+dy
+dD
+ea
 em
-LB
-IZ
-IZ
+eo
+eq
+es
 eu
 eN
-gh
-RY
-RY
+aa
+aa
+aa
 aa
 aa
 aa
@@ -7912,39 +8593,39 @@ aa
 aa
 aa
 aa
+aa
+aa
+RY
 HD
-HD
-HD
-ew
-nP
+aF
 aD
 by
-dx
-lv
-Xa
-ij
+by
+by
+aD
+aD
 bF
-dj
-bZ
-tF
-gm
-cB
-za
-Kd
-cY
-Kd
-Kd
-eH
-ei
-cQ
-JJ
-oN
+bL
+bU
 cb
-YH
-jx
-eN
-eN
-RY
+aD
+cB
+cd
+cZ
+cd
+ab
+dQ
+dW
+ei
+ew
+eK
+oN
+of
+cc
+cc
+cc
+aa
+aa
 aa
 aa
 aa
@@ -8018,34 +8699,34 @@ aa
 aa
 aa
 az
-DR
-Ir
+aG
 aA
+Ol
+Ol
+Ol
 aA
-aA
-Gt
-ap
+aD
 RW
 zJ
 YJ
 Fa
-LU
+aD
 cq
-tF
+de
 da
-bO
+de
 dA
 ac
-eH
+dX
 ej
-cQ
-cQ
-cQ
-cQ
-cQ
-Lg
-cQ
-cQ
+cc
+cc
+cc
+yo
+cc
+cc
+aa
+aa
 aa
 aa
 aa
@@ -8120,33 +8801,33 @@ aa
 aa
 aa
 aa
-DR
+aa
 QY
+aa
+aa
+aa
+aA
+aD
+aD
+by
+by
+aD
+aD
+cc
+cc
+dc
+cc
+cc
+cc
+cc
+cc
+cc
+cc
+cc
+Iz
 QY
-QY
-QY
-Gt
-Xa
-Xa
-Gt
-Gt
-tF
-tF
-Ig
-Ig
-Ig
-Ig
-Ig
-Ig
-cQ
-cQ
-cQ
-cQ
-cQ
-cQ
-cQ
-Lg
-cQ
+aa
+aa
 aa
 aa
 aa
@@ -8227,27 +8908,27 @@ aa
 aa
 aa
 aa
-Gt
-Gt
-Gt
-Gt
-Gt
-Ig
-Ig
-Ig
-Ig
-Ig
-Ig
-Ig
-Ig
-cQ
-cQ
-cQ
-Jv
-Jv
-Jv
-Jv
-PZ
+aA
+aA
+aA
+Ol
+Ol
+aA
+aA
+cc
+cc
+df
+cc
+cc
+cc
+cc
+cc
+cc
+aa
+aa
+aa
+aa
+aa
 aa
 aa
 aa
@@ -8331,20 +9012,20 @@ aa
 aa
 aa
 aa
+QY
+aa
+aa
+QY
+aa
+aa
+Mu
+dd
+dU
 aa
 aa
 aa
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+QY
 aa
 aa
 aa
@@ -8439,9 +9120,9 @@ aa
 aa
 aa
 aa
+QY
 aa
-aa
-aa
+QY
 aa
 aa
 aa
@@ -9149,7 +9830,7 @@ aa
 aa
 aa
 aa
-aa
+dB
 aa
 aa
 aa
@@ -9227,6 +9908,7 @@ aa
 aa
 aa
 aa
+ae
 aa
 aa
 aa
@@ -9274,8 +9956,7 @@ aa
 aa
 aa
 aa
-aa
-aa
+fm
 aa
 aa
 aa
@@ -9900,7 +10581,7 @@ aa
 aa
 aa
 aa
-do
+aa
 aa
 aa
 aa
@@ -10180,7 +10861,7 @@ aa
 aa
 aa
 aa
-Iz
+aa
 aa
 aa
 aa
@@ -10453,7 +11134,7 @@ aa
 aa
 aa
 aa
-dQ
+aa
 aa
 aa
 aa
