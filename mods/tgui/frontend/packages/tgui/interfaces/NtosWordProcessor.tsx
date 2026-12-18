@@ -15,7 +15,7 @@ import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 
 type WordFileEntry = {
   name: string;
@@ -521,8 +521,9 @@ export const NtosWordProcessor = () => {
                       <Section fill scrollable title="Preview">
                         {filedata ? (
                           <Box
+                            className="PencodeContent"
                             dangerouslySetInnerHTML={{
-                              __html: sanitizeText(
+                              __html: sanitizePencodeHtml(
                                 filedata,
                                 FILE_ALLOWED_TAGS,
                                 [],

@@ -11,7 +11,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { type NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 
 export type NtosScannerData = NTOSData & {
   scanner_name?: string | null;
@@ -207,8 +207,9 @@ const ScanPreview = () => {
       >
         {data_buffer ? (
           <Box
+            className="PencodeContent"
             dangerouslySetInnerHTML={{
-              __html: sanitizeText(data_buffer, SCAN_ALLOWED_TAGS, []),
+              __html: sanitizePencodeHtml(data_buffer, SCAN_ALLOWED_TAGS, []),
             }}
           />
         ) : (

@@ -20,7 +20,10 @@
 	return GLOB.tgui_default_state
 
 /datum/extension/interactive/ntos/ui_assets(mob/user)
-	return list(get_asset_datum(/datum/asset/simple/ntos))
+	return list(
+		get_asset_datum(/datum/asset/simple/ntos),
+		get_asset_datum(/datum/asset/simple/paper),
+	)
 
 /datum/extension/interactive/ntos/tgui_status(mob/user, datum/tgui_state/state)
 	if(!user?.client || !holder || QDELETED(holder) || !on || !host_status())

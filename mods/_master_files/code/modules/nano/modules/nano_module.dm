@@ -7,7 +7,8 @@
 /datum/nano_module/program/ui_assets(mob/user)
 	var/list/assets = list()
 	if(program?.computer)
-		assets += program.computer.ui_assets(user)
+		assets |= program.computer.ui_assets(user)
+	assets |= get_asset_datum(/datum/asset/simple/paper)
 	return assets
 
 /datum/nano_module/program/tgui_status(mob/user, datum/tgui_state/state)

@@ -26,7 +26,7 @@
 
 //returns a list.
 /datum/nano_module/proc/get_access(mob/user)
-	. = using_access
+	. = using_access.Copy()
 	if(istype(user))
 		var/obj/item/card/id/I = user.GetIdCard()
 		if(I)

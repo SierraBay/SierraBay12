@@ -101,8 +101,8 @@
 	for(var/datum/computer_file/report/crew_record/CR as anything in GLOB.all_crew_records)
 		out += list(list(
 			"uid" = CR.uid,
-			"name" = CR.get_name(),
-			"job" = CR.get_job() || "N/A",
+			"name" = html_decode(CR.get_name()),
+			"job" = html_decode(CR.get_job()) || "N/A",
 			"criminal_status" = include_status ? CR.get_criminalStatus() : null,
 		))
 	return out
@@ -132,8 +132,8 @@
 		parts += list(list(
 			"uid" = P.uid,
 			"crew_record_uid" = P.crew_record_uid,
-			"name" = P.name,
-			"job" = P.job,
+			"name" = html_decode(P.name),
+			"job" = html_decode(P.job),
 			"role" = P.role,
 			"notes" = P.notes,
 		))
@@ -153,7 +153,7 @@
 		if(W)
 			linked_warrants += list(list(
 				"uid" = W.uid,
-				"namewarrant" = W.fields["namewarrant"],
+				"namewarrant" = html_decode(W.fields["namewarrant"]),
 				"arrestsearch" = W.fields["arrestsearch"],
 				"auth" = W.fields["auth"],
 				"archived" = !!W.archived,
@@ -164,7 +164,7 @@
 		if(P)
 			linked_punishments += list(list(
 				"uid" = P.uid,
-				"offender_name" = P.fields["offender_name"],
+				"offender_name" = html_decode(P.fields["offender_name"]),
 				"type" = P.fields["type"],
 				"status" = P.status,
 				"authorized_by" = P.fields["authorized_by"],
@@ -196,8 +196,8 @@
 			charges = copytext(charges, 1, 60) + "..."
 		out += list(list(
 			"uid" = W.uid,
-			"namewarrant" = W.fields["namewarrant"],
-			"jobwarrant" = W.fields["jobwarrant"],
+			"namewarrant" = html_decode(W.fields["namewarrant"]),
+			"jobwarrant" = html_decode(W.fields["jobwarrant"]),
 			"charges_short" = charges,
 			"arrestsearch" = W.fields["arrestsearch"],
 			"auth" = W.fields["auth"],
@@ -221,8 +221,8 @@
 	var/datum/computer_file/data/security_case/linked_case = secmate_find_case_by_uid(W.linked_case_uid)
 	return list(
 		"uid" = W.uid,
-		"namewarrant" = W.fields["namewarrant"],
-		"jobwarrant" = W.fields["jobwarrant"],
+		"namewarrant" = html_decode(W.fields["namewarrant"]),
+		"jobwarrant" = html_decode(W.fields["jobwarrant"]),
 		"charges" = W.fields["charges"],
 		"arrestsearch" = W.fields["arrestsearch"],
 		"auth" = W.fields["auth"],
@@ -242,8 +242,8 @@
 			charges = copytext(charges, 1, 60) + "..."
 		out += list(list(
 			"uid" = P.uid,
-			"offender_name" = P.fields["offender_name"],
-			"offender_job" = P.fields["offender_job"],
+			"offender_name" = html_decode(P.fields["offender_name"]),
+			"offender_job" = html_decode(P.fields["offender_job"]),
 			"type" = P.fields["type"],
 			"charges_short" = charges,
 			"brig_minutes" = P.fields["brig_minutes"],
@@ -264,8 +264,8 @@
 	var/datum/computer_file/data/security_case/linked_case = secmate_find_case_by_uid(P.linked_case_uid)
 	return list(
 		"uid" = P.uid,
-		"offender_name" = P.fields["offender_name"],
-		"offender_job" = P.fields["offender_job"],
+		"offender_name" = html_decode(P.fields["offender_name"]),
+		"offender_job" = html_decode(P.fields["offender_job"]),
 		"type" = P.fields["type"],
 		"charges" = P.fields["charges"],
 		"brig_minutes" = P.fields["brig_minutes"],
@@ -285,33 +285,33 @@
 /datum/nano_module/program/secmate/proc/build_person_detail(datum/computer_file/report/crew_record/CR)
 	if(!istype(CR) || QDELETED(CR))
 		return null
-	var/pname = CR.get_name()
+	var/pname = html_decode(CR.get_name())
 	var/list/related_cases = list()
 	for(var/datum/computer_file/data/security_case/C as anything in GLOB.all_security_cases)
 		for(var/datum/secmate_participant/Part as anything in C.participants)
-			if((Part.crew_record_uid && Part.crew_record_uid == CR.uid) || (!Part.crew_record_uid && Part.name == pname))
+			if((Part.crew_record_uid && Part.crew_record_uid == CR.uid) || (!Part.crew_record_uid && html_decode(Part.name) == pname))
 				related_cases += list(list("uid" = C.uid, "case_code" = C.case_code, "title" = C.title, "role" = Part.role, "status" = C.status))
 				break
 	var/list/related_warrants = list()
 	for(var/datum/computer_file/data/warrant/W as anything in GLOB.all_warrants)
-		if(W.fields["namewarrant"] == pname)
+		if(html_decode(W.fields["namewarrant"]) == pname)
 			related_warrants += list(list("uid" = W.uid, "arrestsearch" = W.fields["arrestsearch"], "charges" = W.fields["charges"], "auth" = W.fields["auth"], "archived" = !!W.archived))
 	var/list/related_punishments = list()
 	for(var/datum/computer_file/data/punishment/P as anything in GLOB.all_punishments)
-		if(P.fields["offender_name"] == pname)
+		if(html_decode(P.fields["offender_name"]) == pname)
 			related_punishments += list(list("uid" = P.uid, "type" = P.fields["type"], "charges" = P.fields["charges"], "status" = P.status, "issued" = P.fields["issued"]))
 	var/list/active_timers = list()
 	for(var/obj/machinery/door_timer/DT as anything in SSmachines.get_machinery_of_type(/obj/machinery/door_timer))
-		if(DT.timing && DT.linked_punishment && !QDELETED(DT.linked_punishment) && DT.linked_punishment.fields["offender_name"] == pname)
+		if(DT.timing && DT.linked_punishment && !QDELETED(DT.linked_punishment) && html_decode(DT.linked_punishment.fields["offender_name"]) == pname)
 			active_timers += list(list("cell" = DT.id, "timeleft" = DT.timeleft()))
 
 	return list(
 		"uid" = CR.uid,
 		"name" = pname,
-		"job" = CR.get_job(),
+		"job" = html_decode(CR.get_job()),
 		"criminal_status" = CR.get_criminalStatus(),
 		"sec_record" = CR.get_secRecord(),
-		"photo_front" = isicon(CR.photo_front) ? icon2base64(CR.photo_front) : null,
+		"photo_front" = isicon(CR.photo_front) ? tgui_single_frame_icon_base64(CR.photo_front, "secmate_front_[CR.uid]") : null,
 		"cases" = related_cases,
 		"warrants" = related_warrants,
 		"punishments" = related_punishments,
@@ -323,7 +323,7 @@
 	for(var/obj/machinery/door_timer/DT as anything in SSmachines.get_machinery_of_type(/obj/machinery/door_timer))
 		if(!DT.timing)
 			continue
-		var/offender = (DT.linked_punishment && !QDELETED(DT.linked_punishment)) ? DT.linked_punishment.fields["offender_name"] : "Unlinked"
+		var/offender = (DT.linked_punishment && !QDELETED(DT.linked_punishment)) ? html_decode(DT.linked_punishment.fields["offender_name"]) : "Unlinked"
 		out += list(list(
 			"cell" = DT.id,
 			"timeleft" = DT.timeleft(),
@@ -523,11 +523,11 @@
 		if("sync_criminal_status")
 			var/datum/computer_file/data/punishment/P = secmate_find_punishment_by_uid(text2num(params["uid"]))
 			if(P)
-				set_feedback(secmate_sync_criminal_status(user, P.fields["offender_name"], P.fields["criminal_status"], host_obj))
+				set_feedback(secmate_sync_criminal_status(user, html_decode(P.fields["offender_name"]), P.fields["criminal_status"], host_obj))
 			else
 				var/datum/computer_file/report/crew_record/CR = secmate_find_crew_record_by_uid(text2num(params["crew_record_uid"]))
 				if(CR)
-					set_feedback(secmate_sync_criminal_status(user, CR.get_name(), params["criminal_status"], host_obj))
+					set_feedback(secmate_sync_criminal_status(user, html_decode(CR.get_name()), params["criminal_status"], host_obj))
 				else
 					set_feedback(list("ok" = FALSE, "message" = "Target record not found."))
 			return TRUE

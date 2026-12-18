@@ -16,7 +16,7 @@ import { BooleanLike } from 'tgui-core/react';
 import { resolveAsset } from '../assets';
 import { useBackend } from '../backend';
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 
 type FileEntry = {
   name: string;
@@ -341,8 +341,9 @@ export const NtosFileManager = () => {
                 )}
                 {!photo_asset && Boolean(photodata) && (
                   <Box
+                    className="PencodeContent"
                     dangerouslySetInnerHTML={{
-                      __html: sanitizeText(
+                      __html: sanitizePencodeHtml(
                         photodata as string,
                         ['img', 'br'],
                         [],
@@ -352,8 +353,9 @@ export const NtosFileManager = () => {
                 )}
                 {Boolean(filedata) && (
                   <Box
+                    className="PencodeContent"
                     dangerouslySetInnerHTML={{
-                      __html: sanitizeText(
+                      __html: sanitizePencodeHtml(
                         filedata as string,
                         FILE_ALLOWED_TAGS,
                         [],

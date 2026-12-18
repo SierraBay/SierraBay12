@@ -52,3 +52,23 @@
 :root {
   --scaling-amount: 1;
 }
+
+.PencodeContent img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.Newscaster__photo {
+  display: block;
+  width: 224px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: #0b0e14;
+}
+
+.Newscaster__photo--preview {
+  width: 160px;
+}

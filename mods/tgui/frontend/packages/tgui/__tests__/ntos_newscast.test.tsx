@@ -162,6 +162,8 @@ describe('NtosNewscast', () => {
 
     const img = container.querySelector('img[src^="data:image/png;base64,"]');
     expect(img).not.toBeNull();
+    expect(img?.classList.contains('Newscaster__photo')).toBe(true);
+    expect(img?.getAttribute('alt')).toBe('Main Hallway');
 
     const buttons = Array.from(container.querySelectorAll('.Button'));
     const returnBtn = buttons.find((el) =>

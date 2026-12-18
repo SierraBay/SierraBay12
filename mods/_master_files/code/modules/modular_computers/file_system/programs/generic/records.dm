@@ -16,16 +16,16 @@
 
 	if(active_record)
 		data["pic_edit"] = check_access(user, access_employment_records) || check_access(user, access_security_records)
-		data["photo_front"] = isicon(active_record.photo_front) ? icon2base64(active_record.photo_front) : null
-		data["photo_side"] = isicon(active_record.photo_side) ? icon2base64(active_record.photo_side) : null
+		data["photo_front"] = isicon(active_record.photo_front) ? tgui_single_frame_icon_base64(active_record.photo_front, "record_front_[active_record.uid]") : null
+		data["photo_side"] = isicon(active_record.photo_side) ? tgui_single_frame_icon_base64(active_record.photo_side, "record_side_[active_record.uid]") : null
 		data += active_record.generate_nano_data(user_access)
 	else
 		var/list/all_records = list()
 		for(var/datum/computer_file/report/crew_record/R in GLOB.all_crew_records)
 			all_records += list(list(
-				"name" = R.get_name(),
-				"rank" = R.get_job(),
-				"milrank" = R.get_rank(),
+				"name" = html_decode(R.get_name()),
+				"rank" = html_decode(R.get_job()),
+				"milrank" = html_decode(R.get_rank()),
 				"id" = R.uid,
 			))
 		data["uid"] = null
@@ -87,15 +87,16 @@
 
 			var/query = params["query"]
 			if(isnull(query))
-				query = tgui_input_text(user, "Enter the value to search for:", "Record Search", max_length = MAX_MESSAGE_LEN)
+				query = tgui_input_text(user, "Enter the value to search for:", "Record Search", max_length = MAX_MESSAGE_LEN, encode = FALSE)
 			else
-				query = sanitize(query)
+				query = sanitize(query, encode = FALSE)
 			if(!query)
 				return TRUE
 
+			var/lower_query = lowertext(query)
 			for(var/datum/computer_file/report/crew_record/R in GLOB.all_crew_records)
 				var/datum/report_field/field = R.field_from_name(field_name)
-				if(field && findtext(lowertext(field.get_value()), lowertext(query)))
+				if(field && findtext(lowertext(html_decode(field.get_value())), lower_query))
 					active_record = R
 					return TRUE
 			message = "Unable to find record containing '[query]'"

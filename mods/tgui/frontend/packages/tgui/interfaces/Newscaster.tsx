@@ -313,8 +313,9 @@ export const Newscaster = () => {
                       {Boolean(data.photo_preview) && (
                         <Stack.Item>
                           <img
+                            className="Newscaster__photo Newscaster__photo--preview"
                             src={`data:image/png;base64,${data.photo_preview}`}
-                            style={{ maxWidth: '140px' }}
+                            alt="Attached photo preview"
                           />
                         </Stack.Item>
                       )}
@@ -450,8 +451,9 @@ export const Newscaster = () => {
                   {Boolean(wanted_issue!.photo) && (
                     <LabeledList.Item label="Photo">
                       <img
+                        className="Newscaster__photo"
                         src={`data:image/png;base64,${wanted_issue!.photo}`}
-                        style={{ maxWidth: '180px' }}
+                        alt={wanted_issue!.criminal}
                       />
                     </LabeledList.Item>
                   )}
@@ -712,8 +714,9 @@ const FeedChannelContent = ({
               {Boolean(msg.photo) && (
                 <Box>
                   <img
+                    className="Newscaster__photo"
                     src={`data:image/png;base64,${msg.photo}`}
-                    style={{ maxWidth: '180px' }}
+                    alt={msg.caption || 'Attached photo'}
                   />
                   {Boolean(msg.caption) && (
                     <Box bold mt={0.5}>

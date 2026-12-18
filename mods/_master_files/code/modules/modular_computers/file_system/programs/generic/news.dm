@@ -98,7 +98,7 @@
 					"timestamp" = message.time_stamp,
 					"message_type" = message.message_type,
 					"caption" = clean_newscast_text(message.caption),
-					"photo" = isicon(message.img) ? icon2base64(message.img, "newscaster_photo_[active_channel.channel_id]_[i]") : null,
+					"photo" = isicon(message.img) ? tgui_single_frame_icon_base64(message.img, "newscaster_photo_[active_channel.channel_id]_[i]") : null,
 				))
 			data["active_stories"] = stories
 

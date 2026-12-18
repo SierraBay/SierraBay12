@@ -12,7 +12,7 @@ import {
 } from 'tgui-core/components';
 
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 
 type CrewRecordSummary = {
   id: number;
@@ -268,8 +268,11 @@ export const NtosCrewRecords = () => {
                       >
                         <Box
                           inline
+                          className="PencodeContent"
                           dangerouslySetInnerHTML={{
-                            __html: sanitizeText(String(field.value ?? '')),
+                            __html: sanitizePencodeHtml(
+                              String(field.value ?? ''),
+                            ),
                           }}
                         />
                       </LabeledList.Item>
@@ -295,8 +298,9 @@ export const NtosCrewRecords = () => {
                   >
                     <Box
                       preserveWhitespace
+                      className="PencodeContent"
                       dangerouslySetInnerHTML={{
-                        __html: sanitizeText(String(field.value ?? '')),
+                        __html: sanitizePencodeHtml(String(field.value ?? '')),
                       }}
                     />
                   </Section>

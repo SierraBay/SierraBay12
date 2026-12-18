@@ -13,7 +13,7 @@ import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 
 const REPORTS_VIEW = 1;
 const REPORTS_DOWNLOAD = 2;
@@ -209,8 +209,9 @@ export const NtosReportEditor = () => {
               {hasAccess ? (
                 <Box
                   inline
+                  className="PencodeContent"
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeText(
+                    __html: sanitizePencodeHtml(
                       String(field.value ?? ''),
                       REPORT_ALLOWED_TAGS,
                     ),
@@ -236,8 +237,9 @@ export const NtosReportEditor = () => {
           key={`label-${field.ID}-${index}`}
           mt={index > 0 ? 1 : 0}
           mb={0.5}
+          className="PencodeContent"
           dangerouslySetInnerHTML={{
-            __html: sanitizeText(
+            __html: sanitizePencodeHtml(
               String(field.name ?? ''),
               REPORT_ALLOWED_TAGS,
             ),
@@ -272,8 +274,9 @@ export const NtosReportEditor = () => {
           {hasAccess ? (
             <Box
               preserveWhitespace
+              className="PencodeContent"
               dangerouslySetInnerHTML={{
-                __html: sanitizeText(
+                __html: sanitizePencodeHtml(
                   String(field.value ?? ''),
                   REPORT_ALLOWED_TAGS,
                 ),

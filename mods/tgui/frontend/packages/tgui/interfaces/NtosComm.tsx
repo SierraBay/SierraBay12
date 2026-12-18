@@ -14,7 +14,7 @@ import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 import { mapNtosProgramIcon } from './common/ntos';
 
 const STATE_DEFAULT = 1;
@@ -455,8 +455,9 @@ export const NtosComm = () => {
                       <LabeledList.Item label="Contents">
                         <Box
                           preserveWhitespace
+                          className="PencodeContent"
                           dangerouslySetInnerHTML={{
-                            __html: sanitizeText(
+                            __html: sanitizePencodeHtml(
                               String(message_current.contents ?? ''),
                             ),
                           }}

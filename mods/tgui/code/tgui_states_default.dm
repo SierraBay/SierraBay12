@@ -21,8 +21,20 @@ GLOBAL_TYPED_NEW(tgui_default_state, /datum/tgui_state/default)
 
 /mob/living/carbon/human/default_can_use_tgui_topic(src_object)
 	. = shared_tgui_interaction(src_object)
-	if(. > STATUS_CLOSE)
-		. = min(., shared_living_tgui_distance(src_object)) // Check the distance...
+	if(. <= STATUS_CLOSE)
+		return
+	if(istype(src_object, /obj/item/modular_computer/ecs))
+		var/atom/ecs_atom = src_object
+		var/atom/container = ecs_atom.loc
+		while(container && !ismob(container))
+			container = container.loc
+		if(container == src && is_species(SPECIES_IPC))
+			return min(., STATUS_INTERACTIVE)
+		if(ismob(container))
+			if(container.z == z && get_dist(container, src) <= 3)
+				return min(., STATUS_UPDATE)
+			return STATUS_CLOSE
+	. = min(., shared_living_tgui_distance(src_object)) // Check the distance...
 
 /mob/living/silicon/robot/default_can_use_tgui_topic(src_object)
 	. = shared_tgui_interaction(src_object)

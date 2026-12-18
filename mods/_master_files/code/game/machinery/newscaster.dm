@@ -23,9 +23,7 @@
 	return html_decode(strip_html_properly(raw_text))
 
 /obj/machinery/newscaster/proc/encode_newscaster_photo(icon/photo_icon, cache_key)
-	if(!isicon(photo_icon))
-		return null
-	return icon2base64(photo_icon, cache_key)
+	return tgui_single_frame_icon_base64(photo_icon, cache_key)
 
 /obj/machinery/newscaster/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	if(isliving(user))

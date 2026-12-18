@@ -166,23 +166,38 @@
 		if("pulse")
 			var/obj/item/device/multitool/multimeter/meter = istype(I, /obj/item/device/multitool/multimeter) ? I : (istype(offhand_item, /obj/item/device/multitool/multimeter) ? offhand_item : null)
 			if(meter)
+				if(meter.in_use)
+					return FALSE
 				if(!L.skill_check(SKILL_ELECTRICAL, SKILL_TRAINED))
 					to_chat(L, SPAN_NOTICE(meter.mode == "Measuring" ? "Вы не знаете с каким напряжением работает этот провод." : "Вы не умеете подключать мультиметр."))
 					return TRUE
+				meter.in_use = TRUE
 				if(meter.mode == "Measuring")
 					to_chat(L, SPAN_NOTICE("Вы подаёте напряжение на провод..."))
-					if(!do_after(L, 50, holder))
+					var/completed = do_after(L, 50, holder)
+					if(!QDELETED(meter))
+						meter.in_use = FALSE
+					if(!completed || QDELETED(src) || !holder || QDELETED(holder) || QDELETED(meter) || !CanUse(L))
+						return FALSE
+					var/obj/item/cur_offhand = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+					if(L.get_active_hand() != meter && cur_offhand != meter)
 						return FALSE
 					PulseColour(colour)
 					to_chat(L, SPAN_NOTICE("Провод пропульсован."))
 					return TRUE
-				if(!do_after(L, 10, holder))
+				var/probed = do_after(L, 10, holder)
+				if(!QDELETED(meter))
+					meter.in_use = FALSE
+				if(!probed || QDELETED(src) || !holder || QDELETED(holder) || QDELETED(meter) || !CanUse(L))
+					return FALSE
+				var/obj/item/cur_offhand_check = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+				if(L.get_active_hand() != meter && cur_offhand_check != meter)
 					return FALSE
 				if(!IsColourCut(colour))
 					var/solved_fn = SolveWireFunction(wires[colour])
 					if(solved_fn != "")
 						to_chat(L, "the [colour] wire connected to [solved_fn]")
-						playsound(meter.loc, 'mods/utility_items/sounds/mbeep.ogg', 20, 1)
+						playsound(get_turf(holder), 'mods/utility_items/sounds/mbeep.ogg', 20, 1)
 					else
 						to_chat(L, "the [colour] wire not connected")
 				else
@@ -228,27 +243,38 @@
 		if("examine")
 			var/obj/item/device/multitool/multimeter/meter = istype(I, /obj/item/device/multitool/multimeter) ? I : (istype(offhand_item, /obj/item/device/multitool/multimeter) ? offhand_item : null)
 			if(meter)
+				if(meter.in_use)
+					return FALSE
 				if(!L.skill_check(SKILL_ELECTRICAL, SKILL_TRAINED))
 					to_chat(L, SPAN_NOTICE("Вы не знаете как с этим работать."))
 					return TRUE
 				if(meter.mode != "Checking")
 					to_chat(L, SPAN_NOTICE("Переключите мультиметр в режим прозвонки."))
 					return TRUE
+				meter.in_use = TRUE
 				to_chat(L, SPAN_NOTICE("Перебираем провода..."))
 				to_chat(L, "[name_by_type()] wires:")
 				var/list/unsolved_wires = wires.Copy()
 				for(var/wire_colour in unsolved_wires)
-					if(!do_after(L, 10, holder))
+					if(!do_after(L, 10, holder) || QDELETED(src) || !holder || QDELETED(holder) || QDELETED(meter) || !CanUse(L))
+						if(!QDELETED(meter))
+							meter.in_use = FALSE
+						return FALSE
+					var/obj/item/cur_offhand = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+					if(L.get_active_hand() != meter && cur_offhand != meter)
+						meter.in_use = FALSE
 						return FALSE
 					if(!IsColourCut(wire_colour))
 						var/solved_fn = SolveWireFunction(unsolved_wires[wire_colour])
 						if(solved_fn != "")
 							to_chat(L, "the [wire_colour] wire connected to [solved_fn]")
-							playsound(meter.loc, 'mods/utility_items/sounds/mbeep.ogg', 20, 1)
+							playsound(get_turf(holder), 'mods/utility_items/sounds/mbeep.ogg', 20, 1)
 						else
 							to_chat(L, "the [wire_colour] wire not connected")
 					else
 						to_chat(L, "the [wire_colour] wire not connected")
+				if(!QDELETED(meter))
+					meter.in_use = FALSE
 				return TRUE
 			to_chat(L, ExamineWire(GetIndex(colour), L))
 			return TRUE

@@ -199,8 +199,13 @@
 					return TRUE
 
 			var/reason = tgui_input_text(user, "Why do you require this item?", "Order Reason", max_length = MAX_MESSAGE_LEN, encode = FALSE)
-			if(!reason || QDELETED(src) || tgui_status(user, state) != STATUS_INTERACTIVE)
+			if(isnull(reason) || QDELETED(src))
 				return TRUE
+			if(tgui_status(user, state) != STATUS_INTERACTIVE)
+				to_chat(user, SPAN_WARNING("Order cancelled: lost connection to console."))
+				return TRUE
+			if(!length(trimtext(reason)))
+				reason = "No reason provided"
 
 			var/idname = "*None Provided*"
 			var/idrank = "*None Provided*"
@@ -215,6 +220,20 @@
 			else if(issilicon(user))
 				idname = user.real_name
 
+			var/order_cost = P.cost * CARGO_POINT_TO_THALLER
+			var/datum/money_account/order_account = department_accounts["Снабжения"]
+			var/order_payer = "None Provided"
+			var/paying_with_card = FALSE
+			if(card_use && card_slot?.stored_card)
+				custom_account = get_account(card_slot.stored_card.associated_account_number)
+				if(!custom_account || custom_account.suspended)
+					to_chat(user, SPAN_WARNING("Card is invalid or suspended."))
+					return TRUE
+				if(custom_account.money < order_cost)
+					to_chat(user, SPAN_WARNING("Not enough funds to purchase \the [P.name]!"))
+					return TRUE
+				paying_with_card = TRUE
+
 			SSsupply.ordernum++
 
 			var/datum/supply_order/O = new /datum/supply_order()
@@ -227,22 +246,16 @@
 			O.comment = ordered_item_name ? "[ordered_item_name] #[O.ordernum]" : "#[O.ordernum]"
 			O.ordered_item = ordered_item
 			O.ordered_item_name = ordered_item_name
-			O.accountnubmer = department_accounts["Снабжения"]
-			O.sum_money = P.cost * CARGO_POINT_TO_THALLER
-			O.payer = "None Provided"
-			if(card_use && card_slot?.stored_card)
-				custom_account = get_account(card_slot.stored_card.associated_account_number)
-				if(!custom_account || custom_account.suspended)
-					to_chat(user, SPAN_WARNING("Card is invalid or suspended."))
-					return TRUE
-				if(custom_account.money < O.sum_money)
-					to_chat(user, SPAN_WARNING("Not enough funds to purchase \the [P.name]!"))
-					return TRUE
-				custom_account.transfer(department_accounts["Снабжения"], O.sum_money , "Order of [P.name]. Order number [O.ordernum]")
+			O.accountnubmer = order_account
+			O.sum_money = order_cost
+			O.payer = order_payer
+			if(paying_with_card)
+				custom_account.transfer(department_accounts["Снабжения"], O.sum_money, "Order of [P.name]. Order number [O.ordernum]")
 				O.accountnubmer = custom_account
 				O.payer = card_slot.stored_card.registered_name
 
 			SSsupply.requestlist += O
+			to_chat(user, SPAN_NOTICE("Order #[O.ordernum] ([P.name]) submitted to Cargo."))
 
 			if(can_print() && tgui_alert(user, "Would you like to print a confirmation receipt?", "Print receipt?", list("Yes", "No")) == "Yes")
 				print_order(O, user)

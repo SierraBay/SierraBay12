@@ -653,11 +653,21 @@ var/global/list/intents = list(I_HELP,I_DISARM,I_GRAB,I_HURT)
 
 //Tries to find the mob's email.
 /proc/find_email(real_name)
+	if(!istext(real_name) || !length(real_name))
+		return null
+	var/decoded_name = html_decode(real_name)
 	for(var/mob/mob in GLOB.alive_mobs)
-		if(mob.real_name == real_name)
+		if(mob.real_name == real_name || mob.real_name == decoded_name)
 			if(!mob.mind)
-				return
+				continue
 			return mob.mind.initial_email_login["login"]
+	if(ntnet_global)
+		for(var/datum/computer_file/data/email_account/account as anything in ntnet_global.email_accounts)
+			if(!account.can_login)
+				continue
+			if(account.fullname == real_name || account.fullname == decoded_name || html_decode(account.fullname) == decoded_name)
+				return account.login
+	return null
 
 //This gets an input while also checking a mob for whether it is incapacitated or not.
 /mob/proc/get_input(message, title, default, choice_type, obj/required_item)

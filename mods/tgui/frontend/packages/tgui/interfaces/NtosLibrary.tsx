@@ -11,7 +11,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { type NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizeText } from '../sanitize';
+import { sanitizePencodeHtml } from '../sanitize';
 import { mapNtosProgramIcon } from './common/ntos';
 
 export type LibraryBookEntry = {
@@ -107,9 +107,10 @@ export const NtosLibrary = () => {
               <Section title="Content" fill>
                 <Box
                   preserveWhitespace
+                  className="PencodeContent"
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized via DOMPurify
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeText(current_book.content || ''),
+                    __html: sanitizePencodeHtml(current_book.content || ''),
                   }}
                 />
               </Section>

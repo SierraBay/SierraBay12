@@ -186,4 +186,43 @@ describe('NtosCrewRecords', () => {
     });
     expect(mockAct).toHaveBeenCalledWith('clear_active');
   });
+
+  test('renders pencode logos inside crew record fields and apostrophes in names', () => {
+    mockData = {
+      PC_device_theme: 'ntos',
+      PC_programheaders: [],
+      uid: 202,
+      fields: [
+        {
+          ID: 1,
+          name: 'Name',
+          value: "Lou O'Neil",
+          access: 1,
+          access_edit: 0,
+          can_edit: 0,
+          needs_big_box: 0,
+          ignore_value: 0,
+        },
+        {
+          ID: 2,
+          name: 'Employment Record',
+          value: '<center><img src="ntlogo.png"></center><br>Certified staff.',
+          access: 1,
+          access_edit: 0,
+          can_edit: 0,
+          needs_big_box: 1,
+          ignore_value: 0,
+        },
+      ],
+    };
+
+    act(() => {
+      root.render(<NtosCrewRecords />);
+    });
+
+    expect(container.textContent).toContain("Lou O'Neil");
+    const logoImg = container.querySelector('.PencodeContent img');
+    expect(logoImg).not.toBeNull();
+    expect(logoImg?.getAttribute('src')).toBe('ntlogo.png');
+  });
 });

@@ -118,8 +118,8 @@
 	var/datum/computer_file/report/crew_record/CR = secmate_find_crew_record_by_uid(crew_record_uid)
 	if(CR)
 		resolved_uid = CR.uid
-		resolved_name = CR.get_name()
-		resolved_job = CR.get_job() || "N/A"
+		resolved_name = html_decode(CR.get_name())
+		resolved_job = html_decode(CR.get_job()) || "N/A"
 	else
 		resolved_name = secmate_sanitize_text(custom_name, SECMATE_MAX_NAME_LEN)
 		resolved_job = secmate_sanitize_text(custom_job, SECMATE_MAX_NAME_LEN) || "Unknown"

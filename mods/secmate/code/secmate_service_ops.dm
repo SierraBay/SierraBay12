@@ -20,8 +20,9 @@
 	RETURN_TYPE(/mob/living/carbon/human)
 	if(!istext(target_name) || !length(target_name))
 		return null
+	var/decoded_target = html_decode(target_name)
 	for(var/mob/living/carbon/human/H as anything in GLOB.human_mobs)
-		if(H.real_name == target_name)
+		if(H.real_name == target_name || H.real_name == decoded_target)
 			return H
 	return null
 
@@ -38,8 +39,8 @@
 
 	var/wtype = payload["arrestsearch"] == "search" ? "search" : "arrest"
 	var/datum/computer_file/report/crew_record/CR = secmate_find_crew_record_by_uid(text2num(payload["crew_record_uid"]))
-	var/new_name = CR ? CR.get_name() : secmate_sanitize_text(payload["namewarrant"], SECMATE_MAX_NAME_LEN)
-	var/new_job = CR ? (CR.get_job() || "N/A") : (secmate_sanitize_text(payload["jobwarrant"], SECMATE_MAX_NAME_LEN) || "N/A")
+	var/new_name = CR ? html_decode(CR.get_name()) : secmate_sanitize_text(payload["namewarrant"], SECMATE_MAX_NAME_LEN)
+	var/new_job = CR ? (html_decode(CR.get_job()) || "N/A") : (secmate_sanitize_text(payload["jobwarrant"], SECMATE_MAX_NAME_LEN) || "N/A")
 	var/new_charges = secmate_sanitize_text(payload["charges"], SECMATE_MAX_TEXT_LEN)
 
 	if(!length(new_name))
@@ -112,8 +113,10 @@
 		return list("ok" = FALSE, "message" = "Lookup error: Unable to locate specified job in access database.")
 
 	var/datum/computer_file/report/crew_record/warrant_subject
+	var/target_warrant_name = html_decode(W.fields["namewarrant"])
+	var/target_warrant_job = html_decode(W.fields["jobwarrant"])
 	for(var/datum/computer_file/report/crew_record/CR as anything in GLOB.all_crew_records)
-		if(CR.get_name() == W.fields["namewarrant"] && CR.get_job() == W.fields["jobwarrant"])
+		if(html_decode(CR.get_name()) == target_warrant_name && html_decode(CR.get_job()) == target_warrant_job)
 			warrant_subject = CR
 			break
 	if(!warrant_subject)
@@ -240,8 +243,8 @@
 		return list("ok" = FALSE, "message" = "Invalid punishment type.")
 
 	var/datum/computer_file/report/crew_record/CR = secmate_find_crew_record_by_uid(text2num(payload["crew_record_uid"]))
-	var/offender_name = CR ? CR.get_name() : secmate_sanitize_text(payload["offender_name"], SECMATE_MAX_NAME_LEN)
-	var/offender_job = CR ? (CR.get_job() || "N/A") : (secmate_sanitize_text(payload["offender_job"], SECMATE_MAX_NAME_LEN) || "N/A")
+	var/offender_name = CR ? html_decode(CR.get_name()) : secmate_sanitize_text(payload["offender_name"], SECMATE_MAX_NAME_LEN)
+	var/offender_job = CR ? (html_decode(CR.get_job()) || "N/A") : (secmate_sanitize_text(payload["offender_job"], SECMATE_MAX_NAME_LEN) || "N/A")
 	var/charges = secmate_sanitize_text(payload["charges"], SECMATE_MAX_TEXT_LEN)
 	var/notes = secmate_sanitize_text(payload["notes"], SECMATE_MAX_TEXT_LEN)
 	var/crim_status = (payload["criminal_status"] in GLOB.security_statuses) ? payload["criminal_status"] : GLOB.default_security_status
@@ -325,15 +328,16 @@
 		return list("ok" = FALSE, "message" = "Authentication error: Brig access required to update criminal status.")
 	if(!(new_status in GLOB.security_statuses))
 		return list("ok" = FALSE, "message" = "Invalid criminal status.")
-	var/datum/computer_file/report/crew_record/CR = get_crewmember_record(offender_name)
+	var/decoded_name = html_decode(offender_name)
+	var/datum/computer_file/report/crew_record/CR = get_crewmember_record(decoded_name) || get_crewmember_record(offender_name)
 	if(!CR)
-		return list("ok" = FALSE, "message" = "No matching crew record found for [offender_name].")
+		return list("ok" = FALSE, "message" = "No matching crew record found for [decoded_name].")
 	CR.set_criminalStatus(new_status)
-	var/mob/living/carbon/human/H = secmate_find_human_by_name(offender_name)
+	var/mob/living/carbon/human/H = secmate_find_human_by_name(decoded_name)
 	if(H)
 		SET_BIT(H.hud_updateflag, WANTED_HUD)
 		H.handle_regular_hud_updates()
-	secmate_record_activity(user, "Criminal Status Updated", "[offender_name] set to [new_status]")
+	secmate_record_activity(user, "Criminal Status Updated", "[decoded_name] set to [new_status]")
 	return list("ok" = TRUE, "message" = "Crew record updated to reflect criminal status: [new_status].")
 
 /proc/secmate_delete_punishment(mob/user, datum/computer_file/data/punishment/P, obj/computer = null)

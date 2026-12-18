@@ -204,8 +204,9 @@ export const NtosNewscast = () => {
                               {Boolean(story.photo) && (
                                 <Box>
                                   <img
+                                    className="Newscaster__photo"
                                     src={`data:image/png;base64,${story.photo}`}
-                                    style={{ maxWidth: '180px' }}
+                                    alt={story.caption || 'Attached photo'}
                                   />
                                   {Boolean(story.caption) && (
                                     <Box bold mt={0.5}>
