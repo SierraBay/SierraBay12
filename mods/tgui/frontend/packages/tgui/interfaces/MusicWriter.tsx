@@ -20,7 +20,6 @@ type DiskInfo = {
   rewrites_max: number;
   ruined: boolean;
   icon_state: string | null;
-  icon: string | null;
 };
 
 type MusicWriterData = {
@@ -29,6 +28,7 @@ type MusicWriterData = {
   cooldown: number;
   cooldown_max: number;
   holding_tape: boolean;
+  disk_icon: string | null;
   disk: DiskInfo | null;
 };
 
@@ -385,10 +385,10 @@ export const MusicWriter = () => {
                     <LabeledList>
                       <LabeledList.Item label="Cassette">
                         <Stack align="center">
-                          {Boolean(disk.icon) && (
+                          {Boolean(data.disk_icon) && (
                             <Stack.Item>
                               <img
-                                src={`data:image/png;base64,${disk.icon}`}
+                                src={`data:image/png;base64,${data.disk_icon}`}
                                 style={{
                                   width: '20px',
                                   height: '20px',

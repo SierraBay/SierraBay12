@@ -270,16 +270,7 @@
 /datum/tgui_window/proc/send_message(type, payload, force)
 	if(!client)
 		return
-	var/message = TGUI_CREATE_MESSAGE(type, payload)
-	// Place into queue if window is still loading
-	if(!force && status != TGUI_WINDOW_READY)
-		if(!message_queue)
-			message_queue = list()
-		message_queue += list(message)
-		return
-	to_target(client, output(message, is_browser \
-		? "[id]:update" \
-		: "[id].browser:update"))
+	send_raw_message(TGUI_CREATE_MESSAGE(type, payload), force)
 
 /**
  * public

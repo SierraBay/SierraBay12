@@ -17,12 +17,10 @@ type FridgeItem = {
   display_name: string;
   vend: number;
   quantity: number;
-  icon: string | null;
 };
 
 type SmartfridgeData = {
-  electrified: boolean;
-  shoot_inventory: boolean;
+  icons: Record<number, string>;
   locked: number;
   secure: boolean;
   contents: FridgeItem[];
@@ -90,9 +88,9 @@ export const Smartfridge = () => {
                   {filtered.map((item) => (
                     <Table.Row key={item.vend} className="candystripe">
                       <Table.Cell collapsing verticalAlign="middle" p={0.5}>
-                        {Boolean(item.icon) && (
+                        {Boolean(data.icons?.[item.vend]) && (
                           <img
-                            src={`data:image/png;base64,${item.icon}`}
+                            src={`data:image/png;base64,${data.icons?.[item.vend]}`}
                             width={24}
                             height={24}
                             style={{

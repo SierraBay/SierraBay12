@@ -1,5 +1,4 @@
 /datum/asset/simple/ntos
-	legacy = TRUE
 	keep_local_name = TRUE
 
 /datum/asset/simple/ntos/register()

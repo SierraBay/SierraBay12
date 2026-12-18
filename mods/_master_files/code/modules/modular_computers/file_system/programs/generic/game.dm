@@ -12,6 +12,8 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "NtosArcadeClassic", "Defeat [enemy_name]")
+		if(!program)
+			ui.set_autoupdate(FALSE)
 		ui.open()
 
 /datum/nano_module/program/arcade_classic/tgui_static_data(mob/user)

@@ -71,8 +71,8 @@
 	host = null
 	return ..()
 
-/// Returns a base64-encoded PNG icon for an atom instance or typepath, or null if unavailable.
-/proc/tgui_item_icon_base64(item_or_path)
+/// Return a cached PNG or just its appearance key without rendering the icon.
+/proc/tgui_item_icon_base64(item_or_path, key_only = FALSE)
 	var/static/list/tgui_item_icon_cache = list()
 	var/icon_file = null
 	var/icon_state_name = null
@@ -100,6 +100,8 @@
 
 	var/color_key = istext(item_color) ? item_color : ""
 	var/cache_key = "[icon_file]|[icon_state_name]|[color_key]"
+	if(key_only)
+		return cache_key
 	if(!tgui_item_icon_cache[cache_key])
 		var/list/states = icon_states(icon_file)
 		if(!(icon_state_name in states))

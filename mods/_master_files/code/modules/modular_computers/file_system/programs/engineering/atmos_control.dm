@@ -39,7 +39,6 @@
 		var/list/entry = list(
 			"name" = alarm.name,
 			"ref" = any2ref(alarm),
-			"danger" = danger_level,
 		)
 		if(danger_level == 2)
 			alarms_alert += list(entry)
@@ -49,8 +48,8 @@
 			alarms += list(entry)
 
 	data["alarms"] = sortByKey(alarms, "name")
-	data["alarmsAlert"] = sortByKey(alarms_alert, "name")
-	data["alarmsDanger"] = sortByKey(alarms_danger, "name")
+	data["alarmsAlert"] = alarms_alert
+	data["alarmsDanger"] = alarms_danger
 	return data
 
 /datum/nano_module/program/atmos_control/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

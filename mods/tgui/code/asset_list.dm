@@ -49,6 +49,9 @@ GLOBAL_LIST_EMPTY(asset_datums)
 		assets[asset_name] = ACI
 
 /datum/asset/simple/send(client)
+	// A shared cache entry may also be registered by a legacy NanoUI consumer.
+	if(!legacy && istype(SSassets.transport, /datum/asset_transport/webroot))
+		return FALSE
 	. = SSassets.transport.send_assets(client, assets)
 
 /datum/asset/simple/get_url_mappings()

@@ -65,29 +65,29 @@
 	data["feedback_message"] = feedback_message
 	data["feedback_type"] = feedback_type
 
-	data["crew_list"] = build_crew_list_data(perms["can_view_personnel"])
+	data["crew_list"] = (active_tab in list("cases", "warrants", "punishments", "personnel")) ? build_crew_list_data(perms["can_view_personnel"]) : list()
 	data["warrants"] = build_warrants_summary()
-	data["selected_warrant"] = build_warrant_detail(secmate_find_warrant_by_uid(selected_warrant_uid))
+	data["selected_warrant"] = active_tab == "warrants" ? build_warrant_detail(secmate_find_warrant_by_uid(selected_warrant_uid)) : null
 	data["punishments"] = build_punishments_summary()
-	data["selected_punishment"] = build_punishment_detail(secmate_find_punishment_by_uid(selected_punishment_uid))
+	data["selected_punishment"] = active_tab == "punishments" ? build_punishment_detail(secmate_find_punishment_by_uid(selected_punishment_uid)) : null
 
 	if(perms["can_view_cases"])
 		data["cases"] = build_cases_summary()
-		data["selected_case"] = build_case_detail(secmate_find_case_by_uid(selected_case_uid))
-		data["activity_log"] = GLOB.secmate_activity_log.Copy(1, min(length(GLOB.secmate_activity_log) + 1, 51))
-		data["active_brig_timers"] = build_brig_timers_summary()
+		data["selected_case"] = active_tab == "cases" ? build_case_detail(secmate_find_case_by_uid(selected_case_uid)) : null
+		data["activity_log"] = active_tab == "overview" ? GLOB.secmate_activity_log.Copy(1, min(length(GLOB.secmate_activity_log) + 1, 51)) : list()
+		data["active_brig_timers"] = active_tab == "overview" ? build_brig_timers_summary() : list()
 	else
 		data["cases"] = list()
 		data["selected_case"] = null
 		data["activity_log"] = list()
 		data["active_brig_timers"] = list()
 
-	if(perms["can_view_personnel"])
+	if(active_tab == "personnel" && perms["can_view_personnel"])
 		data["selected_person"] = build_person_detail(secmate_find_crew_record_by_uid(selected_person_uid))
 	else
 		data["selected_person"] = null
 
-	if(perms["can_manage_force_auth"])
+	if(active_tab == "force_auth" && perms["can_manage_force_auth"])
 		data["force_auth"] = build_force_auth_data(host_obj)
 		data["force_auth_log"] = GLOB.secmate_force_auth_log.Copy(1, min(length(GLOB.secmate_force_auth_log) + 1, 51))
 	else

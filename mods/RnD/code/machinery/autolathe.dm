@@ -161,8 +161,6 @@
 
 	data["unfolded"] = unfolded
 
-	data["speed"] = speed
-
 	if(disk)
 		data["disk"] = list(
 			"name" = disk.get_disk_name(),
@@ -188,9 +186,6 @@
 		var/datum/computer_file/binary/design/design_file = d
 		if(!design_file.design)
 			continue
-		// Skip hidden or server-banned designs
-		if(can_print(design_file) == ERR_NOTFOUND)
-			continue
 		if(!show_category || design_file.design.category == show_category)
 			var/list/ddata = design_file.ui_data()
 			ddata["can_build"] = (check_materials(design_file.design) == ERR_OK)
@@ -200,8 +195,6 @@
 	for(var/f in design_list_two())
 		var/datum/computer_file/binary/design/design_file = f
 		if(!design_file.design)
-			continue
-		if(can_print(design_file) == ERR_NOTFOUND)
 			continue
 		if(!show_category || design_file.design.category == show_category)
 			var/list/ddata = design_file.ui_data()

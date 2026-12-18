@@ -5,9 +5,8 @@
 
 /obj/machinery/media/music_writer/Process()
 	var/needs_update = FALSE
-	if(writing)
-		if(!check_victim())
-			set_off()
+	if(writing && !check_victim())
+		set_off()
 		needs_update = TRUE
 	if(cooldown > 0)
 		cooldown = max(0, cooldown - 1 SECOND)
@@ -24,7 +23,14 @@
 	var/had_disk = !!disk
 	. = ..()
 	if(!had_disk && disk)
-		SStgui.update_uis(src)
+		update_tgui_static_data_for_all_viewers()
+
+/obj/machinery/media/music_writer/eject(mob/user)
+	. = ..()
+	update_tgui_static_data_for_all_viewers()
+
+/obj/machinery/media/music_writer/tgui_static_data(mob/user)
+	return list("disk_icon" = disk ? tgui_item_icon_base64(disk) : null)
 
 /obj/machinery/media/music_writer/physical_attack_hand(mob/user)
 	return FALSE
@@ -63,7 +69,6 @@
 			"rewrites_max" = initial(disk.rewrites_left),
 			"ruined" = !!disk.ruined,
 			"icon_state" = disk.icon_state,
-			"icon" = tgui_item_icon_base64(disk),
 		)
 	return data
 

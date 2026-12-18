@@ -9,7 +9,6 @@
 
 /datum/nano_module/program/records/tgui_data(mob/user)
 	var/list/data = get_ntos_header_data(user)
-	var/list/user_access = get_record_access(user)
 
 	data["message"] = message
 	data["has_printer"] = !!program?.computer?.get_component(PART_PRINTER)
@@ -18,7 +17,7 @@
 		data["pic_edit"] = check_access(user, access_employment_records) || check_access(user, access_security_records)
 		data["photo_front"] = isicon(active_record.photo_front) ? tgui_single_frame_icon_base64(active_record.photo_front, "record_front_[active_record.uid]") : null
 		data["photo_side"] = isicon(active_record.photo_side) ? tgui_single_frame_icon_base64(active_record.photo_side, "record_side_[active_record.uid]") : null
-		data += active_record.generate_nano_data(user_access)
+		data += active_record.generate_nano_data(get_record_access(user))
 	else
 		var/list/all_records = list()
 		for(var/datum/computer_file/report/crew_record/R in GLOB.all_crew_records)

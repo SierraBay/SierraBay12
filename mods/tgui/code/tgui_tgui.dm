@@ -24,6 +24,10 @@
 	var/interface
 	/// Update the UI every MC tick.
 	var/autoupdate = TRUE
+	/// Digest of the dynamic payload last queued for this UI.
+	var/last_update_hash
+	/// An event arrived between open and the browser handshake.
+	var/pending_full_update = FALSE
 	/// If the UI has been initialized yet.
 	var/initialized = FALSE
 	/// Time of opening the window.
@@ -112,9 +116,7 @@
 	if(status < STATUS_UPDATE)
 		close(can_be_suspended = FALSE)
 		return FALSE
-	window.send_message("update", get_payload(
-		with_data = TRUE,
-		with_static_data = TRUE))
+	send_payload(get_payload(with_data = TRUE), full = TRUE)
 	SStgui.on_open(src)
 	return TRUE
 
@@ -199,14 +201,12 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_full_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user?.client || closing)
 		return
-
-	var/should_update_data = force || status >= STATUS_UPDATE
-	window.send_message("update", get_payload(
-		custom_data,
-		with_data = should_update_data,
-		with_static_data = TRUE))
+	if(!initialized)
+		pending_full_update = TRUE
+		return
+	send_payload(get_payload(custom_data, force || status >= STATUS_UPDATE), full = TRUE)
 
 /**
  * public
@@ -217,12 +217,29 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user?.client || closing)
 		return
-	var/should_update_data = force || status >= STATUS_UPDATE
-	window.send_message("update", get_payload(
-		custom_data,
-		with_data = should_update_data))
+	if(!initialized)
+		if(!autoupdate || force || status < STATUS_UPDATE)
+			pending_full_update = TRUE
+		return
+	send_payload(get_payload(custom_data, force || status >= STATUS_UPDATE), force)
+
+/datum/tgui/proc/send_payload(list/payload, force = FALSE, full = FALSE)
+	// Include config (especially status), data and shared state, never static assets.
+	var/encoded = json_encode(payload)
+	var/digest = md5(encoded)
+	if(!full && !force && digest == last_update_hash)
+		return
+	if(full)
+		var/static_data = src_object.tgui_static_data(user)
+		if(static_data)
+			payload["static_data"] = static_data
+			encoded = json_encode(payload)
+	if(closing || !window)
+		return
+	window.send_raw_message(TGUI_CREATE_MESSAGE_JSON("update", encoded))
+	last_update_hash = digest
 
 /**
  * private
@@ -231,7 +248,7 @@
  *
  * return list
  */
-/datum/tgui/proc/get_payload(custom_data, with_data, with_static_data)
+/datum/tgui/proc/get_payload(custom_data, with_data)
 	var/list/json_data = list()
 	json_data["config"] = list(
 		"title" = title,
@@ -261,9 +278,6 @@
 	var/data = custom_data || with_data && src_object.tgui_data(user, src, state)
 	if(data)
 		json_data["data"] = data
-	var/static_data = with_static_data && src_object.tgui_static_data(user)
-	if(static_data)
-		json_data["static_data"] = static_data
 	if(src_object.tgui_shared_states)
 		json_data["shared"] = src_object.tgui_shared_states
 	return json_data
@@ -297,13 +311,13 @@
 	if(status != STATUS_DISABLED && (autoupdate || force))
 		src_object.tgui_interact(user, src, parent_ui)
 		return
-	// Update status only
+	// Refresh event-driven windows when access changes.
 	var/needs_update = process_status()
 	if(status <= STATUS_CLOSE)
 		close()
 		return
 	if(needs_update)
-		window.send_message("update", get_payload())
+		send_update()
 
 /**
  * private
@@ -331,23 +345,29 @@
 	if(closing || QDELETED(src_object) || usr != user || !user?.client)
 		return TRUE
 	// Pass act type messages to tgui_act
-	if(type && copytext(type, 1, 5) == "act/")
+	var/is_action = type && copytext(type, 1, 5) == "act/"
+	if(is_action || type == "setSharedState")
+		var/changed = process_status()
+		if(status <= STATUS_CLOSE)
+			close()
+			return TRUE
+		if(changed)
+			send_update()
+	if(is_action)
 		var/act_type = copytext(type, 5)
 		#ifdef TGUI_DEBUGGING
 		log_tgui(user, "Action: [act_type] [href_list["payload"]], Window: [window.id], Source: [src_object]")
 		#endif
-		process_status()
 		if(src_object.tgui_act(act_type, payload, src, state))
 			SStgui.update_uis(src_object)
 		return FALSE
 	switch(type)
-		if("ready")
-			// Send a full update when the user manually refreshes the UI
-			if(initialized)
+		if("ready", "ping/reply")
+			var/refresh = pending_full_update || (initialized && type == "ready")
+			initialized = TRUE
+			pending_full_update = FALSE
+			if(refresh)
 				send_full_update()
-			initialized = TRUE
-		if("ping/reply")
-			initialized = TRUE
 		if("suspend")
 			close(can_be_suspended = TRUE)
 		if("close")
@@ -356,7 +376,6 @@
 			if(href_list["fatal"])
 				close(can_be_suspended = FALSE)
 		if("setSharedState")
-			process_status()
 			if(status != STATUS_INTERACTIVE)
 				return
 			var/key = href_list["key"]

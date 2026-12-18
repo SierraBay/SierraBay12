@@ -2,7 +2,27 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/smartfridge
+	var/tgui_icon_hash
+
+/obj/machinery/smartfridge/proc/fridge_icons(keys_only)
+	var/list/icons = list()
+	for(var/i in 1 to length(item_records))
+		var/datum/stored_items/item = item_records[i]
+		if(item.get_amount() > 0)
+			var/product = LAZYLEN(item.instances) ? item.instances[length(item.instances)] : item.item_path
+			icons["[i]"] = tgui_item_icon_base64(product, keys_only)
+	return icons
+
+/obj/machinery/smartfridge/tgui_static_data(mob/user)
+	return list("icons" = fridge_icons(FALSE))
+
 /obj/machinery/smartfridge/tgui_interact(mob/user, datum/tgui/ui)
+	// Stock, drying and vending can reorder records or change the displayed instance.
+	var/icon_hash = md5(json_encode(fridge_icons(TRUE)))
+	if(icon_hash != tgui_icon_hash)
+		tgui_icon_hash = icon_hash
+		update_tgui_static_data_for_all_viewers()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Smartfridge", name)
@@ -10,8 +30,6 @@
 
 /obj/machinery/smartfridge/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list(
-		"electrified" = (seconds_electrified > 0),
-		"shoot_inventory" = !!shoot_inventory,
 		"locked" = locked,
 		"secure" = !!is_secure,
 	)
@@ -23,13 +41,10 @@
 		if(count <= 0)
 			continue
 
-		var/icon_b64 = tgui_item_icon_base64(LAZYLEN(I.instances) ? I.instances[length(I.instances)] : I.item_path)
-
 		items += list(list(
 			"display_name" = capitalize(I.item_name),
 			"vend" = i,
 			"quantity" = count,
-			"icon" = icon_b64,
 		))
 
 	data["contents"] = items

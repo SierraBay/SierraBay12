@@ -5,7 +5,14 @@
 /obj/machinery/uniform_vendor/interact(mob/user)
 	tgui_interact(user)
 
+/obj/machinery/uniform_vendor
+	var/tgui_uniform_key
+
 /obj/machinery/uniform_vendor/tgui_interact(mob/user, datum/tgui/ui)
+	var/key = ID ? "[ID.military_rank]|[ID.military_branch]|[ID.job_access_type]" : null
+	if(key != tgui_uniform_key)
+		tgui_uniform_key = key
+		update_tgui_static_data_for_all_viewers()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "UniformVendor", "Uniform Dispenser")
@@ -15,7 +22,12 @@
 	var/list/data = list()
 	data["has_id"] = !!ID
 	data["id_info"] = ID ? "[ID.registered_name], [ID.military_rank], [ID.military_branch]" : null
-	data["selected_count"] = length(selected_outfit)
+	data["selected"] = selected_outfit
+	data["issued"] = ID ? (issued_items[user_id()] || list()) : list()
+	return data
+
+/obj/machinery/uniform_vendor/tgui_static_data(mob/user)
+	var/list/data = list()
 
 	var/list/categories = list()
 	if(ID)
@@ -37,8 +49,6 @@
 						"name" = sanitizeSafe(initial(C.name), encode = 0),
 						"path" = "[piece]",
 						"icon" = tgui_item_icon_base64(piece),
-						"selected" = !!(piece in selected_outfit),
-						"issued" = !can_issue(C),
 					))
 				categories += list(list(
 					"name" = category_name,
@@ -72,7 +82,7 @@
 					ID.dropInto(loc)
 				ID = null
 				uniforms = list()
-				selected_outfit.Cut()
+
 				return TRUE
 			var/obj/item/card/id/I = usr.get_active_hand()
 			if(istype(I) && usr.unEquip(I, src))

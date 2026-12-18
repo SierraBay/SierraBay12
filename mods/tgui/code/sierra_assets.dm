@@ -83,7 +83,6 @@
 
 /// Map-only mappings avoid loading NanoUI's libraries into native TGUI pages.
 /datum/asset/simple/nanomaps
-	legacy = TRUE
 	keep_local_name = TRUE
 
 /datum/asset/simple/nanomaps/register()

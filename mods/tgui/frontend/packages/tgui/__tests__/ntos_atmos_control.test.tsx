@@ -76,15 +76,9 @@ describe('NtosAtmosControl', () => {
     mockData = {
       PC_device_theme: 'ntos_darkmode',
       PC_programheaders: [],
-      alarmsAlert: [
-        { name: 'Reactor Core Air Alarm', ref: '0x4001', danger: 2 },
-      ],
-      alarmsDanger: [
-        { name: 'Cargo Bay Air Alarm', ref: '0x4002', danger: 1 },
-      ],
-      alarms: [
-        { name: 'Bridge - Command - Office Air Alarm', ref: '0x4003', danger: 0 },
-      ],
+      alarmsAlert: [{ name: 'Reactor Core Air Alarm', ref: '0x4001' }],
+      alarmsDanger: [{ name: 'Cargo Bay Air Alarm', ref: '0x4002' }],
+      alarms: [{ name: 'Bridge - Command - Office Air Alarm', ref: '0x4003' }],
     };
 
     act(() => {
@@ -121,16 +115,14 @@ describe('NtosAtmosControl', () => {
       alarmsAlert: [],
       alarmsDanger: [],
       alarms: [
-        { name: 'Bridge - Substation Air Alarm', ref: '0x5001', danger: 0 },
+        { name: 'Bridge - Substation Air Alarm', ref: '0x5001' },
         {
           name: 'First Deck - Hallway - Aft Air Alarm',
           ref: '0x5002',
-          danger: 0,
         },
         {
           name: 'First Deck - Infirmary Air Alarm',
           ref: '0x5003',
-          danger: 0,
         },
       ],
     };

@@ -16,7 +16,6 @@ import { mapNtosProgramIcon } from './common/ntos';
 export type AtmosAlarmEntry = {
   name: string;
   ref: string;
-  danger: number;
 };
 
 export type NtosAtmosControlData = NTOSData & {

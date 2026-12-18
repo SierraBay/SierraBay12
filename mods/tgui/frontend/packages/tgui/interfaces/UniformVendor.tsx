@@ -16,20 +16,20 @@ type UniformItem = {
   name: string;
   path: string;
   icon: string | null;
-  selected: boolean;
-  issued: boolean;
 };
 
 type UniformData = {
   has_id: boolean;
   id_info: string | null;
-  selected_count: number;
+  selected: string[];
+  issued: string[];
   categories: { name: string; items: UniformItem[] }[];
 };
 
 export const UniformVendor = () => {
   const { act, data } = useBackend<UniformData>();
-  const { has_id, id_info, selected_count = 0, categories = [] } = data;
+  const { has_id, id_info, selected = [], issued = [], categories = [] } = data;
+  const selected_count = selected.length;
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
 
@@ -90,7 +90,9 @@ export const UniformVendor = () => {
                         <Button
                           icon="check-double"
                           disabled={category.items.every(
-                            (item) => item.issued || item.selected,
+                            (item) =>
+                              issued.includes(item.path) ||
+                              selected.includes(item.path),
                           )}
                           onClick={() =>
                             act('get_all', { category: category.name })
@@ -118,16 +120,18 @@ export const UniformVendor = () => {
                               </Table.Cell>
                               <Table.Cell>{item.name}</Table.Cell>
                               <Table.Cell textAlign="right">
-                                {item.issued ? (
+                                {issued.includes(item.path) ? (
                                   <Box color="label">Issued</Box>
                                 ) : (
                                   <Button.Checkbox
-                                    checked={item.selected}
+                                    checked={selected.includes(item.path)}
                                     onClick={() =>
                                       act('toggle_piece', { path: item.path })
                                     }
                                   >
-                                    {item.selected ? 'Selected' : 'Select'}
+                                    {selected.includes(item.path)
+                                      ? 'Selected'
+                                      : 'Select'}
                                   </Button.Checkbox>
                                 )}
                               </Table.Cell>

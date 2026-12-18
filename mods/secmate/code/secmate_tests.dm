@@ -287,11 +287,14 @@
 
 	var/datum/nano_module/program/secmate/NM = new(console)
 	NM.program = prog
+	var/list/overview = NM.tgui_data(warden)
+	if(overview["force_auth"] || length(overview["crew_list"]))
+		fail("Overview includes data for inactive SecMate tabs.")
+	NM.active_tab = "force_auth"
 	var/list/data_with_id = NM.tgui_data(warden)
 	if(!data_with_id["permissions"]["can_manage_force_auth"] || !islist(data_with_id["force_auth"]))
 		fail("Warden on security console should receive force_auth payload.")
 
-	NM.active_tab = "force_auth"
 	var/obj/item/card/id/I = warden.GetIdCard()
 	warden.drop_from_inventory(I)
 	qdel(I)
