@@ -232,7 +232,7 @@ GLOBAL_LIST(sound_volumes_by_channel)
 
 /datum/preferences/proc/get_sound_volume(volume_type)
 	var/singleton/sound_volume/volume = GET_SINGLETON(volume_type)
-	var/value = sound_volumes?[volume.key] // null if loading the preferences failed before sanitize
+	var/value = sound_volumes[volume.key]
 	return isnum(value) ? value : volume.default_volume
 
 
