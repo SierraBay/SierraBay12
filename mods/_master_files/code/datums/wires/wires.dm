@@ -118,6 +118,12 @@
 		data += extra
 	return data
 
+/datum/wires/proc/get_tgui_rig_module(mob/living/user)
+	if(!ishuman(user))
+		return null
+	var/mob/living/carbon/human/H = user
+	return H.wearing_rig?.selected_module
+
 /datum/wires/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	. = ..()
 	if(.)
@@ -142,10 +148,7 @@
 		return FALSE
 
 	var/obj/item/I = L.get_active_hand()
-	var/obj/item/offhand_item = null
-	if(ishuman(L))
-		var/mob/living/carbon/human/H = L
-		offhand_item = H.wearing_rig && H.wearing_rig.selected_module
+	var/obj/item/offhand_item = get_tgui_rig_module(L)
 
 	holder.add_hiddenprint(L)
 	switch(action)
@@ -179,7 +182,7 @@
 						meter.in_use = FALSE
 					if(!completed || QDELETED(src) || !holder || QDELETED(holder) || QDELETED(meter) || !CanUse(L))
 						return FALSE
-					var/obj/item/cur_offhand = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+					var/obj/item/cur_offhand = get_tgui_rig_module(L)
 					if(L.get_active_hand() != meter && cur_offhand != meter)
 						return FALSE
 					PulseColour(colour)
@@ -190,7 +193,7 @@
 					meter.in_use = FALSE
 				if(!probed || QDELETED(src) || !holder || QDELETED(holder) || QDELETED(meter) || !CanUse(L))
 					return FALSE
-				var/obj/item/cur_offhand_check = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+				var/obj/item/cur_offhand_check = get_tgui_rig_module(L)
 				if(L.get_active_hand() != meter && cur_offhand_check != meter)
 					return FALSE
 				if(!IsColourCut(colour))
@@ -260,7 +263,7 @@
 						if(!QDELETED(meter))
 							meter.in_use = FALSE
 						return FALSE
-					var/obj/item/cur_offhand = ishuman(L) ? (L:wearing_rig && L:wearing_rig.selected_module) : null
+					var/obj/item/cur_offhand = get_tgui_rig_module(L)
 					if(L.get_active_hand() != meter && cur_offhand != meter)
 						meter.in_use = FALSE
 						return FALSE
