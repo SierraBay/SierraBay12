@@ -1,16 +1,18 @@
-import { Loader } from './common/Loader';
-import { InputButtons } from './common/InputButtons';
-import { Box, Button, Input, Section, Stack } from '../components';
-import { useBackend, useLocalState } from '../backend';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Button, Input, Section, Stack } from 'tgui-core/components';
 import {
   KEY_A,
   KEY_DOWN,
-  KEY_ESCAPE,
   KEY_ENTER,
+  KEY_ESCAPE,
   KEY_UP,
   KEY_Z,
-} from '../../common/keycodes';
+} from 'tgui-core/keycodes';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { InputButtons } from './common/InputButtons';
+import { Loader } from './common/Loader';
 
 type ListInputData = {
   init_value: string;
@@ -20,24 +22,16 @@ type ListInputData = {
   title: string;
 };
 
-export const ListInputModal = (props, context) => {
-  const { act, data } = useBackend<ListInputData>(context);
+export const ListInputModal = () => {
+  const { act, data } = useBackend<ListInputData>();
   const { items = [], message = '', init_value, timeout, title } = data;
-  const [selected, setSelected] = useLocalState<number>(
-    context,
-    'selected',
-    Math.max(0, items.indexOf(init_value))
+  const [selected, setSelected] = useState(() =>
+    Math.max(0, items.indexOf(init_value)),
   );
-  const [searchBarVisible, setSearchBarVisible] = useLocalState<boolean>(
-    context,
-    'searchBarVisible',
-    items.length > 10
+  const [searchBarVisible, setSearchBarVisible] = useState<boolean>(
+    items.length > 10,
   );
-  const [searchQuery, setSearchQuery] = useLocalState<string>(
-    context,
-    'searchQuery',
-    ''
-  );
+  const [searchQuery, setSearchQuery] = useState<string>('');
   // User presses up or down on keyboard
   // Simulates clicking an item
   const onArrowKey = (key: number) => {
@@ -70,11 +64,10 @@ export const ListInputModal = (props, context) => {
     }
     setSelected(index);
   };
-  // User presses a letter key and searchbar is visible
-  const onFocusSearch = () => {
-    setSearchBarVisible(false);
-    setSearchBarVisible(true);
-  };
+  const searchContainer = useRef<HTMLDivElement>(null);
+  // User presses a letter key and searchbar is visible.
+  const onFocusSearch = () =>
+    searchContainer.current?.querySelector('input')?.focus();
   // User presses a letter key with no searchbar visible
   const onLetterSearch = (key: number) => {
     const keyChar = String.fromCharCode(key);
@@ -102,22 +95,24 @@ export const ListInputModal = (props, context) => {
     setSearchQuery('');
     setSelected(0);
   };
-  const filteredItems = items.filter(
-    (item) => item?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredItems = items.filter((item) =>
+    item?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
   // Dynamically changes the window height based on the message.
   const windowHeight = Math.min(600, 330 + Math.ceil(message.length / 3));
   // Grabs the cursor when no search bar is visible.
-  if (!searchBarVisible) {
-    setTimeout(() => document!.getElementById(selected.toString())?.focus(), 1);
-  }
+  useEffect(() => {
+    if (!searchBarVisible) {
+      document.getElementById(selected.toString())?.focus();
+    }
+  }, [searchBarVisible, selected]);
 
   return (
     <Window title={title} width={325} height={windowHeight}>
-      {timeout && <Loader value={timeout} />}
+      {!!timeout && <Loader value={timeout} />}
       <Window.Content
         onKeyDown={(event) => {
-          const keyCode = window.event ? event.which : event.keyCode;
+          const keyCode = event.keyCode;
           if (event.defaultPrevented && keyCode === KEY_ENTER) {
             return;
           }
@@ -163,7 +158,7 @@ export const ListInputModal = (props, context) => {
               maxHeight={8}
               overflowY="auto"
               preserveWhitespace
-              style={{ 'overflow-wrap': 'break-word' }}
+              style={{ overflowWrap: 'break-word' }}
             >
               {message}
             </Box>
@@ -181,12 +176,14 @@ export const ListInputModal = (props, context) => {
             </Stack.Item>
             <Stack.Item m={0}>
               {searchBarVisible && (
-                <SearchBar
-                  filteredItems={filteredItems}
-                  onSearch={onSearch}
-                  searchQuery={searchQuery}
-                  selected={selected}
-                />
+                <div ref={searchContainer}>
+                  <SearchBar
+                    filteredItems={filteredItems}
+                    onSearch={onSearch}
+                    searchQuery={searchQuery}
+                    selected={selected}
+                  />
+                </div>
               )}
             </Stack.Item>
             <Stack.Item mt={0.5}>
@@ -206,27 +203,28 @@ export const ListInputModal = (props, context) => {
  * Displays the list of selectable items.
  * If a search query is provided, filters the items.
  */
-const ListDisplay = (props, context) => {
-  const { act } = useBackend<ListInputData>(context);
+const ListDisplay = (props) => {
+  const { act } = useBackend<ListInputData>();
   const { filteredItems, onClick, onFocusSearch, searchBarVisible, selected } =
     props;
 
   return (
-    <Section fill scrollable tabIndex={0}>
+    <Section fill scrollable>
       {filteredItems.map((item, index) => {
         return (
           <Button
             fluid
             color="transparent"
-            id={index}
+            id={String(index)}
             key={index}
-            onClick={() => onClick(index)}
-            onDblClick={(event) => {
-              event.preventDefault();
-              act('submit', { entry: item });
+            onClick={(event) => {
+              onClick(index);
+              if (event.detail === 2) {
+                act('submit', { entry: item });
+              }
             }}
             onKeyDown={(event) => {
-              const keyCode = window.event ? event.which : event.keyCode;
+              const keyCode = event.keyCode;
               if (searchBarVisible && keyCode >= KEY_A && keyCode <= KEY_Z) {
                 event.preventDefault();
                 onFocusSearch();
@@ -234,8 +232,8 @@ const ListDisplay = (props, context) => {
             }}
             selected={index === selected}
             style={{
-              'animation': 'none',
-              'transition': 'none',
+              animation: 'none',
+              transition: 'none',
             }}
           >
             {item.replace(/^\w/, (c) => c.toUpperCase())}
@@ -250,8 +248,8 @@ const ListDisplay = (props, context) => {
  * Renders a search bar input.
  * Closing the bar defaults input to an empty string.
  */
-const SearchBar = (props, context) => {
-  const { act } = useBackend<ListInputData>(context);
+const SearchBar = (props) => {
+  const { act } = useBackend<ListInputData>();
   const { filteredItems, onSearch, searchQuery, selected } = props;
 
   return (

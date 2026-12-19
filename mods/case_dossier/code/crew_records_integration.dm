@@ -5,9 +5,9 @@
 	if(!.["can_view_violations"])
 		return
 
-	var/record_name = get_name()
+	var/record_name = html_decode(get_name())
 	for(var/datum/computer_file/data/punishment/P in GLOB.all_punishments)
-		if(P.fields["offender_name"] != record_name)
+		if(html_decode(P.fields["offender_name"]) != record_name)
 			continue
 		.["violations"] += list(list(
 			"type" = P.fields["type"],

@@ -1,4 +1,4 @@
-import { Box, Button, Flex } from '../../components';
+import { Box, Button, Flex } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
 
@@ -13,8 +13,8 @@ type InputButtonsProps = {
   disabled?: boolean;
 };
 
-export const InputButtons = (props: InputButtonsProps, context) => {
-  const { act, data } = useBackend<InputButtonsData>(context);
+export const InputButtons = (props: InputButtonsProps) => {
+  const { act, data } = useBackend<InputButtonsData>();
   const { large_buttons, swapped_buttons } = data;
   const { input, message, disabled } = props;
   const submitButton = (
@@ -44,7 +44,7 @@ export const InputButtons = (props: InputButtonsProps, context) => {
 
   return (
     <Flex
-      fill
+      width="100%"
       align="center"
       direction={!swapped_buttons ? 'row' : 'row-reverse'}
       justify="space-around"

@@ -33,3 +33,21 @@
 /datum/client_preference/ui_scale/changed(mob/user, new_value)
 	SStgui.update_user_uis(user)
 
+/datum/client_preference/ntos_theme
+	description = "NTOS Theme"
+	key = "NTOS_THEME"
+	options = list(
+		"ntos",
+		"ntOS95",
+		"ntos_darkmode",
+		"ntos_lightmode",
+		"ntos_terminal",
+		"ntos_synth",
+		"ntos_cat",
+		"ntos_spooky",
+	)
+	default_value = "ntos"
+
+/datum/client_preference/ntos_theme/changed(mob/user, new_value)
+	SStgui.update_user_uis(user)
+

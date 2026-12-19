@@ -112,6 +112,7 @@
 	#include "machinery/tcomms.dm"
 	#include "machinery/thrusters.dm"
 	#include "machinery/uniform_vendor.dm"
+	#include "../../mods/_master_files/maps/sierra/machinery/uniform_vendor.dm" // [SIERRA-ADD]
 	#include "machinery/vendors.dm"
 
 	// --- STRUCTURES --- //

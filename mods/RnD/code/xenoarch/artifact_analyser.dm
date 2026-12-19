@@ -38,110 +38,61 @@
 	release_scanned_object()
 	return ..()
 
+/obj/machinery/artifact_analyser/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/artifact_analyser/attack_ghost(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/artifact_analyser/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/artifact_analyser/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	if(user.stat)
-		return
+	tgui_interact(user)
 
-	if(!linked_spectrometer)
-		sync_with_spectrometer()
-
-	var/obj/machinery/radiocarbon_spectrometer/spec = linked_spectrometer
-
-	var/data[0]
-	if(spec)
-		// Mirror all spectrometer data
-		data["last_scan_data"] = spec.last_scan_data
-		data["scan_progress"] = round(spec.scanner_progress)
-		data["scanning"] = spec.scanning
-		data["scanner_seal_integrity"] = round(spec.scanner_seal_integrity)
-		data["scanner_rpm"] = round(spec.scanner_rpm)
-		data["scanner_temperature"] = round(spec.scanner_temperature)
-		data["coolant_usage_rate"] = "[spec.coolant_usage_rate]"
-		data["unused_coolant_abs"] = round(spec.fresh_coolant)
-		data["unused_coolant_per"] = round(spec.fresh_coolant / spec.reagents.maximum_volume * 100)
-		data["coolant_purity"] = "[spec.coolant_purity * 100]"
-		data["optimal_wavelength"] = round(spec.optimal_wavelength)
-		data["maser_wavelength"] = round(spec.maser_wavelength)
-		data["maser_efficiency"] = round(spec.maser_efficiency * 100)
-		data["radiation"] = round(spec.radiation)
-		data["t_left_radspike"] = round(spec.t_left_radspike)
-		data["rad_shield_on"] = spec.rad_shield
-		data["pad_linked"] = !!spec.linked_pad
-		// Find target on pad
-		var/pad_target_name = ""
-		if(spec.linked_pad)
-			for(var/obj/O in spec.linked_pad.loc)
-				if(O == spec.linked_pad || O.invisibility)
-					continue
-				if(istype(O, /obj/machinery) && !istype(O, /obj/machinery/artifact))
-					continue
-				pad_target_name = O.name
-				break
-			if(!pad_target_name)
-				for(var/obj/item/I in spec.linked_pad.loc)
-					pad_target_name = I.name
-					break
-		data["pad_target"] = pad_target_name
-	else
-		// No spectrometer — show empty state
-		data["last_scan_data"] = "No spectrometer linked."
-		data["scan_progress"] = 0
-		data["scanning"] = 0
-		data["scanner_seal_integrity"] = 0
-		data["scanner_rpm"] = 0
-		data["scanner_temperature"] = 0
-		data["coolant_usage_rate"] = "0"
-		data["unused_coolant_abs"] = 0
-		data["unused_coolant_per"] = 0
-		data["coolant_purity"] = "0"
-		data["optimal_wavelength"] = 0
-		data["maser_wavelength"] = 0
-		data["maser_efficiency"] = 0
-		data["radiation"] = 0
-		data["t_left_radspike"] = 0
-		data["rad_shield_on"] = 0
-		data["pad_linked"] = FALSE
-		data["pad_target"] = ""
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/obj/machinery/artifact_analyser/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "geoscanner.tmpl", "Anomaly Analyser — Remote Spectrometer Control", 900, 825)
-		ui.set_initial_data(data)
+		if(!linked_spectrometer)
+			sync_with_spectrometer()
+		ui = new(user, src, "GeoSpectrometer", "Anomaly Analyser — Remote Spectrometer Control")
 		ui.open()
-		ui.set_auto_update(1)
 
-/obj/machinery/artifact_analyser/OnTopic(user, href_list)
-	// Proxy all controls to the linked spectrometer
+/obj/machinery/artifact_analyser/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/obj/machinery/radiocarbon_spectrometer/spec = linked_spectrometer
+	if(spec)
+		return spec.get_spectrometer_tgui_data()
+
+	return list(
+		"spectrometer_linked" = FALSE,
+		"last_scan_data" = "No spectrometer linked.",
+		"scan_progress" = 0,
+		"scanning" = FALSE,
+		"scanner_seal_integrity" = 0,
+		"scanner_rpm" = 0,
+		"scanner_temperature" = 0,
+		"coolant_usage_rate" = 0,
+		"unused_coolant_abs" = 0,
+		"unused_coolant_per" = 0,
+		"coolant_purity" = 0,
+		"optimal_wavelength" = 0,
+		"maser_wavelength" = 0,
+		"maser_efficiency" = 0,
+		"radiation" = 0,
+		"t_left_radspike" = 0,
+		"rad_shield_on" = FALSE,
+		"pad_linked" = FALSE,
+		"pad_target" = "",
+	)
+
+/obj/machinery/artifact_analyser/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
 	if(!linked_spectrometer)
-		return TOPIC_NOACTION
-
-	if(href_list["begin_external_scan"])
-		begin_scan()
-		. = TOPIC_REFRESH
-
-	else if(href_list["halt_external_scan"])
-		halt_scan()
-		. = TOPIC_REFRESH
-
-	else if(href_list["maserWavelength"])
-		linked_spectrometer.maser_wavelength = max(min(linked_spectrometer.maser_wavelength + 1000 * text2num(href_list["maserWavelength"]), 10000), 1)
-		. = TOPIC_REFRESH
-
-	else if(href_list["coolantRate"])
-		linked_spectrometer.coolant_usage_rate = max(min(linked_spectrometer.coolant_usage_rate + text2num(href_list["coolantRate"]), 10000), 0)
-		. = TOPIC_REFRESH
-
-	else if(href_list["toggle_rad_shield"])
-		linked_spectrometer.rad_shield = !linked_spectrometer.rad_shield
-		. = TOPIC_REFRESH
-
-	else if(href_list["sync_pad"])
-		linked_spectrometer.sync_with_pad()
-		. = TOPIC_REFRESH
+		return FALSE
+	return linked_spectrometer.handle_spectrometer_tgui_act(action, params)
 
 /obj/machinery/artifact_analyser/proc/sync_with_spectrometer()
 	// Unlink old
@@ -255,13 +206,13 @@
 			MA.on_analysis_complete()
 
 	release_scanned_object()
-	updateDialog()
+	SStgui.update_uis(src)
 
 // Called by the spectrometer when scan target is lost or emergency stop occurs
 /obj/machinery/artifact_analyser/proc/on_scan_lost()
 	src.visible_message("<b>[name]</b> states, \"Scan target lost. Scanning aborted.\"")
 	release_scanned_object()
-	updateDialog()
+	SStgui.update_uis(src)
 
 /obj/machinery/artifact_analyser/proc/release_scanned_object()
 	if(!scanned_object)

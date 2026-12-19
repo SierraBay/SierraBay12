@@ -1,5 +1,6 @@
+import { Button, NoticeBox, Stack } from 'tgui-core/components';
+
 import { useBackend } from '../../backend';
-import { Button, NoticeBox, Stack } from '../../components';
 
 /**
  * Displays a notice box with text and style dictated by the
@@ -14,8 +15,8 @@ import { Button, NoticeBox, Stack } from '../../components';
  * @param {object} _properties
  * @param {object} context
  */
-export const TemporaryNotice = (_properties, context) => {
-  const { act, data } = useBackend(context);
+export const TemporaryNotice = (_properties) => {
+  const { act, data } = useBackend();
   const { temp } = data;
   if (!temp) {
     return;

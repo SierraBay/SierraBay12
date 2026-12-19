@@ -47,6 +47,10 @@
 	if(!first.legacy || !first.keep_local_name || SSassets.transport.get_asset_url("tgui_unit_test.txt") != "tgui_unit_test.txt")
 		fail("Fixed-name browser assets lost their compatibility name.")
 	var/datum/asset_transport/webroot/cdn = new
+	for(var/filename in list("tgui.bundle.js", "tgui.bundle.css", "buttons.mp4", "loop.mp4"))
+		var/datum/asset_cache_item/item = SSassets.cache[filename]
+		if(!item || item.legacy || !cdn.get_asset_suffex(item))
+			fail("CDN asset [filename] is missing or still sent via browse_rsc.")
 	if(cdn.get_asset_suffex(first) != "asset.[first.hash].txt")
 		fail("CDN URLs do not use the registered content hash.")
 	qdel(cdn)

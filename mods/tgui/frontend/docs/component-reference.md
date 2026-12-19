@@ -838,9 +838,9 @@ The RoundGauge component provides a visual representation of a single metric, as
   maxValue={pressureLimit}
   alertAfter={pressureLimit * 0.7}
   ranges={{
-    'good': [0, pressureLimit * 0.7],
-    'average': [pressureLimit * 0.7, pressureLimit * 0.85],
-    'bad': [pressureLimit * 0.85, pressureLimit],
+    good: [0, pressureLimit * 0.7],
+    average: [pressureLimit * 0.7, pressureLimit * 0.85],
+    bad: [pressureLimit * 0.85, pressureLimit],
   }}
   format={formatPressure}
 />

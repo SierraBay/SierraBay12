@@ -108,6 +108,7 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AlertModal")
+		ui.set_autoupdate(!!timeout)
 		if(!ui.open())
 			closed = TRUE
 			qdel(ui)

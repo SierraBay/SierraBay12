@@ -12,6 +12,7 @@
 	load_legacy_saves = TRUE
 
 	station_levels = list(1,2,3,4)
+	deck_numbers_by_z = list("1" = 4, "2" = 3, "3" = 2, "4" = 1)
 	admin_levels = list(5,6)
 	// [SIERRA-EDIT] - MOD_VR
 	/*empty_levels = list(7)

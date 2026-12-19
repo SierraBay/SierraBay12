@@ -7,24 +7,33 @@
 @use '../base.scss';
 
 .ListInput__Section .Section__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.ListInput__Section .Section__buttons {
+  position: static;
   flex-shrink: 0;
 }
 
 .ListInput__Section .Section__titleText {
-  font-size: 12px;
+  min-width: 0;
+  font-size: 1rem;
 }
 
 .ListInput__Loader {
-  width: 100%;
   position: relative;
+  width: 100%;
   height: 4px;
 }
 
 .ListInput__LoaderProgress {
   position: absolute;
-  transition:
-    background-color 500ms,
-    width 500ms;
-  background-color: colors.bg(colors.$primary);
   height: 100%;
+  background-color: colors.bg(var(--color-primary));
+  transition-property: background-color, width;
+  transition-duration: var(--transition-time-slow);
+  transition-timing-function: ease-out;
 }

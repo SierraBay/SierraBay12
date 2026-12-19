@@ -72,8 +72,15 @@
  * change static data.
  */
 /datum/proc/update_tgui_static_data_for_all_viewers()
-	for(var/datum/tgui/window as anything in SStgui.open_uis_by_src[TGUI_REF(src)])
-		window.send_full_update()
+	var/list/viewers = SStgui.open_uis_by_src[TGUI_REF(src)]
+	for(var/datum/tgui/ui as anything in viewers?.Copy())
+		if(ui.closing)
+			continue
+		ui.process_status()
+		if(ui.status <= STATUS_CLOSE)
+			ui.close()
+		else
+			ui.send_full_update()
 
 /**
  * public
@@ -247,7 +254,7 @@
 	var/payload
 	if(href_list["payload"])
 		var/payload_text = href_list["payload"]
-		if(!istext(payload_text) || !rustg_json_is_valid(payload_text))
+		if(!istext(payload_text) || length(payload_text) > TGUI_PAYLOAD_CHUNK_SIZE * config.tgui_max_chunk_count || !rustg_json_is_valid(payload_text))
 			log_tgui(usr, "Error: Invalid JSON")
 			return TRUE
 		try

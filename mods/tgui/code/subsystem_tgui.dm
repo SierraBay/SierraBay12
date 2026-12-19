@@ -23,10 +23,6 @@ SUBSYSTEM_DEF(tgui)
 
 /datum/controller/subsystem/tgui/PreInit()
 	basehtml = file2text('mods/tgui/frontend/public/tgui.html')
-	// Inject inline polyfills
-	var/polyfill = file2text('mods/tgui/frontend/public/tgui-polyfill.min.js')
-	polyfill = "<script>\n[polyfill]\n</script>"
-	basehtml = replacetextEx(basehtml, "<!-- tgui:inline-polyfill -->", polyfill)
 
 /datum/controller/subsystem/tgui/Shutdown()
 	close_all_uis()
@@ -145,18 +141,15 @@ SUBSYSTEM_DEF(tgui)
 	// Couldn't find a UI.
 	if(isnull(ui))
 		return null
-	var/data = src_object.tgui_data(user, ui, ui.state) // Get data from the src_object.
-	if(force_open) // UI is already open; update it.
-		ui.send_full_update(data, TRUE)
-		return ui // We found the UI, return it
 	ui.process_status()
-	// UI ended up with the closed status
-	// or is actively trying to close itself.
-	// FIXME: Doesn't actually fix the paper bug.
 	if(ui.status <= STATUS_CLOSE)
 		ui.close()
-		return null
-	ui.send_update()
+		// Callers treat null as a request to open another window.
+		return ui
+	if(force_open)
+		ui.send_full_update(force = TRUE)
+	else
+		ui.send_update()
 	return ui
 
 /**

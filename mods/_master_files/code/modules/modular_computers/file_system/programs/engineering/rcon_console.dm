@@ -1,0 +1,139 @@
+/datum/nano_module/program/rcon/tgui_host(mob/user)
+	return nano_host()
+
+/datum/nano_module/program/rcon/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/datum/nano_module/program/rcon/ui_interact(mob/user, ui_key = "rcon", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
+	tgui_interact(user)
+
+/datum/nano_module/program/rcon/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user?.client)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "NtosRconConsole", "RCON Console")
+		ui.open()
+
+/datum/nano_module/program/rcon/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	FindDevices()
+	var/list/data = get_ntos_header_data(user)
+
+	var/list/smes_list = list()
+	for(var/obj/machinery/power/smes/buildable/SMES as anything in known_SMESs)
+		if(QDELETED(SMES))
+			continue
+		smes_list += list(list(
+			"charge" = round(SMES.Percentage()),
+			"input_set" = !!SMES.input_attempt,
+			"input_val" = round(SMES.input_level / 1000, 0.1),
+			"input_max" = round(SMES.input_level_max / 1000, 0.1),
+			"input_load" = round(SMES.input_available / 1000, 0.1),
+			"output_set" = !!SMES.output_attempt,
+			"output_val" = round(SMES.output_level / 1000, 0.1),
+			"output_max" = round(SMES.output_level_max / 1000, 0.1),
+			"output_load" = round(SMES.output_used / 1000, 0.1),
+			"RCON_tag" = SMES.RCon_tag,
+		))
+
+	var/list/breaker_list = list()
+	for(var/obj/machinery/power/breakerbox/BR as anything in known_breakers)
+		if(QDELETED(BR))
+			continue
+		breaker_list += list(list(
+			"RCON_tag" = BR.RCon_tag,
+			"enabled" = !!BR.on,
+			"update_locked" = !!BR.update_locked,
+		))
+
+	data["smes_info"] = sortByKey(smes_list, "RCON_tag")
+	data["breaker_info"] = sortByKey(breaker_list, "RCON_tag")
+	data["hide_smes"] = !!hide_SMES
+	data["hide_smes_details"] = !!hide_SMES_details
+	data["hide_breakers"] = !!hide_breakers
+	return data
+
+/datum/nano_module/program/rcon/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	if(!islist(known_SMESs) || !islist(known_breakers))
+		FindDevices()
+
+	var/mob/user = ui.user
+	switch(action)
+		if("smes_in_toggle")
+			var/tag = params["tag"]
+			var/obj/machinery/power/smes/buildable/SMES = istext(tag) ? GetSMESByTag(tag) : null
+			if(!istype(SMES) || QDELETED(SMES))
+				return FALSE
+			SMES.toggle_input()
+			return TRUE
+
+		if("smes_out_toggle")
+			var/tag = params["tag"]
+			var/obj/machinery/power/smes/buildable/SMES = istext(tag) ? GetSMESByTag(tag) : null
+			if(!istype(SMES) || QDELETED(SMES))
+				return FALSE
+			SMES.toggle_output()
+			return TRUE
+
+		if("smes_in_set")
+			var/tag = params["tag"]
+			var/obj/machinery/power/smes/buildable/SMES = istext(tag) ? GetSMESByTag(tag) : null
+			if(!istype(SMES) || QDELETED(SMES))
+				return FALSE
+			var/max_kw = SMES.input_level_max / 1000
+			var/new_kw = isnum(params["value"]) ? params["value"] : text2num(params["value"])
+			if(isnull(new_kw))
+				new_kw = tgui_input_number(user, "Enter new input level (0-[max_kw] kW)", "SMES Input Power Control", SMES.input_level / 1000, max_kw, 0)
+				if(isnull(new_kw) || QDELETED(src) || QDELETED(ui) || QDELETED(SMES) || tgui_status(user, state) != STATUS_INTERACTIVE)
+					return FALSE
+			SMES.set_input(clamp(new_kw, 0, max_kw) * 1000)
+			return TRUE
+
+		if("smes_out_set")
+			var/tag = params["tag"]
+			var/obj/machinery/power/smes/buildable/SMES = istext(tag) ? GetSMESByTag(tag) : null
+			if(!istype(SMES) || QDELETED(SMES))
+				return FALSE
+			var/max_kw = SMES.output_level_max / 1000
+			var/new_kw = isnum(params["value"]) ? params["value"] : text2num(params["value"])
+			if(isnull(new_kw))
+				new_kw = tgui_input_number(user, "Enter new output level (0-[max_kw] kW)", "SMES Output Power Control", SMES.output_level / 1000, max_kw, 0)
+				if(isnull(new_kw) || QDELETED(src) || QDELETED(ui) || QDELETED(SMES) || tgui_status(user, state) != STATUS_INTERACTIVE)
+					return FALSE
+			SMES.set_output(clamp(new_kw, 0, max_kw) * 1000)
+			return TRUE
+
+		if("toggle_breaker")
+			var/tag = params["tag"]
+			if(!istext(tag))
+				return FALSE
+			var/obj/machinery/power/breakerbox/target = null
+			for(var/obj/machinery/power/breakerbox/breaker as anything in known_breakers)
+				if(!QDELETED(breaker) && breaker.RCon_tag == tag)
+					target = breaker
+					break
+			if(!istype(target))
+				return FALSE
+			if(target.update_locked)
+				to_chat(user, "The breaker box was recently toggled. Please wait before toggling it again.")
+				return FALSE
+			target.auto_toggle()
+			return TRUE
+
+		if("hide_smes")
+			hide_SMES = !hide_SMES
+			return TRUE
+
+		if("hide_smes_details")
+			hide_SMES_details = !hide_SMES_details
+			return TRUE
+
+		if("hide_breakers")
+			hide_breakers = !hide_breakers
+			return TRUE
+
+	return FALSE

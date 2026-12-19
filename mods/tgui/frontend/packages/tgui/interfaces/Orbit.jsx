@@ -1,6 +1,15 @@
-import { createSearch } from 'common/string';
-import { useBackend, useLocalState } from '../backend';
-import { Button, Icon, Input, Section, Stack } from '../components';
+import { useState } from 'react';
+import {
+  Button,
+  Collapsible,
+  Icon,
+  Input,
+  Section,
+  Stack,
+} from 'tgui-core/components';
+import { createSearch } from 'tgui-core/string';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 const PATTERN_NUMBER = / \(([0-9]+)\)$/;
@@ -37,14 +46,18 @@ const compareNumberedText = (a, b) => {
   return compareString(aName, bName);
 };
 
-const BasicSection = (props, context) => {
-  const { act } = useBackend(context);
-  const { searchText, source, title } = props;
+const BasicSection = (props) => {
+  const { act } = useBackend();
+  const { searchText, source, title, color = 'grey', open = false } = props;
   const things = source.filter(searchFor(searchText));
   things.sort(compareNumberedText);
   return (
     source.length > 0 && (
-      <Section title={`${title} - (${source.length})`}>
+      <Collapsible
+        open={open || Boolean(searchText)}
+        color={color}
+        title={`${title} - (${things.length})`}
+      >
         {things.map((thing) => (
           <Button
             key={thing.ref}
@@ -56,13 +69,13 @@ const BasicSection = (props, context) => {
             }
           />
         ))}
-      </Section>
+      </Collapsible>
     )
   );
 };
 
-const OrbitedButton = (props, context) => {
-  const { act } = useBackend(context);
+const OrbitedButton = (props) => {
+  const { act } = useBackend();
   const { color, thing } = props;
 
   return (
@@ -78,11 +91,11 @@ const OrbitedButton = (props, context) => {
   );
 };
 
-export const Orbit = (props, context) => {
-  const { act, data } = useBackend(context);
+export const Orbit = () => {
+  const { act, data } = useBackend();
   const { alive, antagonists, dead, ghosts, misc, npcs } = data;
 
-  const [searchText, setSearchText] = useLocalState(context, 'searchText', '');
+  const [searchText, setSearchText] = useState('');
 
   const collatedAntagonists = {};
   for (const antagonist of antagonists) {
@@ -143,7 +156,11 @@ export const Orbit = (props, context) => {
           </Stack>
         </Section>
         {antagonists.length > 0 && (
-          <Section title="Antagonists">
+          <Collapsible
+            open
+            color="red"
+            title={`Antagonists - (${antagonists.length})`}
+          >
             {sortedAntagonists.map(([name, antags]) => (
               <Section key={name} title={name}>
                 {antags
@@ -154,24 +171,28 @@ export const Orbit = (props, context) => {
                   ))}
               </Section>
             ))}
-          </Section>
+          </Collapsible>
         )}
-        <Section title={`Alive - (${alive.length})`}>
+        <Collapsible open color="blue" title={`Alive - (${alive.length})`}>
           {alive
             .filter(searchFor(searchText))
             .sort(compareNumberedText)
             .map((thing) => (
               <OrbitedButton key={thing.ref} color="good" thing={thing} />
             ))}
-        </Section>
-        <Section title={`Ghosts - (${ghosts.length})`}>
+        </Collapsible>
+        <Collapsible
+          open={Boolean(searchText)}
+          color="grey"
+          title={`Ghosts - (${ghosts.length})`}
+        >
           {ghosts
             .filter(searchFor(searchText))
             .sort(compareNumberedText)
             .map((thing) => (
               <OrbitedButton key={thing.ref} color="grey" thing={thing} />
             ))}
-        </Section>
+        </Collapsible>
         <BasicSection title="Dead" source={dead} searchText={searchText} />
         <BasicSection title="NPCs" source={npcs} searchText={searchText} />
         <BasicSection title="Misc" source={misc} searchText={searchText} />

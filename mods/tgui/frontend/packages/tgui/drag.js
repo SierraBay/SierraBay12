@@ -6,7 +6,8 @@
 
 import { storage } from 'common/storage';
 import { vecAdd, vecMultiply, vecScale, vecSubtract } from 'common/vector';
-import { globalEvents } from './events';
+import { globalEvents } from 'tgui-core/events';
+
 import { createLogger } from './logging';
 
 const logger = createLogger('drag');
@@ -138,16 +139,17 @@ const touchRecents = (recents, touchedItem, limit = 50) => {
 };
 
 export const storeWindowGeometry = async () => {
+  const key = windowKey;
   logger.log('storing geometry');
   const geometry = {
     pos: getWindowPosition(),
     size: getWindowSize(),
   };
-  storage.set(windowKey, geometry);
+  storage.set(key, geometry);
   // Update the list of stored geometries
   const [geometries, trimmedKey] = touchRecents(
     (await storage.get('geometries')) || [],
-    windowKey
+    key,
   );
   if (trimmedKey) {
     storage.remove(trimmedKey);
@@ -157,7 +159,7 @@ export const storeWindowGeometry = async () => {
 
 export const recallWindowGeometry = async (
   options = {},
-  isCurrent = () => true
+  isCurrent = () => true,
 ) => {
   // Only recall geometry in fancy mode
   const geometry = options.fancy && (await storage.get(windowKey));
@@ -180,7 +182,7 @@ export const recallWindowGeometry = async (
   document.body.style.setProperty('zoom', scale ? '' : `${100 / pixelRatio}%`);
   document.documentElement.style.setProperty(
     '--scaling-amount',
-    scale ? '1' : pixelRatio.toString()
+    scale ? '1' : pixelRatio.toString(),
   );
   const areaAvailable = getScreenSize();
   // Set window size
@@ -205,7 +207,7 @@ export const recallWindowGeometry = async (
     pos = vecAdd(
       vecScale(areaAvailable, 0.5),
       vecScale(size, -0.5),
-      vecScale(screenOffset, -1.0)
+      vecScale(screenOffset, -1.0),
     );
     setWindowPosition(pos);
   }
@@ -214,11 +216,16 @@ export const recallWindowGeometry = async (
 export const setupDrag = async () => {
   // Calculate screen offset caused by the windows taskbar
   const windowPosition = getWindowPosition();
-  screenOffsetPromise = Byond.winget(Byond.windowId, 'pos').then((pos) => [
+  const offsetPromise = Byond.winget(Byond.windowId, 'pos').then((pos) => [
     pos.x - windowPosition[0],
     pos.y - windowPosition[1],
   ]);
-  screenOffset = await screenOffsetPromise;
+  screenOffsetPromise = offsetPromise;
+  const resolvedOffset = await offsetPromise;
+  if (screenOffsetPromise !== offsetPromise) {
+    return;
+  }
+  screenOffset = resolvedOffset;
   logger.debug('screen offset', screenOffset);
 };
 
@@ -251,7 +258,7 @@ export const dragStartHandler = (event) => {
   lastSentWinset = {};
   dragPointOffset = vecSubtract(
     [event.screenX * pixelRatio, event.screenY * pixelRatio],
-    getWindowPosition()
+    getWindowPosition(),
   );
   document.addEventListener('mousemove', dragMoveHandler);
   document.addEventListener('mouseup', dragEndHandler);
@@ -278,8 +285,8 @@ const dragMoveHandler = (event) => {
   setWindowPositionBatched(
     vecSubtract(
       [event.screenX * pixelRatio, event.screenY * pixelRatio],
-      dragPointOffset
-    )
+      dragPointOffset,
+    ),
   );
 };
 
@@ -290,7 +297,7 @@ export const resizeStartHandler = (x, y) => (event) => {
   lastSentWinset = {};
   dragPointOffset = vecSubtract(
     [event.screenX * pixelRatio, event.screenY * pixelRatio],
-    getWindowPosition()
+    getWindowPosition(),
   );
   initialSize = getWindowSize();
   document.addEventListener('mousemove', resizeMoveHandler);
@@ -317,7 +324,7 @@ const resizeMoveHandler = (event) => {
   event.preventDefault();
   const currentOffset = vecSubtract(
     [event.screenX * pixelRatio, event.screenY * pixelRatio],
-    getWindowPosition()
+    getWindowPosition(),
   );
   const delta = vecSubtract(currentOffset, dragPointOffset);
   // Extra 1x1 area ensures the browser can still see the cursor.
@@ -326,4 +333,21 @@ const resizeMoveHandler = (event) => {
   size[0] = Math.max(size[0], 150 * pixelRatio);
   size[1] = Math.max(size[1], 50 * pixelRatio);
   setWindowSizeBatched(size);
+};
+
+export const cancelDrag = () => {
+  if (winsetRaf !== undefined) {
+    cancelFrame(winsetRaf);
+  }
+  winsetRaf = undefined;
+  pendingWinset = {};
+  document.removeEventListener('mousemove', dragMoveHandler);
+  document.removeEventListener('mouseup', dragEndHandler);
+  document.removeEventListener('mousemove', resizeMoveHandler);
+  document.removeEventListener('mouseup', resizeEndHandler);
+  if (dragging || resizing) {
+    dragging = false;
+    resizing = false;
+    globalEvents.emit('window-dragging', false);
+  }
 };
