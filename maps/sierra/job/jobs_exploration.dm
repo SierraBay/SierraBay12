@@ -50,7 +50,8 @@
 	)
 	software_on_spawn = list(
 		/datum/computer_file/program/deck_management,
-		/datum/computer_file/program/reports
+		/datum/computer_file/program/reports,
+		/datum/computer_file/program/planet_survey
 	)
 	// SIERRA TODO: need_exp_to_play
 	// need_exp_to_play = 2
@@ -110,7 +111,7 @@
 		access_hangar,
 		access_research
 	)
-	software_on_spawn = list(/datum/computer_file/program/deck_management)
+	software_on_spawn = list(/datum/computer_file/program/deck_management, /datum/computer_file/program/planet_survey)
 
 /datum/job/explorer/get_description_blurb()
 	return "Вы - Исследователь. В ваши обязанности входит участие в миссиях на удаленные объекты, \
@@ -169,7 +170,7 @@
 		access_expedition_shuttle_helm,
 		access_research
 	)
-	software_on_spawn = list(/datum/computer_file/program/deck_management)
+	software_on_spawn = list(/datum/computer_file/program/deck_management, /datum/computer_file/program/planet_survey)
 
 /datum/job/explorer_pilot/get_description_blurb()
 	return "Вы - Исследователь. В ваши обязанности входит участие в миссиях на удаленные объекты, \
@@ -225,7 +226,7 @@
 		access_research,
 		access_medical_records
 	)
-	software_on_spawn = list(/datum/computer_file/program/deck_management)
+	software_on_spawn = list(/datum/computer_file/program/deck_management, /datum/computer_file/program/planet_survey)
 
 /datum/job/explorer_medic/get_description_blurb()
 	return "Вы - Исследователь. В ваши обязанности входит участие в миссиях на удаленные объекты, \
@@ -293,7 +294,7 @@
 		access_hangar,
 		access_research
 	)
-	software_on_spawn = list(/datum/computer_file/program/deck_management)
+	software_on_spawn = list(/datum/computer_file/program/deck_management, /datum/computer_file/program/planet_survey)
 
 /datum/job/explorer_engineer/get_description_blurb()
 	return "Вы - Исследователь. В ваши обязанности входит участие в миссиях на удаленные объекты, \

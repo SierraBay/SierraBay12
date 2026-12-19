@@ -1,0 +1,135 @@
+<style>
+	.survey-controls {
+		margin: 12px auto;
+		border-spacing: 4px;
+		text-align: center;
+	}
+	.survey-controls .link {
+		float: none;
+		margin: 0;
+	}
+	.survey-peak {
+		position: relative;
+		width: 42px;
+		height: 105px;
+		margin: 0 auto 4px;
+		border-bottom: 2px solid #758193;
+		background: #20242a;
+	}
+	.survey-peak span {
+		position: absolute;
+		bottom: 0;
+		left: 6px;
+		right: 6px;
+		background: #559cc9;
+	}
+	.survey-peak.matched span {
+		background: #58a975;
+	}
+	.survey-weight {
+		min-width: 66px;
+		padding: 4px;
+		font-size: 20px;
+	}
+	.survey-probe-grid {
+		margin: 12px auto;
+		border-spacing: 2px;
+	}
+	.survey-probe-grid .link {
+		float: none;
+		width: 34px;
+		height: 27px;
+		line-height: 27px;
+		padding: 0;
+		margin: 0;
+	}
+</style>
+
+{{if data.planet}}
+	<h3>{{>data.planet}}</h3>
+{{/if}}
+
+{{if !data.ready}}
+	<div class="notice">Secure the station at a suitable site and open its panel.</div>
+{{else data.calibrating}}
+	{{if data.mode === 'gravity'}}
+		<h3>Gravimeter Balance</h3>
+		<div>Match the required total weight and bring the tilt to zero.</div>
+		<table class="survey-controls" aria-label="Counterweight controls">
+			<tr><th>Left weight</th><th>Right weight</th></tr>
+			<tr>
+				{{for data.counterweights : weight : index}}
+					<td class="survey-weight">{{:weight}}</td>
+				{{/for}}
+			</tr>
+			<tr>
+				{{for data.counterweights : weight : index}}
+					<td>
+						{{:helper.link('−', null, {'probe_action': 'set_weight', 'side': index + 1, 'change': -1}, data.scanning || weight === 0 ? 'disabled' : null)}}
+						{{:helper.link('+', null, {'probe_action': 'set_weight', 'side': index + 1, 'change': 1}, data.scanning || weight === data.weight_limit ? 'disabled' : null)}}
+					</td>
+				{{/for}}
+			</tr>
+		</table>
+		{{:helper.displayBar(data.load, 0, data.weight_limit * 2, data.load === data.required_load ? 'good' : 'average', 'Weight ' + data.load + ' / ' + data.required_load)}}
+		<div>
+			{{if data.tilt === 0}}Tilt 0
+			{{else data.tilt > 0}}Tilted left by {{:data.tilt}}
+			{{else}}Tilted right by {{:-data.tilt}}{{/if}}
+		</div>
+	{{else data.mode === 'atmosphere'}}
+		<h3>Atmospheric Spectrum</h3>
+		<div>Select the peaks from tallest to shortest.</div>
+		<table class="survey-controls" aria-label="Air sample spectrum">
+			<tr>
+				{{for data.peaks}}
+					<td>
+						<div class="survey-peak{{if value.matched}} matched{{/if}}">
+							<span style="height: {{:value.strength}}%;"></span>
+						</div>
+						<div>{{:value.strength}}%</div>
+						{{:helper.link(['A', 'B', 'C', 'D', 'E'][value.channel - 1], null, {'probe_action': 'read_peak', 'channel': value.channel}, value.matched ? 'selected' : (data.scanning ? 'disabled' : null))}}
+					</td>
+				{{/for}}
+			</tr>
+		</table>
+		{{:helper.displayBar(data.matched_peaks, 0, data.peaks.length, data.calibrated ? 'good' : 'average', 'Peaks selected ' + data.matched_peaks + ' / ' + data.peaks.length)}}
+		{{if data.spectrum_error}}
+			<div class="notice">The sequence reset. Start again with the tallest peak.</div>
+		{{/if}}
+	{{else data.mode === 'surface'}}
+		<h3>Soil Sampling Site</h3>
+		<div>Move the probe across the grid to find the cell with a 100% signal.</div>
+		<table class="survey-probe-grid" aria-label="Probe alignment grid">
+			{{for data.rows : row : row_index}}
+				<tr>
+					{{for row : signal : column_index}}
+						{{ var cell = row_index * data.grid_size + column_index + 1; }}
+						<td>
+							{{:helper.link(
+								typeof signal === 'number' ? signal + '%' : '·',
+								null,
+								{'probe_action': 'aim', 'cell': cell},
+								cell === data.position ? 'selected' : (data.scanning ? 'disabled' : null)
+							)}}
+						</td>
+					{{/for}}
+				</tr>
+			{{/for}}
+		</table>
+		{{:helper.displayBar(data.signal, 0, 100, data.calibrated ? 'good' : 'average', 'Signal ' + data.signal + '%')}}
+	{{/if}}
+	<div class="item">
+		{{if data.scanning}}
+			Measurement in progress. Stay near the station.
+		{{else}}
+			{{:helper.link('Start Measurement', 'search', {'probe_action': 'measure'}, data.calibrated ? null : 'disabled')}}
+		{{/if}}
+	</div>
+{{else}}
+	{{if data.reading}}
+		<div class="notice info">Reading saved. Upload it to the survey log.</div>
+		<p>{{>data.reading}}</p>
+	{{/if}}
+	{{:helper.link('New Measurement', 'refresh', {'probe_action': 'restart'})}}
+{{/if}}

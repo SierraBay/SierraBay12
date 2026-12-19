@@ -160,6 +160,9 @@
 	// TODO: check user species webbed feet, wearing swimming gear (In general full swimming should slow us down less)
 	if(get_fluid_depth() > FLUID_SHALLOW)
 		. += 3
+	var/obj/overmap/visitable/sector/exoplanet/planet = map_sectors["[z]"]
+	if(istype(planet) && has_gravity() && !(loc in SSshuttle.shuttle_areas))
+		. += (planet.surface_gravity - 1) * 4
 
 /turf/attack_hand(mob/user)
 	user.setClickCooldown(DEFAULT_QUICK_COOLDOWN)

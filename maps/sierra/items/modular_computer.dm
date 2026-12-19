@@ -163,6 +163,11 @@
 	color = PIPE_COLOR_BLACK
 	stripe_color = COLOR_INDIGO
 
+/obj/item/modular_computer/pda/wrist/explorer/install_default_programs()
+	..()
+	var/datum/extension/interactive/ntos/os = get_extension(src, /datum/extension/interactive/ntos)
+	os.create_file(new /datum/computer_file/program/planet_survey())
+
 /obj/item/modular_computer/pda/wrist/grey
 	color = COLOR_GRAY
 
