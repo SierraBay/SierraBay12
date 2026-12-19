@@ -117,6 +117,8 @@
 
 /datum/virus2_editor/Topic(href, href_list)
 	..()
+	if(!check_rights(R_SPAWN|R_ADMIN|R_DEBUG))
+		return
 	switch(href_list["what"])
 		if("effect")
 			var/stage = text2num(href_list["stage"])

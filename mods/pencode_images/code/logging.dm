@@ -39,6 +39,7 @@ GLOBAL_LIST_EMPTY(pencode_image_alerts)
 	var/list/previews = list()
 	for(var/image_link in image_links)
 		previews += {"<div class='preview' onclick="this.className = this.className == 'preview' ? 'preview revealed' : 'preview';"><div class='hint'>Click to show</div><img src='[image_link]' referrerpolicy='no-referrer'></div><div class='link'>[image_link]</div>"}
+	var/href_token = HrefToken()
 	return {"<html><head><title>Image preview</title><style>
 body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; font-size: 12px; margin: 8px;}
 .close {float: right; padding: 3px 12px; background: #993333; color: #ffffff; text-decoration: none; font-weight: bold;}
@@ -51,12 +52,12 @@ body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; fon
 .link {color: #888888; font-size: 10px; word-break: break-all;}
 .excerpt {white-space: pre-wrap; background: #232323; color: #bbbbbb; padding: 6px; margin-top: 10px;}
 </style></head><body>
-<a class='close' href='byond://?_src_=holder;pencode_image_close=1'>Close (Esc)</a>
+<a class='close' href='byond://?_src_=holder;[href_token];pencode_image_close=1'>Close (Esc)</a>
 <div><b>[html_encode(writer_key)]</b> [html_encode(action)]</div>
 <div class='hint'>[time_posted]. Click an image to show it sharp, click again to blur it.</div>
 [jointext(previews, null)]
 <div class='excerpt'>[html_encode(excerpt)]</div>
-<script>document.onkeydown = function (event) {if ((event || window.event).keyCode == 27) window.location.href = 'byond://?_src_=holder;pencode_image_close=1';};</script>
+<script>document.onkeydown = function (event) {if ((event || window.event).keyCode == 27) window.location.href = 'byond://?_src_=holder;[href_token];pencode_image_close=1';};</script>
 </body></html>"}
 
 /// Logs the images in html that writer posted. action says where, like: wrote on paper "Report".
@@ -69,7 +70,7 @@ body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; fon
 	log_game("IMAGES: [key_name(writer)] [action]: [jointext(image_links, " ")]")
 
 	GLOB.pencode_image_posts += new /datum/pencode_image_post(writer, action, image_links, html)
-	var/view_link = "<a href='byond://?_src_=holder;pencode_image_view=[length(GLOB.pencode_image_posts)]'>VIEW</a>"
+	var/view_link = "<a href='byond://?_src_=holder;[HrefToken(TRUE)];pencode_image_view=[length(GLOB.pencode_image_posts)]'>VIEW</a>"
 	add_image_investigate_entry(writer, "([writer.ckey]) [html_encode(action)]: [jointext(image_links, " ")] ([view_link])")
 
 	var/new_images = 0
@@ -100,7 +101,10 @@ body {background: #1b1b1b; color: #dddddd; font-family: Verdana, sans-serif; fon
 			to_chat(staff, rendered)
 
 /datum/admins/Topic(href, href_list)
-	..()
+	if(..())
+		return TRUE
+	if(usr?.client != owner || !check_rights(0) || !CheckAdminHref(href, href_list))
+		return TRUE
 	if(href_list["pencode_image_view"])
 		if(!check_rights(R_INVESTIGATE))
 			return

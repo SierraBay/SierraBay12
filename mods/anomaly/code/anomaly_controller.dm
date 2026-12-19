@@ -139,7 +139,15 @@ PROCESSING_SUBSYSTEM_DEF(anom)
 	var/list/HTML = list()
 	var/window_x = 600
 	var/window_y = 400
-	if(!user.client)
+	if(!user?.client)
+		return
+	var/is_roundend_only = islist(href_list) && href_list["output_roundend_data"]
+	if(is_roundend_only)
+		for(var/key in href_list)
+			if(key != "src" && key != "output_roundend_data")
+				is_roundend_only = FALSE
+				break
+	if(!is_roundend_only && !check_rights(R_ADMIN|R_DEBUG|R_SPAWN, FALSE, user.client))
 		return
 
 

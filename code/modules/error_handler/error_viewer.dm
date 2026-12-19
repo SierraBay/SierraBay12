@@ -25,6 +25,10 @@ GLOBAL_TYPED(error_cache, /datum/error_viewer/error_cache)
 	var/name = ""
 
 /datum/error_viewer/Topic(href, href_list)
+	// [SIERRA-ADD] - HREF_SECURITY
+	if(!check_rights(R_DEBUG|R_ADMIN))
+		return
+	// [/SIERRA-ADD]
 	if(href_list["viewruntime"])
 		var/datum/error_viewer/error_viewer = locate(href_list["viewruntime"])
 		if(!istype(error_viewer))
@@ -202,12 +206,15 @@ GLOBAL_TYPED(error_cache, /datum/error_viewer/error_cache)
 	var/html = build_header(back_to, linear)
 	html += "[name]<div class='runtime'>[desc]</div>"
 	if (usr_ref)
-		html += "<br><b>usr</b>: <a href='byond://?_src_=vars;Vars=[usr_ref]'>VV</a>"
-		html += " <a href='byond://?_src_=holder;adminplayeropts=[usr_ref]'>PP</a>"
-		html += " <a href='byond://?_src_=holder;adminplayerobservefollow=[usr_ref]'>Follow</a>"
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/href_token = HrefToken()
+		html += "<br><b>usr</b>: <a href='byond://?_src_=vars;[href_token];Vars=[usr_ref]'>VV</a>"
+		html += " <a href='byond://?_src_=holder;[href_token];adminplayeropts=[usr_ref]'>PP</a>"
+		html += " <a href='byond://?_src_=holder;[href_token];adminplayerobservefollow=[usr_ref]'>Follow</a>"
 		if (istype(usr_loc))
-			html += "<br><b>usr.loc</b>: <a href='byond://?_src_=vars;Vars=\ref[usr_loc]'>VV</a>"
-			html += " <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[usr_loc.x];Y=[usr_loc.y];Z=[usr_loc.z]'>JMP</a>"
+			html += "<br><b>usr.loc</b>: <a href='byond://?_src_=vars;[href_token];Vars=\ref[usr_loc]'>VV</a>"
+			html += " <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[usr_loc.x];Y=[usr_loc.y];Z=[usr_loc.z]'>JMP</a>"
+		// [/SIERRA-EDIT]
 
 	browse_to(user, html)
 

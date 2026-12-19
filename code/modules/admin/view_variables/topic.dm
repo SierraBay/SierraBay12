@@ -1,8 +1,10 @@
 
 /client/proc/view_var_Topic(href, href_list, hsrc)
 	//This should all be moved over to datum/admins/Topic() or something ~Carn
-	if( (usr.client != src) || !src.holder )
+	// [SIERRA-EDIT] - HREF_SECURITY
+	if( (usr.client != src) || !src.holder || !CheckAdminHref(href, href_list) )
 		return
+	// [/SIERRA-EDIT]
 	if(href_list["Vars"])
 		debug_variables(locate(href_list["Vars"]))
 
@@ -302,7 +304,11 @@
 		if(!H)
 			to_chat(usr, "Mob doesn't exist anymore")
 			return
-		holder.Topic(href, list("monkeyone"=href_list["makemonkey"]))
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/list/forward_list = list("monkeyone"=href_list["makemonkey"])
+		forward_list[HREF_TOKEN_PARAM] = HrefTokenRaw()
+		holder.Topic(href, forward_list)
+		// [/SIERRA-EDIT]
 
 	else if(href_list["makerobot"])
 		// [SIERRA-EDIT]
@@ -319,7 +325,11 @@
 		if(!H)
 			to_chat(usr, "Mob doesn't exist anymore")
 			return
-		holder.Topic(href, list("makerobot"=href_list["makerobot"]))
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/list/forward_list = list("makerobot"=href_list["makerobot"])
+		forward_list[HREF_TOKEN_PARAM] = HrefTokenRaw()
+		holder.Topic(href, forward_list)
+		// [/SIERRA-EDIT]
 
 	else if(href_list["makeslime"])
 		// [SIERRA-EDIT]
@@ -336,7 +346,11 @@
 		if(!H)
 			to_chat(usr, "Mob doesn't exist anymore")
 			return
-		holder.Topic(href, list("makeslime"=href_list["makeslime"]))
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/list/forward_list = list("makeslime"=href_list["makeslime"])
+		forward_list[HREF_TOKEN_PARAM] = HrefTokenRaw()
+		holder.Topic(href, forward_list)
+		// [/SIERRA-EDIT]
 
 	else if(href_list["makeai"])
 		// [SIERRA-EDIT]
@@ -353,7 +367,11 @@
 		if(!H)
 			to_chat(usr, "Mob doesn't exist anymore")
 			return
-		holder.Topic(href, list("makeai"=href_list["makeai"]))
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/list/forward_list = list("makeai"=href_list["makeai"])
+		forward_list[HREF_TOKEN_PARAM] = HrefTokenRaw()
+		holder.Topic(href, forward_list)
+		// [/SIERRA-EDIT]
 
 	else if(href_list["setspecies"])
 		// [SIERRA-EDIT]

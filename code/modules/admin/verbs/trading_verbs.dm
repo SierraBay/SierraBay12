@@ -1,9 +1,12 @@
 /client/proc/list_traders()
 	set category = "Debug"
 	set name = "Traders - List"
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	for (var/trader_type in GLOB.trader_types)
 		var/datum/trader/trader = GLOB.traders[trader_type]
-		to_chat(src, "[trader.name] <a href='byond://?_src_=vars;Vars=\ref[trader]'>\ref[trader]</a>")
+		to_chat(src, "[trader.name] <a href='byond://?_src_=vars;[href_token];Vars=\ref[trader]'>\ref[trader]</a>")
+	// [/SIERRA-EDIT]
 
 
 /client/proc/add_trader()

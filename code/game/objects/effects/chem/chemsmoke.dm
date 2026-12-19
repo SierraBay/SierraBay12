@@ -111,18 +111,21 @@
 	var/contained = carry.get_reagents()
 	var/area/A = get_area(location)
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken(TRUE)
 	var/where = "[A.name] | [location.x], [location.y]"
-	var/whereLink = "<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[location.x];Y=[location.y];Z=[location.z]'>[where]</a>"
+	var/whereLink = "<a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[location.x];Y=[location.y];Z=[location.z]'>[where]</a>"
 
 	if(show_log)
 		if(carry.my_atom.fingerprintslast)
 			var/mob/M = get_mob_by_key(carry.my_atom.fingerprintslast)
 			var/more = ""
 			if(M)
-				more = "(<a href='byond://?_src_=holder;adminmoreinfo=\ref[M]'>?</a>)"
+				more = "(<a href='byond://?_src_=holder;[href_token];adminmoreinfo=\ref[M]'>?</a>)"
 			log_and_message_admins("A chemical smoke reaction has taken place in ([whereLink])[contained]. Last associated key is [carry.my_atom.fingerprintslast][more].")
 		else
 			log_and_message_admins("A chemical smoke reaction has taken place in ([whereLink]). No associated key.")
+	// [/SIERRA-EDIT]
 
 //Runs the chem smoke effect
 // Spawns damage over time loop for each reagent held in the cloud.

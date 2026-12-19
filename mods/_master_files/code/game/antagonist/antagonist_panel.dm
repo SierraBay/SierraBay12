@@ -1,11 +1,12 @@
 /datum/antagonist/proc/get_check_antag_preferences_output()
 	var/list/high_pref = list()
 	var/list/low_pref = list()
+	var/href_token = HrefToken()
 	for(var/client/C in GLOB.clients)
 		if(!C.prefs)
 			continue
 		var/label = C.mob ? "[C.mob.real_name]/([C.key])" : "[C.key]"
-		var/link = C.mob ? "<a href='byond://?_src_=holder;adminplayeropts=\ref[C.mob]'>[label]</a>" : label
+		var/link = C.mob ? "<a href='byond://?_src_=holder;[href_token];adminplayeropts=\ref[C.mob]'>[label]</a>" : label
 		if(id in C.prefs.be_special_role)
 			high_pref += link
 		else if(id in C.prefs.may_be_special_role)

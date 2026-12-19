@@ -306,21 +306,24 @@
 
 		if("select")
 			var/text = ""
+			// [SIERRA-EDIT] - HREF_SECURITY
+			var/href_token = HrefToken()
 			for(var/datum/t in objs)
 				if(istype(t, /atom))
 					var/atom/a = t
 
 					if(a.x)
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t] at ([a.x], [a.y], [a.z])<br>"
+						text += "<a href='byond://?src=\ref[t];[href_token];SDQL_select=\ref[t]'>\ref[t]</a>: [t] at ([a.x], [a.y], [a.z])<br>"
 
 					else if(a.loc && a.loc.x)
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t] in [a.loc] at ([a.loc.x], [a.loc.y], [a.loc.z])<br>"
+						text += "<a href='byond://?src=\ref[t];[href_token];SDQL_select=\ref[t]'>\ref[t]</a>: [t] in [a.loc] at ([a.loc.x], [a.loc.y], [a.loc.z])<br>"
 
 					else
-						text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
+						text += "<a href='byond://?src=\ref[t];[href_token];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
 
 				else
-					text += "<a href='byond://?src=\ref[t];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
+					text += "<a href='byond://?src=\ref[t];[href_token];SDQL_select=\ref[t]'>\ref[t]</a>: [t]<br>"
+			// [/SIERRA-EDIT]
 
 				//text += "[t]<br>"
 			show_browser(usr, text, "window=sdql_result")
