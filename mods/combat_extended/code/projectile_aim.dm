@@ -195,7 +195,7 @@
  * навыка: умелый стрелок гасит разброс оружия, но не отдачу.
  */
 /obj/item/projectile/proc/ce_get_spread_arc()
-	if(istype(src, /obj/item/projectile/beam/emitter))
+	if(ce_no_spread || istype(src, /obj/item/projectile/beam/emitter))
 		return 0
 	var/arc = dispersion * ce_dispersion_arc_degrees
 	if(ce_physical_hits_active())
