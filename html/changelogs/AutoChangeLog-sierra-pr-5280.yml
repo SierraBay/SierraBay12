@@ -1,0 +1,5 @@
+author: GarryFlint
+changes:
+  - bugfix: Шаттлы больше не теряют воздух после посадки рядом с кораблем или 
+      станцией
+delete-after: true
