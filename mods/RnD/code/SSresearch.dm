@@ -86,6 +86,8 @@ SUBSYSTEM_DEF(research)
 	design_files_to_init = list()
 
 	AddAutolatheCategory()
+	var/datum/asset/simple/sierra_designs/design_assets = GLOB.asset_datums[/datum/asset/simple/sierra_designs]
+	design_assets?.build_catalogue()
 	return ..()
 
 

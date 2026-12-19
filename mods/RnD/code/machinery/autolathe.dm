@@ -267,6 +267,7 @@
 
 		// when the ui is first opened this is the data it will use
 		ui.set_initial_data(data)
+		ui.add_asset_group(/datum/asset/simple/sierra_designs, load_stylesheets = TRUE)
 		// open the new ui window
 		ui.open()
 

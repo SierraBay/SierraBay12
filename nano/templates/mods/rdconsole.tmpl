@@ -738,7 +738,7 @@ Used In File(s): \mods\RnD\code\machinery\rdconsole.dm
 						<table class="rndDesignTable">
 							{{for data.possible_designs}}
 							<tr class="{{:value.banned ? 'rndDesignBanned' : ''}}">
-								<td class="rndDesignIcon"><img src={{:value.data.icon}} height=24 width=24></td>
+								<td class="rndDesignIcon">{{:helper.designIcon(value.data.design_icon, 24)}}</td>
 								<td class="rndDesignName">
 									{{if value.banned}}<span class="rndBannedMark">&#9888;</span>{{/if}}
 									{{:helper.link(value.data.name, '', {'build' : value.id, 'amount': 1}, value.can_create >= 1 && !value.banned ? null : 'disabled')}}
