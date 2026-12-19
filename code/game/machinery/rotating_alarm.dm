@@ -129,7 +129,11 @@
 		"\ref[src]",
 		sound_file,
 		50,
-		7
+		// [SIERRA-EDIT] - SOUND_VOLUME - Play alarms preference and volume slider
+		// 7 // SIERRA-EDIT - ORIGINAL
+		7,
+		preference = /datum/client_preference/play_alarms
+		// [/SIERRA-EDIT]
 	)
 
 

@@ -212,6 +212,10 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	GLOB.moved_event.unregister(listener, src, TYPE_PROC_REF(/datum/sound_token, PrivUpdateListenerLoc))
 	GLOB.destroyed_event.unregister(listener, src, TYPE_PROC_REF(/datum/sound_token, PrivRemoveListener))
 	listeners -= listener
+	// [SIERRA-ADD] - SOUND_VOLUME - listener_status kept every removed listener (hard references to deleted atoms)
+	if(listener_status)
+		listener_status -= listener
+	// [/SIERRA-ADD]
 
 /datum/sound_token/proc/PrivUpdateListenerLoc(atom/listener, update_sound = TRUE)
 	var/turf/source_turf = get_turf(source)
@@ -240,7 +244,10 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 
 /datum/sound_token/proc/PrivUpdateListeners()
 	for(var/listener in listeners)
-		PrivUpdateListener(listener)
+		// [SIERRA-EDIT] - SOUND_VOLUME - The sound datum is shared: without the position update everyone got the last listener's x/z
+		// PrivUpdateListener(listener) // SIERRA-EDIT - ORIGINAL
+		PrivUpdateListenerLoc(listener)
+		// [/SIERRA-EDIT]
 
 /datum/sound_token/proc/PrivUpdateListener(listener, update_sound = TRUE)
 	sound.environment = PrivGetEnvironment(listener)

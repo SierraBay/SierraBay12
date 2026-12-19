@@ -160,12 +160,11 @@
 			qdel(disk.track)
 
 		var/datum/jukebox_track/T = new(new_name, new_sound_file)
-
-		if(T)
-			disk.track = T
-			disk.uploader_ckey = customer.ckey
-			disk.rewrites_left--
-			return 1
+		T.uploaded = TRUE
+		disk.track = T
+		disk.uploader_ckey = customer.ckey
+		disk.rewrites_left--
+		return 1
 	return 0
 
 /obj/machinery/media/music_writer/proc/eject(mob/user)

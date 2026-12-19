@@ -127,7 +127,10 @@ var/global/list/_client_preferences_by_type
 /datum/client_preference/play_lobby_music/changed(mob/preference_mob, new_value)
 	if(new_value == GLOB.PREF_YES)
 		if(isnewplayer(preference_mob))
-			sound_to(preference_mob, GLOB.using_map.lobby_track.get_sound())
+			// [SIERRA-EDIT] - SOUND_VOLUME
+			// sound_to(preference_mob, GLOB.using_map.lobby_track.get_sound()) // SIERRA-EDIT - ORIGINAL
+			sound_to_volume(preference_mob, GLOB.using_map.lobby_track.get_sound(), /singleton/sound_volume/lobby)
+			// [/SIERRA-EDIT]
 			to_chat(preference_mob, GLOB.using_map.lobby_track.get_info())
 	else
 		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 85, channel = GLOB.lobby_sound_channel))

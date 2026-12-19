@@ -596,5 +596,11 @@ Helpers
 	var/welcome_sound = GLOB.using_map.welcome_sound
 	if (islist(welcome_sound))
 		welcome_sound = pick(welcome_sound)
-	sound_to(world, welcome_sound)
+	// [SIERRA-EDIT] - SOUND_VOLUME
+	// sound_to(world, welcome_sound) // SIERRA-EDIT - ORIGINAL
+	var/sound/S = sound(welcome_sound)
+	for (var/client/C as anything in GLOB.clients)
+		if (C.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
+			sound_to_volume(C, S, /singleton/sound_volume/announcement)
+	// [/SIERRA-EDIT]
 	return TRUE

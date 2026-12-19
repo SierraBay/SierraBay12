@@ -75,11 +75,22 @@
 	. += "<table>"
 
 	var/mob/pref_mob = preference_mob()
+	// [SIERRA-ADD] - SOUND_VOLUME
+	var/sound_rows_shown = FALSE
+	// [/SIERRA-ADD]
 	for(var/cp in get_client_preferences())
 		var/datum/client_preference/client_pref = cp
 
 		if(!client_pref.may_set(pref_mob))
 			continue
+
+		// [SIERRA-ADD] - SOUND_VOLUME - Sound preferences as one group, with volume sliders
+		if(pref.client && get_sound_volume_by_preference(client_pref.type))
+			if(!sound_rows_shown)
+				sound_rows_shown = TRUE
+				. += sound_volume_settings_html(pref)
+			continue
+		// [/SIERRA-ADD]
 
 		. += "<tr><td>[client_pref.description]: </td>"
 
