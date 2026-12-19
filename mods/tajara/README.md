@@ -46,6 +46,9 @@ ID мода: MODPACK_TAJARA
   - `/obj/item/clothing/mask/Initialize()`
   - `/obj/item/clothing/mask/use_spritesheet()`
   - `/obj/item/clothing/mask/bandana/equipped()`
+  - `/obj/item/clothing/under/get_gender_suffix()`
+  - `/obj/item/clothing/under/get_icon_state()`
+  - `/obj/item/clothing/under/use_spritesheet()`
 - `mods/tajara/code/ears.dm`:
   - `/obj/item/organ/external/head/get_icon_key()`
   - `/obj/item/organ/external/head/on_update_icon()`
