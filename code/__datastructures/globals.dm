@@ -142,6 +142,15 @@ VAR_FINAL/global/datum/globals/GLOB
 /// Defines GLOB.NAME with hint /alist and sets it to alist() at init step 0
 #define GLOBAL_ALIST_EMPTY(NAME) GLOBAL_ALIST_AS_STEP(NAME, 0, alist())
 
+// [SIERRA-ADD] - Tools that report DM_VERSION 515 (SpacemanDMM: MapDiffBot, DreamChecker) need these macros to parse the code
+#else
+#define GLOBAL_ALIST(NAME) GLOBAL_LIST(NAME)
+#define GLOBAL_ALIST_INIT_STEP(NAME, STEP) GLOBAL_LIST_INIT_STEP(NAME, STEP)
+#define GLOBAL_ALIST_INIT(NAME) GLOBAL_LIST_INIT(NAME)
+#define GLOBAL_ALIST_AS_STEP(NAME, STEP, VALUE) GLOBAL_LIST_AS_STEP(NAME, STEP, VALUE)
+#define GLOBAL_ALIST_AS(NAME, VALUE) GLOBAL_LIST_AS(NAME, VALUE)
+#define GLOBAL_ALIST_EMPTY(NAME) GLOBAL_LIST_EMPTY(NAME)
+// [/SIERRA-ADD]
 #endif
 
 
