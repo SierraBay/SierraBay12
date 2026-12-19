@@ -71,6 +71,84 @@ const flatCellButtonStyle = {
   fontVariantNumeric: 'tabular-nums' as const,
 };
 
+const RconControlsBar = ({
+  search,
+  onSearchChange,
+  smesHidden,
+  detailsHidden,
+  breakersHidden,
+  onToggle,
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  smesHidden: boolean;
+  detailsHidden: boolean;
+  breakersHidden: boolean;
+  onToggle: (action: string) => void;
+}) => (
+  <Section>
+    <Stack align="center" justify="space-between" g={1}>
+      <Stack.Item grow minWidth={0}>
+        <LabeledList>
+          <LabeledList.Item label="Search">
+            <Stack align="center" g={0.5}>
+              <Stack.Item grow minWidth={0}>
+                <Input
+                  fluid
+                  value={search}
+                  placeholder="Filter RCON tag..."
+                  onInput={(_e, value) => onSearchChange(value)}
+                />
+              </Stack.Item>
+              {search.length > 0 && (
+                <Stack.Item>
+                  <Button
+                    color="transparent"
+                    icon="times"
+                    tooltip="Clear search"
+                    onClick={() => onSearchChange('')}
+                  />
+                </Stack.Item>
+              )}
+            </Stack>
+          </LabeledList.Item>
+        </LabeledList>
+      </Stack.Item>
+      <Stack.Item>
+        <Stack g={0.25} align="center">
+          <Stack.Item>
+            <Button
+              color="transparent"
+              selected={!smesHidden}
+              onClick={() => onToggle('hide_smes')}
+            >
+              SMES Readings
+            </Button>
+          </Stack.Item>
+          <Stack.Item>
+            <Button
+              color="transparent"
+              selected={!detailsHidden}
+              onClick={() => onToggle('hide_smes_details')}
+            >
+              SMES Controls
+            </Button>
+          </Stack.Item>
+          <Stack.Item>
+            <Button
+              color="transparent"
+              selected={!breakersHidden}
+              onClick={() => onToggle('hide_breakers')}
+            >
+              Breakers
+            </Button>
+          </Stack.Item>
+        </Stack>
+      </Stack.Item>
+    </Stack>
+  </Section>
+);
+
 export const NtosRconConsole = () => {
   const { act, data } = useBackend<NtosRconConsoleData>();
   const {
@@ -157,67 +235,14 @@ export const NtosRconConsole = () => {
 
           {/* Goonstation PowerMonitor search & toggles */}
           <Stack.Item>
-            <Section>
-              <Stack align="center" justify="space-between" g={1}>
-                <Stack.Item grow minWidth={0}>
-                  <LabeledList>
-                    <LabeledList.Item label="Search">
-                      <Stack align="center" g={0.5}>
-                        <Stack.Item grow minWidth={0}>
-                          <Input
-                            fluid
-                            value={search}
-                            placeholder="Filter RCON tag..."
-                            onInput={(_e, value) => setSearch(value)}
-                          />
-                        </Stack.Item>
-                        {search.length > 0 && (
-                          <Stack.Item>
-                            <Button
-                              color="transparent"
-                              icon="times"
-                              tooltip="Clear search"
-                              onClick={() => setSearch('')}
-                            />
-                          </Stack.Item>
-                        )}
-                      </Stack>
-                    </LabeledList.Item>
-                  </LabeledList>
-                </Stack.Item>
-                <Stack.Item>
-                  <Stack g={0.25} align="center">
-                    <Stack.Item>
-                      <Button
-                        color="transparent"
-                        selected={!smesHidden}
-                        onClick={() => act('hide_smes')}
-                      >
-                        SMES Readings
-                      </Button>
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Button
-                        color="transparent"
-                        selected={!detailsHidden}
-                        onClick={() => act('hide_smes_details')}
-                      >
-                        SMES Controls
-                      </Button>
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Button
-                        color="transparent"
-                        selected={!breakersHidden}
-                        onClick={() => act('hide_breakers')}
-                      >
-                        Breakers
-                      </Button>
-                    </Stack.Item>
-                  </Stack>
-                </Stack.Item>
-              </Stack>
-            </Section>
+            <RconControlsBar
+              search={search}
+              onSearchChange={setSearch}
+              smesHidden={smesHidden}
+              detailsHidden={detailsHidden}
+              breakersHidden={breakersHidden}
+              onToggle={(action) => act(action)}
+            />
           </Stack.Item>
 
           {/* Goonstation PowerMonitor flat dense table */}

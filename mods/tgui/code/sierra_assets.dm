@@ -84,7 +84,8 @@
 		"science.png"
 	)
 	var/static/list/template_extras = list()
-	var/list/to_send = common.assets.Copy()
+	var/list/common_assets = common.assets
+	var/list/to_send = common_assets.Copy()
 	to_send -= optional_images
 	for(var/z in GLOB.using_map.map_levels)
 		var/map_file = map_image_file_name(z)
