@@ -67,6 +67,7 @@
 #include "code/items/guns/frag_grenades.dm"
 #include "code/items/guns/magazines.dm"
 #include "code/items/guns/payload_rounds.dm"
+#include "code/items/guns/plasma_cutter.dm"
 #include "code/items/guns/printed_ammo.dm"
 #include "code/items/makeshift/armor_plate.dm"
 #include "code/items/medical/injectors.dm"
