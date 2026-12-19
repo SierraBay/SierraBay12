@@ -72,6 +72,10 @@
 		"nav_bridge_aquila"
 	)
 
+// Decks from top to bottom, wherever the sector object is mapped: the holomap uses this order and numbering.
+/obj/overmap/visitable/ship/sierra/find_z_levels()
+	map_z = sortTim(GetConnectedZlevels(z), GLOBAL_PROC_REF(cmp_numeric_dsc))
+
 /obj/overmap/visitable/ship/landable/exploration_shuttle
 	name = "Charon"
 	shuttle = "Charon"
