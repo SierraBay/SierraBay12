@@ -6,16 +6,20 @@
 	ui.ooc = TRUE
 	ui.ui_interact(src)
 
+/proc/get_round_observer_delay_remaining()
+	var/observer_join_delay = 30 MINUTES
+	return max(0, observer_join_delay - round_duration_in_ticks)
+
 /mob/living/ghost()
 	if(!client)
 		return
 	if(stat == DEAD || client.holder || admin_paralyzed)
 		return ..()
 
-	var/ghost_delay_after_connect = 30 MINUTES
-	var/time_remaining = client.connection_time + ghost_delay_after_connect - world.time
-	if(time_remaining <= 0)
+	var/time_remaining = get_round_observer_delay_remaining()
+	if(!time_remaining)
 		return ..()
 
 	var/wait_time = time_to_readable(Ceilm(time_remaining, 1 SECOND))
-	to_chat(src, SPAN_WARNING("You must wait [wait_time] before you can ghost."))
+	var/message = GLOB.round_start_time ? "You can ghost in [wait_time]." : "You can ghost [wait_time] after the round starts."
+	to_chat(src, SPAN_WARNING(message))

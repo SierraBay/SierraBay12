@@ -42,9 +42,8 @@
 				return TOPIC_NOACTION
 
 	if(href_list["observe"] && !client.holder && config.observer_spawn_allowed)
-		var/observer_join_delay = 30 MINUTES
-		var/time_remaining = observer_join_delay - round_duration_in_ticks
-		if(time_remaining > 0)
+		var/time_remaining = get_round_observer_delay_remaining()
+		if(time_remaining)
 			var/wait_time = time_to_readable(Ceilm(time_remaining, 1 SECOND))
 			var/message = GLOB.round_start_time ? "You can join as an observer in [wait_time]." : "You can join as an observer [wait_time] after the round starts."
 			to_chat(src, SPAN_WARNING(message))
