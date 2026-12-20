@@ -259,21 +259,37 @@ var/global/const/enterloopsanity = 100
 		var/mob/M = A
 		M.make_floating(0) //we know we're not on solid ground so skip the checks to save a bit of processing
 
-	var/objects = 0
+	// [SIERRA-EDIT] - Snapshot neighbors before movement continues, then defer once per step.
 	if (A && HAS_FLAGS(A.movable_flags, MOVABLE_FLAG_PROXMOVE))
+		var/list/neighbors = list()
 		for(var/atom/movable/thing in range(1))
-			if(objects > enterloopsanity) break
-			objects++
-			spawn(0)
-				if(A)
-					A.HasProximity(thing)
-					if ((thing && A) && HAS_FLAGS(thing.movable_flags, MOVABLE_FLAG_PROXMOVE))
-						thing.HasProximity(A)
+			if(length(neighbors) > enterloopsanity)
+				break
+			neighbors += thing
+		spawn(0)
+			for(var/atom/movable/neighbor as anything in neighbors)
+				if(!A)
+					break
+				if(ismob(A))
+					// Mobs trigger nearby listeners but inherit the empty HasProximity handler.
+					if(neighbor && !ismob(neighbor) && HAS_FLAGS(neighbor.movable_flags, MOVABLE_FLAG_PROXMOVE))
+						neighbor.notify_proximity(A)
+				else
+					A.notify_proximity(neighbor, TRUE)
+	// [/SIERRA-EDIT]
 
 	if (HAS_FLAGS(A.movable_flags, MOVABLE_FLAG_POSTMOVEMENT) && isturf(old_loc))
 		A.post_movement(old_loc, src)
 
 	return
+
+// [SIERRA-ADD] - A sleeping handler must not delay the other neighbors.
+/atom/movable/proc/notify_proximity(atom/movable/other, reciprocal = FALSE)
+	set waitfor = FALSE
+	HasProximity(other)
+	if(reciprocal && src && other && HAS_FLAGS(other.movable_flags, MOVABLE_FLAG_PROXMOVE))
+		other.HasProximity(src)
+// [/SIERRA-ADD]
 
 /turf/proc/adjacent_fire_act(turf/simulated/floor/adj_turf, datum/gas_mixture/adj_air, adj_temp, adj_volume)
 	return
