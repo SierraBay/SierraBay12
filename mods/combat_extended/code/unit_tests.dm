@@ -10359,12 +10359,8 @@
 	foam.switch_firemodes()
 	if(foam.burst != 2 || foam.can_autofire)
 		failures += "The foam machine pistol did not restore its burst."
-	if(length(rig_minigun.firemodes) != 3 || rig_minigun.burst != 5 || rig_minigun.can_autofire)
-		failures += "The mounted minigun lost its original burst selector."
-	rig_minigun.switch_firemodes()
-	rig_minigun.switch_firemodes()
-	if(rig_minigun.burst != 1 || !rig_minigun.can_autofire)
-		failures += "The mounted minigun did not select full auto."
+	if(length(rig_minigun.firemodes) != 1 || rig_minigun.burst != 1 || !rig_minigun.can_autofire)
+		failures += "The mounted minigun did not initialize in its only mode, full auto."
 	if(length(auto_rifle.firemodes) != 3)
 		failures += "The MR-735 gained a duplicate full-auto mode."
 

@@ -24,7 +24,7 @@
 		),
 		list(
 			"mode_name" = "scatter burst",
-			"burst" = 8,
+			"burst" = 4,
 			"fire_delay" = null,
 			"move_delay" = 4,
 			"burst_accuracy" = list(0, 0, 0, 0, 0, 0, 0, 0),
@@ -152,49 +152,6 @@
 		)
 	)
 
-/obj/item/gun/energy/voxshot
-	firemodes = list(
-		list(
-			"mode_name" = "oily vomit",
-			"fire_sound" = 'mods/guns/sounds/voxshotvomit.ogg',
-			"fire_delay" = 10,
-			"max_shots" = 5,
-			"burst" = 1,
-			"move_delay" = null,
-			"burst_accuracy" = list(30),
-			"dispersion" = null,
-			"projectile_type" = /obj/item/projectile/oilyvomit,
-			"charge_cost" = 50
-		),
-		list(
-			"mode_name" = "clump of teeth",
-			"fire_sound" = 'sound/weapons/rapidslice.ogg',
-			"fire_delay" = 20,
-			"burst" = 5,
-			"max_shots" = 25,
-			"burst_delay" = 0,
-			"move_delay" = 4,
-			"burst_accuracy" = list(0, 0, 0, 0, 0),
-			"dispersion" = list(0, 0, 0, 1, 2),
-			"projectile_type" = /obj/item/projectile/bullet/teeth,
-			"charge_cost" = 10
-		),
-		list(
-			"mode_name" = "full auto",
-			"fire_sound" = 'sound/weapons/rapidslice.ogg',
-			"fire_delay" = 0,
-			"burst" = 1,
-			"max_shots" = 25,
-			"burst_delay" = 0,
-			"move_delay" = 1,
-			"burst_accuracy" = list(0, 0, 0, 0, 0),
-			"dispersion" = list(0, 0, 0, 1, 2),
-			"projectile_type" = /obj/item/projectile/bullet/teeth,
-			"charge_cost" = 10,
-			"can_autofire" = TRUE
-		)
-	)
-
 /obj/item/gun/launcher/foam/burst
 	firemodes = list(
 		list("mode_name" = "2-shot burst"),
@@ -213,7 +170,7 @@
 			"dispersion" = null
 		),
 		list(
-			"mode_name" = "short bursts",
+			"mode_name" = "3-round bursts",
 			"burst" = 3,
 			"fire_delay" = null,
 			"move_delay" = 5,
@@ -254,15 +211,6 @@
 			"dispersion" = list(0.0, 0.0, 0.5, 0.6)
 		),
 		list(
-			"mode_name" = "long bursts",
-			"burst" = 8,
-			"fire_delay" = null,
-			"move_delay" = 4,
-			"one_hand_penalty" = 2,
-			"burst_accuracy" = list(0, 0, -1, -1, -1, -1, -2, -2),
-			"dispersion" = list(0.0, 0.0, 0.5, 0.6, 0.8, 1.0, 1.0, 1.2)
-		),
-		list(
 			"mode_name" = "full auto",
 			"burst" = 1,
 			"fire_delay" = 2,
@@ -293,15 +241,6 @@
 			"one_hand_penalty" = 9,
 			"burst_accuracy" = list(0, -1, -1),
 			"dispersion" = list(0.0, 0.6, 1.0)
-		),
-		list(
-			"mode_name" = "short bursts",
-			"burst" = 5,
-			"fire_delay" = null,
-			"move_delay" = 6,
-			"one_hand_penalty" = 11,
-			"burst_accuracy" = list(0, -1, -2, -3, -3),
-			"dispersion" = list(0.6, 1.0, 1.2, 1.2, 1.5)
 		),
 		list(
 			"mode_name" = "full auto",
@@ -340,15 +279,6 @@
 
 /obj/item/gun/projectile/automatic/assault_rifle/mounted/minigun
 	firemodes = list(
-		list(
-			"mode_name" = "semi auto",
-			"burst" = 10,
-			"fire_delay" = null,
-			"move_delay" = null,
-			"one_hand_penalty" = 8,
-			"burst_accuracy" = null,
-			"dispersion" = null
-		),
 		list(
 			"mode_name" = "full auto",
 			"burst" = 1,
@@ -498,15 +428,6 @@
 			"dispersion" = list(0.0, 0.6, 1.0)
 		),
 		list(
-			"mode_name" = "short bursts",
-			"burst" = 5,
-			"fire_delay" = null,
-			"move_delay" = 4,
-			"one_hand_penalty" = 2,
-			"burst_accuracy" = list(0, -1, -1, -1, -2),
-			"dispersion" = list(0.6, 0.6, 1.0, 1.0, 1.2)
-		),
-		list(
 			"mode_name" = "full auto",
 			"burst" = 1,
 			"fire_delay" = 2,
@@ -539,15 +460,6 @@
 			"dispersion" = list(0.0, 0.6, 1.0)
 		),
 		list(
-			"mode_name" = "short bursts",
-			"burst" = 5,
-			"fire_delay" = null,
-			"move_delay" = 4,
-			"one_hand_penalty" = 6,
-			"burst_accuracy" = list(0, -1, -1, -1, -2),
-			"dispersion" = list(0.6, 0.6, 1.0, 1.0, 1.2)
-		),
-		list(
 			"mode_name" = "full auto",
 			"burst" = 1,
 			"fire_delay" = 2,
@@ -561,24 +473,6 @@
 
 /obj/item/gun/projectile/automatic/minigun/mounted
 	firemodes = list(
-		list(
-			"mode_name" = "long bursts",
-			"can_autofire" = 0,
-			"burst" = 5,
-			"fire_delay" = 0.2,
-			"burst_accuracy" = list(0, -1, -2, -3, -4, -4, -4, -4, -4),
-			"dispersion" = list(1.0, 1.0, 2.0, 2.0, 2.5),
-			"burst_delay" = 1
-		),
-		list(
-			"mode_name" = "longer bursts",
-			"can_autofire" = 0,
-			"burst" = 10,
-			"fire_delay" = 0.2,
-			"burst_accuracy" = list(0, -1, -2, -3, -4, -8, -8, -16, -16),
-			"dispersion" = list(1.0, 2.0, 3.0, 3.0, 4.0),
-			"burst_delay" = 1
-		),
 		list(
 			"mode_name" = "full auto",
 			"move_delay" = 1,
@@ -633,14 +527,6 @@
 			"dispersion" = list(0.0, 0.8)
 		),
 		list(
-			"mode_name" = "short bursts",
-			"burst" = 4,
-			"fire_delay" = null,
-			"one_hand_penalty" = 4,
-			"burst_accuracy" = list(0,-1,-1.5,-2),
-			"dispersion" = list(0.6, 0.8, 1.0, 1.4)
-		),
-		list(
 			"mode_name" = "full auto",
 			"move_delay" = 1,
 			"burst" = 1,
@@ -673,15 +559,6 @@
 			"dispersion" = list(0.0, 0.6, 1.0)
 		),
 		list(
-			"mode_name" = "short bursts",
-			"burst" = 5,
-			"fire_delay" = null,
-			"move_delay" = 4,
-			"one_hand_penalty" = 5,
-			"burst_accuracy" = list(0, -1, -1, -1, -2),
-			"dispersion" = list(0.6, 0.6, 1.0, 1.0, 1.2)
-		),
-		list(
 			"mode_name" = "full auto",
 			"burst" = 1,
 			"fire_delay" = 2,
@@ -712,15 +589,6 @@
 			"one_hand_penalty" = 5,
 			"burst_accuracy" = list(0,-1,-1),
 			"dispersion" = list(0.0, 0.6, 1.0)
-		),
-		list(
-			"mode_name" = "short bursts",
-			"burst" = 5,
-			"fire_delay" = null,
-			"move_delay" = 4,
-			"one_hand_penalty" = 6,
-			"burst_accuracy" = list(0,-1,-1,-1,-2),
-			"dispersion" = list(0.6, 0.6, 1.0, 1.0, 1.2)
 		),
 		list(
 			"mode_name" = "full auto",
