@@ -88,7 +88,8 @@
 		var/obj/machinery/atmospherics/pipe/pipe = target
 		var/datum/pipe_network/net = pipe.parent?.network
 		if(net)
-			if(net.id == last_network_id && net.reconcile_seq == last_reconcile_seq)
+			// [SIERRA-EDIT] - Single-gas networks never bump reconcile_seq in equalize_gases().
+			if(length(net.gases) > 1 && net.id == last_network_id && net.reconcile_seq == last_reconcile_seq)
 				return
 			last_network_id = net.id
 			last_reconcile_seq = net.reconcile_seq

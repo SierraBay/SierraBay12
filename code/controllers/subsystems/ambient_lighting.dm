@@ -170,8 +170,11 @@ SUBSYSTEM_DEF(ambient_lighting)
 	if (!dr && !dg && !db)
 		return FALSE
 
-	// Stage 1: atomically advance turf.ambient_light_old_* and ambient_active so ChangeTurf/resync stay exact.
+	// Stage 1: atomically advance turf.ambient_light_old_* and ambient_active,
+	// collecting live unique corners and neighbor weights (1..4) for Stage 2.
+	// Building weights here avoids stale/orphaned corner refs when turfs change or initialize late.
 	var/new_non_zero = (group.target_cr || group.target_cg || group.target_cb)
+	var/list/z_corners = list()
 	for (var/turf/turf as anything in z_turfs)
 		var/nr = turf.ambient_light_old_r + dr
 		var/ng = turf.ambient_light_old_g + dg
@@ -186,15 +189,17 @@ SUBSYSTEM_DEF(ambient_lighting)
 		else if (turf.ambient_active)
 			turf.ambient_active = FALSE
 			SSlighting.total_ambient_turfs -= 1
+		if (turf.corners)
+			for (var/datum/lighting_corner/corner in turf.corners)
+				z_corners[corner] = (z_corners[corner] || 0) + 1
 	group.sync_applied_z(z, group.target_cr, group.target_cg, group.target_cb)
 
 	// Stage 2: incrementally update each unique corner once with its exact neighbor weight (1..4).
-	var/list/z_corners = (z <= length(group.member_corners_by_z)) ? group.member_corners_by_z[z] : null
 	if (!length(z_corners))
 		return FALSE
 	flush_group = group
 	flush_z = z
-	flush_corners = z_corners.Copy()
+	flush_corners = z_corners
 	flush_added_turfs = null
 	flush_index = 1
 	flush_dr = dr
@@ -262,10 +267,7 @@ SUBSYSTEM_DEF(ambient_lighting)
 	of that z that are members of this group */
 	var/list/member_turfs_by_z = list()
 
-	// [SIERRA-ADD] - Unique corners per z mapped to neighbor count (1..4) for 4x faster flushes.
-	var/list/member_corners_by_z = list()
-
-	/// Per-z applied per-corner rounded quantum (exact match to turf.ambient_light_old_* contribution).
+	// [SIERRA-ADD] - Per-z applied per-corner rounded quantum (exact match to turf.ambient_light_old_* contribution).
 	var/list/applied_cr_by_z = list()
 	var/list/applied_cg_by_z = list()
 	var/list/applied_cb_by_z = list()
@@ -303,7 +305,6 @@ SUBSYSTEM_DEF(ambient_lighting)
 			CLEAR_FLAGS(turf.ambient_group_flags, group_flag)
 	LAZYCLEARLIST(member_turfs_by_z)
 	// [SIERRA-ADD]
-	LAZYCLEARLIST(member_corners_by_z)
 	LAZYCLEARLIST(applied_cr_by_z)
 	LAZYCLEARLIST(applied_cg_by_z)
 	LAZYCLEARLIST(applied_cb_by_z)
@@ -372,7 +373,7 @@ SUBSYSTEM_DEF(ambient_lighting)
 	turf.add_ambient_light_raw(-apparent_r, -apparent_g, -apparent_b)
 
 
-/// Adds turf to this group if not a member, updating per-z corner weights and light immediately
+/// Adds turf to this group if not a member, updating per-z light immediately
 /datum/ambient_group/proc/add_turf(turf/turf)
 	if (QDELETED(src) || QDELETED(turf))
 		return
@@ -381,17 +382,13 @@ SUBSYSTEM_DEF(ambient_lighting)
 	var/turf_z = turf.z
 	if (turf_z > length(member_turfs_by_z))
 		LIST_RESIZE(member_turfs_by_z, turf_z)
-		LIST_RESIZE(member_corners_by_z, turf_z)
 		LIST_RESIZE(applied_cr_by_z, turf_z)
 		LIST_RESIZE(applied_cg_by_z, turf_z)
 		LIST_RESIZE(applied_cb_by_z, turf_z)
 	var/list/z_turfs = member_turfs_by_z[turf_z]
-	var/list/z_corners = member_corners_by_z[turf_z]
 	if (!z_turfs)
 		z_turfs = list()
-		z_corners = list()
 		member_turfs_by_z[turf_z] = z_turfs
-		member_corners_by_z[turf_z] = z_corners
 		applied_cr_by_z[turf_z] = target_cr
 		applied_cg_by_z[turf_z] = target_cg
 		applied_cb_by_z[turf_z] = target_cb
@@ -415,14 +412,10 @@ SUBSYSTEM_DEF(ambient_lighting)
 			SSlighting.total_ambient_turfs += 1
 	if (turf.corners && (app_cr || app_cg || app_cb))
 		for (var/datum/lighting_corner/corner in turf.corners)
-			z_corners[corner] = (z_corners[corner] || 0) + 1
 			corner.update_ambient_lumcount(app_cr, app_cg, app_cb)
-	else if (turf.corners)
-		for (var/datum/lighting_corner/corner in turf.corners)
-			z_corners[corner] = (z_corners[corner] || 0) + 1
 
 
-/// Removes turf from this group if a member, updating per-z corner weights and light immediately
+/// Removes turf from this group if a member, updating per-z light immediately
 /datum/ambient_group/proc/remove_turf(turf/turf)
 	if (QDELETED(src) || QDELETED(turf))
 		return
@@ -434,7 +427,6 @@ SUBSYSTEM_DEF(ambient_lighting)
 	var/app_cr = applied_cr_by_z[turf_z]
 	var/app_cg = applied_cg_by_z[turf_z]
 	var/app_cb = applied_cb_by_z[turf_z]
-	var/list/z_corners = member_corners_by_z[turf_z]
 	var/in_flush = (SSambient_lighting.flush_group == src && SSambient_lighting.flush_z == turf_z && SSambient_lighting.flush_corners)
 	var/was_added_during_flush = FALSE
 	if (in_flush && LAZYACCESS(SSambient_lighting.flush_added_turfs, turf))
@@ -451,12 +443,6 @@ SUBSYSTEM_DEF(ambient_lighting)
 	if (turf.corners)
 		var/list/flush_corners = in_flush && !was_added_during_flush ? SSambient_lighting.flush_corners : null
 		for (var/datum/lighting_corner/corner in turf.corners)
-			if (z_corners)
-				var/new_w = (z_corners[corner] || 0) - 1
-				if (new_w > 0)
-					z_corners[corner] = new_w
-				else
-					z_corners -= corner
 			var/rem_r = app_cr
 			var/rem_g = app_cg
 			var/rem_b = app_cb
