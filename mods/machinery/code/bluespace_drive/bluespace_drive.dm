@@ -257,23 +257,31 @@ var/global/list/bluespace_gas_power_factor = list(
 		var/datum/gas_mixture/source = null
 
 		// Prefer a connected canister, fall back to a connected pipe network
-		if(connector.connected_device)
-			source = connector.connected_device.air_contents
+		var/obj/machinery/portable_atmospherics/device = connector.connected_device
+		if(device)
+			source = device.air_contents
 		else if(connector.node)
 			source = connector.node.return_air()
 
 		if(!source || source.total_moles < MINIMUM_MOLES_TO_PUMP)
 			continue
 
+		var/changed = FALSE
 		// Scrub phoron into the fuel tank, capped by intake_rate
 		if(source.gas[GAS_PHORON] && source.gas[GAS_PHORON] >= MINIMUM_MOLES_TO_PUMP)
-			scrub_gas(src, list(GAS_PHORON), source, fuel_gas, mol_limit)
+			if(scrub_gas(src, list(GAS_PHORON), source, fuel_gas, mol_limit) >= 0)
+				changed = TRUE
 
 		// Pump moderator gases — also capped by intake_rate
 		if(source.total_moles >= MINIMUM_MOLES_TO_PUMP)
 			var/available = source.total_moles - (source.gas[GAS_PHORON] || 0)
 			if(available >= MINIMUM_MOLES_TO_PUMP)
-				pump_gas(src, source, internal_gas, mol_limit)
+				if(pump_gas(src, source, internal_gas, mol_limit) >= 0)
+					changed = TRUE
+
+		if(changed && device)
+			device.update_connected_network()
+			device.update_connected_icon()
 
 /**
  * Compute the power from the gases that we received, and consume them.
