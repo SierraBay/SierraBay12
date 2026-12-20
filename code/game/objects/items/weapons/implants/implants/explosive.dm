@@ -49,6 +49,9 @@
 /obj/item/implant/explosive/Initialize()
 	. = ..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	set_frequency(frequency)
 
 /obj/item/implant/explosive/Topic(href, href_list)
@@ -162,6 +165,9 @@
 /obj/item/implant/explosive/Destroy()
 	removed()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/implanter/explosive

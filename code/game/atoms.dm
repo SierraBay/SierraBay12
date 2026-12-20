@@ -765,7 +765,9 @@
 	var/turf/T = get_turf(src)
 	var/list/mobs = list()
 	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T,range, mobs, objs, checkghosts)
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+	get_hearers_and_objs_in_view_grid(T, range, mobs, objs, checkghosts)
+	// [/SIERRA-EDIT]
 
 	for(var/o in objs)
 		var/obj/O = o
@@ -802,7 +804,9 @@
 	var/turf/T = get_turf(src)
 	var/list/mobs = list()
 	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T, hearing_distance, mobs, objs, checkghosts)
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+	get_hearers_and_objs_in_view_grid(T, hearing_distance, mobs, objs, checkghosts)
+	// [/SIERRA-EDIT]
 
 	for(var/m in mobs)
 		var/mob/M = m

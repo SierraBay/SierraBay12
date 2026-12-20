@@ -12,9 +12,15 @@
 /obj/item/device/camera/tvcamera/New()
 	..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/device/camera/tvcamera/Destroy()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	QDEL_NULL(camera)
 	QDEL_NULL(radio)
 	. = ..()

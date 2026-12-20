@@ -65,6 +65,22 @@ GLOBAL_LIST_AS(tray_hit_sound,list('sound/items/trayhit1.ogg', 'sound/items/tray
 		return
 	frequency = vary && isnull(frequency) ? get_rand_frequency() : frequency // Same frequency for everybody
 	var/turf/turf_source = get_turf(source)
+	// [SIERRA-ADD] - Spatial Grid fast path
+	if(!turf_source)
+		return
+	var/max_range = (world.view + extrarange) * 2
+	if(max_range < 0)
+		return
+	if(SSspatial_grid?.initialized)
+		var/list/candidates = SSspatial_grid.orthogonal_range_search(turf_source, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, max_range)
+		for(var/mob/M as anything in candidates)
+			if(!M || !M.client)
+				continue
+			var/turf/T = get_turf(M)
+			if(T && T.z == turf_source.z && get_dist(T, turf_source) <= max_range && (!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES))
+				M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange)
+		return
+	// [/SIERRA-ADD]
 
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	for (var/mob/M in GLOB.player_list)

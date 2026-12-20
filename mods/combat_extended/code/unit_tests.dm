@@ -8660,6 +8660,16 @@
 	anchored = TRUE
 	var/list/heard = list()
 
+// [SIERRA-ADD] - Spatial Grid
+/obj/ce_test_listener/Initialize()
+	. = ..()
+	become_hearing_sensitive()
+
+/obj/ce_test_listener/Destroy()
+	lose_hearing_sensitivity()
+	return ..()
+// [/SIERRA-ADD]
+
 /obj/ce_test_listener/show_message(msg, type, alt, alt_type)
 	heard += msg
 

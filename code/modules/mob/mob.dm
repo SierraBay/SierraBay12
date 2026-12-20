@@ -1,4 +1,8 @@
 /mob/Destroy()
+	// [SIERRA-ADD] - Spatial Grid
+	clear_important_client_contents()
+	lose_hearing_sensitivity("ALL")
+	// [/SIERRA-ADD]
 	STOP_PROCESSING_MOB(src)
 	GLOB.dead_mobs -= src
 	GLOB.alive_mobs -= src
@@ -53,6 +57,9 @@
 		move_intent = GET_SINGLETON(move_intent)
 	if (!isliving(src))
 		status_flags |= NOTARGET
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	START_PROCESSING_MOB(src)
 
 /mob/proc/show_message(msg, type, alt, alt_type)//Message, type of message (1 or 2), alternative message, alt message type (1 or 2)
@@ -88,7 +95,9 @@
 	var/turf/T = get_turf(src)
 	var/list/mobs = list()
 	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T,range, mobs, objs, checkghosts)
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+	get_hearers_and_objs_in_view_grid(T, range, mobs, objs, checkghosts)
+	// [/SIERRA-EDIT]
 
 	for(var/o in objs)
 		var/obj/O = o
@@ -143,7 +152,9 @@
 	var/turf/T = get_turf(src)
 	var/list/mobs = list()
 	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T, hearing_distance, mobs, objs, checkghosts)
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+	get_hearers_and_objs_in_view_grid(T, hearing_distance, mobs, objs, checkghosts)
+	// [/SIERRA-EDIT]
 
 	for(var/m in mobs)
 		var/mob/M = m

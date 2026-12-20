@@ -155,6 +155,9 @@ when portals are shortly lived, or when portals are made to be obvious with spec
 
 	GLOB.all_portal_masters += src
 	find_lines()
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	..()
 	return INITIALIZE_HINT_LATELOAD
 
@@ -169,6 +172,9 @@ when portals are shortly lived, or when portals are made to be obvious with spec
 
 /obj/effect/map_effect/portal/master/Destroy()
 	GLOB.all_portal_masters -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	for(var/thing in portal_lines)
 		qdel(thing)
 	return ..()
@@ -252,9 +258,10 @@ when portals are shortly lived, or when portals are made to be obvious with spec
 	if(!counterpart)
 		return
 	var/turf/T = counterpart.get_focused_turf()
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW or unused objs list)
 	var/list/mobs_to_relay = list()
-	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T, world.view, mobs_to_relay, objs, checkghosts = FALSE)
+	get_hearers_and_objs_in_view_grid(T, world.view, mobs_to_relay, null, checkghosts = FALSE)
+	// [/SIERRA-EDIT]
 
 	for(var/thing in mobs_to_relay)
 		var/mob/mob = thing
@@ -268,9 +275,10 @@ when portals are shortly lived, or when portals are made to be obvious with spec
 	if(!counterpart)
 		return
 	var/turf/T = counterpart.get_focused_turf()
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW or unused objs list)
 	var/list/mobs_to_relay = list()
-	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T, world.view, mobs_to_relay, objs, checkghosts = FALSE)
+	get_hearers_and_objs_in_view_grid(T, world.view, mobs_to_relay, null, checkghosts = FALSE)
+	// [/SIERRA-EDIT]
 
 	for(var/thing in mobs_to_relay)
 		var/mob/mob = thing
@@ -284,9 +292,10 @@ when portals are shortly lived, or when portals are made to be obvious with spec
 		return
 	var/mob/living/lspeaker = speaker
 	var/turf/T = counterpart.get_focused_turf()
+	// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW or unused objs list)
 	var/list/mobs_to_relay = list()
-	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(T, world.view, mobs_to_relay, objs, checkghosts = FALSE)
+	get_hearers_and_objs_in_view_grid(T, world.view, mobs_to_relay, null, checkghosts = FALSE)
+	// [/SIERRA-EDIT]
 
 	for(var/thing in mobs_to_relay)
 		var/mob/mob = thing

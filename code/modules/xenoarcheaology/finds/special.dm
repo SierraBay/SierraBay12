@@ -24,11 +24,17 @@
 /obj/item/clothing/mask/gas/poltergeist/Initialize()
 	START_PROCESSING(SSobj, src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	. = ..()
 
 /obj/item/clothing/mask/gas/poltergeist/Destroy()
 	STOP_PROCESSING(SSobj, src)
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/clothing/mask/gas/poltergeist/Process()
@@ -65,10 +71,16 @@
 	. = ..()
 	START_PROCESSING(SSobj, src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/vampiric/Destroy()
 	STOP_PROCESSING(SSobj, src)
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/vampiric/Process()

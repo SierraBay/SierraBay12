@@ -290,7 +290,9 @@
 //Misc text define. Does 4 spaces. Used as a makeshift tabulator.
 #define FOURSPACES "&nbsp;&nbsp;&nbsp;&nbsp;"
 
-#define INCREMENT_WORLD_Z_SIZE world.maxz++; if (length(SSzcopy.zlev_maximums)) { SSzcopy.calculate_zstack_limits() }; if(SSweather?.weather_by_z) { LIST_RESIZE(SSweather.weather_by_z, world.maxz)}
+// [SIERRA-EDIT] - Keep SSspatial_grid synced on z-level expansion
+#define INCREMENT_WORLD_Z_SIZE world.maxz++; if (length(SSzcopy.zlev_maximums)) { SSzcopy.calculate_zstack_limits() }; if(SSweather?.weather_by_z) { LIST_RESIZE(SSweather.weather_by_z, world.maxz)}; if(SSspatial_grid?.initialized) { SSspatial_grid.ensure_z_levels(world.maxz) }
+// [/SIERRA-EDIT]
 
 //-- Masks for /atom/var/init_flags --
 //- machinery

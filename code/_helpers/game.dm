@@ -212,6 +212,45 @@
 	if(!T)
 		return hear
 
+	// [SIERRA-ADD] - Spatial Grid fast path (ported from /tg/station)
+	if(SSspatial_grid?.initialized)
+		if(include_mobs && !include_objects)
+			return get_hearers_in_view(R, T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+		if(include_objects && !include_mobs)
+			for(var/atom/movable/hearer as anything in get_hearers_in_view(R, T, SPATIAL_GRID_CONTENTS_TYPE_HEARING))
+				if(isobj(hearer))
+					hear |= hearer
+			return hear
+		if(include_mobs && include_objects)
+			if(R <= 0)
+				for(var/atom/movable/target as anything in T)
+					var/list/client_contents = target.important_recursive_contents?[SPATIAL_GRID_CONTENTS_TYPE_CLIENTS]
+					if(client_contents)
+						hear |= client_contents
+					var/list/hearing_contents = target.important_recursive_contents?[SPATIAL_GRID_CONTENTS_TYPE_HEARING]
+					if(hearing_contents)
+						for(var/atom/movable/hearer as anything in hearing_contents)
+							if(isobj(hearer))
+								hear |= hearer
+				return hear
+			var/list/candidates = SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_HEARING, R) | SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, R)
+			if(!length(candidates))
+				return hear
+			var/list/assigned_oranges_ears = SSspatial_grid.assign_oranges_ears(candidates)
+			for(var/mob/oranges_ear/ear in hearers(R, T))
+				for(var/atom/movable/hearer as anything in ear.references)
+					if(ismob(hearer))
+						var/mob/M = hearer
+						if(M.client)
+							hear |= M
+					else if(isobj(hearer))
+						hear |= hearer
+			for(var/mob/oranges_ear/remaining_ear as anything in assigned_oranges_ears)
+				remaining_ear.unassign()
+			return hear
+		return hear
+	// [/SIERRA-ADD]
+
 	var/list/range = hear(R, T)
 
 	for(var/I in range)
@@ -236,6 +275,31 @@
 
 	. = list()
 	// Returns a list of mobs who can hear any of the radios given in @radios
+	// [SIERRA-ADD] - Spatial Grid fast path (ported from /tg/station)
+	if(SSspatial_grid?.initialized)
+		for(var/obj/item/device/radio/R in radios)
+			if(R)
+				//Cyborg checks. Receiving message uses a bit of cyborg's charge.
+				var/obj/item/device/radio/borg/BR = R
+				if(istype(BR) && BR.myborg)
+					var/mob/living/silicon/robot/borg = BR.myborg
+					var/datum/robot_component/CO = borg.get_component("radio")
+					if(!CO)
+						continue //No radio component (Shouldn't happen)
+					if(!borg.is_component_functioning("radio") || !borg.cell_use_power(CO.active_usage))
+						continue //No power.
+
+				var/turf/speaker = get_turf(R)
+				if(speaker)
+					. |= get_hearers_in_view(R.canhear_range, speaker, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+
+		// Ghostship is magic: Ghosts can hear radio chatter from anywhere
+		for(var/mob/observer/ghost/G as anything in GLOB.ghost_mobs)
+			if(G.client && G.get_preference_value(/datum/client_preference/ghost_radio) == GLOB.PREF_ALL_CHATTER)
+				. |= G
+		return .
+	// [/SIERRA-ADD]
+
 	var/list/speaker_coverage = list()
 	for(var/obj/item/device/radio/R in radios)
 		if(R)
@@ -265,28 +329,101 @@
 	return .
 
 /proc/get_mobs_and_objs_in_view_fast(turf/T, range, list/mobs, list/objs, checkghosts = null)
+	// [SIERRA-ADD] - Guard null turf and use spatial grid instead of global player_list / listening_objects scans
+	if(!T)
+		return
 
 	var/list/hear = list()
 	DVIEW(hear, range, T, INVISIBILITY_MAXIMUM)
 	var/list/hearturfs = list()
 
 	for(var/atom/movable/AM in hear)
+		var/turf/am_turf = get_turf(AM)
 		if(ismob(AM) && !istype(AM, /mob/observer/virtual))
 			mobs += AM
-			hearturfs += get_turf(AM)
+			if(am_turf)
+				hearturfs[am_turf] = TRUE
 		else if(isobj(AM))
 			objs += AM
-			hearturfs += get_turf(AM)
+			if(am_turf)
+				hearturfs[am_turf] = TRUE
+
+	if(SSspatial_grid?.initialized)
+		var/list/client_candidates = SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, range)
+		for(var/mob/M as anything in client_candidates)
+			var/turf/mob_turf = get_turf(M)
+			if(mob_turf && hearturfs[mob_turf])
+				mobs |= M
+
+		if(checkghosts)
+			for(var/mob/observer/ghost/G as anything in GLOB.ghost_mobs)
+				if(G.client && G.get_preference_value(checkghosts) != GLOB.PREF_NEARBY)
+					mobs |= G
+
+		var/list/hearing_candidates = SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_HEARING, range)
+		for(var/atom/movable/AM as anything in hearing_candidates)
+			var/turf/obj_turf = get_turf(AM)
+			if(isobj(AM) && obj_turf && hearturfs[obj_turf])
+				objs |= AM
+		return
+	// [/SIERRA-ADD]
 
 	for(var/mob/M in GLOB.player_list)
+		var/turf/mob_turf = get_turf(M)
 		if(checkghosts && M.stat == DEAD && M.get_preference_value(checkghosts) != GLOB.PREF_NEARBY)
 			mobs |= M
-		else if(get_turf(M) in hearturfs)
+		else if(mob_turf && hearturfs[mob_turf])
 			mobs |= M
 
 	for(var/obj/O in GLOB.listening_objects)
-		if(get_turf(O) in hearturfs)
+		var/turf/obj_turf = get_turf(O)
+		if(obj_turf && hearturfs[obj_turf])
 			objs |= O
+
+// [SIERRA-ADD] - DVIEW-free spatial grid helper for callers that only need mobs and hearing-sensitive objects
+/proc/get_hearers_and_objs_in_view_grid(turf/T, range, list/mobs, list/objs = null, checkghosts = null)
+	if(!T)
+		return
+	if(!SSspatial_grid?.initialized)
+		if(isnull(objs))
+			objs = list()
+		get_mobs_and_objs_in_view_fast(T, range, mobs, objs, checkghosts)
+		return
+
+	if(range <= 0)
+		for(var/atom/movable/target as anything in T)
+			var/list/client_contents = target.important_recursive_contents?[SPATIAL_GRID_CONTENTS_TYPE_CLIENTS]
+			if(client_contents)
+				for(var/mob/M as anything in client_contents)
+					if(!istype(M, /mob/observer/virtual))
+						mobs |= M
+			var/list/hearing_contents = target.important_recursive_contents?[SPATIAL_GRID_CONTENTS_TYPE_HEARING]
+			if(hearing_contents)
+				for(var/atom/movable/hearer as anything in hearing_contents)
+					if(ismob(hearer))
+						if(!istype(hearer, /mob/observer/virtual))
+							mobs |= hearer
+					else if(objs && isobj(hearer))
+						objs |= hearer
+	else
+		var/list/candidates = SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_HEARING, range) | SSspatial_grid.orthogonal_range_search(T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, range)
+		if(length(candidates))
+			var/list/assigned_oranges_ears = SSspatial_grid.assign_oranges_ears(candidates)
+			for(var/mob/oranges_ear/ear in hearers(range, T))
+				for(var/atom/movable/hearer as anything in ear.references)
+					if(ismob(hearer))
+						if(!istype(hearer, /mob/observer/virtual))
+							mobs |= hearer
+					else if(objs && isobj(hearer))
+						objs |= hearer
+			for(var/mob/oranges_ear/remaining_ear as anything in assigned_oranges_ears)
+				remaining_ear.unassign()
+
+	if(checkghosts)
+		for(var/mob/observer/ghost/G as anything in GLOB.ghost_mobs)
+			if(G.client && G.get_preference_value(checkghosts) != GLOB.PREF_NEARBY)
+				mobs |= G
+// [/SIERRA-ADD]
 
 
 
