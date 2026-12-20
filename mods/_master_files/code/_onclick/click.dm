@@ -81,3 +81,26 @@
 	var/mob/living/carbon/shooter = mob
 	if(istype(shooter))
 		shooter.ce_note_spread_hover(over_object, params)
+
+
+/// A selected hardsuit gun uses the wearer's configured activation gesture.
+/datum/click_handler/default/proc/get_rig_autofire_gun(atom/target, list/modifiers)
+	var/mob/living/carbon/human/wearer = user
+	if(!istype(wearer) || !target?.IsAutoclickable())
+		return
+	var/obj/item/rig/rig = wearer.get_rig()
+	if(!istype(rig) || rig.offline || rig.wearer != wearer)
+		return
+	var/obj/item/rig_module/mounted/ballistic/module = rig.selected_module
+	if(!istype(module) || !module.ballistic?.can_autofire)
+		return
+
+	var/gesture
+	if(modifiers[MOUSE_3] && !modifiers[MOUSE_CTRL] && !modifiers[MOUSE_ALT] && !modifiers[MOUSE_SHIFT])
+		gesture = GLOB.PREF_MIDDLE_CLICK
+	else if(modifiers[MOUSE_1] && !modifiers[MOUSE_ALT] && modifiers[MOUSE_CTRL])
+		gesture = modifiers[MOUSE_SHIFT] ? GLOB.PREF_CTRL_SHIFT_CLICK : GLOB.PREF_CTRL_CLICK
+	else if(modifiers[MOUSE_1] && modifiers[MOUSE_ALT] && !modifiers[MOUSE_SHIFT] && !modifiers[MOUSE_CTRL])
+		gesture = GLOB.PREF_ALT_CLICK
+	if(gesture && gesture == wearer.get_preference_value(/datum/client_preference/hardsuit_activation))
+		return module.ballistic

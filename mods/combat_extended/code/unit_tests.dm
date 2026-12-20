@@ -10281,6 +10281,7 @@
 	ce_pixel_aim_enabled = TRUE
 	ce_physical_hits_enabled = TRUE
 	check_profiles()
+	check_added_autofire()
 	check_recovery()
 	check_handling()
 	var/debug_was_enabled = ce_aim_debug
@@ -10325,6 +10326,47 @@
 		if(abs(hit_rate(5) - auto_hits[level]) > 1)
 			failures += "MR-735 auto at skill [level] hit [hit_rate(5)]%, expected [auto_hits[level]]%"
 		rifle.switch_firemodes()
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_added_autofire()
+	var/obj/item/gun/projectile/automatic/bullpup_rifle/z8 = new(shooter.loc)
+	var/obj/item/gun/energy/laser/bonfire/bonfire = new(shooter.loc)
+	var/obj/item/gun/launcher/foam/burst/foam = new(shooter.loc)
+	var/obj/item/gun/projectile/automatic/mr735/auto_rifle = new(shooter.loc)
+	var/obj/item/gun/projectile/automatic/minigun/mounted/rig_minigun = new(shooter.loc)
+	spawned += list(z8, bonfire, foam, auto_rifle, rig_minigun)
+	for(var/obj/item/gun/carbine in list(z8, bonfire))
+		if(length(carbine.firemodes) != 4 || carbine.burst != 1 || carbine.can_autofire)
+			failures += "[carbine] did not initialize with four modes and semi auto selected."
+			continue
+		carbine.switch_firemodes()
+		if(carbine.burst != 3 || carbine.can_autofire)
+			failures += "[carbine] lost its three-shot burst."
+		carbine.switch_firemodes()
+		if(carbine.burst != 1 || !carbine.can_autofire)
+			failures += "[carbine] did not select full auto."
+		var/datum/firemode/launcher_mode = carbine.switch_firemodes()
+		if(launcher_mode?.name != "fire grenades" || carbine.can_autofire)
+			failures += "[carbine] did not select its original grenade mode after full auto."
+		carbine.switch_firemodes()
+		if(carbine.sel_mode != 1 || carbine.can_autofire)
+			failures += "[carbine] did not wrap to semi auto."
+	if(length(foam.firemodes) != 2 || foam.burst != 2 || foam.can_autofire)
+		failures += "The foam machine pistol lost its default burst."
+	foam.switch_firemodes()
+	if(foam.burst != 1 || !foam.can_autofire)
+		failures += "The foam machine pistol did not select full auto."
+	foam.switch_firemodes()
+	if(foam.burst != 2 || foam.can_autofire)
+		failures += "The foam machine pistol did not restore its burst."
+	if(length(rig_minigun.firemodes) != 3 || rig_minigun.burst != 5 || rig_minigun.can_autofire)
+		failures += "The mounted minigun lost its original burst selector."
+	rig_minigun.switch_firemodes()
+	rig_minigun.switch_firemodes()
+	if(rig_minigun.burst != 1 || !rig_minigun.can_autofire)
+		failures += "The mounted minigun did not select full auto."
+	if(length(auto_rifle.firemodes) != 3)
+		failures += "The MR-735 gained a duplicate full-auto mode."
 
 
 /datum/unit_test/combat_extended/handheld_spread/proc/check_recovery()
