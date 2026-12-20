@@ -228,21 +228,11 @@ var/global/const/CLICK_HANDLER_REMOVE_IF_NOT_TOP    = FLAG_02
 	if (modifiers[MOUSE_BTN] == MOUSE_1) // A new press. If the last one is still owed a click, it was released over something else and none is coming.
 		clicked_on_press = FALSE
 	var/delay = CanAutoClick(object, location, params)
-	// [SIERRA-ADD] - COMBAT_EXTENDED - Repeat the selected rig gun activation gesture.
-	var/obj/item/gun/rig_gun = get_rig_autofire_gun(object, modifiers)
-	if(rig_gun)
-		delay = 1
-	// [/SIERRA-ADD]
 	if(delay)
 		selected_target[1] = object
 		selected_target[2] = params
 		while(selected_target[1])
 			var/atom/target = ResolveClickTarget(selected_target[1])
-			// [SIERRA-ADD] - COMBAT_EXTENDED
-			if(rig_gun && get_rig_autofire_gun(target, params2list(selected_target[2])) != rig_gun)
-				selected_target[1] = null
-				break
-			// [/SIERRA-ADD]
 			if(target)
 				OnClick(target, selected_target[2])
 			sleep(delay)
