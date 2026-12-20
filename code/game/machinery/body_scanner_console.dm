@@ -20,11 +20,12 @@
 	var/active_tab = "vitals"	//[SIERRA-ADD]
 	var/obj/item/stock_parts/computer/hard_drive/portable/disk = null	//Stores the data disk.
 
-/obj/machinery/body_scanconsole/Initialize()
+/obj/machinery/body_scanconsole/Initialize(mapload, d = 0, populate_parts = TRUE)
 	. = ..()
 	FindScanner()
 	update_icon()
-	disk = new /obj/item/stock_parts/computer/hard_drive/portable/advanced(src)
+	if(populate_parts)
+		disk = new /obj/item/stock_parts/computer/hard_drive/portable/advanced(src)
 
 /obj/machinery/body_scanconsole/on_update_icon()
 	ClearOverlays()
