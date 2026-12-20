@@ -26,6 +26,11 @@
 /datum/computer/file/embedded_program/proc/process()
 	return
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/proc/is_idle()
+	return TRUE
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/proc/post_signal(datum/signal/signal, comm_line)
 	if(master)
 		master.post_signal(signal, comm_line)

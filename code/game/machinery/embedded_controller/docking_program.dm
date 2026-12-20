@@ -150,6 +150,11 @@
 			if (receive_tag == tag_target)
 				reset()
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/docking/is_idle()
+	return dock_state == STATE_UNDOCKED || dock_state == STATE_DOCKED
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/docking/process()
 	switch(dock_state)
 		if (STATE_DOCKING)	//waiting for our docking port to be ready for docking

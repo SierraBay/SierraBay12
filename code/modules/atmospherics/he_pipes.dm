@@ -9,6 +9,7 @@
 	var/initialize_directions_he
 	var/surface = 2	//surface area in m^2
 	var/icon_temperature = T20C //stop small changes in temperature causing an icon refresh
+	var/datum/pipeline/idle_heat_pipeline // [SIERRA-ADD]
 	build_icon_state = "he"
 
 	minimum_temperature_difference = 20
@@ -55,29 +56,74 @@
 
 	update_icon()
 
+// [SIERRA-ADD] - Park empty space radiators on their shared pipeline.
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/proc/park_heat_processing()
+	idle_heat_pipeline = parent
+	if (!length(parent.idle_heat_pipes))
+		LAZYADD(SSmachines.idle_heat_pipelines, parent)
+	LAZYADD(parent.idle_heat_pipes, src)
+	RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(wake_heat_processing))
+
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/proc/clear_idle_heat_processing()
+	if (!idle_heat_pipeline)
+		return
+	LAZYREMOVE(idle_heat_pipeline.idle_heat_pipes, src)
+	if (!length(idle_heat_pipeline.idle_heat_pipes))
+		LAZYREMOVE(SSmachines.idle_heat_pipelines, idle_heat_pipeline)
+	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
+	idle_heat_pipeline = null
+
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/proc/wake_heat_processing()
+	SIGNAL_HANDLER
+	clear_idle_heat_processing()
+	if (!QDELETED(src))
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/post_buckle_mob(mob/living/target)
+	. = ..()
+	if (idle_heat_pipeline && buckled_mob)
+		wake_heat_processing()
+
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/set_leaking(new_leaking)
+	if (idle_heat_pipeline && new_leaking)
+		wake_heat_processing()
+	return ..()
+
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging/Destroy()
+	clear_idle_heat_processing()
+	return ..()
+// [/SIERRA-ADD]
+
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging/Process()
-	if(!parent)
+	var/datum/pipeline/pipeline = parent
+	if(!pipeline)
 		..()
 	else
-		var/datum/gas_mixture/pipe_air = return_air()
-		// [SIERRA-EDIT] - Cache turf loc and skip space blackbody radiation for empty pipes
-		var/turf/T = loc
-		if(istype(T, /turf/simulated))
+		var/datum/gas_mixture/pipe_air = pipeline.air
+		// [SIERRA-EDIT] - Skip space blackbody radiation for empty pipes.
+		var/turf/simulated/location = loc
+		if(istype(location, /turf/space))
+			if(pipe_air.total_moles > 0)
+				pipeline.radiate_heat_to_space(surface, 1)
+			else if (!buckled_mob && !leaking && icon_temperature <= 500 && pipe_air.temperature <= 500)
+				park_heat_processing()
+				return PROCESS_KILL
+		else if(istype(location))
 			var/environment_temperature = 0
-			if(T:blocks_air)
-				environment_temperature = T:temperature
+			if(location.blocks_air)
+				environment_temperature = location.temperature
 			else
-				var/datum/gas_mixture/environment = T.return_air()
+				var/datum/gas_mixture/environment = location.return_air()
 				environment_temperature = environment.temperature
 			if(abs(environment_temperature-pipe_air.temperature) > minimum_temperature_difference)
-				parent.temperature_interact(T, volume, thermal_conductivity)
-		else if(istype(T, /turf/space) && pipe_air.total_moles > 0)
-			parent.radiate_heat_to_space(surface, 1)
+				pipeline.temperature_interact(location, volume, thermal_conductivity)
 		// [/SIERRA-EDIT]
 
 		if(buckled_mob)
 			var/hc = pipe_air.heat_capacity()
 			var/avg_temp = (pipe_air.temperature * hc + buckled_mob.bodytemperature * 3500) / (hc + 3500)
+			if(parent.network && pipe_air.temperature != avg_temp) // [SIERRA-ADD]
+				parent.network.update = 1
 			pipe_air.temperature = avg_temp
 			buckled_mob.bodytemperature = avg_temp
 

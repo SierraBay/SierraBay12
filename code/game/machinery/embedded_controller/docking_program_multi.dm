@@ -178,6 +178,11 @@
 		if ("finish_undocking")
 			docking_enabled = 0
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/airlock/multi_docking/is_idle()
+	return ..() && !(docking_enabled && !response_sent)
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/airlock/multi_docking/process()
 	..()
 

@@ -52,16 +52,11 @@
 /obj/item/stock_parts/proc/start_processing(obj/machinery/machine)
 	LAZYDISTINCTADD(machine.processing_parts, src)
 	SSmachines.processing_parts[src] = machine // [SIERRA-ADD]
-	if(SSmachines.has_aborted_parts)
-		SSmachines.aborted_parts -= src
 	START_PROCESSING_MACHINE(machine, MACHINERY_PROCESS_COMPONENTS)
 	set_status(machine, PART_STAT_PROCESSING)
 
 /obj/item/stock_parts/proc/stop_processing(obj/machinery/machine)
 	SSmachines.processing_parts -= src // [SIERRA-ADD]
-	if(SSmachines.queue_parts_index && SSmachines.current_part != src)
-		SSmachines.aborted_parts[src] = TRUE
-		SSmachines.has_aborted_parts = TRUE
 	// [SIERRA-ADD] - Default to loc if called without explicit machine
 	if(!machine)
 		machine = loc

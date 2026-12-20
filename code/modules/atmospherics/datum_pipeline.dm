@@ -9,11 +9,13 @@
 	var/list/leaks = list()
 
 	var/maximum_pressure = 0
+	var/list/obj/machinery/atmospherics/pipe/simple/heat_exchanging/idle_heat_pipes // [SIERRA-ADD]
 
 /datum/pipeline/New()
 	START_PROCESSING(SSprocessing, src)
 
 /datum/pipeline/Destroy()
+	wake_idle_heat_pipes() // [SIERRA-ADD] - Requeue sleepers before invalidating their parent.
 	STOP_PROCESSING(SSprocessing, src)
 	QDEL_NULL(network)
 
@@ -26,6 +28,13 @@
 	members?.Cut()
 	edges?.Cut()
 	. = ..()
+
+// [SIERRA-ADD]
+/datum/pipeline/proc/wake_idle_heat_pipes()
+	for (var/i = length(idle_heat_pipes) to 1 step -1)
+		var/obj/machinery/atmospherics/pipe/simple/heat_exchanging/pipe = idle_heat_pipes[i]
+		pipe.wake_heat_processing()
+// [/SIERRA-ADD]
 
 /datum/pipeline/Process()//This use to be called called from the pipe networks
 	//Check to see if pressure is within acceptable limits

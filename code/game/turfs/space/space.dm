@@ -35,6 +35,11 @@
 	return INITIALIZE_HINT_LATELOAD // oh no! we need to switch to being a different kind of turf!
 
 /turf/space/Destroy()
+	// [SIERRA-ADD] - Replacing the turf can expose idle radiators to a simulated environment.
+	for (var/obj/machinery/atmospherics/pipe/simple/heat_exchanging/pipe in src)
+		if (pipe.idle_heat_pipeline)
+			pipe.wake_heat_processing()
+	// [/SIERRA-ADD]
 	// Cleanup cached z_eventually_space values above us.
 	if (above)
 		var/turf/T = src

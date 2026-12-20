@@ -87,6 +87,7 @@ var/global/datum/evacuation_controller/evacuation_controller
 	auto_recall_time =  rand(evac_called_at + evac_range, evac_launch_time - evac_range)
 
 	state = EVAC_PREPPING
+	wake_status_displays() // [SIERRA-ADD]
 
 	if(emergency_evacuation)
 		for(var/area/A in world)
@@ -133,6 +134,17 @@ var/global/datum/evacuation_controller/evacuation_controller
 
 /datum/evacuation_controller/proc/finish_preparing_evac()
 	state = EVAC_LAUNCHING
+	wake_status_displays() // [SIERRA-ADD]
+
+	// [SIERRA-ADD] - Wake escape pod release doors and lifepods instead of polling every tick.
+	if (emergency_evacuation)
+		for (var/obj/machinery/door/blast/regular/escape_pod/door as anything in SSmachines.get_machinery_of_type(/obj/machinery/door/blast/regular/escape_pod))
+			if (!QDELETED(door) && door.icon_state == door.icon_state_closed)
+				door.force_open()
+	for (var/obj/machinery/cryopod/lifepod/pod as anything in SSmachines.get_machinery_of_type(/obj/machinery/cryopod/lifepod))
+		if (!QDELETED(pod) && pod.occupant && !pod.launched)
+			pod.launch()
+	// [/SIERRA-ADD]
 
 	var/estimated_time = round(get_eta()/60,0.5)
 	if (emergency_evacuation)
@@ -161,6 +173,13 @@ var/global/datum/evacuation_controller/evacuation_controller
 		// [/SIERRA-EDIT]
 
 	return 1
+
+// [SIERRA-ADD] - Wake idle status displays once an evacuation ETA exists.
+/datum/evacuation_controller/proc/wake_status_displays()
+	for (var/obj/machinery/status_display/display as anything in SSmachines.get_machinery_of_type(/obj/machinery/status_display))
+		if (!QDELETED(display))
+			display.update_processing()
+// [/SIERRA-ADD]
 
 /datum/evacuation_controller/proc/finish_evacuation()
 	state = EVAC_COMPLETE

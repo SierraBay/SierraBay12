@@ -27,6 +27,7 @@
 
 	var/set_temperature = T20C		// Thermostat
 	var/cooling = 0
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while powered on
 
 /obj/machinery/atmospherics/unary/freezer/atmos_init()
 	..()
@@ -48,6 +49,8 @@
 			break
 
 	update_icon()
+	if(use_power && !inoperable()) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
 /obj/machinery/atmospherics/unary/freezer/on_update_icon()
 	ClearOverlays()
@@ -118,13 +121,17 @@
 	add_fingerprint(usr)
 
 /obj/machinery/atmospherics/unary/freezer/Process()
-	..()
+	// [SIERRA-EDIT] - Skip parent build_network() when networked, sleep when off, update icon only on state transitions.
+	if(!network && node)
+		build_network()
 
 	if(inoperable() || !use_power)
-		cooling = 0
-		update_icon()
-		return
+		if(cooling)
+			cooling = 0
+			update_icon()
+		return PROCESS_KILL
 
+	var/was_cooling = cooling
 	if(network && air_contents.temperature > set_temperature)
 		cooling = 1
 
@@ -145,7 +152,19 @@
 	else
 		cooling = 0
 
-	update_icon()
+	if(cooling != was_cooling)
+		update_icon()
+
+/obj/machinery/atmospherics/unary/freezer/power_change()
+	. = ..()
+	if(use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/unary/freezer/update_use_power(new_use_power)
+	. = ..()
+	if(power_init_complete && new_use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	// [/SIERRA-EDIT]
 
 //upgrading parts
 /obj/machinery/atmospherics/unary/freezer/RefreshParts()

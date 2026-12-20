@@ -73,6 +73,11 @@
 	. = ..(command)
 	. = airlock_program.receive_user_command(command) || .	//pass along to subprograms; bypass shortcircuit
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/docking/airlock/is_idle()
+	return ..() && (!airlock_program || airlock_program.is_idle())
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/docking/airlock/process()
 	airlock_program.process()
 	..()
