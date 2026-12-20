@@ -16,10 +16,10 @@
 	if(stat == DEAD || client.holder || admin_paralyzed)
 		return ..()
 
-	var/time_remaining = get_round_observer_delay_remaining()
-	if(!time_remaining)
+	var/required_playtime = 30 MINUTES
+	var/time_remaining = required_playtime - get_round_living_playtime()
+	if(time_remaining <= 0)
 		return ..()
 
 	var/wait_time = time_to_readable(Ceilm(time_remaining, 1 SECOND))
-	var/message = GLOB.round_start_time ? "You can ghost in [wait_time]." : "You can ghost [wait_time] after the round starts."
-	to_chat(src, SPAN_WARNING(message))
+	to_chat(src, SPAN_WARNING("You must spend another [wait_time] as a living character before you can ghost."))
