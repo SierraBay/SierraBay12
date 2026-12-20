@@ -212,7 +212,7 @@
 	if(!T)
 		return hear
 
-	// [SIERRA-ADD] - Spatial Grid fast path (ported from /tg/station)
+	// [SIERRA-ADD] - Spatial Grid fast path (SierraBay12 wrapper using TG spatial grid)
 	if(SSspatial_grid?.initialized)
 		if(include_mobs && !include_objects)
 			return get_hearers_in_view(R, T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
@@ -275,7 +275,7 @@
 
 	. = list()
 	// Returns a list of mobs who can hear any of the radios given in @radios
-	// [SIERRA-ADD] - Spatial Grid fast path (ported from /tg/station)
+	// [SIERRA-ADD] - Spatial Grid fast path (SierraBay12 wrapper using TG spatial grid)
 	if(SSspatial_grid?.initialized)
 		for(var/obj/item/device/radio/R in radios)
 			if(R)

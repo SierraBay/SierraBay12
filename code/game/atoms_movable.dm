@@ -223,14 +223,16 @@
 	walk(src, 0)
 	for(var/A in src)
 		qdel(A)
-	forceMove(null)
 	// [SIERRA-ADD] - Spatial Grid cleanup (ported from /tg/station)
 	if(spatial_grid_key)
 		SSspatial_grid.force_remove_from_grid(src)
+	// [/SIERRA-ADD]
+	forceMove(null)
+	// [SIERRA-ADD] - Spatial Grid cleanup (ported from /tg/station)
 	//This absolutely must be after forceMove(null)
 	//We rely on Entered and Exited to manage this list, and the copy of this list that is on any /atom/movable "Containers"
 	//If we clear this before the nullspace move, a ref to this object will be hung in any of its movable containers
-	LAZYCLEARLIST(important_recursive_contents)
+	important_recursive_contents = null
 	hearing_sensitivity_sources = null
 	// [/SIERRA-ADD]
 	if (pulledby)

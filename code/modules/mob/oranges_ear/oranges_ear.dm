@@ -80,6 +80,7 @@
 	return FALSE
 
 /mob/oranges_ear/Bump()
+	SHOULD_CALL_PARENT(FALSE)
 	return FALSE
 
 ///clean this oranges_ear up for future use

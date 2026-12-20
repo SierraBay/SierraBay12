@@ -121,7 +121,9 @@ SUBSYSTEM_DEF(spatial_grid)
 	initialized = TRUE
 
 	// [SIERRA-EDIT] - SierraBay12 has no SSmapping.z_list or COMSIG_GLOB_NEW_Z/COMSIG_GLOB_EXPANDED_WORLD_BOUNDS
-	ensure_z_levels(world.maxz)
+	for(var/z_val in (length(grids_by_z_level) + 1) to world.maxz)
+		propogate_spatial_grid_to_new_z(z_val)
+		CHECK_TICK
 	// [/SIERRA-EDIT]
 
 	//go through the pre init queue for anything waiting to be let in the grid
@@ -169,11 +171,6 @@ SUBSYSTEM_DEF(spatial_grid)
 		return
 
 	waiting_to_add_by_type[exclusive_type] -= movable_to_remove
-
-///if a movable is inside our pre init queue before we're initialized and it gets deleted we need to remove that reference with this proc
-/datum/controller/subsystem/spatial_grid/proc/queued_item_deleted(atom/movable/movable_being_deleted)
-	SIGNAL_HANDLER
-	remove_from_pre_init_queue(movable_being_deleted, null)
 
 ///creates the spatial grid for a new z level
 /datum/controller/subsystem/spatial_grid/proc/propogate_spatial_grid_to_new_z(z_value)
