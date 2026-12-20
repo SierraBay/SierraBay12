@@ -10004,7 +10004,7 @@
 	Срок стака и градусы на стак на время теста не единицы: с единицей настройка, которую код
 	забыл, давала бы те же числа.
 */
-// Needs adjustments
+// Legacy fallback when physical hits are disabled.
 /datum/unit_test/combat_extended/recoil_spread
 	name = "CE: Разброс от отдачи"
 	/// Стрелок с ружьём в активной руке, вторая рука пуста.
@@ -10037,7 +10037,10 @@
 	check_decay(failures)
 	check_cap(failures)
 	check_arc(failures)
+	var/hits_were_enabled = ce_physical_hits_enabled
+	ce_physical_hits_enabled = FALSE
 	check_shot_order(failures)
+	ce_physical_hits_enabled = hits_were_enabled
 
 	ce_recoil_spread_decay_time = decay_time_was
 	ce_recoil_spread_arc_per_stack = arc_per_stack_was
@@ -10258,6 +10261,204 @@
 		failures += "выстрел: после двух выстрелов стаков [stacks], ожидалось [expected_stacks]"
 
 
+/datum/unit_test/combat_extended/handheld_spread
+	name = "CE: Handheld spread and fire modes"
+	var/mob/living/carbon/human/shooter
+	var/obj/item/projectile/bullet/pistol/shot
+	var/list/failures = list()
+
+
+/datum/unit_test/combat_extended/handheld_spread/start_test()
+	shooter = make_human()
+	if(!shooter)
+		fail("Could not create shooter")
+		return 1
+	shot = new(shooter.loc)
+	spawned += shot
+	shot.firer = shooter
+	var/aim_was_enabled = ce_pixel_aim_enabled
+	var/hits_were_enabled = ce_physical_hits_enabled
+	ce_pixel_aim_enabled = TRUE
+	ce_physical_hits_enabled = TRUE
+	check_profiles()
+	check_recovery()
+	check_handling()
+	var/debug_was_enabled = ce_aim_debug
+	ce_aim_debug = TRUE
+	check_ranges()
+	ce_aim_debug = debug_was_enabled
+	ce_pixel_aim_enabled = aim_was_enabled
+	ce_physical_hits_enabled = hits_were_enabled
+	cleanup()
+	if(length(failures))
+		fail(jointext(failures, "\n"))
+	else
+		pass("Handheld spread, shot order, recovery, grip and center-mass hit rates verified.")
+	return 1
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_profiles()
+	var/obj/item/gun/projectile/automatic/mr735/rifle = new(shooter.loc)
+	spawned += rifle
+	var/list/semi_hits = list(46, 79, 93, 93, 93)
+	var/list/auto_hits = list(10, 22, 33, 42, 51)
+	for(var/level = SKILL_MIN to SKILL_MAX)
+		set_skills(shooter, list(SKILL_WEAPONS = level, SKILL_HAULING = SKILL_TRAINED))
+		rifle.ce_auto_history = null
+		rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+		if(abs(hit_rate(5) - semi_hits[level]) > 1)
+			failures += "MR-735 semi at skill [level] hit [hit_rate(5)]%, expected [semi_hits[level]]%"
+		rifle.switch_firemodes()
+		for(var/index = 1 to rifle.burst)
+			rifle.process_accuracy(shot, shooter, shooter.loc, index, TRUE)
+			var/burst_angle = ce_semi_half_angles[level] * 0.85 + ce_auto_half_angles[level] * 0.15
+			if(abs(shot.ce_get_spread_arc() - 2 * burst_angle) > 0.01)
+				failures += "Two-shot burst at skill [level], round [index] had arc [shot.ce_get_spread_arc()]"
+		rifle.switch_firemodes()
+		for(var/prior = 0 to 5)
+			rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+			var/ramp = min(1, prior / 4)
+			var/expected = ce_semi_half_angles[level] * (1 - ramp) + ce_auto_half_angles[level] * ramp
+			rifle.ce_record_auto_shot(shooter)
+			if(abs(shot.ce_get_spread_arc() - 2 * expected) > 0.01)
+				failures += "Auto at skill [level] after [prior] shots had arc [shot.ce_get_spread_arc()]"
+		if(abs(hit_rate(5) - auto_hits[level]) > 1)
+			failures += "MR-735 auto at skill [level] hit [hit_rate(5)]%, expected [auto_hits[level]]%"
+		rifle.switch_firemodes()
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_recovery()
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_MASTER))
+	var/obj/item/gun/projectile/automatic/mr735/rifle = new(shooter.loc)
+	var/obj/item/gun/projectile/automatic/mr735/other = new(shooter.loc)
+	spawned += list(rifle, other)
+	rifle.switch_firemodes()
+	rifle.switch_firemodes()
+	rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+	rifle.ce_get_next_spread_arcs(shooter)
+	if(rifle.ce_get_auto_shots(shooter))
+		failures += "An unlaunched round or preview increased spread"
+	var/start = world.time
+	for(var/index = 1 to 4)
+		rifle.ce_record_auto_shot(shooter, start - 4 + index)
+	rifle.switch_firemodes()
+	rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+	if(abs(shot.ce_get_spread_arc() - 2 * ce_semi_half_angles[SKILL_MASTER]) > 0.01)
+		failures += "Switching to semi inherited auto spread"
+	rifle.switch_firemodes()
+	rifle.switch_firemodes()
+	var/list/preview = rifle.ce_get_next_spread_arcs(shooter)
+	rifle.process_accuracy(shot, shooter, shooter.loc, 1, rifle.ce_is_braced(shooter))
+	if(abs(preview[1] - shot.ce_get_spread_arc()) > 0.01 || preview[1] <= preview[2])
+		failures += "Switching back to auto lost spread or preview disagreed with shot"
+	var/mob/living/carbon/human/second = make_human()
+	if(!second || rifle.ce_get_auto_shots(second) || other.ce_get_auto_shots(shooter))
+		failures += "Automatic fire transferred to another gun or shooter"
+	for(var/elapsed = 0 to 7)
+		var/count = rifle.ce_get_auto_shots(shooter, start + elapsed)
+		var/next_change = rifle.ce_next_spread_change(shooter, start + elapsed)
+		if(count != min(4, 7 - elapsed) || next_change != (count ? start + 8 - count : 0))
+			failures += "After [elapsed] ds, [count] shots remain and next change is [next_change]"
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_handling()
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_UNSKILLED, SKILL_HAULING = SKILL_UNSKILLED))
+	var/obj/item/gun/projectile/automatic/assault_rifle/rifle = new(shooter.loc)
+	spawned += rifle
+	rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+	var/base_arc = shot.ce_get_spread_arc()
+	if(abs(hit_rate(5) - 45) > 1 || abs(hit_rate(4) - 63) > 1)
+		failures += "STS-35 semi hit [hit_rate(4)]% and [hit_rate(5)]% at four and five tiles"
+	rifle.process_accuracy(shot, shooter, shooter.loc, 1, FALSE)
+	if(abs(shot.ce_get_spread_arc() - 2 * base_arc) > 0.01 || shot.hitchance_mod >= -rifle.accuracy_power)
+		failures += "Unbraced STS-35 lost its grip or handling penalty"
+	rifle.switch_firemodes()
+	rifle.aim_targets = list(shooter)
+	shooter.jitteriness = 1
+	rifle.process_accuracy(shot, shooter, shooter, 2, TRUE)
+	shooter.jitteriness = 0
+	rifle.aim_targets = null
+	if(shot.hitchance_mod != -3 * rifle.accuracy_power || abs(shot.ce_get_spread_arc() - 26.425) > 0.01)
+		failures += "STS-35 burst lost aim, jitter or round modifiers, or applied dispersion twice"
+	shot.ce_point_blank = TRUE
+	if(shot.ce_get_spread_arc())
+		failures += "Point-blank shot inherited a handheld cone"
+	shot.ce_point_blank = FALSE
+	var/obj/item/gun/energy/laser/mounted/mount = new(shooter.loc)
+	spawned += mount
+	mount.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+	if(!isnull(shot.ce_handheld_arc))
+		failures += "Mounted laser used handheld spread"
+
+
+/// Integrate the uniform cone over a centered standing human, then apply CE's conditional pass chance.
+/datum/unit_test/combat_extended/handheld_spread/proc/hit_rate(distance)
+	var/half_angle = shot.ce_get_spread_arc() / 2
+	var/limit = arcsin(shooter.ce_get_hit_radius() / (world.icon_size * distance))
+	var/contact = half_angle ? min(1, limit / half_angle) : 1
+	var/miss = min(100, shot.ce_get_miss_chance(BP_CHEST, distance)) * ce_miss_pass_share / 100
+	return contact * (100 - miss)
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_ranges()
+	var/list/weapons = list(
+		/obj/item/gun/projectile/pistol/sec, /obj/item/gun/projectile/automatic/sec_smg,
+		/obj/item/gun/projectile/automatic/assault_rifle, /obj/item/gun/projectile/automatic/mr735,
+		/obj/item/gun/projectile/automatic/l6_saw, /obj/item/gun/energy/laser,
+		/obj/item/gun/energy/sniperrifle, /obj/item/gun/magnetic/preloaded
+	)
+	for(var/path in weapons)
+		var/obj/item/gun/gun = new path(shooter.loc)
+		spawned += gun
+		gun.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
+		if(isnull(shot.ce_handheld_arc) || !shot.ce_get_spread_arc())
+			failures += "[path] has no handheld cone"
+		if(istype(gun, /obj/item/gun/projectile/pistol/sec) && (abs(hit_rate(5) - 39) > 1 || abs(hit_rate(4) - 55) > 1))
+			failures += "Mk58 hit [hit_rate(4)]% and [hit_rate(5)]% at four and five tiles"
+		if(istype(gun, /obj/item/gun/projectile/automatic/l6_saw) && shot.hitchance_mod >= -gun.accuracy_power)
+			failures += "L6 received the rifle handling floor"
+		var/previous = 100
+		for(var/distance in list(3, 5, 7, 10))
+			var/rate = hit_rate(distance)
+			if(rate > previous)
+				failures += "[path] became more accurate at [distance] tiles"
+			previous = rate
+			check_trajectory(gun, distance)
+
+
+/// Capture the exact angle before the debug message rounds it for display.
+/obj/item/projectile/bullet/pistol/ce_spread_probe
+	// Spawning on a turf normally offsets an item by up to six pixels. Gun muzzles start centered.
+	randpixel = 0
+	var/reported_arc
+	var/reported_deviation
+
+
+/obj/item/projectile/bullet/pistol/ce_spread_probe/ce_report_aim(list/aim_point, spread_arc, deviation)
+	reported_arc = spread_arc
+	reported_deviation = deviation
+
+
+/datum/unit_test/combat_extended/handheld_spread/proc/check_trajectory(obj/item/gun/gun, distance)
+	var/turf/start = locate(2, 2, shooter.z)
+	var/turf/target = locate(start.x + distance, start.y, start.z)
+	var/obj/item/projectile/bullet/pistol/ce_spread_probe/probe = new(start)
+	spawned += probe
+	probe.firer = shooter
+	probe.original = target
+	gun.process_accuracy(probe, shooter, target, 1, TRUE)
+	probe.setup_trajectory(start, target)
+	var/expected_arc = shot.ce_get_spread_arc()
+	if(probe.dispersion || probe.reported_arc != expected_arc || abs(probe.reported_deviation) > expected_arc / 2)
+		failures += "[gun.type] unexpected debug cone at [distance] tiles"
+	// Recover the signed deviation from the normalized flight direction, due east at zero.
+	var/datum/plot_vector/vector = probe.trajectory
+	var/step_length = sqrt(vector.offset_x ** 2 + vector.offset_y ** 2)
+	var/actual = arcsin(vector.offset_y / step_length)
+	if(vector.offset_x <= 0 || abs(actual - probe.reported_deviation) > 0.01)
+		failures += "[gun.type] at [distance] tiles flew [actual] degrees, debug reported [probe.reported_deviation] degrees"
+
+
 /*
 	Кольцо разброса (`spread_ring.dm`). Дуга следующего выстрела сверяется с дугой настоящего снаряда
 	из `process_accuracy()`, радиус кольца с тем, как далеко от точки прицела проходит выстрел,
@@ -10274,7 +10475,6 @@
 /mob/living/carbon/human/ce_test_ring_viewer/ce_has_spread_ring_viewer()
 	return TRUE
 
-// Needs adjustments
 /datum/unit_test/combat_extended/spread_ring
 	name = "CE: Кольцо разброса"
 	/// Стрелок с ружьём в активной руке, вторая рука пуста.
@@ -10389,37 +10589,19 @@
 /// Дуга следующего выстрела та, что получил бы снаряд: оружие, хват, навык, отдача.
 /datum/unit_test/combat_extended/spread_ring/proc/check_next_arc(list/failures)
 	var/weapon_arc = 0.5 * ce_dispersion_arc_degrees
-	var/level_arc = ce_skill_dispersion_arc_degrees
 	var/recoil_arc = 4 * ce_recoil_spread_arc_per_stack
-	// list(подпись, уровень навыка оружия, стаки, ожидаемая дуга сейчас, без отдачи)
-	var/list/cases = list(
-		list("обученный", SKILL_TRAINED, 0, weapon_arc, weapon_arc),
-		list("обученный с отдачей", SKILL_TRAINED, 4, weapon_arc + recoil_arc, weapon_arc),
-		list("без навыка", SKILL_UNSKILLED, 0, weapon_arc + 2 * level_arc, weapon_arc + 2 * level_arc),
-		list("мастер", SKILL_MASTER, 0, 0, 0),
-		list("мастер с отдачей", SKILL_MASTER, 4, recoil_arc, 0)
-	)
-	for(var/list/entry as anything in cases)
-		set_skills(shooter, list(SKILL_WEAPONS = entry[2]))
-		give_stacks(entry[3])
-		var/list/arcs = gun.ce_get_next_spread_arcs(shooter)
-		if(differs(arcs[1], entry[4]) || differs(arcs[2], entry[5]))
-			failures += "дуга следующего выстрела, [entry[1]]: [arcs[1]], без отдачи [arcs[2]]. Ожидалось [entry[4]] и [entry[5]]"
-
-	// Настоящий снаряд из этого оружия получает ту же дугу.
-	set_skills(shooter, list(SKILL_WEAPONS = SKILL_BASIC))
-	give_stacks(3)
 	var/obj/item/projectile/shot = new /obj/item/projectile/bullet/pistol(origin)
 	spawned += shot
 	shot.firer = shooter
-	gun.process_accuracy(shot, shooter, near(3, 0), 1, shooter.can_wield_item(gun) && gun.is_held_twohanded(shooter))
-	var/list/basic = gun.ce_get_next_spread_arcs(shooter)
-	if(differs(basic[1], shot.ce_get_spread_arc()))
-		failures += "дуга следующего выстрела: базовый навык, 3 стака [basic[1]], а снаряд из оружия получил [shot.ce_get_spread_arc()]"
+	give_stacks(4)
+	for(var/level = SKILL_MIN to SKILL_MAX)
+		set_skills(shooter, list(SKILL_WEAPONS = level))
+		var/list/arcs = gun.ce_get_next_spread_arcs(shooter)
+		gun.process_accuracy(shot, shooter, near(3, 0), 1, gun.ce_is_braced(shooter))
+		if(differs(arcs[1], 2 * ce_semi_half_angles[level]) || differs(arcs[1], arcs[2]) || differs(arcs[1], shot.ce_get_spread_arc()))
+			failures += "Handheld preview at skill [level] gives [arcs[1]] degrees, projectile gives [shot.ce_get_spread_arc()]"
 
-	// Тяжёлое оружие с одной руки разбрасывает сильнее, двумя руками: нет.
 	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
-	give_stacks(0)
 	gun.one_hand_penalty = 6
 	var/list/two_hands = gun.ce_get_next_spread_arcs(shooter)
 	var/obj/item/device/flashlight/filler = new(origin)
@@ -10428,9 +10610,8 @@
 	var/list/one_hand = gun.ce_get_next_spread_arcs(shooter)
 	shooter.drop_from_inventory(filler)
 	gun.one_hand_penalty = 0
-	var/one_hand_expected = (0.5 + 6 * 0.5) * ce_dispersion_arc_degrees
-	if(differs(two_hands[1], weapon_arc) || differs(one_hand[1], one_hand_expected))
-		failures += "дуга следующего выстрела, штраф за одну руку 6: двумя руками [two_hands[1]], одной [one_hand[1]]. Ожидалось [weapon_arc] и [one_hand_expected]"
+	if(differs(one_hand[1], two_hands[1] * (1 + 6 / ce_spread_grip_divisor)))
+		failures += "One-handed preview [one_hand[1]], braced [two_hands[1]]"
 
 	// Без физических попаданий навык в дугу не идёт, а отдача идёт.
 	ce_physical_hits_enabled = FALSE
@@ -10637,14 +10818,11 @@
 	var/base_radius = ring.radius
 	target = near(-2, 3)
 	ring.note_hover(target)
-	// Стаки начислены децисекунду назад: следующий сойдёт раньше, чем через полный срок от выстрела.
-	shooter.ce_recoil_stacks = 2
-	shooter.ce_recoil_stacks_time = world.time - 1
+	gun.can_autofire = TRUE
 	gun.handle_post_fire(shooter, target)
-	if(shooter.ce_get_recoil_stacks() <= 2)
-		failures += "выстрел не прибавил стаков: ружьё без отдачи, проверять нечего"
-	if(shooter.ce_get_next_recoil_shed_time() != world.time + 3)
-		failures += "следующий стак сойдёт в [shooter.ce_get_next_recoil_shed_time()], ожидалось через 3 децисекунды: в [world.time + 3]"
+	if(gun.ce_get_auto_shots(shooter) != 1)
+		failures += "One automatic shot should widen the next cone by one step"
+	var/next_change = world.time + ce_auto_recovery_delay + ce_auto_recovery_step
 	expect_ring(failures, "после выстрела", ring, target.ce_get_aim_point(), scale)
 	// Ещё пересчёт под отдачей: таймер у кольца остаётся один.
 	shooter.update_mouse_pointer()
@@ -10656,12 +10834,13 @@
 		failures += "после выстрела таймеров, которые сузят кольцо: [length(recoil_timers)], ожидался один"
 	else
 		var/datum/timer/recoil_timer = recoil_timers[1]
-		if(recoil_timer.fire_time != shooter.ce_get_next_recoil_shed_time() || ring.recoil_tick_time != recoil_timer.fire_time)
-			failures += "таймер кольца сработает в [recoil_timer.fire_time] (кольцо ждёт его в [ring.recoil_tick_time]), а стак сойдёт в [shooter.ce_get_next_recoil_shed_time()]"
-	// Отдача сошла: срок стака вышел, кольцо сужается.
+		if(recoil_timer.fire_time != next_change || ring.recovery_timer != recoil_timer)
+			failures += "Ring timer scheduled for [recoil_timer.fire_time], expected [next_change]"
 	var/recoil_radius = ring.radius
-	give_stacks(0)
+	gun.ce_auto_history = null
+	deltimer(ring.recovery_timer)
 	ring.on_recoil_tick()
+	gun.can_autofire = FALSE
 	expect_ring(failures, "отдача сошла", ring, target.ce_get_aim_point(), scale)
 	if(ring.radius >= recoil_radius)
 		failures += "отдача сошла, а кольцо не сузилось: [recoil_radius] и [ring.radius]"
@@ -10709,10 +10888,13 @@
 	shooter.ce_note_spread_hover(far)
 	expect_ring(failures, "мышь ушла со стрелка", ring, far.ce_get_aim_point(), scale)
 
-	// Разброса нет, мастер без отдачи с метким оружием: кольца нет. У обученного: снова есть.
 	set_skills(shooter, list(SKILL_WEAPONS = SKILL_MASTER))
 	shooter.update_mouse_pointer()
-	expect_no_ring(failures, "мастер без отдачи", ring)
+	expect_ring(failures, "Master retains a cone", ring, far.ce_get_aim_point(), scale)
+	gun.ce_no_spread = TRUE
+	shooter.update_mouse_pointer()
+	expect_no_ring(failures, "Explicit zero spread", ring)
+	gun.ce_no_spread = FALSE
 	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
 	shooter.update_mouse_pointer()
 	expect_ring(failures, "обученный после мастера", ring, far.ce_get_aim_point(), scale)
