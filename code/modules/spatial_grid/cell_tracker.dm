@@ -81,7 +81,7 @@
 /// Accepts the turf to use as our "center"
 /datum/cell_tracker/proc/recalculate_cells(turf/center)
 	if(!center)
-		CRASH("/datum/cell_tracker had an invalid location on refresh, ya done fucked")
+		CRASH("[type] had an invalid location on refresh, ya done fucked")
 	// This is a mild waste of cpu time. Consider optimizing by adding a new helper function to get just the space between two bounds
 	// Assuming it ever becomes a real problem
 	var/list/datum/spatial_grid_cell/inner_window = SSspatial_grid.get_cells_in_bounds(center, inner_window_x_radius, inner_window_y_radius)
