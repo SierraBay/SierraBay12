@@ -88,6 +88,17 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	var/datum/proximity_trigger/square/proxy_listener
 	var/list/can_be_heard_from
 
+	// [SIERRA-ADD] - Ported from tgstation PRs #96018, #97036, #98296
+	/// world.realtime when the sound started. Used to calculate playback offset for new listeners.
+	var/start_time
+	/// world.realtime when Pause() was called, so Unpause() shifts start_time accurately.
+	var/paused_time
+	/// Optional duration of the sound file in deciseconds. Used to wrap offset for looping sounds.
+	var/sound_duration
+	/// Tracks our source and anything holding it, so the sound follows whoever carries it around.
+	var/list/tracked_locs
+	// [/SIERRA-ADD]
+
 /datum/sound_token/New(atom/source, sound_id, sound/sound, range = 4, prefer_mute = FALSE)
 	..()
 	if(!istype(source))
@@ -115,12 +126,19 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 
 	listeners = list()
 	listener_status = list()
+	// [SIERRA-ADD] - Ported from tgstation PRs #96018, #98296
+	start_time = world.realtime
+	tracked_locs = list()
+	// [/SIERRA-ADD]
 
 	GLOB.destroyed_event.register(source, src, TYPE_PROC_REF(/datum, qdel_self))
 
 	if(ismovable(source))
 		proxy_listener = new(source, TYPE_PROC_REF(/datum/sound_token, PrivAddListener), TYPE_PROC_REF(/datum/sound_token, PrivLocateListeners), range, proc_owner = src)
 		proxy_listener.register_turfs()
+		// [SIERRA-ADD] - Track carrier movement (#98296)
+		PrivUpdateTrackedLocs()
+		// [/SIERRA-ADD]
 
 /datum/sound_token/Destroy()
 	Stop()
@@ -140,10 +158,15 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	PrivUpdateStatus(status & ~SOUND_MUTE)
 
 /datum/sound_token/proc/Pause()
+	if(!(status & SOUND_PAUSED))
+		paused_time = world.realtime
 	PrivUpdateStatus(status|SOUND_PAUSED)
 
 // Normally called Resume but I don't want to give people false hope about being unable to un-stop a sound
 /datum/sound_token/proc/Unpause()
+	if((status & SOUND_PAUSED) && paused_time)
+		start_time += (world.realtime - paused_time)
+		paused_time = null
 	PrivUpdateStatus(status & ~SOUND_PAUSED)
 
 /datum/sound_token/proc/Stop()
@@ -158,6 +181,9 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	listener_status = null
 
 	GLOB.destroyed_event.unregister(source, src, TYPE_PROC_REF(/datum, qdel_self))
+	// [SIERRA-ADD] - Cleanup carrier movement tracking (#98296)
+	PrivClearTrackedLocs()
+	// [/SIERRA-ADD]
 	QDEL_NULL(proxy_listener)
 	source = null
 
@@ -173,7 +199,12 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	var/new_listeners = current_listeners - listeners
 
 	for(var/listener in former_listeners)
-		PrivRemoveListener(listener)
+		if(prefer_mute)
+			if(!(listener_status[listener] & SOUND_MUTE))
+				listener_status[listener] |= SOUND_MUTE
+				PrivUpdateListener(listener)
+		else
+			PrivRemoveListener(listener)
 
 	for(var/listener in new_listeners)
 		PrivAddListener(listener)
@@ -220,14 +251,24 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	if (!source_turf || !listener_turf)
 		return
 
-	var/distance = get_dist(source_turf, listener_turf)
-	if(!listener_turf || (distance > range) || !(listener_turf in can_be_heard_from))
+	var/distance = get_dist_euclidian(source_turf, listener_turf)
+	var/out_of_range = (source_turf.z != listener_turf.z) || (distance > range) || !(listener_turf in can_be_heard_from)
+	var/mob/listener_mob = listener
+	var/is_deaf = istype(listener_mob) && listener_mob.is_deaf()
+	var/was_muted = listener_status[listener] & SOUND_MUTE
+	if(out_of_range)
 		if(prefer_mute)
 			listener_status[listener] |= SOUND_MUTE
+			if(was_muted && update_sound)
+				return
 		else
 			PrivRemoveListener(listener)
 			return
-	else if(prefer_mute)
+	else if(is_deaf)
+		listener_status[listener] |= SOUND_MUTE
+		if(was_muted && update_sound)
+			return
+	else
 		listener_status[listener] &= ~SOUND_MUTE
 
 	sound.x = source_turf.x - listener_turf.x
@@ -247,7 +288,51 @@ GLOBAL_TYPED_NEW(sound_player, /singleton/sound_player)
 	sound.status = status|listener_status[listener]
 	if(update_sound)
 		sound.status |= SOUND_UPDATE
+		sound.offset = null
+	else
+		sound.offset = calculate_offset()
 	sound_to(listener, sound)
+	sound.offset = null
+
+// [SIERRA-ADD] - Offset calculation & carrier tracking (ported from tgstation PRs #96018, #97036, #98296)
+///Calculates the offset to give the sound for people who start hearing it mid-play
+/datum/sound_token/proc/calculate_offset()
+	var/now = ((status & SOUND_PAUSED) && paused_time) ? paused_time : world.realtime
+	var/elapsed = now - start_time
+	var/freq_factor = (sound.frequency && sound.frequency < 1000) ? sound.frequency : 1
+	var/offset = elapsed * freq_factor
+	if(sound.repeat && sound_duration)
+		offset %= sound_duration
+	return offset / (1 SECONDS) // sound.offset is in seconds, everything above is in deciseconds
+
+/datum/sound_token/proc/PrivClearTrackedLocs()
+	if(!length(tracked_locs))
+		return
+	for(var/atom/movable/tracked as anything in tracked_locs)
+		GLOB.moved_event.unregister(tracked, src, TYPE_PROC_REF(/datum/sound_token, PrivOnSourceMoved))
+	tracked_locs.Cut()
+
+/datum/sound_token/proc/PrivUpdateTrackedLocs()
+	PrivClearTrackedLocs()
+	if(!ismovable(source))
+		return
+	var/list/new_tracked = list(source)
+	for(var/atom/movable/container in get_nested_locs(source))
+		new_tracked += container
+	for(var/atom/movable/tracked as anything in new_tracked)
+		GLOB.moved_event.register(tracked, src, TYPE_PROC_REF(/datum/sound_token, PrivOnSourceMoved))
+	tracked_locs = new_tracked
+
+/datum/sound_token/proc/PrivOnSourceMoved(atom/movable/mover, atom/old_loc, atom/new_loc)
+	if(status & SOUND_STOPPED)
+		return
+	PrivUpdateTrackedLocs()
+	if(mover != source && proxy_listener)
+		if(get_turf(old_loc) != get_turf(new_loc))
+			proxy_listener.register_turfs()
+			for(var/listener in listeners)
+				PrivUpdateListenerLoc(listener)
+// [/SIERRA-ADD]
 
 /datum/sound_token/proc/PrivGetEnvironment(listener)
 	var/area/A = get_area(listener)

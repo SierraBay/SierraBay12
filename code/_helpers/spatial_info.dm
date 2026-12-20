@@ -90,7 +90,8 @@
 		return .
 
 	for(var/atom/movable/hearable as anything in hearables_from_grid)
-		if (get_dist(center_turf, hearable) <= range)
+		var/turf/hearable_turf = get_turf(hearable)
+		if(hearable_turf && get_dist(center_turf, hearable_turf) <= range)
 			. += hearable
 
 	return .

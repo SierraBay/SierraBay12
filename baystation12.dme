@@ -83,6 +83,7 @@
 #include "code\__defines\signals_spatial_grid.dm"
 #include "code\__defines\singletons.dm"
 #include "code\__defines\skills.dm"
+#include "code\__defines\sound.dm"
 #include "code\__defines\spatial_gridmap.dm"
 #include "code\__defines\species.dm"
 #include "code\__defines\subsystem-priority.dm"
