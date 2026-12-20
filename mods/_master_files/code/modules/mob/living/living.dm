@@ -1,8 +1,8 @@
 GLOBAL_LIST_EMPTY(round_living_playtime_by_ckey)
 
 /mob/living
-	var/tmp/round_playtime_ckey
-	var/tmp/round_playtime_started
+	var/round_playtime_ckey
+	var/round_playtime_started
 
 /mob/living/Login()
 	. = ..()
