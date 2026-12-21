@@ -4,7 +4,7 @@
 	icon = 'mods/neon_barsigns/icons/barsigns.dmi'
 	icon_state = "Closed"
 	anchored = TRUE
-	req_access = list(list(access_bar, access_kitchen))
+	req_access = list(access_bar)
 	var/static/list/glow_states
 	var/static/list/choices
 	/// Icon states that can not be picked with an ID card
@@ -123,4 +123,4 @@
 
 /datum/codex_entry/neon_barsign
 	associated_paths = list(/obj/structure/sign/double/neon_barsign)
-	mechanics_text = "If your ID has bar or kitchen access, you may swipe it on this sign to alter its display."
+	mechanics_text = "If your ID has bar access, you may swipe it on this sign to alter its display."
