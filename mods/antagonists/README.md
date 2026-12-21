@@ -43,6 +43,9 @@ ID мода: ANTAGONISTS
 
 ### Оверрайды
 
+- `code/uplink.dm`
+  - `/datum/uplink_item/item/tools/heavy_armor/var/item_cost`
+
 - `mods/_master_files/code/game/gamemodes/ert.dm`:
   - `/datum/map_template/ruin/antag_spawn/ert`:
     - `var/prefix`
