@@ -4,10 +4,11 @@
 	icon = 'mods/neon_barsigns/icons/barsigns.dmi'
 	icon_state = "Closed"
 	anchored = TRUE
-	/// Icon states that can not be picked with an ID card
-	/// Cached icon_states() of the icon, used to look up glow states
+	req_access = list(list(access_bar, access_kitchen))
 	var/static/list/glow_states
-	var/static/list/hidden_states = list("on", "Mess Hall - SEV Torch")
+	var/static/list/choices
+	/// Icon states that can not be picked with an ID card
+	var/static/list/hidden_states = list("on", "Mess Hall - SEV Torch", "pun-puns-pub", "little_treats")
 	/// icon_state = list(display name, examine text)
 	var/static/list/signs = list(
 		"Closed" = list("Closed", "How unfortunate..."),
@@ -55,7 +56,13 @@
 		"slowdive" = list("Slowdive", "First stop out of hell, last stop before heaven."),
 		"the-red-mons" = list("The Red Mons", "Drinks from the Red Planet."),
 		"the-wizard" = list("The Wizard", "Magical mixes."),
-		"doctors-orders" = list("Doctor's Orders", "For over-the-counter painkillers.")
+		"doctors-orders" = list("Doctor's Orders", "For over-the-counter painkillers."),
+		"rock-bottom" = list("Rock Bottom", "When it feels like you're stuck in a pit, might as well have a drink."),
+		"cold-ones" = list("Cold Ones", "That's what they call the yogurt effect."),
+		"alohasnackbar" = list("The Aloha Snackbar", "A tasteful, inoffensive tiki bar sign."),
+		"robustacafe" = list("The Robusta Cafe", "Holder of the 'Most Lethal Barfights' record 5 years uncontested."),
+		"pun-puns-pub" = list("Punpun's Pub", "After everything he's been through? I'd want to be near booze too."),
+		"little_treats" = list("Little Treats Tea Room", "A delightfully relaxing tearoom for all the fancy lads in the cosmos.")
 	)
 
 
@@ -67,9 +74,11 @@
 /obj/structure/sign/double/neon_barsign/on_update_icon()
 	ClearOverlays()
 	if (!glow_states)
-		glow_states = icon_states(icon)
+		glow_states = list()
+		for (var/state in icon_states(icon))
+			glow_states[state] = TRUE
 	var/glow_state = "[icon_state]-glow"
-	if (glow_state in glow_states)
+	if (glow_states[glow_state])
 		AddOverlays(list(
 			overlay_image(icon, glow_state, plane = EFFECTS_ABOVE_LIGHTING_PLANE, layer = ABOVE_LIGHTING_LAYER),
 			overlay_image(icon, glow_state, plane = LIGHTING_LAMPS_PLANE)
@@ -94,10 +103,11 @@
 		if (!check_access(id))
 			USE_FEEDBACK_ID_CARD_DENIED(src, id_name)
 			return TRUE
-		var/list/choices = list()
-		for (var/state in signs)
-			if (!(state in hidden_states))
-				choices[signs[state][1]] = state
+		if (!choices)
+			choices = list()
+			for (var/state in signs)
+				if (!(state in hidden_states))
+					choices[signs[state][1]] = state
 		var/input = input(user, "What would you like to change the barsign to?") as null|anything in choices
 		if (!input || choices[input] == icon_state || !user.use_sanity_check(src, tool))
 			return TRUE
@@ -113,4 +123,4 @@
 
 /datum/codex_entry/neon_barsign
 	associated_paths = list(/obj/structure/sign/double/neon_barsign)
-	mechanics_text = "If your ID has bar access, you may swipe it on this sign to alter its display."
+	mechanics_text = "If your ID has bar or kitchen access, you may swipe it on this sign to alter its display."
