@@ -1987,6 +1987,7 @@
 	dir = 8
 	},
 /obj/floor_decal/industrial/warning/full,
+/obj/item/paper/sentinel/fuel,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/patrol/maintenance/atmos)
 "dM" = (
@@ -8571,6 +8572,7 @@
 	id_tag = null;
 	initial_id_tag = "fusion_core_patrol"
 	},
+/obj/item/paper/sentinel/reactor,
 /obj/floor_decal/corner/yellow{
 	dir = 6
 	},

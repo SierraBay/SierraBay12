@@ -334,6 +334,16 @@ var/global/const/access_facolony = "ACCESS_FACOLONY"
 	door_color = COLOR_PALE_ORANGE
 	stripe_color = COLOR_GUNMETAL
 
+/obj/machinery/door/airlock/multi_tile/facolony/command
+	name = "Bridge"
+	door_color = COLOR_COMMAND_BLUE
+	stripe_color = COLOR_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/facolony/mining
+	name = "Airlock"
+	door_color = COLOR_PALE_ORANGE
+	stripe_color = COLOR_GUNMETAL
+
 /obj/machinery/door/airlock/multi_tile/facolony/general
 	name = "Airlock"
 	stripe_color = COLOR_GRAY20
@@ -536,7 +546,7 @@ var/global/const/access_facolony = "ACCESS_FACOLONY"
 
 /obj/overmap/visitable/ship/landable/celestehauler
 	name = "IPV Celeste Hauler"
-	desc = "DESC"
+	desc = "An old heavy-lift cargo shuttle"
 	shuttle = "IPV Celeste Hauler"
 	fore_dir = NORTH
 	vessel_size = SHIP_SIZE_SMALL

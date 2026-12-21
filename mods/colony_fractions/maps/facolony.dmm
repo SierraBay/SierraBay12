@@ -233,11 +233,11 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/machinery/door/airlock/multi_tile/facolony/general{
+	locked = 1
+	},
 /obj/machinery/door/firedoor{
 	req_access = list()
-	},
-/obj/machinery/door/airlock/facolony/general{
-	locked = 1
 	},
 /obj/machinery/door/blast/regular{
 	id_tag = "facolony_unspecified_southwest";
@@ -393,6 +393,7 @@
 /obj/machinery/atmospherics/pipe/simple/visible/universal{
 	dir = 4
 	},
+/obj/floor_decal/industrial/hatch/yellow,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/atmospherics2)
 "bA" = (
@@ -817,16 +818,14 @@
 /area/map_template/facolony/cargohatch)
 "dc" = (
 /obj/machinery/vitals_monitor,
-/obj/floor_decal/corner/b_green/three_quarters{
-	dir = 1
-	},
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/light{
 	dir = 4
 	},
 /obj/item/device/radio/intercom{
 	pixel_y = 24
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "de" = (
@@ -1256,10 +1255,8 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 4;
-	id_tag = "facolony5_pump";
-	power_rating = 25000
+	id_tag = "facolony5_pump"
 	},
-/obj/structure/catwalk,
 /obj/machinery/oxygen_pump{
 	pixel_y = 32
 	},
@@ -1284,6 +1281,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 10
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/outsidewarehouse)
 "eX" = (
@@ -1319,11 +1317,10 @@
 	id_tag = "facolony5_pump_out_external";
 	dir = 4
 	},
-/obj/structure/catwalk,
 /obj/machinery/airlock_sensor/airlock_exterior{
 	frequency = 1380;
 	id_tag = "facolony5_sensor_external";
-	pixel_y = -24;
+	pixel_y = -22;
 	master_tag = "facolony5";
 	req_access = list("ACCESS_FACOLONY");
 	pixel_x = -8
@@ -1332,10 +1329,11 @@
 	dir = 1;
 	id_tag = "facolony4_entryairlock";
 	name = "Landing Site Entry Blasts";
-	pixel_y = -24;
+	pixel_y = -22;
 	req_access = list("ACCESS_FACOLONY");
 	pixel_x = 6
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/outsidewarehouse)
 "fa" = (
@@ -1487,8 +1485,7 @@
 "fR" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony_pump_out_internal";
-	power_rating = 25000
+	id_tag = "facolony_pump_out_internal"
 	},
 /obj/machinery/oxygen_pump{
 	pixel_x = -30
@@ -1791,7 +1788,6 @@
 	},
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/facolony/command,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/command)
 "gU" = (
@@ -2193,7 +2189,7 @@
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = 6;
 	name = "Section Cargo Shutters";
 	id_tag = "facolony_aftsegment_blasts";
@@ -2402,7 +2398,7 @@
 	dir = 2;
 	id_tag = "facolony_shipmed"
 	},
-/turf/simulated/floor/tiled/white,
+/turf/simulated/floor/plating,
 /area/map_template/facolony/surgery)
 "jL" = (
 /obj/machinery/atmospherics/pipe/simple/visible,
@@ -2699,7 +2695,6 @@
 /area/map_template/facolony/secondarywarehouse)
 "kR" = (
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/airlock/facolony/general,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
 /obj/machinery/door/firedoor{
@@ -2841,9 +2836,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general{
-	locked = 1
-	},
 /obj/machinery/door/blast/regular{
 	id_tag = "facolony_unspecified_southwest";
 	name = "External Section"
@@ -2947,8 +2939,7 @@
 	dir = 6
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony3_pump";
-	power_rating = 25000
+	id_tag = "facolony3_pump"
 	},
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller{
 	cycle_to_external_air = 1;
@@ -3060,7 +3051,6 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony5_pump_out_internal";
-	power_rating = 25000;
 	dir = 8
 	},
 /obj/decal/cleanable/dirt,
@@ -3167,7 +3157,6 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony4_pump_out_internal";
-	power_rating = 25000;
 	dir = 8
 	},
 /obj/decal/cleanable/dirt,
@@ -3468,7 +3457,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/mining,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
@@ -3484,7 +3472,7 @@
 /obj/machinery/airlock_sensor/airlock_interior{
 	frequency = 1380;
 	id_tag = "facolony_sensor_interior";
-	pixel_y = -24;
+	pixel_y = -22;
 	master_tag = "facolony";
 	req_access = list("ACCESS_FACOLONY")
 	},
@@ -3541,9 +3529,6 @@
 "of" = (
 /obj/machinery/door/firedoor{
 	req_access = list()
-	},
-/obj/machinery/door/airlock/facolony/general{
-	locked = 1
 	},
 /obj/machinery/door/blast/regular{
 	id_tag = "facolony_unspecified_north";
@@ -3789,7 +3774,6 @@
 /area/map_template/facolony/tcomms)
 "pb" = (
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/airlock/facolony/general,
 /obj/structure/cable/cyan{
 	d1 = 1;
 	d2 = 2;
@@ -3803,6 +3787,7 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
+/obj/machinery/door/airlock/multi_tile/facolony/general,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/warehouse)
 "pd" = (
@@ -3902,8 +3887,7 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony3_pump";
-	power_rating = 25000
+	id_tag = "facolony3_pump"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -4087,7 +4071,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/dorms)
 "pU" = (
@@ -4173,9 +4156,6 @@
 /area/map_template/facolony/storage)
 "qo" = (
 /obj/structure/table/reinforced,
-/obj/floor_decal/corner/b_green/three_quarters{
-	dir = 4
-	},
 /obj/machinery/reagent_temperature{
 	pixel_y = 4
 	},
@@ -4198,6 +4178,7 @@
 	pixel_x = 24;
 	dir = 4
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "qp" = (
@@ -4385,7 +4366,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/facolony/mining,
+/obj/machinery/door/airlock/multi_tile/facolony/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargo)
@@ -4410,6 +4391,7 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "qZ" = (
@@ -4432,7 +4414,7 @@
 	req_access = list()
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/facolony/general,
+/obj/machinery/door/airlock/multi_tile/facolony/general,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/science)
 "rb" = (
@@ -4551,7 +4533,6 @@
 	id_tag = "facolony4_pump_out_external";
 	dir = 4
 	},
-/obj/structure/catwalk,
 /obj/machinery/button/blast_door{
 	pixel_y = 24;
 	id_tag = "facolony4_entryairlock";
@@ -4570,6 +4551,7 @@
 /obj/machinery/light/small/emergency{
 	dir = 1
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/warehouse)
 "rz" = (
@@ -5213,8 +5195,7 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 1;
-	id_tag = "facolony_pump";
-	power_rating = 25000
+	id_tag = "facolony_pump"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -5246,8 +5227,7 @@
 	dir = 6
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony2_pump_out_internal";
-	power_rating = 25000
+	id_tag = "facolony2_pump_out_internal"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -5443,7 +5423,7 @@
 /obj/machinery/airlock_sensor/airlock_exterior{
 	frequency = 1380;
 	id_tag = "facolony3_sensor_external";
-	pixel_y = -24;
+	pixel_y = -22;
 	master_tag = "facolony3";
 	req_access = list("ACCESS_FACOLONY");
 	pixel_x = -8
@@ -5452,7 +5432,7 @@
 	id_tag = "facolony5_entryairlock";
 	name = "Connector Blasts";
 	pixel_x = 6;
-	pixel_y = -24;
+	pixel_y = -22;
 	req_access = list("ACCESS_FACOLONY");
 	dir = 1
 	},
@@ -5556,9 +5536,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general{
-	locked = 1
-	},
 /obj/machinery/door/blast/regular{
 	id_tag = "facolony_unspecified_south";
 	name = "External Section"
@@ -5631,7 +5608,7 @@
 /obj/floor_decal/corner/b_green/half,
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -34;
+	pixel_y = -32;
 	pixel_x = -6;
 	name = "Aft Cargo Shutters";
 	id_tag = "facolony_aftport_blasts";
@@ -5639,7 +5616,7 @@
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = -6;
 	name = "Fore Cargo Shutters";
 	id_tag = "facolony_foreport_blasts";
@@ -5733,7 +5710,7 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/mining,
+/obj/machinery/door/airlock/multi_tile/facolony/mining,
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargo2)
@@ -5760,7 +5737,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/science)
@@ -5847,8 +5823,7 @@
 	dir = 10
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony2_pump_out_internal";
-	power_rating = 25000
+	id_tag = "facolony2_pump_out_internal"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -5949,7 +5924,6 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony4_pump_out_internal";
-	power_rating = 25000;
 	dir = 8
 	},
 /obj/decal/cleanable/dirt,
@@ -5980,7 +5954,6 @@
 /area/map_template/facolony/engineering)
 "wy" = (
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/airlock/facolony/general,
 /obj/structure/cable/cyan{
 	d1 = 1;
 	d2 = 2;
@@ -5995,6 +5968,7 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
+/obj/machinery/door/airlock/multi_tile/facolony/general,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/secondarywarehouse)
 "wE" = (
@@ -6007,7 +5981,7 @@
 /obj/machinery/button/blast_door{
 	dir = 1;
 	id_tag = "facolony_shipreactor";
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = 6;
 	name = "Reactor Shields";
 	req_access = list("ACCESS_FACOLONY")
@@ -6358,8 +6332,7 @@
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 1;
-	id_tag = "facolony_pump";
-	power_rating = 25000
+	id_tag = "facolony_pump"
 	},
 /obj/machinery/light/small{
 	dir = 8
@@ -6450,7 +6423,6 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony3_pump_out_internal";
-	power_rating = 25000;
 	dir = 1
 	},
 /obj/decal/cleanable/dirt,
@@ -6472,24 +6444,6 @@
 /obj/machinery/computer/ship/helm,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/command)
-"yI" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	dir = 4;
-	id_tag = "facolony5_pump";
-	power_rating = 25000
-	},
-/obj/structure/catwalk,
-/obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel,
-/turf/simulated/floor/away,
-/area/map_template/facolony/outsidewarehouse)
 "yJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -6532,7 +6486,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/facolony/mining,
+/obj/machinery/door/airlock/multi_tile/facolony/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/messhall)
@@ -6629,9 +6583,6 @@
 /area/map_template/facolony/mineralprocessing)
 "zm" = (
 /obj/structure/table/reinforced,
-/obj/floor_decal/corner/b_green/half{
-	dir = 4
-	},
 /obj/structure/hygiene/sink{
 	pixel_y = 13
 	},
@@ -6642,6 +6593,7 @@
 	pixel_x = 24;
 	dir = 8
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "zo" = (
@@ -6827,11 +6779,9 @@
 "zP" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 4;
-	id_tag = "facolony5_pump";
-	power_rating = 25000
+	id_tag = "facolony5_pump"
 	},
 /obj/decal/cleanable/dirt,
-/obj/structure/catwalk,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable/cyan{
@@ -6840,6 +6790,7 @@
 	icon_state = "1-2"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/outsidewarehouse)
 "zQ" = (
@@ -6891,11 +6842,11 @@
 /obj/machinery/chemical_dispenser/full{
 	dir = 2
 	},
-/obj/floor_decal/corner/b_green/half,
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "Ag" = (
@@ -6919,15 +6870,13 @@
 /area/map_template/facolony/room_three)
 "Az" = (
 /obj/machinery/organ_printer/robot/mapped,
-/obj/floor_decal/corner/b_green/three_quarters{
-	dir = 8
-	},
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/light_switch{
 	dir = 4;
 	pixel_x = -22;
 	pixel_y = -6
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "AD" = (
@@ -7167,7 +7116,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/mining,
 /obj/structure/cable/yellow{
 	d1 = 1;
 	d2 = 2;
@@ -7659,8 +7607,7 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 1;
-	id_tag = "facolony2_pump";
-	power_rating = 25000
+	id_tag = "facolony2_pump"
 	},
 /obj/machinery/dummy_airlock_controller{
 	name = "South Entry airlock controller";
@@ -7726,6 +7673,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
+/obj/floor_decal/industrial/hatch/yellow,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/atmospherics2)
 "DJ" = (
@@ -7842,7 +7791,6 @@
 /area/map_template/facolony/secondarywarehouse)
 "Eg" = (
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/door/airlock/facolony/general,
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
 /obj/machinery/door/firedoor{
@@ -8029,7 +7977,7 @@
 /obj/wallframe_spawn/reinforced/polarized{
 	id = "facolony_surgery1"
 	},
-/turf/simulated/floor/tiled/white,
+/turf/simulated/floor/plating,
 /area/map_template/facolony/surgery)
 "Fv" = (
 /obj/structure/cable/cyan{
@@ -8313,6 +8261,7 @@
 /obj/machinery/atmospherics/pipe/simple/visible/universal{
 	dir = 4
 	},
+/obj/floor_decal/industrial/hatch/yellow,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/atmospherics2)
 "GD" = (
@@ -8499,7 +8448,6 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/facolony/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -8607,7 +8555,6 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/decal/cleanable/dirt,
-/obj/machinery/portable_atmospherics/powered/scrubber/huge/stationary,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/cargohatch)
 "HM" = (
@@ -8830,7 +8777,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = 6;
 	name = "Aft Airlock Blasts";
 	id_tag = "facolony_aft_exit_blasts";
@@ -8893,10 +8840,6 @@
 /area/map_template/facolony/secondarywarehouse)
 "IF" = (
 /obj/machinery/organ_printer/flesh/mapped,
-/obj/floor_decal/corner/b_green/half{
-	dir = 1
-	},
-/obj/floor_decal/industrial/outline/yellow,
 /obj/structure/closet/medical_wall{
 	pixel_y = 32
 	},
@@ -8911,6 +8854,8 @@
 	pixel_x = 6;
 	pixel_y = 6
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "IH" = (
@@ -8962,8 +8907,7 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 8;
-	id_tag = "facolony4_pump";
-	power_rating = 25000
+	id_tag = "facolony4_pump"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -9085,8 +9029,7 @@
 "Js" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "facolony_pump_out_internal";
-	power_rating = 25000
+	id_tag = "facolony_pump_out_internal"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -9416,6 +9359,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "KO" = (
@@ -9682,7 +9626,6 @@
 	dir = 4
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/atmospherics/pipe/simple/hidden/black,
 /obj/machinery/computer/air_control{
 	input_tag = "facolony_cco2n";
 	name = "Carbon Dioxide Tank Control";
@@ -9691,6 +9634,7 @@
 	sensor_tag = "facolony_c3";
 	dir = 8
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/black,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/map_template/facolony/atmospherics2)
 "LS" = (
@@ -10089,7 +10033,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/facolony/command,
+/obj/machinery/door/airlock/multi_tile/facolony/command,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/command)
@@ -10409,10 +10353,10 @@
 /obj/machinery/airlock_sensor/airlock_interior{
 	frequency = 1380;
 	id_tag = "facolony4_sensor_interior";
-	pixel_y = -24;
+	pixel_y = -22;
 	master_tag = "facolony4";
 	req_access = list("ACCESS_FACOLONY");
-	pixel_x = 6
+	pixel_x = -6
 	},
 /obj/machinery/power/apc/facolony{
 	pixel_x = 24;
@@ -10524,7 +10468,7 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general{
+/obj/machinery/door/airlock/multi_tile/facolony/general{
 	locked = 1
 	},
 /obj/machinery/door/blast/regular{
@@ -10629,15 +10573,14 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony5_pump_out_internal";
-	power_rating = 25000;
 	dir = 8
 	},
-/obj/structure/catwalk,
 /obj/decal/cleanable/dirt,
 /obj/structure/sign/warning/internals_required{
 	pixel_y = -32;
 	dir = 1
 	},
+/obj/structure/catwalk,
 /turf/simulated/floor/away,
 /area/map_template/facolony/outsidewarehouse)
 "PD" = (
@@ -10649,6 +10592,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "PE" = (
@@ -10870,10 +10814,6 @@
 	pixel_y = 24;
 	pixel_x = 1
 	},
-/obj/floor_decal/corner/b_green/half{
-	dir = 1
-	},
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/button/blast_door{
 	name = "Shutters Control";
 	id_tag = "facolony_shipmed";
@@ -10881,6 +10821,8 @@
 	pixel_x = -8;
 	req_access = list("ACCESS_FACOLONY")
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "Qw" = (
@@ -10899,8 +10841,7 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 1;
-	id_tag = "facolony2_pump";
-	power_rating = 25000
+	id_tag = "facolony2_pump"
 	},
 /obj/decal/cleanable/dirt,
 /obj/decal/cleanable/dirt,
@@ -10934,13 +10875,13 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 5
 	},
+/obj/machinery/door/airlock/multi_tile/facolony/general,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/dorms)
 "QF" = (
@@ -11155,7 +11096,6 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/mining,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/messhall)
 "RF" = (
@@ -11257,7 +11197,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/facolony/mining,
+/obj/machinery/door/airlock/multi_tile/facolony/mining,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/messhall)
@@ -11657,7 +11597,6 @@
 	},
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	id_tag = "facolony3_pump_out_internal";
-	power_rating = 25000;
 	dir = 1
 	},
 /obj/machinery/airlock_sensor{
@@ -11748,7 +11687,6 @@
 	},
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/facolony/mining,
 /turf/simulated/floor/tiled/monotile,
 /area/map_template/facolony/messhall)
 "TM" = (
@@ -11898,8 +11836,7 @@
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
 	dir = 8;
-	id_tag = "facolony4_pump";
-	power_rating = 25000
+	id_tag = "facolony4_pump"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/warehouse)
@@ -11989,7 +11926,7 @@
 /obj/machinery/door/firedoor{
 	req_access = list()
 	},
-/obj/machinery/door/airlock/facolony/general{
+/obj/machinery/door/airlock/multi_tile/facolony/general{
 	locked = 1
 	},
 /obj/machinery/door/blast/regular{
@@ -12227,14 +12164,14 @@
 /obj/machinery/chem_master{
 	dir = 8
 	},
-/obj/floor_decal/corner/b_green/three_quarters,
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/floor_decal/corner/b_green/diagonal,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "Vj" = (
@@ -12248,6 +12185,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
+/obj/floor_decal/corner/b_green/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/map_template/facolony/surgery)
 "Vl" = (
@@ -12771,6 +12709,14 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/facolony/warehouse)
+"Xu" = (
+/obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/door/firedoor{
+	req_access = list()
+	},
+/obj/machinery/door/airlock/multi_tile/facolony/general,
+/turf/simulated/floor/tiled/monotile,
+/area/map_template/facolony/dorms)
 "Xx" = (
 /obj/paint/facolony/commandblue,
 /obj/paint_stripe/gunmetal,
@@ -12780,7 +12726,7 @@
 /obj/floor_decal/corner/b_green/half,
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = -6;
 	name = "Fore Window Shields";
 	id_tag = "facolony_bridge_blasts";
@@ -12788,7 +12734,7 @@
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -24;
+	pixel_y = -22;
 	pixel_x = 6;
 	name = "Deck Window Shields";
 	id_tag = "facolony_deck_blasts";
@@ -12796,7 +12742,7 @@
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
-	pixel_y = -34;
+	pixel_y = -32;
 	pixel_x = -6;
 	name = "Armory Access";
 	id_tag = "facolony_armory_shutter";
@@ -13465,7 +13411,7 @@ Uo
 sc
 eT
 zP
-yI
+zP
 Ej
 jZ
 jZ
@@ -15068,7 +15014,7 @@ FX
 lI
 xY
 Jm
-pR
+Xu
 Wt
 yr
 Mp
