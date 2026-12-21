@@ -18,14 +18,16 @@
 	var/list/data = list()
 	var/scan_data
 	var/active_tab = "vitals"	//[SIERRA-ADD]
-	var/obj/item/stock_parts/computer/hard_drive/portable/disk = null	//Stores the data disk.
+	var/obj/item/stock_parts/computer/hard_drive/portable/disk = null	//Stores the data disk. [SIERRA-ADD]
 
-/obj/machinery/body_scanconsole/Initialize(mapload, d = 0, populate_parts = TRUE)
+/obj/machinery/body_scanconsole/Initialize(mapload, d = 0, populate_parts = TRUE) // [SIERRA-EDIT] - populate_parts to skip the starting disk on frame-built consoles. Was: /obj/machinery/body_scanconsole/Initialize()
 	. = ..()
 	FindScanner()
 	update_icon()
+	// [SIERRA-ADD] - Only mapped/spawned consoles get a starting disk, frame-built ones start empty (#5216)
 	if(populate_parts)
 		disk = new /obj/item/stock_parts/computer/hard_drive/portable/advanced(src)
+	// [/SIERRA-ADD]
 
 /obj/machinery/body_scanconsole/on_update_icon()
 	ClearOverlays()
