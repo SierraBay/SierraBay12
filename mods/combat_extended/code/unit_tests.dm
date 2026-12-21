@@ -4731,14 +4731,13 @@
 	through `handle_fire()`, as a Life tick does. Real beam hits use the combat path, so the projectile
 	supplies its heat multiplier and scorch direction.
 
-	Expected values come from settings and controlled inputs, not fixed item or weapon balance targets.
+	Use fixed reference equipment for balance checks and controlled inputs for mechanics.
 
 	Время полива на время теста обнулено: `do_after()` без задержки проходит сразу.
 */
 #define CE_LASER_TOLERANCE 0.001
 #define CE_LASER_SCORCH_ICON 'mods/combat_extended/icons/laser_scorch.dmi'
 
-// Needs adjustments
 /datum/unit_test/combat_extended/laser_heat
 	name = "CE: Лазеры и нагрев"
 
@@ -4757,6 +4756,9 @@
 	check_burn_through(failures)
 	check_bay_border(failures)
 	check_heat_curve(failures)
+	check_laser_balance(failures)
+	check_wearer_heat(failures)
+	var/overheat_seconds = check_overheating(failures)
 	check_cooling(failures)
 	check_coolers(failures)
 	check_burns(failures)
@@ -4782,7 +4784,7 @@
 	if(length(failures))
 		fail(jointext(failures, "\n"))
 	else
-		pass("Жёсткая броня держит луч вычитанием и греется от остановленного, остывает по расписанию, жжёт носителя подбоем и размягчается. Хладагент, покрытие и прожоги работают по плану. Блок убранного РИГа ведёт к деталям.")
+		pass("Steel torso plate caused overheating after [overheat_seconds] seconds. Laser heating, armor, cooling and wearer checks passed.")
 	return 1
 
 /// Броня пластины в плитоноске человека. null: плитоноски или пластины нет.
@@ -4834,7 +4836,7 @@
 
 /// Сколько жара хранит группа зон брони: кривая нагрева в обратную сторону.
 /datum/unit_test/combat_extended/laser_heat/proc/stored_heat(datum/extension/armor/armor, group)
-	return armor.ce_get_heat_capacity(group) * armor.ce_get_temperature(group) ** (1 / ce_laser_heat_temperature_exponent)
+	return armor.ce_get_heat_capacity(group) * armor.ce_get_temperature(group) / ce_white_hot_temperature()
 
 /// Сколько жара луч `projectile_type` вложит в броню `armor` сейчас, по `ce_try_burn_through()`: `list(прошедший урон, жар)`.
 /datum/unit_test/combat_extended/laser_heat/proc/try_beam(datum/extension/armor/armor, obj/item/projectile/projectile_type)
@@ -4907,12 +4909,7 @@
 		if(overlay.render_source == HEAT_EFFECT_TARGET)
 			. += overlay.alpha
 
-/**
- * Жёсткая броня держит луч вычитанием: проходит урон сверх рейтинга минус AP, а лазерный флаг луч
- * не теряет. Жар: только от остановленной части луча, AP его срезает, множитель луча масштабирует,
- * и снаряд доносит свой множитель до брони. Пистолеты греют слабее карабина. Мягкая броня и щиты
- * вычитанием не держат.
- */
+/// AP changes heat only through penetration. Preview and real hits must agree.
 /datum/unit_test/combat_extended/laser_heat/proc/check_burn_through(list/failures)
 	var/mob/living/carbon/human/H = make_human(list(/obj/item/clothing/accessory/armor_plate/merc))
 	var/datum/extension/armor/armor = plate_armor(H)
@@ -4934,15 +4931,15 @@
 
 	var/list/stopped = armor.ce_try_burn_through(laser, 0)
 	var/list/overflowing = armor.ce_try_burn_through(laser + 30, 0)
-	if(stopped[2] <= 0 || abs(overflowing[2] - stopped[2]) > CE_LASER_TOLERANCE)
-		failures += "жар: луч [laser] даёт [stopped[2]], луч [laser + 30] [overflowing[2]]. Греть должна только остановленная часть"
+	if(stopped[2] != laser * 0.5 || overflowing[2] != laser * 0.5 + 3.75)
+		failures += "Expected 0.5 heat per blocked damage and 0.125 per transmitted damage."
 	var/list/unstopped = armor.ce_try_burn_through(40, laser)
-	if(unstopped[2] != 0)
-		failures += "жар: луч, прошедший броню целиком, её греет"
+	if(unstopped[2] != 5 || unstopped[1] != 40)
+		failures += "A fully penetrating 40-damage shot should still deposit 5 heat."
 	var/list/plain = armor.ce_try_burn_through(20, 0)
 	var/list/pierced = armor.ce_try_burn_through(20, 30)
-	if(pierced[1] != 0 || abs(pierced[2] - plain[2] * (1 - 30 / ce_laser_heat_ap_divisor)) > CE_LASER_TOLERANCE)
-		failures += "жар: остановленные 20 с AP 30 дают [pierced[2]], без AP [plain[2]]. AP должен срезать жар"
+	if(pierced[1] != 0 || pierced[2] != plain[2])
+		failures += "AP should not reduce heat on a fully blocked shot."
 	var/list/halved = armor.ce_try_burn_through(20, 0, 0.5)
 	if(abs(halved[2] - plain[2] / 2) > CE_LASER_TOLERANCE)
 		failures += "жар: множитель луча 0.5 даёт [halved[2]] вместо [plain[2] / 2]"
@@ -4958,11 +4955,13 @@
 	var/obj/item/projectile/strigoi = /obj/item/projectile/beam/smalllaser
 	var/obj/item/projectile/perun = /obj/item/projectile/beam
 	var/obj/item/projectile/carbine = /obj/item/projectile/beam/midlaser
-	if(!(initial(strigoi.ce_laser_heat_mult) < initial(perun.ce_laser_heat_mult) && initial(perun.ce_laser_heat_mult) < initial(carbine.ce_laser_heat_mult)))
-		failures += "жар лучей: \"Стригой\" [initial(strigoi.ce_laser_heat_mult)], \"Перун\" [initial(perun.ce_laser_heat_mult)], G40E [initial(carbine.ce_laser_heat_mult)], пистолеты должны греть слабее карабина"
+	if(initial(strigoi.ce_laser_heat_mult) != 0.5 || initial(perun.ce_laser_heat_mult) != 0.7 || initial(carbine.ce_laser_heat_mult) != 1)
+		failures += "Unexpected pistol or carbine heat multiplier."
 	for(var/obj/item/projectile/beam_path as anything in typesof(/obj/item/projectile/beam))
-		if(initial(beam_path.damage) > 0 && ce_is_laser_heat_attack(initial(beam_path.damage_type), initial(beam_path.damage_flags)) && initial(beam_path.ce_laser_heat_mult) <= 0)
-			failures += "жар лучей: [beam_path] не греет броню вовсе"
+		if(beam_path in list(strigoi, perun))
+			continue
+		if(initial(beam_path.damage) > 0 && ce_is_laser_heat_attack(initial(beam_path.damage_type), initial(beam_path.damage_flags)) && initial(beam_path.ce_laser_heat_mult) != 1)
+			failures += "[beam_path] inherited pistol heat."
 
 	var/datum/extension/armor/coat_armor = armor_of(/obj/item/clothing/suit/storage/hooded/wintercoat/security, list("laser" = ARMOR_LASER_SMALL))
 	if(coat_armor.ce_uses_laser_heat(DAMAGE_BURN, DAMAGE_FLAG_LASER))
@@ -4999,44 +4998,162 @@
 	if(inner.ce_heat)
 		failures += "граница Bay: луч под бронёй мягкого слоя нагрел жёсткий слой под ним"
 
+	// Turn the outer layer into a hard plate and check that the inner layer only sees the remainder.
+	var/datum/extension/armor/outer = suit_armor(H)
+	outer.ce_hard_armor = TRUE
+	outer.set_value("laser", 20)
+	var/list/preview = H.ce_walk_laser_layers(BP_CHEST, 40, DAMAGE_BURN, DAMAGE_FLAG_LASER, 0)
+	if(preview[1] || outer.ce_heat || inner.ce_heat)
+		failures += "Layered preview should block the shot without depositing heat."
+	H.modify_damage_by_armor(BP_CHEST, 40, DAMAGE_BURN, DAMAGE_FLAG_LASER, H, 0, TRUE)
+	if(abs(stored_heat(outer, null) - 12.5) > CE_LASER_TOLERANCE || abs(stored_heat(inner, null) - 10) > CE_LASER_TOLERANCE)
+		failures += "Expected 12.5 heat outside and 10 heat inside."
 	H.drop_from_inventory(coat)
+	var/previous_heat = stored_heat(inner, null)
 	H.modify_damage_by_armor(BP_CHEST, 10, DAMAGE_BURN, DAMAGE_FLAG_LASER, H, 0, TRUE)
-	if(!inner.ce_heat)
+	if(stored_heat(inner, null) <= previous_heat)
 		failures += "граница Bay: без мягкого слоя жёсткий слой не греется от луча"
 
-/**
- * Heat additions accumulate in stored-heat space. Temperature follows the configured curve and caps at white-hot.
- * Fixed armor ratings and the current heat capacity keep this test independent of item and weapon balance.
- */
+/// Linear storage reaches white-hot at capacity, with a small band above it.
 /datum/unit_test/combat_extended/laser_heat/proc/check_heat_curve(list/failures)
 	var/datum/extension/armor/armor = armor_of(/obj/item/clothing/accessory/armor_plate/merc, list("bullet" = 50))
 	var/datum/ce_armor_heat/heat = armor.ce_get_or_create_heat(null)
 	var/capacity = armor.ce_get_heat_capacity(null)
-	if(capacity <= 0)
+	if(capacity != 60)
 		failures += "кривая нагрева: теплоёмкость [capacity] при фиксированном рейтинге брони"
 		return
 	for(var/hit in 1 to 5)
 		armor.ce_add_heat(heat, null, capacity * 0.25)
 		var/stored_fraction = hit * 0.25
-		var/expected = min(1, stored_fraction ** ce_laser_heat_temperature_exponent)
+		var/expected = min(1, stored_fraction * 0.95)
 		if(abs(heat.temperature - expected) > CE_LASER_TOLERANCE)
 			failures += "кривая нагрева: после [hit] добавлений по 25% теплоёмкости температура [heat.temperature], ожидалось [expected]"
 
-/**
- * Остывание: каждую полосу между ступенями накала броня проходит за свои секунды, в вакууме
- * медленнее. Подбой догоняет лицо тем быстрее, чем выше проводимость материала. Тёплая броня
- * остаётся на обработке, остывшая с неё снимается.
- */
+/// Same zone, no cooling or reflection between shots. Include actual coating and HP wear.
+/datum/unit_test/combat_extended/laser_heat/proc/check_laser_balance(list/failures)
+	var/mob/living/carbon/human/H = make_human(list(/obj/item/clothing/accessory/armor_plate/merc))
+	if(!plate_armor(H))
+		failures += "Missing merc plate for G40E balance test."
+		return
+	for(var/hit in 1 to 8)
+		var/passed = beam_hit(H, BP_CHEST, /obj/item/projectile/beam/midlaser)
+		if(passed > 20)
+			failures += "G40E hit [hit] dealt [passed] damage through a merc plate, expected at most 20."
+	var/list/cases = list(
+		list(/obj/item/clothing/accessory/armor_plate/makeshift/light, 60, 12),
+		list(/obj/item/clothing/accessory/armor_plate/makeshift/medium, 100, 14),
+		list(/obj/item/clothing/accessory/armor_plate/makeshift/heavy, 200, 18),
+		list(/obj/item/clothing/accessory/armor_plate/tactical, 250, 22),
+		list(/obj/item/clothing/suit/armor/laserproof, 385, 43),
+		list(/obj/item/clothing/head/helmet, 140, 13)
+	)
+	for(var/list/test_case as anything in cases)
+		var/path = test_case[1]
+		var/datum/extension/armor/armor = armor_of(path, path == /obj/item/clothing/head/helmet ? list("laser" = 50) : null)
+		var/hits = 0
+		while(armor.ce_get_temperature() < 0.95 && hits <= test_case[3])
+			var/list/shot = try_beam(armor, /obj/item/projectile/beam/midlaser)
+			armor.ce_absorb_laser(shot[2])
+			hits++
+		if(hits != test_case[3] || armor.ce_get_heat_capacity() != test_case[2])
+			failures += "[path] reached white-hot after [hits] hits at [armor.ce_get_heat_capacity()] capacity, expected [test_case[3]] and [test_case[2]]."
+		var/health = armor.ce_get_health()
+		var/cold = armor.ce_get_cold_value("laser")
+		armor.ce_process_heat(600)
+		if(armor.ce_get_health() != health || armor.get_value("laser") != cold)
+			failures += "Cooling changed the condition of [path]."
+
+
+/datum/unit_test/combat_extended/laser_heat/proc/check_wearer_heat(list/failures)
+	var/mob/living/carbon/human/H = make_rigged_human(/obj/item/rig/merc)
+	var/datum/extension/armor/rig/armor = suit_armor(H)
+	if(!istype(armor))
+		failures += "Missing deployed RIG armor."
+		return
+	armor.sealed = TRUE
+	set_heat(armor, CE_ARMOR_ZONE_TORSO, 0.475, 0.5)
+	if(abs(armor.get_value("bio") - 75) > CE_LASER_TOLERANCE)
+		failures += "Sealed RIG bio protection did not scale with torso heat."
+	var/old_part = ce_set_hit_body_part(ARM_LEFT)
+	var/arm_bio = armor.get_value("bio")
+	ce_set_hit_body_part(old_part)
+	if(arm_bio != 100)
+		failures += "Torso heat leaked into arm protection."
+	var/before = H.bodytemperature
+	var/list/burns = life_tick_burns(H)
+	if(length(burns) || abs(H.bodytemperature - before - 2) > CE_LASER_TOLERANCE)
+		failures += "Red-hot lining should warm the wearer without burning."
+	set_heat(armor, CE_ARMOR_ZONE_TORSO, 1, 1)
+	set_heat(armor, CE_ARMOR_ZONE_ARMS, 1, 1)
+	set_heat(armor, CE_ARMOR_ZONE_LEGS, 1, 1)
+	before = H.bodytemperature
+	H.handle_fire()
+	if(armor.get_value("bio") || abs(H.bodytemperature - before - 30) > CE_LASER_TOLERANCE)
+		failures += "White-hot RIG should lose bio protection and cap total heating at 30 K."
+
+	var/mob/living/carbon/human/machine = make_human(list(/obj/item/clothing/accessory/armor_plate/merc), /mob/living/carbon/human/machine)
+	var/datum/extension/armor/plate = plate_armor(machine)
+	if(!plate || !machine.isSynthetic())
+		failures += "Missing synthetic test wearer."
+		return
+	set_heat(plate, null, 1, 0.75)
+	before = machine.bodytemperature
+	machine.handle_fire()
+	if(abs(machine.bodytemperature - before - 8) > CE_LASER_TOLERANCE || machine.getSpeciesOrSynthTemp(HEAT_LEVEL_1) != SYNTH_HEAT_LEVEL_1)
+		failures += "Synthetic armor heating or overheat threshold changed."
+
+
+/// Reproduce the Life order at 20 C and one atmosphere with an initially cold lining.
+/datum/unit_test/combat_extended/laser_heat/proc/check_overheating(list/failures)
+	var/mob/living/carbon/human/H = make_human(list(/obj/item/clothing/accessory/armor_plate/makeshift/heavy))
+	var/datum/extension/armor/plate = plate_armor(H)
+	if(!plate)
+		failures += "Missing steel plate for overheating test."
+		return
+	var/datum/gas_mixture/air = new(CELL_VOLUME, T20C)
+	air.adjust_multi(GAS_OXYGEN, MOLES_O2STANDARD, GAS_NITROGEN, MOLES_N2STANDARD)
+	H.bodytemperature = H.species.body_temperature
+	set_heat(plate, null, 1, 0)
+	var/overheat_seconds = 0
+	for(var/second in 1 to 26)
+		plate.ce_process_heat(1)
+		if(second % 2)
+			continue
+		H.fire_alert = 0
+		H.handle_environment(air)
+		if(H.fire_alert >= 2)
+			overheat_seconds = second
+			break
+		H.handle_fire()
+		H.stabilize_body_temperature()
+	if(overheat_seconds < 15 || overheat_seconds > 25)
+		failures += "Steel plate overheating at [overheat_seconds] s, expected 15-25 s."
+	H.drop_from_inventory(H.wear_suit)
+	var/before = H.bodytemperature
+	H.handle_fire()
+	if(H.bodytemperature != before)
+		failures += "Removed plate still transfers heat."
+	H.handle_environment(air)
+	H.stabilize_body_temperature()
+	if(H.bodytemperature >= before)
+		failures += "Body did not cool after removing armor."
+	qdel(air)
+	return overheat_seconds
+
+
+/// Cooling is linear across all glow stages.
 /datum/unit_test/combat_extended/laser_heat/proc/check_cooling(list/failures)
-	var/list/edges = ce_laser_heat_stage_temperatures
-	var/glow_seconds = 0
-	for(var/stage in 2 to length(edges))
-		glow_seconds += ce_laser_cooling_band_seconds[stage]
-		if(ce_cool_temperature(edges[stage], glow_seconds - 0.5) <= edges[1] || ce_cool_temperature(edges[stage], glow_seconds) > edges[1] + CE_LASER_TOLERANCE)
-			failures += "расписание: со ступени [stage] свечение гаснет не за [glow_seconds] с"
-	var/total_seconds = 0
-	for(var/seconds in ce_laser_cooling_band_seconds)
-		total_seconds += seconds
+	var/total_seconds = 300
+	var/surface = 1
+	for(var/tick in 1 to total_seconds)
+		surface = ce_cool_temperature(surface, 1)
+		if(tick < total_seconds && surface <= 0)
+			failures += "Surface cooled early on tick [tick]."
+			break
+	if(surface != 0)
+		failures += "Surface still warm after 300 cooling ticks."
+	if(abs(ce_cool_temperature(1, 150) - 0.5) > CE_LASER_TOLERANCE || ce_cool_temperature(0.095, 28.5) > CE_LASER_TOLERANCE || ce_cool_temperature(1, 600) != 0)
+		failures += "Linear cooling missed the half-time or single-shot target."
 	if(ce_cool_temperature(1, total_seconds - 0.5) <= 0 || ce_cool_temperature(1, total_seconds) > CE_LASER_TOLERANCE)
 		failures += "расписание: с полного жара броня остывает не за [total_seconds] с"
 
@@ -5102,8 +5219,21 @@
 	if(unit.cell.charge >= charge)
 		failures += "охладитель: переносной остужает броню бесплатно"
 	set_heat(armor, null, 1, 1)
+	var/before = H.bodytemperature
 	var/list/cooled_burns = life_tick_burns(H)
-	var/expected = plain_burns[BP_CHEST] * ce_laser_cooler_burn_mult
+	if(abs(H.bodytemperature - before - 18 * ce_laser_cooler_transfer_mult) > CE_LASER_TOLERANCE)
+		failures += "Powered cooler did not reduce wearer heating."
+	var/datum/ce_armor_heat/heat = set_heat(armor, null, 0.5, 0)
+	unit.cell.charge = 1
+	armor.ce_cool_heat(heat, 30, unit.cell)
+	if(unit.cell.charge || abs(heat.temperature - (0.4 - 0.95 / 200)) > CE_LASER_TOLERANCE)
+		failures += "Extra cooling should be limited by battery charge."
+	unit.cell.charge = 10
+	heat.temperature = 0.05
+	armor.ce_cool_heat(heat, 30, unit.cell)
+	if(unit.cell.charge != 10 || heat.temperature)
+		failures += "Passive cooling should finish without consuming charge."
+	var/expected = plain_burns[BP_CHEST] * ce_laser_cooler_transfer_mult
 	if(!plain_burns[BP_CHEST] || abs(cooled_burns[BP_CHEST] - expected) > CE_LASER_TOLERANCE)
 		failures += "охладитель: грудь жжёт на [cooled_burns[BP_CHEST]], без охладителя на [plain_burns[BP_CHEST]], ожидалось [expected]"
 
@@ -5239,21 +5369,15 @@
 	if(coat_armor.ce_heat)
 		failures += "обугливание: мягкая броня нагрелась от луча"
 
-/**
- * Раскалённая броня теряет Sharp и Blunt на размягчение материала × квадрат температуры, а HP
- * выводятся из холодных рейтингов, даже если первый износ пришёл раскалённой. Керамика
- * размягчается меньше стали. Раскалённый добела скрытый тактический жилет (жёсткая плита на 6 мм)
- * пропускает пистолетную пулю, которую холодный держит.
- */
+/// Temperature scales converted and explicit ratings once, without affecting maximum HP.
 /datum/unit_test/combat_extended/laser_heat/proc/check_softening(list/failures)
 	var/datum/extension/armor/armor = armor_of(/obj/item/clothing/accessory/armor_plate/merc)
 	var/cold_ballistic = armor.get_armor_sharp_ballistic()
 	var/cold_melee = armor.get_armor_sharp_melee()
 	var/cold_blunt = armor.get_armor_blunt()
-	var/singleton/ce_armor_material/material = armor.ce_get_material()
-	for(var/temperature in list(0.5, 1))
+	for(var/temperature in list(0, 0.2375, 0.475, 0.7125, 0.95, 1))
 		set_heat(armor, null, temperature, 0)
-		var/mult = 1 - material.heat_softening * temperature ** ce_laser_hot_kinetic_exponent
+		var/mult = 1 - min(temperature / 0.95, 1) ** 2
 		if(abs(armor.get_armor_sharp_ballistic() - cold_ballistic * mult) > CE_LASER_TOLERANCE || abs(armor.get_armor_sharp_melee() - cold_melee * mult) > CE_LASER_TOLERANCE || abs(armor.get_armor_blunt() - cold_blunt * mult) > CE_LASER_TOLERANCE)
 			failures += "размягчение при [temperature]: пули [armor.get_armor_sharp_ballistic()], клинки [armor.get_armor_sharp_melee()], тупое [armor.get_armor_blunt()]. Ожидалось ×[mult] от [cold_ballistic], [cold_melee], [cold_blunt]"
 	if(armor.ce_get_cold_sharp_ballistic() != cold_ballistic)
@@ -5267,10 +5391,20 @@
 		if(abs(first_worn_hot.ce_get_health_max() - cold_plate.ce_get_health_max()) > CE_LASER_TOLERANCE)
 			failures += "размягчение: HP [path], впервые изношенной раскалённой, [first_worn_hot.ce_get_health_max()] вместо [cold_plate.ce_get_health_max()]"
 
-	var/singleton/ce_armor_material/ceramic = GET_SINGLETON(/singleton/ce_armor_material/ceramic)
-	var/singleton/ce_armor_material/steel = GET_SINGLETON(/singleton/ce_armor_material/steel)
-	if(ceramic.heat_softening >= steel.heat_softening)
-		failures += "размягчение: керамика [ceramic.heat_softening], сталь [steel.heat_softening]"
+	var/list/ratings = list("laser" = 50, "bullet" = 110, "melee" = 15, "energy" = 20, "bomb" = 60, "bio" = 75, "rad" = 40)
+	var/datum/extension/armor/custom = armor_of(/obj/item/clothing/accessory/armor_plate/merc, ratings)
+	custom.armor_sharp_ballistic = 12
+	custom.armor_sharp_melee = 8
+	custom.armor_blunt = 30
+	for(var/list/test_case as anything in list(list(0, 1), list(0.25, 0.9375), list(0.5, 0.75), list(0.75, 0.4375), list(1, 0)))
+		var/fraction = test_case[1]
+		var/retained = test_case[2]
+		set_heat(custom, null, fraction * 0.95, 0)
+		for(var/key in ratings)
+			if(abs(custom.get_value(key) - ratings[key] * retained) > CE_LASER_TOLERANCE)
+				failures += "Incorrect [key] rating at [fraction] of capacity."
+		if(abs(custom.get_armor_sharp_ballistic() - 12 * retained) > CE_LASER_TOLERANCE || abs(custom.get_armor_sharp_melee() - 8 * retained) > CE_LASER_TOLERANCE || abs(custom.get_armor_blunt() - 30 * retained) > CE_LASER_TOLERANCE)
+			failures += "Incorrect explicit armor rating at [fraction] of capacity."
 
 	var/datum/extension/armor/vest = armor_of(/obj/item/clothing/accessory/armor_plate/sneaky/tactical)
 	var/obj/item/projectile/bullet = /obj/item/projectile/bullet/pistol
@@ -5316,7 +5450,7 @@
 	if(!heat || abs(heat.coating_spent - expected_coating) > CE_LASER_TOLERANCE || abs(stored_heat(armor, null) - (hit[2] - expected_coating)) > 0.01)
 		failures += "покрытие: из [hit[2]] жара забрало [heat?.coating_spent], броне досталось [stored_heat(armor, null)]. Ожидалось [expected_coating] покрытию"
 		return
-	var/expected_reflect = (1 - heat.coating_spent / coating_max) * (1 - heat.temperature)
+	var/expected_reflect = (1 - heat.coating_spent / coating_max) * (1 - (heat.temperature / 0.95) ** 2)
 	if(abs(armor.ce_get_reflect_mult() - expected_reflect) > CE_LASER_TOLERANCE)
 		failures += "отражение: жилет сохраняет [armor.ce_get_reflect_mult()], ожидалось [expected_reflect]"
 
@@ -5666,6 +5800,9 @@
 	if(tinted_layers != 2 || untinted_layers != 1 || carrier.ce_worn_heat_layers)
 		failures += "слои жара: на носителе [tinted_layers], без окраски [untinted_layers], в руках [length(carrier.ce_worn_heat_layers)]. Ожидалось 2, 1 и 0"
 
+	set_heat(armor, null, 0.475, 0)
+	if(!findtext(jointext(armor.ce_get_heat_lines(), "\n"), "Retains 75%"))
+		failures += "Examine should show 75% protection at half of white-hot temperature."
 	set_heat(armor, null, 0, 0)
 	var/list/codex = armor.ce_get_laser_codex_lines()
 	if(length(codex) != 2 || !findtext(codex[1], "stops [round(armor.get_value("laser"), 0.1)] ") || !findtext(codex[2], "[round(armor.ce_get_heat_capacity(null))] heat"))
@@ -5677,7 +5814,7 @@
 	var/datum/extension/armor/coat = armor_of(/obj/item/clothing/suit/storage/hooded/wintercoat/security, list("laser" = ARMOR_LASER_SMALL))
 	if(length(coat.ce_get_laser_codex_lines()))
 		failures += "кодекс мягкой куртки пишет строки о луче"
-	if(!findtext(ce_beam_codex_line(/obj/item/projectile/beam/midlaser), "heat") || ce_beam_codex_line(/obj/item/projectile/bullet/pistol))
+	if(!findtext(ce_beam_codex_line(/obj/item/projectile/beam/midlaser), "5 to 20 heat per layer") || ce_beam_codex_line(/obj/item/projectile/bullet/pistol))
 		failures += "кодекс лучей: у G40E нет строки о жаре или она есть у пули"
 
 /**
@@ -5777,7 +5914,7 @@
 		failures += "прожоги: на пластине [length(plate.ce_scorch_marks)] прожогов при пределе [ce_laser_scorch_max], старый [(first_mark in plate.ce_scorch_marks) ? "не вытеснен" : "вытеснен"]"
 
 	var/list/drawn = get_scorch_states(carrier.get_mob_overlay(H, slot_wear_suit_str))
-	check_scorch_drawn(drawn, length(edges), TRUE, "свежие на горячей", failures)
+	check_scorch_drawn(drawn, length(edges), TRUE, "свежие", failures)
 	for(var/datum/ce_scorch_mark/mark as anything in plate.ce_scorch_marks)
 		mark.fresh_until = 0
 	set_heat(armor, null, 0, 0)
@@ -5842,8 +5979,9 @@
 		failures += "выключатель: G40E через merc-пластину, держит [blocked], прошло [result[1]], нагрета [!!armor.ce_heat]. Ожидалась формула Bay без нагрева"
 
 	set_heat(armor, null, 1, 1)
+	var/before = H.bodytemperature
 	var/list/burns = life_tick_burns(H)
-	if(length(burns))
+	if(length(burns) || H.bodytemperature != before)
 		failures += "выключатель: раскалённая броня жжёт [describe_burns(burns)]"
 	if(armor.get_armor_sharp_ballistic() != armor.ce_get_cold_sharp_ballistic() || armor.ce_get_hot_wear_mult() != 1)
 		failures += "выключатель: раскалённая броня размягчается или быстрее изнашивается"

@@ -49,9 +49,8 @@
 	/// жёсткости брони: жёсткую металлом, мягкую тканью. У материала по умолчанию неизвестно, из
 	/// чего вещь, а жёсткость подсказывает, во что её латать.
 	var/repair_kind
-	/// Множитель теплоёмкости брони (`laser_heat.dm`). Тепловые свойства материала по умолчанию
-	/// стальные: сталь это основной материал брони.
-	var/heat_capacity_mult = 1
+	/// Heat to white-hot per point of intact laser resistance on a torso plate.
+	var/heat_capacity_per_rating = 4
 	/// Износ от луча: HP за единицу жара на броне, раскалённой добела.
 	/// На холодной износ ниже: (`ce_laser_wear_exponent`).
 	var/heat_wear = 0.6
@@ -62,9 +61,6 @@
 	/// `ce_laser_conduction_seconds` на опорной толщине. Сталь догоняет за несколько секунд и печёт
 	/// носителя почти сразу.
 	var/heat_conduction = 0.5
-	/// Размягчение: какую долю Sharp и Blunt броня теряет, раскалённая добела
-	/// (`ce_laser_hot_kinetic_exponent`). Сталь теряет треть.
-	var/heat_softening = 0.35
 	/// Какую долю максимума HP броня теряет от полива хладагентом, раскалённая с
 	/// `ce_laser_quench_crack_stage` (`laser_coolant.dm`). 0: удар холодом ей не страшен.
 	var/heat_quench_crack = 0
@@ -82,18 +78,14 @@
 /// пойдёт трещинами.Треснувшую керамику хламом не залатать: только набором кузнеца, он правит любую
 /// жёсткую броню.
 ///
-/// Жар керамика держит лучше стали и почти не проводит: tactical-плита вмещает 318 жара, а жечь
-/// носителя начинает только через 28 секунд после первого попадания. Зато от жара она трескается:
-/// при вдвое меньших HP карабинная батарея снимает с неё около 19% HP, и треснувшая плита пропускает
-/// больше луча. Раскалённая докрасна, от полива хладагентом трескается: минус 5% HP за полив.
+/// Ceramic stores more heat than steel, conducts it slowly and can crack when quenched.
 /singleton/ce_armor_material/ceramic
 	name = "ceramic"
 	break_point = 0.6
 	repair_kind = CE_ARMOR_REPAIR_NONE
-	heat_capacity_mult = 1.2
+	heat_capacity_per_rating = 5
 	heat_conduction = 0.08
 	heat_wear = 0.5
-	heat_softening = 0.15
 	heat_quench_crack = 0.05
 
 
@@ -120,21 +112,13 @@
 /singleton/ce_armor_material/kevlar/soft
 	name = "soft kevlar"
 
-
-/// Абляционная броня: жилет, каска, наручи и поножи против лучей. Ломается как броня без своего
-/// материала. Её покрытие выгорает вместо брони: забирает 30% жара каждого попадания, пока не
-/// выгорит (`ce_laser_coating_per_rating`), и пока оно цело, жилет отражает лучи (`handle_shield()`,
-/// `_master_files/code/modules/clothing/suits/armor.dm`). Жара она вмещает больше всех (жилет 342),
-/// поэтому под огнём остаётся самой холодной бронёй. Против пуль это medium-плита. Латают её
-/// отражающими листами, и лист возвращает ещё и выгоревшее покрытие: серебро лучше всех, сталь
-/// хуже всех (`armor_repair.dm`).
+/// Ablative armor stores the most heat. Its coating absorbs a share until depleted.
 /singleton/ce_armor_material/ablative
 	name = "ablative"
 	repair_kind = CE_ARMOR_REPAIR_ABLATIVE
-	heat_capacity_mult = 1.8
+	heat_capacity_per_rating = 5.5
 	heat_conduction = 0.15
 	heat_wear = 0.6
-	heat_softening = 0.3
 	coating_share = 0.3
 
 
