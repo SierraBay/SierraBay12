@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Fixed holobadge numbers stacking
+delete-after: true
