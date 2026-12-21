@@ -11448,12 +11448,6 @@
 /obj/item/device/suit_cooling_unit/miniature{
 	pixel_y = 6
 	},
-/obj/item/device/suit_cooling_unit/miniature{
-	pixel_y = 6
-	},
-/obj/item/device/suit_cooling_unit/miniature{
-	pixel_y = 6
-	},
 /obj/item/storage/toolbox/mechanical{
 	pixel_y = -1
 	},

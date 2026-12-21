@@ -570,7 +570,7 @@ GLOBAL_VAR(facolony_ship_name)
 	landmark_tag = "nav_transit_celestehauler"
 
 /obj/shuttle_landmark/facolony/celestehauler/sierra
-	name = "Dock STBD-3"
+	name = "Dock STAR-3"
 	landmark_tag = "nav_celestehauler_sierra"
 	docking_controller = "admin_shuttle_dock"
 

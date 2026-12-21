@@ -4837,7 +4837,7 @@
 	dir = 1;
 	req_access = list("ACCESS_CAVALRY")
 	},
-/obj/machinery/door/window,
+/obj/machinery/door/window/brigdoor/northright,
 /turf/simulated/floor/plating,
 /area/ship/patrol/medbay)
 "iL" = (
@@ -5709,7 +5709,6 @@
 /turf/simulated/floor/plating,
 /area/ship/patrol/command/hangar)
 "kn" = (
-/obj/structure/window/reinforced,
 /obj/structure/table/standard,
 /obj/item/storage/box/nitrilegloves{
 	pixel_x = -8;
@@ -5735,7 +5734,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/patrol/medbay)
 "ko" = (
-/obj/structure/window/reinforced,
 /obj/structure/table/standard,
 /obj/item/bodybag/rescue/loaded{
 	pixel_x = 8;
@@ -6063,9 +6061,6 @@
 /area/ship/patrol/medbay)
 "kS" = (
 /obj/floor_decal/corner/pink/mono,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
 /obj/machinery/vending/medical{
 	req_access = list("ACCESS_CAVALRY")
 	},
@@ -9750,6 +9745,12 @@
 	map_airless = 1
 	},
 /area/ship/patrol/engineering/fussion/control)
+"GT" = (
+/obj/floor_decal/corner/paleblue/diagonal,
+/obj/structure/roller_bed,
+/obj/structure/iv_stand,
+/turf/simulated/floor/tiled/white,
+/area/ship/patrol/medbay)
 "Hi" = (
 /obj/machinery/door/airlock/maintenance,
 /obj/floor_decal/industrial/hatch/yellow,
@@ -9776,6 +9777,12 @@
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/patrol/command/cannon)
+"Hv" = (
+/obj/floor_decal/corner/pink/diagonal,
+/obj/structure/roller_bed,
+/obj/structure/iv_stand,
+/turf/simulated/floor/tiled/white,
+/area/ship/patrol/medbay)
 "HY" = (
 /obj/floor_decal/corner/brown{
 	dir = 8
@@ -16246,10 +16253,10 @@ hM
 hM
 hM
 hM
-hM
-hM
-hM
-hM
+oh
+kM
+lJ
+kC
 hM
 hM
 hM
@@ -16368,10 +16375,10 @@ jk
 jl
 jQ
 kn
-oh
-kM
-lJ
-kC
+kN
+kN
+kN
+GT
 jk
 uh
 oB
@@ -16981,7 +16988,7 @@ pt
 lt
 kR
 KC
-KC
+Hv
 mP
 ns
 nW
