@@ -2,7 +2,7 @@ import { Button, NoticeBox, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
-import { sanitizeText } from '../sanitize';
+import { sanitizeText, SCAN_ALLOWED_TAGS } from '../sanitize';
 
 type HandheldScannerData = {
   scanner_name: string;
@@ -44,9 +44,10 @@ export const HandheldScanner = () => {
             >
               {has_scan && scan_data ? (
                 <div
+                  className="ScanOutput"
                   // eslint-disable-next-line react/no-danger
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeText(scan_data),
+                    __html: sanitizeText(scan_data, SCAN_ALLOWED_TAGS),
                   }}
                 />
               ) : (

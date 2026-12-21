@@ -11,7 +11,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { type NTOSData, NtosWindow } from '../layouts/NtosWindow';
-import { sanitizePencodeHtml } from '../sanitize';
+import { sanitizePencodeHtml, SCAN_ALLOWED_TAGS } from '../sanitize';
 
 export type NtosScannerData = NTOSData & {
   scanner_name?: string | null;
@@ -27,38 +27,6 @@ export type NtosScannerData = NTOSData & {
   is_rdf?: BooleanLike;
   data_buffer?: string | null;
 };
-
-const SCAN_ALLOWED_TAGS = [
-  'b',
-  'br',
-  'center',
-  'code',
-  'div',
-  'em',
-  'font',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'hr',
-  'i',
-  'li',
-  'menu',
-  'ol',
-  'p',
-  'pre',
-  'small',
-  'span',
-  'strong',
-  'table',
-  'tbody',
-  'td',
-  'th',
-  'thead',
-  'tr',
-  'u',
-  'ul',
-];
 
 const NoScannerNotice = () => (
   <Stack.Item grow>
@@ -142,18 +110,14 @@ const ScannerControls = () => {
             <Button
               icon="power-off"
               selected={Boolean(scanner_enabled)}
-              onClick={() =>
-                act('PC_enable_component', { ref: scanner_ref })
-              }
+              onClick={() => act('PC_enable_component', { ref: scanner_ref })}
             >
               Enabled
             </Button>
             <Button
               icon="ban"
               selected={!scanner_enabled}
-              onClick={() =>
-                act('PC_disable_component', { ref: scanner_ref })
-              }
+              onClick={() => act('PC_disable_component', { ref: scanner_ref })}
             >
               Disabled
             </Button>

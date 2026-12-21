@@ -39,6 +39,15 @@
 	if(!res_mat["ok"] || length(C.materials) != 1)
 		fail("Failed to add investigation material.")
 
+	var/mob/living/carbon/human/civ = secmate_make_human_with_access(T, "Test Civ", "Assistant", list())
+	var/datum/secmate_material/M = C.materials[1]
+	var/version_before_rm = C.version
+	if(secmate_remove_case_material(civ, C, M.uid)["ok"] || length(C.materials) != 1)
+		fail("Unauthorized operator must not remove investigation material.")
+	var/list/res_rm_mat = secmate_remove_case_material(officer, C, M.uid)
+	if(!res_rm_mat["ok"] || length(C.materials) != 0 || C.version != version_before_rm + 1)
+		fail("Failed to remove investigation material or increment case version.")
+
 	var/list/res_w = secmate_save_warrant(officer, null, list("arrestsearch" = "arrest", "namewarrant" = "Suspect Crew", "jobwarrant" = "Assistant", "charges" = "Sabotage", "linked_case_uid" = C.uid))
 	var/datum/computer_file/data/warrant/W = res_w["warrant"]
 	if(!res_w["ok"] || !istype(W) || !(W.uid in C.linked_warrant_uids))
@@ -58,9 +67,23 @@
 	if(C.status != CASE_STATUS_ARCHIVED || !length(C.activity_log))
 		fail("Case status transition or activity log failed.")
 
+	var/list/res_w2 = secmate_save_warrant(officer, null, list("arrestsearch" = "arrest", "namewarrant" = "Suspect Crew", "jobwarrant" = "Assistant", "charges" = "Sabotage", "linked_case_uid" = C.uid))
+	var/datum/computer_file/data/warrant/W2 = res_w2["warrant"]
+	var/list/res_p2 = secmate_save_punishment(officer, null, list("offender_name" = "Suspect Crew", "offender_job" = "Assistant", "type" = "Warning", "charges" = "Sabotage", "criminal_status" = GLOB.security_statuses[1], "linked_case_uid" = C.uid))
+	var/datum/computer_file/data/punishment/P2 = res_p2["punishment"]
+	if(secmate_delete_case(civ, C)["ok"] || !(C in GLOB.all_security_cases))
+		fail("Unauthorized operator must not delete a case.")
+	var/list/res_del = secmate_delete_case(officer, C)
+	if(!res_del["ok"] || (C in GLOB.all_security_cases) || !QDELETED(C))
+		fail("Deleting a case must remove it from GLOB.all_security_cases and qdel it.")
+	if(QDELETED(W2) || W2.linked_case_uid != 0 || QDELETED(P2) || P2.linked_case_uid != 0)
+		fail("Deleting a case must unlink linked warrants and punishments without deleting them.")
+
+	secmate_delete_warrant(officer, W2)
+	secmate_delete_punishment(officer, P2)
 	GLOB.all_crew_records -= CR
 	qdel(CR)
-	qdel(C)
+	qdel(civ)
 	qdel(officer)
 	if(!reported)
 		pass("Case lifecycle, participants, materials, linking, and optimistic locking passed.")

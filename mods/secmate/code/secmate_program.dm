@@ -441,6 +441,17 @@
 			var/datum/computer_file/data/security_case/C = secmate_find_case_by_uid(text2num(params["case_uid"]))
 			set_feedback(secmate_add_case_material(user, C, params["material_type"], params["title"], params["content"], host_obj))
 			return TRUE
+		if("remove_case_material")
+			var/datum/computer_file/data/security_case/C = secmate_find_case_by_uid(text2num(params["case_uid"]))
+			set_feedback(secmate_remove_case_material(user, C, text2num(params["material_uid"]), host_obj))
+			return TRUE
+		if("delete_case")
+			var/datum/computer_file/data/security_case/C = secmate_find_case_by_uid(text2num(params["uid"]))
+			var/list/res = secmate_delete_case(user, C, host_obj)
+			if(res["ok"])
+				selected_case_uid = 0
+			set_feedback(res)
+			return TRUE
 		if("link_warrant_to_case")
 			var/datum/computer_file/data/security_case/C = secmate_find_case_by_uid(text2num(params["case_uid"]))
 			var/datum/computer_file/data/warrant/W = secmate_find_warrant_by_uid(text2num(params["warrant_uid"]))

@@ -213,11 +213,26 @@ export const CasesTab = (props: CasesTabProps) => {
             buttons={
               <Stack g={0.5}>
                 {canEdit && !editing && (
-                  <Stack.Item>
-                    <Button icon="edit" onClick={startEdit}>
-                      Edit Details
-                    </Button>
-                  </Stack.Item>
+                  <>
+                    <Stack.Item>
+                      <Button icon="edit" onClick={startEdit}>
+                        Edit Details
+                      </Button>
+                    </Stack.Item>
+                    <Stack.Item>
+                      <Button.Confirm
+                        icon="trash"
+                        color="bad"
+                        confirmContent="Confirm?"
+                        onClick={() => {
+                          setEditing(false);
+                          act('delete_case', { uid: selected_case.uid });
+                        }}
+                      >
+                        Delete Case
+                      </Button.Confirm>
+                    </Stack.Item>
+                  </>
                 )}
                 <Stack.Item>
                   <Button
@@ -493,12 +508,43 @@ export const CasesTab = (props: CasesTabProps) => {
                 p={0.75}
                 backgroundColor="rgba(0,0,0,0.2)"
               >
-                <Stack justify="space-between" mb={0.25}>
-                  <Stack.Item bold>
+                <Stack
+                  align="center"
+                  justify="space-between"
+                  g={0.5}
+                  wrap
+                  mb={0.25}
+                >
+                  <Stack.Item bold minWidth={0}>
                     [{m.material_type}] {m.title}
                   </Stack.Item>
-                  <Stack.Item color="label" fontSize={0.9}>
-                    {m.author_name} — {m.created_at}
+                  <Stack.Item minWidth={0}>
+                    <Stack align="center" g={0.5}>
+                      <Stack.Item
+                        color="label"
+                        fontSize={0.9}
+                        style={{ overflowWrap: 'anywhere' }}
+                      >
+                        {m.author_name} — {m.created_at}
+                      </Stack.Item>
+                      {canEdit && (
+                        <Stack.Item>
+                          <Button.Confirm
+                            compact
+                            color="bad"
+                            icon="trash"
+                            tooltip="Delete material"
+                            confirmContent="?"
+                            onClick={() =>
+                              act('remove_case_material', {
+                                case_uid: selected_case.uid,
+                                material_uid: m.uid,
+                              })
+                            }
+                          />
+                        </Stack.Item>
+                      )}
+                    </Stack>
                   </Stack.Item>
                 </Stack>
                 <Box preserveWhitespace>{m.content}</Box>

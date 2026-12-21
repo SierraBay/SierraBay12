@@ -12,6 +12,7 @@ import {
 } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { sanitizePencodeHtml } from '../../sanitize';
 import { SecMateData } from './types';
 
 export const PersonnelTab = () => {
@@ -91,7 +92,17 @@ export const PersonnelTab = () => {
                   </LabeledList.Item>
                   {Boolean(selected_person.sec_record) && (
                     <LabeledList.Item label="Security Notes">
-                      <Box preserveWhitespace>{selected_person.sec_record}</Box>
+                      <Box
+                        preserveWhitespace
+                        className="PencodeContent"
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizePencodeHtml(
+                            selected_person.sec_record,
+                            undefined,
+                            ['class', 'background'],
+                          ),
+                        }}
+                      />
                     </LabeledList.Item>
                   )}
                 </LabeledList>

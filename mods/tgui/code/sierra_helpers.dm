@@ -117,11 +117,14 @@
 /proc/tgui_single_frame_icon_base64(icon/source_icon, cache_key = "tgui_photo")
 	if(!isicon(source_icon))
 		return null
-	var/icon/flat = new /icon()
-	flat.Insert(source_icon, "", SOUTH, 1, 0)
-	if(!isicon(flat) || flat.Width() <= 0)
+	var/list/states = icon_states(source_icon)
+	var/state_name = ("" in states) ? "" : (length(states) ? states[1] : "")
+	var/icon/single_frame = icon(source_icon, state_name, SOUTH, 1)
+	if(!isicon(single_frame) || single_frame.Width() <= 0)
+		single_frame = icon(source_icon, state_name, frame = 1)
+	if(!isicon(single_frame) || single_frame.Width() <= 0)
 		return icon2base64(source_icon, cache_key)
-	return icon2base64(flat, cache_key)
+	return icon2base64(single_frame, cache_key)
 
 /// Builds structured crew manifest departments data shared across NTOS TGUI programs.
 /proc/tgui_build_manifest_departments()

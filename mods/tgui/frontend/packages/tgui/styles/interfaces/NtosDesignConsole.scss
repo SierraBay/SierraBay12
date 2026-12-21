@@ -598,6 +598,24 @@
   background: var(--dc-surface-sunk);
 }
 
+.DesignConsole__designIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--dc-line);
+  background: var(--color-base);
+
+  img {
+    display: block;
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+  }
+}
+
 .DesignConsole__hopperBar {
   display: flex;
   width: 100%;

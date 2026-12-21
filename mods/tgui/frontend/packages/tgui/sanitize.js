@@ -42,6 +42,21 @@ const pencodeTags = [
   'tbody',
   'thead',
 ];
+export const SCAN_ALLOWED_TAGS = [
+  ...defTag,
+  'dd',
+  'dl',
+  'dt',
+  'em',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'small',
+  'strong',
+  'tbody',
+  'thead',
+];
 // Background is here because it accepts image urls
 const defAttr = ['class', 'style', 'background'];
 

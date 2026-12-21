@@ -346,6 +346,46 @@ describe('NtosDesignConsole', () => {
     expect(container.textContent).toContain('35/50');
   });
 
+  it('renders preview icons for fabricator designs', () => {
+    Object.assign(mockData, {
+      screen: 'protolathe',
+      has_server: 1,
+      has_protolathe: 1,
+      all_categories: ['Tools'],
+      selected_category: 'Tools',
+      materials_data: {
+        speed: 1,
+        mat_efficiency: 1,
+        mat_efficiency_percent: 100,
+        mat_capacity: 100,
+        materials: [],
+      },
+      possible_designs: [
+        {
+          id: 'wrench',
+          can_create: 1,
+          banned: 0,
+          missing_materials: [],
+          missing_chemicals: [],
+          data: {
+            name: 'Wrench',
+            desc: 'A basic tool.',
+            icon: 'obj_item_tool_wrench.png',
+            adjust_materials: 0,
+            materials: [],
+            chemicals: [],
+          },
+        },
+      ],
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    const img = container.querySelector(
+      '.DesignConsole__designIcon img',
+    ) as HTMLImageElement | null;
+    expect(img).toBeTruthy();
+    expect(img?.getAttribute('src')).toBe('obj_item_tool_wrench.png');
+  });
+
   it('hides navigation while an operation is in progress', () => {
     mockData.screen = 'working';
     act(() => root.render(<NtosDesignConsole />));

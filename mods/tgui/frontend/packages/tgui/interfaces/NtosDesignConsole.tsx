@@ -115,6 +115,7 @@ export type NtosDesignConsoleData = NTOSData & {
     data: {
       name: string;
       desc: string;
+      icon?: string;
       adjust_materials: BooleanLike;
       materials?: Cost[];
       chemicals?: Cost[];

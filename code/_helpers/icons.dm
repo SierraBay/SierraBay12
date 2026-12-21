@@ -529,7 +529,7 @@ The _flatIcons list is a cache for generated icon files.
 
 			if(layer_image == copy) // 'layer_image' is an /image based on the object being flattened.
 				curblend = BLEND_OVERLAY
-				add = icon(layer_image.icon, layer_image.icon_state, base_icon_dir)
+				add = icon(layer_image.icon, layer_image.icon_state, base_icon_dir, no_anim ? 1 : null)
 			else // 'I' is an appearance object.
 				add = getFlatIcon(image(layer_image), curdir, curicon, curstate, curblend, FALSE, no_anim)
 			if(!add)
@@ -560,7 +560,9 @@ The _flatIcons list is a cache for generated icon files.
 			flat.Blend(rgb(255, 255, 255, appearance.alpha), ICON_MULTIPLY)
 
 		if(no_anim)
-			//Clean up repeated frames
+			var/icon/single = icon(flat, "", SOUTH, 1)
+			if(isicon(single) && single.Width() > 0)
+				return single
 			var/icon/cleaned = new /icon()
 			cleaned.Insert(flat, "", SOUTH, 1, 0)
 			return cleaned

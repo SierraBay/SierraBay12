@@ -2,6 +2,14 @@
 #define RADIO_WIRE_RECEIVE 2
 #define RADIO_WIRE_TRANSMIT 4
 
+/obj/item/device/radio/reset_frequency()
+	if(!default_frequency || default_frequency == frequency)
+		return
+	if(radio_controller)
+		set_frequency(default_frequency)
+	else
+		frequency = default_frequency
+
 /obj/item/device/radio/interact(mob/user)
 	if(!user)
 		return FALSE

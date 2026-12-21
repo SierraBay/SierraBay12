@@ -10,6 +10,7 @@ import {
 } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
+import { resolveAsset } from '../../assets';
 import { useBackend } from '../../backend';
 import { sanitizeText } from '../../sanitize';
 import type { NtosDesignConsoleData } from '../NtosDesignConsole';
@@ -136,6 +137,18 @@ export const FabricatorView = () => {
                   return (
                     <div key={design.id} className="DesignConsole__designRow">
                       <Stack align="start" justify="space-between" g={0.75}>
+                        {Boolean(design.data.icon) && (
+                          <Stack.Item>
+                            <div className="DesignConsole__designIcon">
+                              <img
+                                src={resolveAsset(design.data.icon!)}
+                                width={24}
+                                height={24}
+                                alt=""
+                              />
+                            </div>
+                          </Stack.Item>
+                        )}
                         <Stack.Item grow minWidth={0}>
                           <Stack align="center" g={0.5} wrap>
                             <Stack.Item>

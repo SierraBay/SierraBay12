@@ -168,6 +168,42 @@
 	secmate_record_activity(user, "Material Added", "[material_type]: [clean_title] ([C.case_code])", C)
 	return list("ok" = TRUE, "message" = "Material added to [C.case_code].")
 
+/proc/secmate_remove_case_material(mob/user, datum/computer_file/data/security_case/C, material_uid, obj/computer = null)
+	if(!secmate_can_edit_security(user, computer))
+		return list("ok" = FALSE, "message" = "Authentication error: security access required.")
+	if(!istype(C) || QDELETED(C))
+		return list("ok" = FALSE, "message" = "Case not found.")
+	for(var/datum/secmate_material/M as anything in C.materials)
+		if(M.uid == material_uid)
+			var/mtitle = M.title
+			var/mtype = M.material_type
+			C.materials -= M
+			qdel(M)
+			C.version++
+			secmate_record_activity(user, "Material Removed", "[mtype]: [mtitle] removed from [C.case_code]", C)
+			return list("ok" = TRUE, "message" = "Removed material [mtitle] from [C.case_code].")
+	return list("ok" = FALSE, "message" = "Material not found.")
+
+/proc/secmate_delete_case(mob/user, datum/computer_file/data/security_case/C, obj/computer = null)
+	if(!secmate_can_edit_security(user, computer))
+		return list("ok" = FALSE, "message" = "Authentication error: security access required.")
+	if(!istype(C) || QDELETED(C) || !(C in GLOB.all_security_cases))
+		return list("ok" = FALSE, "message" = "Case not found.")
+	var/case_code = C.case_code
+	var/case_title = C.title
+	var/case_uid = C.uid
+	for(var/wuid in C.linked_warrant_uids)
+		var/datum/computer_file/data/warrant/W = secmate_find_warrant_by_uid(wuid)
+		if(W && W.linked_case_uid == case_uid)
+			W.linked_case_uid = 0
+	for(var/puid in C.linked_punishment_uids)
+		var/datum/computer_file/data/punishment/P = secmate_find_punishment_by_uid(puid)
+		if(P && P.linked_case_uid == case_uid)
+			P.linked_case_uid = 0
+	secmate_record_activity(user, "Case Deleted", "[case_code]: [case_title] deleted")
+	qdel(C)
+	return list("ok" = TRUE, "message" = "Case [case_code] deleted.")
+
 /proc/secmate_link_warrant_to_case(mob/user, datum/computer_file/data/security_case/C, datum/computer_file/data/warrant/W, obj/computer = null)
 	if(!secmate_can_edit_security(user, computer))
 		return list("ok" = FALSE, "message" = "Authentication error: security access required.")

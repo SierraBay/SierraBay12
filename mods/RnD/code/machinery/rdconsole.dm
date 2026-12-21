@@ -977,6 +977,10 @@
 				))
 	return designs_list
 
+/obj/machinery/computer/rdconsole/ui_assets(mob/user)
+	. = ..()
+	. += get_asset_datum(/datum/asset/simple/sierra_designs)
+
 /obj/machinery/computer/rdconsole/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE

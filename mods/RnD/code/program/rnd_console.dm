@@ -2412,6 +2412,10 @@ those devices access via linked_console.
 /datum/nano_module/program/rnd_console/proc/can_use_ntos_console(mob/user)
 	return !QDELETED(src) && program?.can_run(user) && tgui_status(user, tgui_state(user)) == STATUS_INTERACTIVE
 
+/datum/nano_module/program/rnd_console/ui_assets(mob/user)
+	. = ..()
+	. |= list(get_asset_datum(/datum/asset/simple/sierra_designs))
+
 /datum/nano_module/program/rnd_console/tgui_interact(mob/user, datum/tgui/ui)
 	var/datum/computer_file/program/rnd_console/console = program
 	if(!istype(console) || !console.tgui_interface || tgui_status(user, tgui_state(user)) < STATUS_UPDATE)
