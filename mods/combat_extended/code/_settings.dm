@@ -1192,6 +1192,9 @@ var/global/ce_miss_pass_share = 70
 /// руку (обычный пистолет) толкает вид на 8 пикселей. Тряска Бэй: 32.
 var/global/ce_view_kick_px_per_point = 4
 
+/// Fraction of base camera kick added per level below Trained or removed per level above it.
+var/global/ce_view_kick_per_skill = 0.375
+
 /// Случайный сдвиг толчка, доля его длины в каждую сторону по каждой оси. 0.25 взято из OnyxBay: там
 /// ±1 пиксель на 4 пикселя толчка.
 var/global/ce_view_kick_jitter_share = 0.25
@@ -1240,6 +1243,9 @@ var/global/ce_recoil_spread_max_stacks = 30
 /// режиме (5 стаков, выстрел раз в децисекунду) доходит до потолка за 8 выстрелов, а с потолка
 /// стаки сходят за 3 с. Ноль и меньше: стаки не держатся вовсе.
 var/global/ce_recoil_spread_decay_time = 1
+
+/// Deciseconds before recoil starts decaying, per Weapons Expertise level below Trained.
+var/global/ce_recoil_spread_delay_per_skill = 3
 
 /// На столько больше стаков за выстрел получает стрелок за каждый уровень навыка оружия ниже
 /// обученного (`SKILL_TRAINED`), доля. За каждый уровень выше: на столько же меньше. 0.25 это шаг

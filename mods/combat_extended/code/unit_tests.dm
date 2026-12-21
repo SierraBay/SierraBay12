@@ -9842,7 +9842,9 @@
 		fail("Не удалось дать стрелку ружьё.")
 		return 1
 
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
 	check_reach(failures)
+	check_skill_scaling(failures)
 	check_direction(failures)
 	check_mech_gun(failures)
 	check_animation(failures)
@@ -9913,6 +9915,38 @@
 		if(differs(unpunished, light))
 			failures += "одна рука, штраф [isnull(no_penalty) ? "не задан" : "ноль"]: толчок [unpunished], ожидалось как с двух рук [light]"
 	shooter.drop_from_inventory(pen)
+
+/datum/unit_test/combat_extended/view_kick/proc/check_skill_scaling(list/failures)
+	gun.screen_shake = 1
+	gun.one_hand_penalty = 0
+	var/base_reach = 2 * ce_view_kick_px_per_point
+	var/list/expected = list(1.75, 1.375, 1, 0.625, 0.25)
+	for(var/level in SKILL_MIN to SKILL_MAX)
+		set_skills(shooter, list(SKILL_WEAPONS = level))
+		if(differs(gun.ce_get_view_kick_reach(shooter), base_reach * expected[level]))
+			failures += "Unexpected camera kick at Weapons Expertise [level]."
+	if(ce_get_view_kick_skill_mult(null) != 1)
+		failures += "A shooter without Weapons Expertise must use baseline camera kick."
+
+	gun.one_hand_penalty = ce_view_kick_penalty_divisor
+	var/master_braced = gun.ce_get_view_kick_reach(shooter)
+	var/obj/item/pen/pen = new(shooter.loc)
+	spawned += pen
+	if(!shooter.put_in_inactive_hand(pen))
+		failures += "Could not occupy the shooter's off hand."
+	else
+		if(differs(master_braced, base_reach * 0.5) || differs(gun.ce_get_view_kick_reach(shooter), base_reach * 0.25 * (1 + ce_view_kick_one_hand_penalty_mult)))
+			failures += "Master camera kick did not preserve the grip penalty."
+		shooter.drop_from_inventory(pen)
+
+	var/gain = gun.ce_get_recoil_stack_gain(shooter)
+	var/skill_step = ce_view_kick_per_skill
+	ce_view_kick_per_skill = 0
+	if(differs(gain, gun.ce_get_recoil_stack_gain(shooter)))
+		failures += "Camera kick tuning changed recoil stack gain."
+	ce_view_kick_per_skill = skill_step
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
+
 
 /// Направление толчка: от цели, по каждой оси отдельно. Сторона: та, с которой у карты есть клетка.
 /datum/unit_test/combat_extended/view_kick/proc/check_direction(list/failures)
@@ -10035,6 +10069,7 @@
 
 	check_gain(failures)
 	check_decay(failures)
+	check_recovery_delay(failures)
 	check_cap(failures)
 	check_arc(failures)
 	check_shot_order(failures)
@@ -10171,6 +10206,41 @@
 	ce_recoil_spread_decay_time = term
 	if(unkept != 0)
 		failures += "убывание: с нулевым сроком стаков [unkept], ожидался ноль"
+
+/datum/unit_test/combat_extended/recoil_spread/proc/check_recovery_delay(list/failures)
+	var/decay_time = ce_recoil_spread_decay_time
+	ce_recoil_spread_decay_time = 1
+	var/list/expected = list(6, 3, 0, 0, 0)
+	for(var/level in SKILL_MIN to SKILL_MAX)
+		if(ce_get_recoil_recovery_delay(level) != expected[level])
+			failures += "Unexpected recoil recovery delay at Weapons Expertise [level]."
+	if(ce_get_recoil_recovery_delay(null))
+		failures += "A shooter without Weapons Expertise received a recovery delay."
+
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_UNSKILLED))
+	give_stacks(0)
+	var/gain = gun.ce_get_recoil_stack_gain(shooter)
+	var/delay = ce_get_recoil_recovery_delay(SKILL_UNSKILLED)
+	shooter.ce_add_recoil_stacks(gain, clock, delay)
+	if(differs(shooter.ce_get_recoil_stacks(clock + 5), 3) || differs(shooter.ce_get_recoil_stacks(clock + 6), 3) || differs(shooter.ce_get_recoil_stacks(clock + 7), 2) || shooter.ce_get_recoil_stacks(clock + 9))
+		failures += "An Unskilled pistol shot did not hold three stacks for six deciseconds and clear by nine."
+	if(shooter.ce_get_next_recoil_shed_time(clock) != clock + 7)
+		failures += "The first decay should be one interval after the delay."
+
+	shooter.ce_add_recoil_stacks(gain, clock + 6, delay)
+	if(differs(shooter.ce_get_recoil_stacks(clock + 7), 6) || differs(shooter.ce_get_recoil_stacks(clock + 13), 5))
+		failures += "Rapid fire did not stack recoil and postpone its decay."
+
+	give_stacks(ce_recoil_spread_max_stacks)
+	shooter.ce_add_recoil_stacks(gain, clock, delay)
+	shooter.ce_add_recoil_stacks(gain, clock + 6, delay)
+	if(shooter.ce_get_next_recoil_shed_time(clock + 6) != clock + 13 || shooter.ce_get_recoil_stacks(clock + 12) != ce_recoil_spread_max_stacks)
+		failures += "Firing at the recoil cap did not postpone recovery."
+
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
+	give_stacks(0)
+	ce_recoil_spread_decay_time = decay_time
+
 
 /// Больше потолка стаки не копятся.
 /datum/unit_test/combat_extended/recoil_spread/proc/check_cap(list/failures)
@@ -10524,7 +10594,7 @@
 	return null
 
 /// Курсор: наименьший квадрат, в который входит кольцо с обводкой. Кольцо белое в чёрной обводке
-/// вокруг середины. Перекрестие апстрима посередине, без него: точка. Состояние "", один на радиус.
+/// вокруг середины. Перекрестие апстрима посередине, без него: точка. Состояние "all", один на радиус.
 /datum/unit_test/combat_extended/spread_ring/proc/check_cursor(list/failures)
 	// list(радиус, ожидаемый размер картинки)
 	var/list/sizes = list(list(10, 32), list(29, 64), list(30, 128), list(125, 256), list(253, 512))
@@ -10533,8 +10603,8 @@
 		if(cursor.Width() != entry[2] || cursor.Height() != entry[2])
 			failures += "курсор радиуса [entry[1]]: [cursor.Width()]x[cursor.Height()], ожидался [entry[2]]x[entry[2]]"
 		var/list/states = icon_states(cursor)
-		if(length(states) != 3 || states[1] != "" || !("drag" in states) || !("drop" in states))
-			failures += "Expected normal, drag and drop cursor states for radius [entry[1]], got [json_encode(states)]."
+		if(length(states) != 1 || states[1] != "all")
+			failures += "Expected a single cursor state for all mouse modes at radius [entry[1]], got [json_encode(states)]."
 		var/problem = describe_ring_row(cursor, entry[1])
 		if(problem)
 			failures += "курсор радиуса [entry[1]]: [problem]"
@@ -10656,11 +10726,19 @@
 		failures += "после выстрела таймеров, которые сузят кольцо: [length(recoil_timers)], ожидался один"
 	else
 		var/datum/timer/recoil_timer = recoil_timers[1]
-		if(recoil_timer.fire_time != shooter.ce_get_next_recoil_shed_time() || ring.recoil_tick_time != recoil_timer.fire_time)
-			failures += "таймер кольца сработает в [recoil_timer.fire_time] (кольцо ждёт его в [ring.recoil_tick_time]), а стак сойдёт в [shooter.ce_get_next_recoil_shed_time()]"
+		if(recoil_timer.fire_time != shooter.ce_get_next_recoil_shed_time() || ring.recoil_timer?.fire_time != recoil_timer.fire_time)
+			failures += "таймер кольца сработает в [recoil_timer.fire_time] (кольцо ждёт его в [ring.recoil_timer?.fire_time]), а стак сойдёт в [shooter.ce_get_next_recoil_shed_time()]"
 	// Отдача сошла: срок стака вышел, кольцо сужается.
+	var/datum/timer/previous_timer = ring.recoil_timer
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_UNSKILLED))
+	gun.handle_post_fire(shooter, target)
+	if(!ring.recoil_timer || ring.recoil_timer == previous_timer || (previous_timer in SStimer.queue) || ring.recoil_timer.fire_time != world.time + ce_get_recoil_recovery_delay(SKILL_UNSKILLED) + ce_recoil_spread_decay_time)
+		failures += "An Unskilled shot did not replace the spread ring timer with the postponed decay time."
+
+	set_skills(shooter, list(SKILL_WEAPONS = SKILL_TRAINED))
 	var/recoil_radius = ring.radius
 	give_stacks(0)
+	deltimer(ring.recoil_timer)
 	ring.on_recoil_tick()
 	expect_ring(failures, "отдача сошла", ring, target.ce_get_aim_point(), scale)
 	if(ring.radius >= recoil_radius)

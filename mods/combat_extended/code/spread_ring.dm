@@ -159,15 +159,11 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 		canvas.DrawBox(CE_SPREAD_RING_COLOR, center, center, center + 1, center + 1)
 	ce_draw_spread_ring(canvas, center, radius + 1, CE_SPREAD_RING_OUTLINE_COLOR)
 	ce_draw_spread_ring(canvas, center, radius, CE_SPREAD_RING_COLOR)
-	// Курсор берёт состояние "", а у вырезанной из файла картинки оно может зваться по-своему.
+	// Use the same image even when camera recoil moves the map under a held mouse button.
+	var/icon/pointer = icon()
 	var/list/states = icon_states(canvas)
-	if(states[1] != "")
-		canvas.Insert(icon(canvas, states[1]), "")
-	// Keep the aiming cursor when BYOND switches to its drag or drop state.
-	var/icon/pointer = icon(canvas, "")
-	canvas.Insert(pointer, "drag")
-	canvas.Insert(pointer, "drop")
-	var/cursor = fcopy_rsc(canvas)
+	pointer.Insert(icon(canvas, states[1]), "all")
+	var/cursor = fcopy_rsc(pointer)
 	cursors[key] = cursor
 	return cursor
 
@@ -205,8 +201,8 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 	var/hover_icon_x
 	var/hover_icon_y
 	/// Когда сработает таймер, который сузит кольцо, пока со стрелка сходит отдача. Не позже
-	/// нынешнего мгновения: таймера нет.
-	var/recoil_tick_time = 0
+	/// Pending refresh for the next recoil stack to decay.
+	var/datum/timer/recoil_timer
 	/// Чтение масштаба с клиента назначено и ещё не прошло.
 	var/scale_read_pending = FALSE
 
@@ -224,7 +220,8 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 /datum/extension/ce_spread_ring/Destroy()
 	UnregisterSignal(holder, COMSIG_MOVABLE_MOVED)
 	GLOB.logged_out_event.unregister(holder, src, PROC_REF(on_shooter_logged_out))
-	// Таймеры кольца снимать не нужно: таймер удалённого кольца не срабатывает.
+	deltimer(recoil_timer)
+	recoil_timer = null
 	hovered = null
 	return ..()
 
@@ -285,9 +282,7 @@ v	  Пока стаки сходят, кольцо сужается, когда 
  * и поэтому только здесь: на выстреле, сходе стака и всём, на чём кор зовёт
  * `update_mouse_pointer()`. Мышь и шаг дугу не меняют, им хватает `update_radius()`.
  *
- * Таймер на кольцо один, и его держит само кольцо: `TIMER_UNIQUE` в Бэй таймеры не сливает
- * (`_addtimer()` не записывает новый таймер в `timers_by_hash`), и каждый пересчёт под отдачей
- * заводил бы ещё одну цепочку таймеров.
+ * Keep one timer and replace it if a shot moves the next decay time.
  */
 /datum/extension/ce_spread_ring/proc/refresh(obj/item/gun/gun)
 	var/mob/living/carbon/shooter = holder
@@ -295,10 +290,18 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 		request_screen_scale()
 	var/list/arcs = gun.ce_get_next_spread_arcs(shooter)
 	arc = arcs[1]
-	if(shooter.ce_get_recoil_stacks() && recoil_tick_time <= world.time)
-		recoil_tick_time = shooter.ce_get_next_recoil_shed_time()
-		addtimer(new Callback(src, PROC_REF(on_recoil_tick)), recoil_tick_time - world.time)
+	update_recoil_timer(shooter)
 	return update_radius()
+
+
+/datum/extension/ce_spread_ring/proc/update_recoil_timer(mob/living/carbon/shooter)
+	var/next_shed_time = shooter.ce_get_recoil_stacks() ? shooter.ce_get_next_recoil_shed_time() : null
+	if(recoil_timer?.fire_time == next_shed_time)
+		return
+	deltimer(recoil_timer)
+	recoil_timer = null
+	if(!isnull(next_shed_time))
+		recoil_timer = addtimer(new Callback(src, PROC_REF(on_recoil_tick)), next_shed_time - world.time, return_handle = TRUE)
 
 
 /// Пересчитывает радиус кольца с дугой прошлого `refresh()`: мышь и шаг меняют расстояние до точки
@@ -315,8 +318,12 @@ v	  Пока стаки сходят, кольцо сужается, когда 
  */
 /datum/extension/ce_spread_ring/proc/show()
 	var/mob/living/carbon/shooter = holder
-	if(shooter.client)
-		shooter.client.mouse_pointer_icon = shooter.get_mouse_pointer()
+	var/client/viewer = shooter.client
+	if(!viewer)
+		return
+	var/pointer = shooter.get_mouse_pointer()
+	if(viewer.mouse_pointer_icon != pointer)
+		viewer.mouse_pointer_icon = pointer
 
 
 /// Читает масштаб с клиента не раньше чем через `delay`. Запросы, пришедшие до чтения, сливаются в
@@ -352,7 +359,7 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 
 /// Срок стака вышел: отдача сошла на стак, кольцо сужается.
 /datum/extension/ce_spread_ring/proc/on_recoil_tick()
-	recoil_tick_time = 0
+	recoil_timer = null
 	var/mob/living/carbon/shooter = holder
 	shooter.ce_refresh_spread_ring()
 
@@ -395,12 +402,14 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 /// Заводит, пересчитывает или убирает кольцо разброса. Курсор по нему ставит кор
 /// `update_mouse_pointer()`, который это и зовёт.
 /mob/living/carbon/proc/ce_sync_spread_ring()
+	RETURN_TYPE(/datum/extension/ce_spread_ring)
 	var/obj/item/gun/gun = ce_get_spread_ring_gun()
 	if(!gun)
 		remove_extension(src, /datum/extension/ce_spread_ring)
-		return
+		return null
 	var/datum/extension/ce_spread_ring/ring = get_or_create_extension(src, /datum/extension/ce_spread_ring)
 	ring.refresh(gun)
+	return ring
 
 
 /// Пересчитывает кольцо с дугой, если оно есть, и меняет курсор, только если радиус изменился.

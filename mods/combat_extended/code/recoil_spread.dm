@@ -8,8 +8,8 @@
 	Здесь, по образцу CEV Eris (`/mob/living/var/recoil`):
 	- Каждый выстрел с отдачей даёт стрелку стаки: сила отдачи оружия (`ce_get_recoil_strength()`, та
 	  же, что толкает вид) на множитель навыка оружия (`ce_get_recoil_skill_mult()`).
-	- Стаки убывают сами, по одному за `ce_recoil_spread_decay_time`, стреляет стрелок или нет. Счёт
-	  идёт по часам при чтении (`ce_get_recoil_stacks()`), без таймеров.
+	- Стаки убывают сами, по одному за `ce_recoil_spread_decay_time`. Ниже обученного каждый выстрел
+	  с отдачей откладывает начало убывания. Счёт идёт по часам при чтении, без таймеров.
 	- Стак: `ce_recoil_spread_arc_per_stack` градусов дуги разброса сверх разброса оружия и навыка
 	  (`ce_get_spread_arc()`). Больше `ce_recoil_spread_max_stacks` стаков не копится.
 	- Дугу снаряд запоминает в момент выстрела (`ce_recoil_arc`, оверрайд `process_accuracy()`): вектор
@@ -35,14 +35,14 @@
 /mob/living/proc/ce_get_recoil_stacks(now = world.time)
 	if(ce_recoil_spread_decay_time <= 0)
 		return 0
-	var/shed = floor((now - ce_recoil_stacks_time) / ce_recoil_spread_decay_time)
+	var/shed = floor(max(0, now - ce_recoil_stacks_time) / ce_recoil_spread_decay_time)
 	return clamp(ce_recoil_stacks - shed, 0, ce_recoil_stacks)
 
 
 /// Когда со стрелка сойдёт следующий стак отдачи после `now`: стаки сходят через каждые
 /// `ce_recoil_spread_decay_time` от `ce_recoil_stacks_time`. Спрашивать, пока стаки есть.
 /mob/living/proc/ce_get_next_recoil_shed_time(now = world.time)
-	var/shed = floor((now - ce_recoil_stacks_time) / ce_recoil_spread_decay_time)
+	var/shed = floor(max(0, now - ce_recoil_stacks_time) / ce_recoil_spread_decay_time)
 	return ce_recoil_stacks_time + (shed + 1) * ce_recoil_spread_decay_time
 
 
@@ -53,13 +53,14 @@
 
 
 /**
- * Начисляет стрелку `amount` стаков отдачи, не выше `ce_recoil_spread_max_stacks`. Отсчёт до снятия
- * следующего стака от выстрела не сбивается: стак снимается раз в срок, стреляет стрелок или нет. У
- * стрелка без стаков отсчёт начинается с этого выстрела.
+ * Adds recoil up to the stack cap. A positive recovery delay restarts the decay clock in the future.
+ * Otherwise active stacks keep their decay progress and fresh stacks start counting from this shot.
  */
-/mob/living/proc/ce_add_recoil_stacks(amount, now = world.time)
+/mob/living/proc/ce_add_recoil_stacks(amount, now = world.time, recovery_delay = 0)
 	var/kept = ce_get_recoil_stacks(now)
-	if(kept)
+	if(recovery_delay > 0)
+		ce_recoil_stacks_time = now + recovery_delay
+	else if(kept)
 		ce_recoil_stacks_time += (ce_recoil_stacks - kept) * ce_recoil_spread_decay_time
 	else
 		ce_recoil_stacks_time = now
@@ -83,4 +84,11 @@
 /obj/item/gun/proc/ce_build_recoil(mob/living/user)
 	var/gain = ce_get_recoil_stack_gain(user)
 	if(gain)
-		user.ce_add_recoil_stacks(gain)
+		user.ce_add_recoil_stacks(gain, recovery_delay = ce_get_recoil_recovery_delay(user.ce_get_shooter_skill()))
+
+
+/// Time after a shot before recoil decays. Shooters below Trained must pause to start recovering.
+/proc/ce_get_recoil_recovery_delay(skill_level)
+	if(isnull(skill_level))
+		return 0
+	return max(0, SKILL_TRAINED - max(SKILL_MIN, skill_level)) * ce_recoil_spread_delay_per_skill
