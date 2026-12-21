@@ -5,6 +5,7 @@
 #include "_yacht.dm"
 
 #include "code\yacht.dm"
+#include "code\yacht_manual.dm"
 
 
 #endif
