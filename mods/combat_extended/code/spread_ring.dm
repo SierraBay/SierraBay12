@@ -154,7 +154,7 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 	var/center = size / 2
 	if(crosshair)
 		// Середина перекрестия: между его 16-м и 17-м пикселями, как и середина курсора.
-		canvas.Blend(icon(crosshair), ICON_OVERLAY, center - world.icon_size / 2 + 1, center - world.icon_size / 2 + 1)
+		canvas.Blend(icon(crosshair, ""), ICON_OVERLAY, center - world.icon_size / 2 + 1, center - world.icon_size / 2 + 1)
 	else
 		canvas.DrawBox(CE_SPREAD_RING_COLOR, center, center, center + 1, center + 1)
 	ce_draw_spread_ring(canvas, center, radius + 1, CE_SPREAD_RING_OUTLINE_COLOR)
@@ -163,6 +163,10 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 	var/list/states = icon_states(canvas)
 	if(states[1] != "")
 		canvas.Insert(icon(canvas, states[1]), "")
+	// Keep the aiming cursor when BYOND switches to its drag or drop state.
+	var/icon/pointer = icon(canvas, "")
+	canvas.Insert(pointer, "drag")
+	canvas.Insert(pointer, "drop")
 	var/cursor = fcopy_rsc(canvas)
 	cursors[key] = cursor
 	return cursor
