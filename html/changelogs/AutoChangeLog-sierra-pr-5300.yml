@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Omni gas mixers no longer need gas on 0% inputs
+delete-after: true
