@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Консоль бодисканера больше не создает дата-кристалл из воздуха
+delete-after: true
