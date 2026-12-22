@@ -236,6 +236,11 @@
 					continue
 			else if(!isobserver(ROI))
 				continue
+		if(ishuman(ROI))
+			var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
+			if(rules.carries_forbidden(ROI))
+				ROI.visible_message(SPAN_WARNING("\The [ROI] bounces off the teleporter!"))
+				continue
 		if(ismob(ROI))
 			var/mob/T = ROI
 			log_msg += "[key_name(T)], "
