@@ -5347,8 +5347,7 @@
 	icon_state = "1-2"
 	},
 /obj/machinery/door/airlock/glass/polarized/medical{
-	tint_id = "facolony_surgery1";
-	name = "Airlock"
+	tint_id = "facolony_surgery1"
 	},
 /obj/machinery/door/blast/shutters/open{
 	dir = 2;
