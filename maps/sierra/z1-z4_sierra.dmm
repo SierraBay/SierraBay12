@@ -3196,7 +3196,7 @@
 "fRL" = (/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{dir = 4},/obj/machinery/atmospherics/pipe/manifold/hidden/supply{dir = 4},/turf/simulated/floor/tiled/dark/monotile,/area/bridge/marine_room)
 "fRM" = (/obj/structure/bed/chair/padded/red{dir = 1},/obj/machinery/atmospherics/unary/vent_pump/on{dir = 1},/obj/floor_decal/borderfloor,/obj/floor_decal/corner/red/border,/turf/simulated/floor/tiled/steel_grid,/area/security/sierra/interrogation/second)
 "fRP" = (/obj/item/ore/iron,/turf/simulated/floor/plating,/area/crucian_hangar/start)
-"fRT" = (/obj/machinery/door/blast/shutters{dir = 2; id_tag = "teleport3"; name = "Teleporter Access Shutters"},/turf/simulated/floor/tiled/techfloor,/area/teleporter)
+"fRT" = (/obj/machinery/door/blast/shutters{dir = 2; id_tag = "teleport3"; name = "Teleporter Access Shutters"},/obj/floor_decal/industrial/hatch/yellow,/turf/simulated/floor/tiled/techfloor/grid,/area/teleporter)
 "fSd" = (/obj/machinery/alarm{dir = 4; pixel_x = -24},/obj/floor_decal/borderfloor{dir = 10},/obj/floor_decal/corner/red/border{dir = 10},/obj/item/storage/toolbox/mechanical,/obj/structure/table/rack,/obj/item/camera_package,/obj/machinery/light_switch{dir = 1; pixel_x = 6; pixel_y = -22},/turf/simulated/floor/tiled/steel_grid,/area/security/sierra/mech_garage)
 "fSk" = (/obj/structure/bed/chair/comfy/black{dir = 8},/obj/structure/cable/green{d1 = 4; d2 = 8; icon_state = "4-8"},/turf/simulated/floor/tiled,/area/command/probebay)
 "fSm" = (/turf/simulated/wall/r_wall/prepainted,/area/quartermaster/hangar_stairs)
