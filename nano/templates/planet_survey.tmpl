@@ -1,0 +1,57 @@
+<div class="itemGroup">
+	<h3>Field Objectives</h3>
+	<ol>
+		<li>Load the planetary survey crate from expedition storage onto the shuttle.</li>
+		<li>On the exoplanet, secure the stations with a wrench. Place the atmospheric analysis station and gravimeter outdoors. Place the spectrometer on natural terrain or next to a rock outcrop.</li>
+		<li>Open each station's panel with an empty hand. Balance the gravimeter, sort the atmospheric spectrum peaks, or aim the soil probe. Then start the measurement.</li>
+		<li>Stand next to the stations and upload the readings over NTNet. If the planet is out of network range, unbolt the stations and bring them somewhere with coverage.</li>
+	</ol>
+	{{:helper.link('Upload Readings', 'arrowthickstop-1-n', {'survey_upload': 1}, data.connected && data.authorized ? null : 'disabled')}}
+</div>
+
+{{if !data.authorized}}
+	<div class="notice">Expedition access is required to open the survey log.</div>
+{{else !data.connected}}
+	<div class="notice">Connect to NTNet to open the shared survey log and claim grants.</div>
+{{else !data.planets.length}}
+	<div class="notice">The survey log has no known exoplanets yet.</div>
+{{else}}
+	{{for data.planets}}
+		<div class="itemGroup">
+			<h3>{{>value.name}} ({{>value.coordinates}})</h3>
+			<div class="item">
+				<div class="itemLabel">Gravity</div>
+				<div class="itemContent">
+					{{if typeof value.gravity === 'number'}}
+						{{:value.gravity}} g
+						{{if value.gravity < 1}} (easier movement)
+						{{else value.gravity > 1}} (harder movement){{/if}}
+					{{else}}
+						Awaiting measurement
+					{{/if}}
+				</div>
+			</div>
+			<div class="item">
+				<div class="itemLabel">Atmosphere</div>
+				<div class="itemContent">{{if value.atmosphere}}{{>value.atmosphere}}{{else}}Awaiting measurement{{/if}}</div>
+			</div>
+			<div class="item">
+				<div class="itemLabel">Surface</div>
+				<div class="itemContent">{{if value.surface}}{{>value.surface}}{{else}}Awaiting measurement{{/if}}</div>
+			</div>
+			<div class="item">
+				<div class="itemLabel">Grant</div>
+				<div class="itemContent">
+					{{if value.grant_paid}}
+						<span class="good">Paid to the department</span>
+					{{else value.complete}}
+						{{:helper.link('Claim Grant', 'check', {'survey_claim': value.ref})}}
+					{{else}}
+						Atmosphere, surface, and gravity readings are required
+					{{/if}}
+				</div>
+			</div>
+		</div>
+	{{/for}}
+	<div class="notice">The expedition department receives {{:data.grant}} thalers per completed survey.</div>
+{{/if}}

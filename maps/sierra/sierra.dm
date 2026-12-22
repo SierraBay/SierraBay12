@@ -39,6 +39,7 @@
 	#include "datums/reports/medical.dm"
 	#include "datums/reports/security.dm"
 	#include "datums/reports/science.dm"
+	#include "datums/planet_survey.dm"
 
 	#include "datums/shackle_law_sets.dm"
 	#include "datums/supplypacks/engineering.dm"
@@ -101,6 +102,7 @@
 	#include "job/jobs_service.dm"
 
 	// --- MACHINERY --- //
+	#include "machinery/planet_survey.dm"
 	#include "machinery/alarm.dm"
 	#include "machinery/doors.dm"
 	#include "machinery/keycard authentication.dm"

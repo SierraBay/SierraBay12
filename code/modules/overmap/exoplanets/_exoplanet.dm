@@ -6,6 +6,7 @@ GLOBAL_VAR(planet_repopulation_disabled)
 	sector_flags = OVERMAP_SECTOR_KNOWN
 	sensor_visibility = 60
 	var/area/planetary_area
+	var/surface_gravity = 1
 	var/list/seeds = list()
 	var/list/fauna_types = list()		// possible types of mobs to spawn
 	var/list/megafauna_types = list() 	// possibble types of megafauna to spawn
@@ -85,6 +86,7 @@ GLOBAL_VAR(planet_repopulation_disabled)
 
 	var/planet_name = generate_planet_name()
 	name = "[planet_name], \a [name]"
+	surface_gravity = generate_surface_gravity()
 
 	planetary_area = new planetary_area()
 	GLOB.using_map.area_purity_test_exempt_areas += planetary_area.type
@@ -114,6 +116,25 @@ GLOBAL_VAR(planet_repopulation_disabled)
 			continue
 		possible_features += new ruin
 	..()
+
+/obj/overmap/visitable/sector/exoplanet/proc/generate_surface_gravity()
+	var/static/list/remaining_gravities = list()
+	var/static/next_planet_is_light
+	if(!length(remaining_gravities))
+		for(var/percent = 50 to 80)
+			remaining_gravities += percent
+		for(var/percent = 120 to 160)
+			remaining_gravities += percent
+		next_planet_is_light = prob(50)
+
+	var/list/preferred_gravities = list()
+	for(var/percent in remaining_gravities)
+		if((percent < 100) == next_planet_is_light)
+			preferred_gravities += percent
+	var/selected_gravity = pick(length(preferred_gravities) ? preferred_gravities : remaining_gravities)
+	remaining_gravities -= selected_gravity
+	next_planet_is_light = selected_gravity > 100
+	return selected_gravity / 100
 
 /obj/overmap/visitable/sector/exoplanet/proc/build_level()
 	generate_atmosphere()

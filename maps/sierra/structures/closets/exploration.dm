@@ -153,3 +153,17 @@
 		/obj/item/clothing/under/rank/field/navy = 6,
 		/obj/item/clothing/under/rank/field/green = 6
 	)
+
+/obj/structure/closet/crate/secure/large/planet_survey
+	name = "planetary survey crate"
+	desc = "A transport crate for an atmospheric analysis station, a field spectrometer, and a gravimeter."
+	req_access = list(access_explorer)
+	storage_capacity = 3 * MOB_LARGE + ITEM_SIZE_NORMAL
+
+/obj/structure/closet/crate/secure/large/planet_survey/WillContain()
+	return list(
+		/obj/machinery/planet_survey/atmosphere,
+		/obj/machinery/planet_survey/surface,
+		/obj/machinery/planet_survey/gravity,
+		/obj/item/wrench
+	)
