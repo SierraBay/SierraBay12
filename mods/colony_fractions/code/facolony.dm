@@ -346,18 +346,18 @@ var/global/const/access_facolony = "ACCESS_FACOLONY"
 
 /obj/machinery/door/airlock/multi_tile/facolony/general
 	name = "Airlock"
-	stripe_color = COLOR_GRAY20
+	stripe_color = COLOR_GUNMETAL
 
 /obj/machinery/door/airlock/multi_tile/facolony/glass
 	name = "Glass Airlock"
 	damage_hitsound = 'sound/effects/Glasshit.ogg'
 	glass = TRUE
 	opacity = 0
-	stripe_color = COLOR_GRAY20
+	stripe_color = COLOR_GUNMETAL
 
 /obj/machinery/door/airlock/facolony/general
 	name = "Airlock"
-	stripe_color = COLOR_GRAY20
+	stripe_color = COLOR_GUNMETAL
 
 /obj/machinery/door/airlock/glass/facolony/jail
 	name = "Temporary Detention"
