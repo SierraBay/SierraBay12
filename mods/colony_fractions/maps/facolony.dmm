@@ -259,7 +259,6 @@
 	pixel_x = -24;
 	id_tag = "facolony5_entryairlock";
 	name = "Connector Blasts";
-	req_access = list("ACCESS_FACOLONY");
 	dir = 4;
 	pixel_y = -6
 	},
@@ -1623,7 +1622,6 @@
 	id_tag = "facolony_base_emg_exit";
 	dir = 1;
 	pixel_y = -24;
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = 6
 	},
 /obj/structure/sign/warning/internals_required{
@@ -4049,7 +4047,6 @@
 	dir = 4;
 	name = "External Section";
 	pixel_x = -24;
-	req_access = list("ACCESS_FACOLONY");
 	pixel_y = -6
 	},
 /obj/structure/catwalk,
@@ -4344,7 +4341,6 @@
 	pixel_x = 24;
 	id_tag = "facolony_trade_windows";
 	name = "Trade Zone Window Shields";
-	req_access = list("ACCESS_FACOLONY");
 	dir = 8
 	},
 /obj/decal/cleanable/fruit_smudge,
@@ -5447,7 +5443,6 @@
 	dir = 8;
 	name = "External Section";
 	pixel_x = 24;
-	req_access = list("ACCESS_FACOLONY");
 	pixel_y = 6
 	},
 /obj/structure/sign/warning/internals_required{
@@ -5610,16 +5605,14 @@
 	pixel_y = -32;
 	pixel_x = -6;
 	name = "Aft Cargo Shutters";
-	id_tag = "facolony_aftport_blasts";
-	req_access = list("ACCESS_FACOLONY")
+	id_tag = "facolony_aftport_blasts"
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
 	pixel_y = -22;
 	pixel_x = -6;
 	name = "Fore Cargo Shutters";
-	id_tag = "facolony_foreport_blasts";
-	req_access = list("ACCESS_FACOLONY")
+	id_tag = "facolony_foreport_blasts"
 	},
 /obj/structure/table/steel_reinforced,
 /obj/random/contraband,
@@ -5941,7 +5934,6 @@
 	pixel_y = 24;
 	id_tag = "facolony4_entryairlock";
 	name = "Landing Site Entry Blasts";
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = -6
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -6207,8 +6199,7 @@
 	pixel_y = 6;
 	pixel_x = 12;
 	id_tag = "facolony_main_windows";
-	name = "General Window Shields";
-	req_access = list("ACCESS_FACOLONY")
+	name = "General Window Shields"
 	},
 /turf/simulated/floor/carpet/blue,
 /area/map_template/facolony/dorms)
@@ -8266,7 +8257,6 @@
 	pixel_x = 24;
 	id_tag = "facolony_trade_windows";
 	name = "Trade Zone Window Shields";
-	req_access = list("ACCESS_FACOLONY");
 	dir = 8
 	},
 /obj/structure/closet/crate,
@@ -10811,8 +10801,7 @@
 	name = "Shutters Control";
 	id_tag = "facolony_shipmed";
 	pixel_y = 24;
-	pixel_x = -8;
-	req_access = list("ACCESS_FACOLONY")
+	pixel_x = -8
 	},
 /obj/floor_decal/corner/b_green/diagonal,
 /obj/floor_decal/industrial/outline/yellow,
@@ -11628,7 +11617,6 @@
 	pixel_y = 24;
 	id_tag = "facolony_unspecified_west";
 	name = "Cargo Hatch";
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = 6
 	},
 /obj/structure/sign/warning/docking_area{
@@ -11663,7 +11651,6 @@
 	pixel_y = 24;
 	name = "Starboard C-type Cargo Hatch";
 	id_tag = "facolony_right_cargo_blasts";
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = 6
 	},
 /obj/structure/sign/warning/docking_area{
@@ -11722,7 +11709,6 @@
 	dir = 4;
 	name = "External Section";
 	pixel_x = -24;
-	req_access = list("ACCESS_FACOLONY");
 	pixel_y = -6
 	},
 /obj/structure/catwalk,
@@ -12013,7 +11999,6 @@
 	pixel_y = 24;
 	id_tag = "facolony4_entryairlock";
 	name = "Landing Site Entry Blasts";
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = 6
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
@@ -12721,16 +12706,14 @@
 	pixel_y = -22;
 	pixel_x = -6;
 	name = "Fore Window Shields";
-	id_tag = "facolony_bridge_blasts";
-	req_access = list("ACCESS_FACOLONY")
+	id_tag = "facolony_bridge_blasts"
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
 	pixel_y = -22;
 	pixel_x = 6;
 	name = "Deck Window Shields";
-	id_tag = "facolony_deck_blasts";
-	req_access = list("ACCESS_FACOLONY")
+	id_tag = "facolony_deck_blasts"
 	},
 /obj/machinery/button/blast_door{
 	dir = 1;
@@ -12806,7 +12789,6 @@
 	pixel_y = 24;
 	name = "Port C-type Cargo Hatch";
 	id_tag = "facolony_left_cargo_blasts";
-	req_access = list("ACCESS_FACOLONY");
 	pixel_x = -6
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
