@@ -71,21 +71,7 @@
 			return TRUE
 	return FALSE
 
-/obj/machinery/tele_pad/emag_act(remaining_charges, mob/user, emag_source)
-	return computer ? computer.emag_act(remaining_charges, user, emag_source) : NO_EMAG_ACT
-
-/obj/machinery/tele_pad/try_teleport(atom/movable/teleportee)
-	if (!computer?.active)
-		return FALSE
-	var/list/bags = get_bluespace_bags(teleportee)
-	if (length(bags))
-		return handle_bluespace_bags(teleportee, bags)
-	// корабль мог улететь, а консоль сбрасывает шанс при выключении
-	var/chance = computer.get_interlude_chance()
-	interlude_chance = interference ? max(interlude_chance, chance) : chance
-	return ..()
-
-/obj/machinery/tele_pad/proc/get_bluespace_bags(atom/movable/AM)
+/singleton/teleport/proc/get_bluespace_bags(atom/movable/AM)
 	. = list()
 	for (var/type in list(/obj/item/storage/backpack/holding, /obj/item/storage/bag/trash/bluespace))
 		if (istype(AM, type))
@@ -95,53 +81,7 @@
 	if (istype(O) && O.buckled_mob)
 		. += get_bluespace_bags(O.buckled_mob)
 
-/obj/machinery/tele_pad/proc/handle_bluespace_bags(atom/movable/AM, list/bags)
-	var/turf/destination = get_turf(computer.target)
-	if (!destination)
-		return FALSE
-	var/list/movers = list(AM)
-	var/obj/O = AM
-	if (istype(O) && O.buckled_mob)
-		movers += O.buckled_mob
-	if (!computer.emagged)
-		visible_message(
-			SPAN_DANGER("Space around \the [AM] buckles, and \the [src] violently hurls \the [AM] away!"),
-			SPAN_DANGER("You hear a deep, booming thud!")
-		)
-		computer.audible_message(SPAN_WARNING("\The [computer] buzzes, \"Unstable bluespace pocket detected. Safety interlock engaged, teleporter shut down.\""))
-		computer.set_active(FALSE)
-		addtimer(new Callback(src, PROC_REF(bluespace_burst), movers, bags, get_dir(src, AM)), 1)
-		return TRUE
-
-	for (var/atom/movable/mover as anything in movers)
-		if (length(mover.search_contents_for(/obj/item/disk/nuclear)))
-			AM.visible_message(SPAN_WARNING("\The [AM] bounces off the teleporter!"))
-			return TRUE
-	use_power_oneoff(15 KILOWATTS)
-	if (istype(computer.target, /obj/machinery/tele_beacon))
-		var/obj/machinery/tele_beacon/beacon = computer.target
-		beacon.use_power_oneoff(5 KILOWATTS)
-	var/list/landing = list()
-	for (var/turf/T in circlerangeturfs(destination, 5))
-		if (!T.density && not_turf_contains_dense_objects(T))
-			landing += T
-	if (length(landing))
-		destination = pick(landing)
-	visible_message(SPAN_DANGER("\The [src] shrieks as \the [AM] is torn through it!"))
-	var/singleton/teleport/tele = GET_SINGLETON(/singleton/teleport/sparks)
-	for (var/atom/movable/mover as anything in movers)
-		tele.teleport_target(mover, destination, 0)
-	computer.set_timer()
-	addtimer(new Callback(src, PROC_REF(bluespace_burst), movers, bags, pick(GLOB.alldirs), TRUE), 1)
-	return TRUE
-
-/// срывает сумки с носителя, вытряхивает их и всё раскидывает, салют!
-/obj/machinery/tele_pad/proc/bluespace_burst(list/movers, list/bags, push_dir, dangerous = FALSE)
-	var/atom/movable/carrier = movers[1]
-	var/turf/T = get_turf(carrier)
-	if (QDELETED(carrier) || !T)
-		return
-	push_dir = push_dir || pick(GLOB.alldirs)
+/singleton/teleport/proc/burst_effects(turf/T)
 	playsound(T, 'sound/magic/repulse.ogg', 100, TRUE)
 	playsound(T, 'sound/effects/phasein.ogg', 50, TRUE)
 	sparks(5, 0, T)
@@ -150,14 +90,9 @@
 	for (var/mob/M in range(5, T))
 		shake_camera(M, 5, 1)
 
-	var/list/victims = list()
-	for (var/atom/movable/mover as anything in movers)
-		if (isliving(mover))
-			victims |= mover
-		for (var/mob/living/L in mover.GetAllContents())
-			victims |= L
-
-	var/list/flung = list()
+/// снимает сумки и вытряхивает их на T, возвращает всё, что выпало
+/singleton/teleport/proc/spill_bags(list/bags, turf/T)
+	. = list()
 	for (var/obj/item/storage/bag as anything in bags)
 		if (QDELETED(bag))
 			continue
@@ -175,17 +110,44 @@
 		for (var/atom/movable/holder as anything in holders)
 			if (istype(holder, /obj/structure/closet))
 				var/obj/structure/closet/closet = holder
-				flung |= closet.contents
+				. |= closet.contents
 				closet.break_open()
 			else if (istype(holder, /obj/structure/bigDelivery))
-				flung |= holder.contents
+				. |= holder.contents
 				qdel(holder)
 		bag.close_all()
 		for (var/obj/item/I in bag)
 			bag.remove_from_storage(I, T, TRUE)
-			flung |= I
+			. |= I
 		bag.finish_bulk_removal()
-		flung |= bag
+		. |= bag
+
+/singleton/teleport/proc/scatter(list/things, turf/T)
+	var/list/around = circlerangeturfs(T, 5) - T
+	for (var/atom/movable/thing as anything in things)
+		if (QDELETED(thing) || thing.anchored || get_turf(thing) != T)
+			continue
+		if (thing.loc != T)
+			thing.forceMove(T)
+		thing.throw_at(pick(around), rand(3, 5), 2)
+
+/// срывает сумки с носителя, вытряхивает их и всё раскидывает, салют!
+/singleton/teleport/proc/bluespace_burst(list/movers, list/bags, push_dir, dangerous = FALSE)
+	var/atom/movable/carrier = movers[1]
+	var/turf/T = get_turf(carrier)
+	if (QDELETED(carrier) || !T)
+		return
+	push_dir = push_dir || pick(GLOB.alldirs)
+	burst_effects(T)
+
+	var/list/victims = list()
+	for (var/atom/movable/mover as anything in movers)
+		if (isliving(mover))
+			victims |= mover
+		for (var/mob/living/L in mover.GetAllContents())
+			victims |= L
+
+	var/list/flung = spill_bags(bags, T)
 
 	for (var/mob/living/L as anything in victims)
 		if (QDELETED(L))
@@ -204,13 +166,62 @@
 	for (var/atom/movable/mover as anything in movers)
 		if (!QDELETED(mover) && !mover.anchored)
 			mover.throw_at(push_target, 6, 3)
-	var/list/around = circlerangeturfs(T, 5) - T
-	for (var/atom/movable/thing as anything in flung - movers)
-		if (QDELETED(thing) || thing.anchored || get_turf(thing) != T)
-			continue
-		if (thing.loc != T)
-			thing.forceMove(T)
-		thing.throw_at(pick(around), rand(3, 5), 2)
+	scatter(flung - movers, T)
+
+/obj/machinery/tele_pad/emag_act(remaining_charges, mob/user, emag_source)
+	return computer ? computer.emag_act(remaining_charges, user, emag_source) : NO_EMAG_ACT
+
+/obj/machinery/tele_pad/try_teleport(atom/movable/teleportee)
+	if (!computer?.active)
+		return FALSE
+	var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
+	var/list/bags = rules.get_bluespace_bags(teleportee)
+	if (length(bags))
+		return handle_bluespace_bags(teleportee, bags)
+	// корабль мог улететь, а консоль сбрасывает шанс при выключении
+	var/chance = computer.get_interlude_chance()
+	interlude_chance = interference ? max(interlude_chance, chance) : chance
+	return ..()
+
+/obj/machinery/tele_pad/proc/handle_bluespace_bags(atom/movable/AM, list/bags)
+	var/turf/destination = get_turf(computer.target)
+	if (!destination)
+		return FALSE
+	var/singleton/teleport/sparks/tele = GET_SINGLETON(/singleton/teleport/sparks)
+	var/list/movers = list(AM)
+	var/obj/O = AM
+	if (istype(O) && O.buckled_mob)
+		movers += O.buckled_mob
+	if (!computer.emagged)
+		visible_message(
+			SPAN_DANGER("Space around \the [AM] buckles, and \the [src] violently hurls \the [AM] away!"),
+			SPAN_DANGER("You hear a deep, booming thud!")
+		)
+		computer.audible_message(SPAN_WARNING("\The [computer] buzzes, \"Unstable bluespace pocket detected. Safety interlock engaged, teleporter shut down.\""))
+		computer.set_active(FALSE)
+		addtimer(new Callback(tele, TYPE_PROC_REF(/singleton/teleport, bluespace_burst), movers, bags, get_dir(src, AM)), 1)
+		return TRUE
+
+	for (var/atom/movable/mover as anything in movers)
+		if (length(mover.search_contents_for(/obj/item/disk/nuclear)))
+			AM.visible_message(SPAN_WARNING("\The [AM] bounces off the teleporter!"))
+			return TRUE
+	use_power_oneoff(15 KILOWATTS)
+	if (istype(computer.target, /obj/machinery/tele_beacon))
+		var/obj/machinery/tele_beacon/beacon = computer.target
+		beacon.use_power_oneoff(5 KILOWATTS)
+	var/list/landing = list()
+	for (var/turf/T in circlerangeturfs(destination, 5))
+		if (!T.density && not_turf_contains_dense_objects(T))
+			landing += T
+	if (length(landing))
+		destination = pick(landing)
+	visible_message(SPAN_DANGER("\The [src] shrieks as \the [AM] is torn through it!"))
+	for (var/atom/movable/mover as anything in movers)
+		tele.teleport_target(mover, destination, 0)
+	computer.set_timer()
+	addtimer(new Callback(tele, TYPE_PROC_REF(/singleton/teleport, bluespace_burst), movers, bags, pick(GLOB.alldirs), TRUE), 1)
+	return TRUE
 
 /obj/item/stock_parts/circuitboard/tele_pad
 	name = "circuit board (teleporter pad)"
