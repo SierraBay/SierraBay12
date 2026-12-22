@@ -2391,12 +2391,12 @@
 /area/map_template/facolony/dockingarea)
 "jK" = (
 /obj/paint/brown,
-/obj/wallframe_spawn/reinforced/polarized{
-	id = "facolony_surgery1"
-	},
 /obj/machinery/door/blast/shutters/open{
 	dir = 2;
 	id_tag = "facolony_shipmed"
+	},
+/obj/wallframe_spawn/reinforced/polarized/no_grille{
+	id = "facolony_surgery1"
 	},
 /turf/simulated/floor/plating,
 /area/map_template/facolony/surgery)
@@ -7968,15 +7968,9 @@
 /turf/simulated/floor/plating,
 /area/map_template/facolony/cargohatch)
 "Ft" = (
-/obj/machinery/door/blast/shutters/open{
-	dir = 2;
-	id_tag = "facolony_shipmed"
-	},
 /obj/paint/brown,
-/obj/wallframe_spawn/reinforced/polarized{
-	id = "facolony_surgery1"
-	},
-/turf/simulated/floor/plating,
+/obj/paint_stripe/gunmetal,
+/turf/simulated/wall/titanium,
 /area/map_template/facolony/surgery)
 "Fv" = (
 /obj/structure/cable/cyan{
