@@ -4,6 +4,7 @@
 - https://github.com/SierraBay/SierraBay12/pull/797
 - https://github.com/SierraBay/SierraBay12/pull/1847
 - https://github.com/SierraBay/SierraBay12/pull/5168
+- https://github.com/SierraBay/SierraBay12/pull/5304
 <!--
   Ссылки на PRы, связанные с модом:
   - Создание
@@ -25,6 +26,10 @@ ID мода: MACHINERY
 
 Электрохромная дверь: поляризуется мотком кабеля, ID задаётся мультитулом (`tint_id`), провод снимается кусачками.
 Электрохромный шлюз: поляризуется и снимается мотком кабеля при открытой панели.
+
+Телепортер пад и проектор: для сборки нужны блюспейс-кристаллы и детали. Эффекты взаимодействия с БОХом и емаг.
+
+Блюспейс-силки не телепортируют людей с БОХом и ядерным диском. Можно емагнуть...
 <!--
   Что он делает, что добавляет: что, куда, зачем и почему - всё здесь.
   А также любая полезная информация.
@@ -32,7 +37,8 @@ ID мода: MACHINERY
 
 ### Изменения *кор кода*
 
-- Отсутствуют
+- `code/datums/helper_datums/teleport.dm`: `/singleton/teleport/teleport_blacklist` (добавлен trash bag of holding)
+- `code/game/machinery/teleporter/console.dm`: `/obj/machinery/computer/teleporter/set_target()` (шанс интерлюда зависит от дальности)
 <!--
   Если вы редактировали какие-либо процедуры или переменные в кор коде,
   они должны быть указаны здесь.
@@ -53,6 +59,16 @@ ID мода: MACHINERY
   - `/obj/machinery/gravity_generator/ex_act()`
   - `/obj/machinery/gravity_generator/emp_act()`
   - `/obj/machinery/gravity_generator/bullet_act()`
+- `mods/machinery/code/telepads.dm`:
+  - `/obj/machinery/tele_pad/set_broken()`
+  - `/obj/machinery/tele_pad/power_change()`
+  - `/obj/machinery/tele_pad/emag_act()`
+  - `/obj/machinery/tele_pad/try_teleport()`
+  - `/obj/machinery/tele_projector/set_broken()`
+  - `/obj/machinery/tele_projector/power_change()`
+  - `/obj/machinery/computer/teleporter/set_active()`
+  - `/obj/machinery/computer/teleporter/emag_act()`
+  - `/obj/machinery/computer/teleporter/get_antag_interactions_info()`
 - `mods/machinery/code/windoor_tint.dm`:
   - `/obj/machinery/door/polarized`, `tint_id`, `tinted`, `/obj/machinery/door/airlock/tint_glass`, `tint_mask` (новые переменные)
   - `/obj/machinery/door/set_density()`
@@ -96,6 +112,7 @@ ID мода: MACHINERY
 
 Сумасандаран Самалан Бабан
 GarryFlint - Electrochromic doors
+Userbaza - доработка телепорт-машинерии
 <!--
   Здесь находится твой никнейм
   Если работал совместно - никнеймы тех, кто помогал.
