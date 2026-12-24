@@ -18,6 +18,7 @@
 					to_chat(user, SPAN_WARNING("Вы прикладываете руку к автомату, наполняя его избыточной энергией..."))
 					new /obj/temporary(get_turf(src),3, 'icons/effects/effects.dmi', "electricity_constant")
 					src.seconds_electrified = 50
+					update_processing() // [SIERRA-ADD]
 
 	..()
 

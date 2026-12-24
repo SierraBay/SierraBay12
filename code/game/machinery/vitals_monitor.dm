@@ -28,6 +28,7 @@
 
 	///Does it give info on fractures and arterial?
 	var/detailed = FALSE
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while monitoring a victim
 
 /obj/machinery/vitals_monitor/Initialize()
 	. = ..()
@@ -120,26 +121,46 @@
 		to_chat(user, SPAN_NOTICE("Connected to \the [connected_optable]."))
 
 /obj/machinery/vitals_monitor/Process()
+	// [SIERRA-EDIT] - Sleep once no victim is attached; check adjacency on move when empty.
 	if (QDELETED(victim))
+		if (!isnull(victim))
+			update_victim()
+		return PROCESS_KILL
+	if (!Adjacent(victim))
 		update_victim()
-	if (victim && !Adjacent(victim))
-		update_victim()
+		return PROCESS_KILL
 	if (connected_optable && !Adjacent(connected_optable))
 		update_victim()
 		update_optable()
-	if (victim)
-		update_icon()
+		return PROCESS_KILL
+	update_icon()
+
+// [SIERRA-ADD]
+/obj/machinery/vitals_monitor/update_power_on_move(atom/movable/mover, atom/old_loc, atom/new_loc)
+	. = ..()
+	if (connected_optable && !Adjacent(connected_optable))
+		update_victim()
+		update_optable()
+
+/obj/machinery/vitals_monitor/set_variable_value(varname, value)
+	. = ..()
+	if (varname == "victim" && victim)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+// [/SIERRA-ADD]
 
 /obj/machinery/vitals_monitor/proc/update_victim(new_victim = null)
 	var/old_victim = victim
 	victim = new_victim
 	if (victim)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 		visible_message(SPAN_NOTICE("\The [src] is now showing data for \the [victim]."))
 	else
 		if (old_victim != new_victim) // Protects against qdel edge case. In all other cases we want a message printed.
 			visible_message(SPAN_NOTICE("\The [src] is no longer showing data from [isnull(old_victim)? "any patient" : "\the [old_victim]"]."))
-	update_use_power(isnull(victim)? POWER_USE_IDLE : POWER_USE_ACTIVE)
-	update_icon()
+	// [SIERRA-EDIT] - Avoid redundant power/icon updates when already empty.
+	if (old_victim != new_victim)
+		update_use_power(isnull(victim)? POWER_USE_IDLE : POWER_USE_ACTIVE)
+		update_icon()
 
 /obj/machinery/vitals_monitor/proc/update_optable(obj/machinery/optable/new_optable = null)
 	if (new_optable == connected_optable)

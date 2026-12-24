@@ -55,6 +55,8 @@
 		AddOverlays("scrubber-connector")
 
 /obj/machinery/portable_atmospherics/powered/scrubber/Process()
+	if(stop_if_atmos_idle()) // [SIERRA-ADD]
+		return PROCESS_KILL
 	..()
 	process_scrubber()
 

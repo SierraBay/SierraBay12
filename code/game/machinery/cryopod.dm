@@ -212,7 +212,7 @@
 	occupied_icon_state = "redpod1"
 	var/launched = 0
 	var/datum/gas_mixture/airtank
-	init_flags = INIT_MACHINERY_START_PROCESSING // [SIERRA-ADD] - Lifepods watch evacuation state
+	init_flags = FLAGS_OFF // [SIERRA-EDIT] - Launched by evacuation_controller on EVAC_LAUNCHING
 
 /obj/machinery/cryopod/lifepod/Initialize()
 	. = ..()

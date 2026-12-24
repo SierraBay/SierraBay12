@@ -254,7 +254,7 @@
 
 // Pain/halloss
 /obj/item/organ/external/proc/get_pain()
-	if(!can_feel_pain() || BP_IS_ROBOTIC(src))
+	if(!can_feel_pain()) // [SIERRA-EDIT] - Includes the robotic organ check.
 		return 0
 	var/lasting_pain = 0
 	if(is_broken())
@@ -264,7 +264,7 @@
 	var/tox_dam = 0
 	for(var/obj/item/organ/internal/I in internal_organs)
 		tox_dam += I.getToxLoss()
-	return pain + lasting_pain + 0.7 * brute_dam + 0.8 * burn_dam + 0.3 * tox_dam + 0.5 * get_genetic_damage()
+	return pain + lasting_pain + 0.7 * brute_dam + 0.8 * burn_dam + 0.3 * tox_dam + 0.5 * (genetic_degradation ? get_genetic_damage() : 0) // [SIERRA-EDIT]
 
 /obj/item/organ/external/proc/remove_pain(amount)
 	if(!can_feel_pain())

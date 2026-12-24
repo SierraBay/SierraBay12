@@ -690,6 +690,8 @@
 
 	if(!current_file)
 		next_file()
+	else if(!(stat & MACHINE_STAT_NOPOWER)) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
 /obj/machinery/fabricator/proc/clear_queue()
 	queue.Cut()
@@ -815,12 +817,15 @@
 	..()
 	if(stat & MACHINE_STAT_NOPOWER)
 		working = FALSE
+	else if(current_file || LAZYLEN(queue)) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	update_icon()
 	SSnano.update_uis(src)
 
 /obj/machinery/fabricator/Process()
+	// [SIERRA-EDIT] - Sleep when unpowered or idle with no queued designs.
 	if(stat & MACHINE_STAT_NOPOWER)
-		return
+		return PROCESS_KILL
 
 	if(current_file)
 		var/err = can_print(current_file)
@@ -849,6 +854,9 @@
 	special_process()
 	update_icon()
 	SSnano.update_uis(src)
+	if(!current_file && !LAZYLEN(queue))
+		return PROCESS_KILL
+	// [/SIERRA-EDIT]
 
 
 /obj/machinery/fabricator/proc/consume_materials(datum/design/design)
@@ -869,6 +877,8 @@
 		print_pre()
 		working = TRUE
 		queue.Cut(1, 2) // Cut queue[1]
+		if(!(stat & MACHINE_STAT_NOPOWER)) // [SIERRA-ADD]
+			START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	else
 		working = FALSE
 	update_icon()

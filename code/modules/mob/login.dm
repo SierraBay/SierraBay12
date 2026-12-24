@@ -96,6 +96,9 @@
 
 	my_client = client
 	logout_time = null
+	// [SIERRA-ADD] - Spatial Grid
+	enable_client_mobs_in_contents()
+	// [/SIERRA-ADD]
 
 	if(loc && !isturf(loc))
 		client.eye = loc

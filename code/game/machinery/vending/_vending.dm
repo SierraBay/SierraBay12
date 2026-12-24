@@ -18,6 +18,7 @@
 	idle_power_usage = 10
 	wires = /datum/wires/vending
 	health_max = 100
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Idle vendors have no periodic work.
 
 	/// The machine's wires, but typed.
 	var/datum/wires/vending/vendor_wires
@@ -114,6 +115,7 @@
 	if (minrandom > maxrandom)
 		minrandom = maxrandom
 	build_inventory(populate_parts)
+	update_processing() // [SIERRA-ADD]
 	update_icon()
 
 /obj/machinery/vending/examine(mob/user)
@@ -122,7 +124,25 @@
 		to_chat(user, SPAN_WARNING("A secret panel is open, revealing a small compartment that is dimly lit with red lighting."))
 
 
+// [SIERRA-ADD]
+/obj/machinery/vending/proc/has_periodic_work()
+	return seconds_electrified > 0 || shoot_inventory || (!shut_up && length(slogan_list))
+
+/obj/machinery/vending/proc/update_processing()
+	if(has_periodic_work())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	else
+		STOP_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/vending/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "seconds_electrified" || varname == "shoot_inventory" || varname == "shut_up" || varname == "slogan_list")
+		update_processing()
+// [/SIERRA-ADD]
+
 /obj/machinery/vending/Process()
+	if(!has_periodic_work()) // [SIERRA-ADD]
+		return PROCESS_KILL
 	if (inoperable())
 		return
 	if (!active)
@@ -144,6 +164,7 @@
 		var/damage_percentage = get_damage_percentage()
 		if (damage_percentage >= 25 && initial_damage_percentage < 25 && prob(75))
 			shut_up = FALSE
+			update_processing() // [SIERRA-ADD]
 		else if (damage_percentage >= 50 && initial_damage_percentage < 50)
 			vendor_wires.RandomCut()
 		else if (damage_percentage >= 75 && initial_damage_percentage < 75 && prob(10))
@@ -191,6 +212,7 @@
 		slogan_list.Cut()
 		slogan_list += splittext(antag_slogans, ";")
 		last_slogan = world.time + rand(0, slogan_delay)
+		update_processing() // [SIERRA-ADD]
 	for (var/datum/stored_items/vending_products/product as anything in product_records)
 		product.price = 0
 	UpdateShowContraband(TRUE)
@@ -273,6 +295,7 @@
 		slogan_list.Cut()
 		slogan_list += splittext(antag_slogans, ";")
 		last_slogan = world.time + rand(0, slogan_delay)
+		update_processing() // [SIERRA-ADD]
 	if (!isnull(antagcoin.string_color))
 		if (prob(10))
 			user.put_in_hands(item)
@@ -388,6 +411,7 @@
 		return TOPIC_REFRESH
 	if (href_list["togglevoice"] && panel_open)
 		shut_up = !shut_up
+		update_processing() // [SIERRA-ADD]
 		return TOPIC_HANDLED
 
 

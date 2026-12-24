@@ -380,6 +380,7 @@ Geometry processing completed in [(uptime() - start_uptime)/10] seconds!
 	#ifdef ZASDBG
 	ASSERT(istype(Z))
 	#endif
+	Z.air_revision++ // [SIERRA-ADD] - Always invalidate cached zone readers, even if already queued.
 	if(Z.needs_update)
 		return
 	zones_to_update += Z

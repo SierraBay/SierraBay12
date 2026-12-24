@@ -14,7 +14,7 @@
 	src.decay = decay
 
 /datum/radiation_source/Destroy()
-	SSradiation.sources -= src
+	SSradiation.remove_source(src) // [SIERRA-EDIT]
 	if(SSradiation.sources_assoc[src.source_turf] == src)
 		SSradiation.sources_assoc -= src.source_turf
 	src.source_turf = null

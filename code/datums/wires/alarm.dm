@@ -44,6 +44,8 @@ var/global/const/AALARM_WIRE_AALARM = 16
 		if(AALARM_WIRE_POWER)
 			A.shock(usr, 50)
 			A.shorted = !mended
+			if(!A.shorted) // [SIERRA-ADD]
+				A.update_processing()
 			A.update_icon()
 //			log_debug("Power wire cut")
 
@@ -84,6 +86,7 @@ var/global/const/AALARM_WIRE_AALARM = 16
 			spawn(12000)
 				if(A.shorted == 1)
 					A.shorted = 0
+					A.update_processing() // [SIERRA-ADD]
 					A.update_icon()
 
 

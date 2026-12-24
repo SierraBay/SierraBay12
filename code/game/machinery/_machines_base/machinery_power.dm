@@ -129,6 +129,11 @@ This is /obj/machinery level code to properly manage power usage from the area.
 	use_power = new_use_power
 	var/new_power = get_power_usage()
 	REPORT_POWER_CONSUMPTION_CHANGE(old_power, new_power)
+	// [SIERRA-ADD] - Wake parked power parts when a turned-off machine begins drawing power.
+	if(old_power <= 0 && new_power > 0)
+		for(var/obj/item/stock_parts/power/power as anything in power_components)
+			power.on_owner_load_started(src)
+	// [/SIERRA-ADD]
 
 /// Updates the machine's `power_channel` to the new value and updates the machine's area's power grid.
 /obj/machinery/proc/update_power_channel(new_channel)
@@ -156,5 +161,10 @@ This is /obj/machinery level code to properly manage power usage from the area.
 			return
 	if(power_init_complete && (use_power_mode == use_power))
 		REPORT_POWER_CONSUMPTION_CHANGE(old_power, new_power_consumption)
+		// [SIERRA-ADD]
+		if(old_power <= 0 && new_power_consumption > 0)
+			for(var/obj/item/stock_parts/power/power as anything in power_components)
+				power.on_owner_load_started(src)
+		// [/SIERRA-ADD]
 
 #undef REPORT_POWER_CONSUMPTION_CHANGE

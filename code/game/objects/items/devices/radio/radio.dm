@@ -68,6 +68,9 @@
 	else
 		internal_channels = GLOB.using_map.default_internal_channels()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 	if(frequency < RADIO_LOW_FREQ || frequency > RADIO_HIGH_FREQ)
 		frequency = sanitize_frequency(frequency, RADIO_LOW_FREQ, RADIO_HIGH_FREQ)
@@ -96,6 +99,9 @@
 /obj/item/device/radio/Destroy()
 	QDEL_NULL(wires)
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	if(radio_controller)
 		radio_controller.remove_object(src, frequency)
 		for (var/ch_name in channels)

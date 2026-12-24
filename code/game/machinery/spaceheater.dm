@@ -13,6 +13,7 @@
 	var/heating_power = 40 KILOWATTS
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CLIMBABLE
 	clicksound = "switch"
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while switched on
 
 	light_power = 0.5
 
@@ -21,6 +22,13 @@
 	..()
 	cell = new/obj/item/cell/high(src)
 	update_icon()
+
+// [SIERRA-ADD] - Wake pre-enabled subtypes (e.g. /stationary/on) that inherit FLAGS_OFF.
+/obj/machinery/space_heater/Initialize()
+	. = ..()
+	if(on)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+// [/SIERRA-ADD]
 
 /obj/machinery/space_heater/on_update_icon(rebuild_overlay = 0)
 	if(!on)
@@ -123,6 +131,8 @@
 /obj/machinery/space_heater/physical_attack_hand(mob/user)
 	if(!panel_open)
 		on = !on
+		if(on) // [SIERRA-ADD]
+			START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 		user.visible_message(
 			SPAN_NOTICE("[user] switches [on ? "on" : "off"] the [src]."),
 			SPAN_NOTICE("You switch [on ? "on" : "off"] the [src].")
@@ -167,6 +177,8 @@
 	updateDialog()
 
 /obj/machinery/space_heater/Process()
+	if(!on) // [SIERRA-ADD]
+		return PROCESS_KILL
 	if(on)
 		if(powered() || (cell && cell.charge))
 			var/datum/gas_mixture/env = loc.return_air()
@@ -205,4 +217,13 @@
 			on = 0
 			active = 0
 			power_change()
+			update_icon() // [SIERRA-ADD]
+			return PROCESS_KILL // [SIERRA-ADD]
 		update_icon()
+
+// [SIERRA-ADD]
+/obj/machinery/space_heater/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "on" && on)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+// [/SIERRA-ADD]

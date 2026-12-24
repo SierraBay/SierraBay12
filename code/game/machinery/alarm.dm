@@ -97,6 +97,8 @@
 
 	var/danger_level = 0
 	var/pressure_dangerlevel = 0
+	var/last_zone_id = 0 // [SIERRA-ADD]
+	var/last_zone_revision = 0 // [SIERRA-ADD]
 	var/oxygen_dangerlevel = 0
 	var/co2_dangerlevel = 0
 	var/temperature_dangerlevel = 0
@@ -190,22 +192,53 @@
 		return list()
 	return ..()
 
+// [SIERRA-ADD]
+/obj/machinery/alarm/proc/update_processing()
+	last_zone_id = 0
+	if(!(stat & MACHINE_STAT_NOPOWER) && !reason_broken && !shorted && buildstage == 2)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/alarm/power_change()
+	. = ..()
+	update_processing()
+
+/obj/machinery/alarm/on_revive()
+	. = ..()
+	update_processing()
+
+/obj/machinery/alarm/set_variable_value(varname, value)
+	. = ..()
+	switch(varname)
+		if("reason_broken", "shorted", "buildstage", "target_temperature", "TLV", "mode", "rcon_setting")
+			update_processing()
+// [/SIERRA-ADD]
+
 /obj/machinery/alarm/Process()
-	// [SIERRA-EDIT] - Inline inoperable check and pressure calculation, cache N2 to skip get_other_moles() on normal air
+	// [SIERRA-EDIT] - Sleep when inoperable, skip unchanged O2/N2 zones via zone.air_revision.
 	if((stat & MACHINE_STAT_NOPOWER) || reason_broken || shorted || buildstage != 2)
-		return
+		return PROCESS_KILL
 
 	var/turf/simulated/location = loc
 	if(!istype(location))	return//returns if loc is not simulated
 
-	var/datum/gas_mixture/environment = location.return_air()
+	var/zone/sampled_zone = location.zone
+	var/datum/gas_mixture/environment
+	if(sampled_zone && !sampled_zone.invalid)
+		if(!regulating_temperature && !pressure_dangerlevel && mode != AALARM_MODE_CYCLE && sampled_zone.id == last_zone_id && sampled_zone.air_revision == last_zone_revision)
+			return
+		environment = sampled_zone.air
+	else
+		sampled_zone = null
+		environment = location.return_air()
 	var/env_vol = environment.volume
 	var/sig_temp = environment.temperature
 	var/sig_moles = environment.total_moles
 	var/env_pressure = env_vol ? (sig_moles * R_IDEAL_GAS_EQUATION * sig_temp / env_vol) : 0
 
-	//Handle temperature adjustment here.
-	if(env_pressure > ONE_ATMOSPHERE*0.05)
+	// Skip the thermostat while idle inside its deadband. Active regulators must still check for shutdown.
+	if(env_pressure > ONE_ATMOSPHERE*0.05 && (regulating_temperature || abs(sig_temp - target_temperature) > 2.0))
+		if(sampled_zone)
+			SSair.mark_zone_update(sampled_zone)
 		handle_heating_cooling(environment)
 		if(regulating_temperature)
 			sig_temp = environment.temperature
@@ -214,17 +247,25 @@
 			env_pressure = env_vol ? (sig_moles * R_IDEAL_GAS_EQUATION * sig_temp / env_vol) : 0
 
 	var/list/env_gas = environment.gas
+	var/gas_count = length(env_gas)
 	var/sig_o2 = 0
 	var/sig_co2 = 0
 	var/sig_n2 = 0
-	if(length(env_gas))
+	if(gas_count)
 		sig_o2 = env_gas[GAS_OXYGEN] || 0
 		sig_co2 = env_gas[GAS_CO2] || 0
 		sig_n2 = env_gas[GAS_NITROGEN] || 0
 
 	var/sig_other_moles = (abs(sig_moles - (sig_o2 + sig_co2 + sig_n2)) > 0.001) ? get_other_moles(env_gas) : 0
 
+	// Stable oxygen/nitrogen readings have no zone work. Preserve updates
+	// for mixtures that can burn or condense.
+	if(sampled_zone && !sampled_zone.needs_update && (gas_count != 2 || sig_o2 <= 0 || sig_n2 <= 0))
+		SSair.mark_zone_update(sampled_zone)
+
 	if(sig_temp != last_env_temp || sig_moles != last_env_moles || env_vol != last_env_vol || sig_o2 != last_env_o2 || sig_co2 != last_env_co2 || sig_n2 != last_env_n2 || sig_other_moles != last_env_other)
+		if(sampled_zone && !sampled_zone.needs_update)
+			SSair.mark_zone_update(sampled_zone)
 		last_env_temp = sig_temp
 		last_env_moles = sig_moles
 		last_env_vol = env_vol
@@ -243,7 +284,7 @@
 	// [/SIERRA-EDIT]
 
 	if (pressure_dangerlevel != 0)
-		if (breach_detected())
+		if (breach_detected(sampled_zone ? env_pressure : null))
 			mode = AALARM_MODE_OFF
 			apply_mode()
 
@@ -265,12 +306,20 @@
 		if(RCON_YES)
 			remote_control = 1
 
+	// [SIERRA-ADD] - Cache revision only for stable O2/N2 zones so reactive mixes always tick.
+	if(sampled_zone && gas_count == 2 && sig_o2 > 0 && sig_n2 > 0)
+		last_zone_id = sampled_zone.id
+		last_zone_revision = sampled_zone.air_revision
+	else
+		last_zone_id = 0
+	// [/SIERRA-ADD]
+
 	return
 
 /obj/machinery/alarm/proc/handle_heating_cooling(datum/gas_mixture/environment)
 	if (!regulating_temperature)
 		//check for when we should start adjusting temperature
-		if(abs(environment.temperature - target_temperature) > 2.0 && !get_danger_level(target_temperature, TLV["temperature"])) // [SIERRA-EDIT]
+		if(!get_danger_level(target_temperature, TLV["temperature"])) // [SIERRA-EDIT] - Process already checked the start threshold.
 			update_use_power(POWER_USE_ACTIVE)
 			regulating_temperature = 1
 			visible_message("\The [src] clicks as it starts [environment.temperature > target_temperature ? "cooling" : "heating"] the room.",\
@@ -340,7 +389,7 @@
 		)
 
 // Returns whether this air alarm thinks there is a breach, given the sensors that are available to it.
-/obj/machinery/alarm/proc/breach_detected()
+/obj/machinery/alarm/proc/breach_detected(environment_pressure)
 	var/turf/simulated/location = loc
 
 	if(!istype(location))
@@ -352,8 +401,9 @@
 	if(breach_pressure < 0)
 		return FALSE
 
-	var/datum/gas_mixture/environment = location.return_air()
-	var/environment_pressure = environment.return_pressure()
+	if(isnull(environment_pressure))
+		var/datum/gas_mixture/environment = location.return_air()
+		environment_pressure = environment.return_pressure()
 
 	if (environment_pressure <= breach_pressure)
 		if (!(mode == AALARM_MODE_PANIC || mode == AALARM_MODE_CYCLE))
@@ -726,6 +776,7 @@
 				rcon_setting = RCON_AUTO
 			if(RCON_YES)
 				rcon_setting = RCON_YES
+		last_zone_id = 0 // [SIERRA-ADD]
 		return TOPIC_REFRESH
 
 	if(href_list["temperature"])
@@ -738,6 +789,7 @@
 				to_chat(user, "Temperature must be between [min_temperature]C and [max_temperature]C")
 			else
 				target_temperature = input_temperature + T0C
+				last_zone_id = 0 // [SIERRA-ADD]
 		return TOPIC_REFRESH
 
 	// hrefs that need the AA unlocked -walter0o
@@ -833,6 +885,7 @@
 							selected[3] = selected[4]
 
 					last_env_temp = null // [SIERRA-ADD] - Force recalculation after threshold edits
+					last_zone_id = 0 // [SIERRA-ADD]
 					apply_mode()
 					return TOPIC_REFRESH
 
@@ -899,6 +952,7 @@
 				if (C.use(5))
 					to_chat(user, SPAN_NOTICE("You wire \the [src]."))
 					buildstage = 2
+					update_processing() // [SIERRA-ADD]
 					update_icon()
 					return TRUE
 				else

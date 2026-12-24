@@ -41,6 +41,9 @@ Class Procs:
 
 
 /zone
+	var/static/next_zone_id = 0 // [SIERRA-ADD]
+	var/id = 0 // [SIERRA-ADD] - Leak-free zone identity for consumers (e.g. alarms)
+	var/air_revision = 1 // [SIERRA-ADD] - Bumped on any zone air update or mutation
 	var/name
 	var/invalid = 0
 	var/list/contents = list()
@@ -53,6 +56,7 @@ Class Procs:
 	var/last_air_temperature = TCMB
 
 /zone/New()
+	id = ++next_zone_id // [SIERRA-ADD]
 	SSair.add_zone(src)
 	air.temperature = TCMB
 	air.group_multiplier = 1
@@ -139,6 +143,7 @@ Class Procs:
 	air.merge(tile_air)
 	air.divide(length(contents) + 1)
 	air.group_multiplier = length(contents) + 1
+	air_revision++ // [SIERRA-ADD]
 
 /zone/proc/tick()
 
@@ -172,6 +177,7 @@ Class Procs:
 				if(condense_amt < 1)
 					break
 				air.adjust_gas(g, -condense_amt)
+				air_revision++ // [SIERRA-ADD]
 				flooding.add_fluid(condense_amt, product)
 
 	// Update atom temperature.

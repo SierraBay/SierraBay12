@@ -10,9 +10,15 @@
 /obj/item/device/assembly/voice/New()
 	..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/device/assembly/voice/Destroy()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/device/assembly/voice/hear_talk(mob/living/M as mob, msg)

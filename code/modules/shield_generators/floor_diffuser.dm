@@ -21,20 +21,36 @@
 	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while active or running proximity alarm
 
 // [SIERRA-ADD]
+/obj/machinery/shield_diffuser/proc/has_nearby_shield()
+	var/turf/origin = get_turf(src)
+	if(!origin)
+		return FALSE
+	for(var/direction in GLOB.cardinal)
+		if(locate(/obj/shield) in get_step(origin, direction))
+			return TRUE
+	return FALSE
+
+/obj/machinery/shield_diffuser/proc/update_processing()
+	if(alarm || (enabled && !inoperable() && has_nearby_shield()))
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
 /obj/machinery/shield_diffuser/Initialize()
 	. = ..()
-	if((enabled && !inoperable()) || alarm)
-		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	update_processing()
 
 /obj/machinery/shield_diffuser/power_change()
 	. = ..()
-	if((enabled && !inoperable()) || alarm)
-		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	update_processing()
 
 /obj/machinery/shield_diffuser/set_broken(new_state, cause)
 	. = ..()
-	if(. && !new_state && ((enabled && !inoperable()) || alarm))
-		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	if(. && !new_state)
+		update_processing()
+
+/obj/machinery/shield_diffuser/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "enabled" || varname == "alarm")
+		update_processing()
 // [/SIERRA-ADD]
 
 /obj/machinery/shield_diffuser/Process()
@@ -42,16 +58,20 @@
 		alarm--
 		if(!alarm)
 			update_icon()
-			if(inoperable() || !enabled) // [SIERRA-ADD]
+			if(inoperable() || !enabled || !has_nearby_shield()) // [SIERRA-EDIT]
 				return PROCESS_KILL
 		return
 
 	if(inoperable() || !enabled) // [SIERRA-EDIT]
 		return PROCESS_KILL
+	var/found_shield = FALSE // [SIERRA-ADD]
 	for(var/direction in GLOB.cardinal)
 		var/turf/simulated/shielded_tile = get_step(get_turf(src), direction)
 		for(var/obj/shield/S in shielded_tile)
+			found_shield = TRUE
 			S.diffuse(5)
+	if(!found_shield) // [SIERRA-ADD] - Sleep until /obj/shield/Initialize() wakes us.
+		return PROCESS_KILL
 
 /obj/machinery/shield_diffuser/on_update_icon()
 	if(alarm)

@@ -10,6 +10,16 @@
 
 	var/mob/living/silicon/ai/carded_ai
 
+// [SIERRA-ADD] - Spatial Grid
+/obj/item/aicard/Initialize()
+	. = ..()
+	become_hearing_sensitive()
+
+/obj/item/aicard/Destroy()
+	lose_hearing_sensitivity()
+	return ..()
+// [/SIERRA-ADD]
+
 /obj/item/aicard/attack_self(mob/user)
 
 	ui_interact(user)

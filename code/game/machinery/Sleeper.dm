@@ -26,6 +26,7 @@
 	var/stasis = 1
 	var/synth_modifier = 1
 	var/pump_speed
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while occupied with active work
 	var/stasis_power = 5 KILOWATTS
 
 	idle_power_usage = 15
@@ -48,9 +49,24 @@
 			to_chat(user, SPAN_WARNING("The sleeper chemical synthesis controls look tampered with."))
 
 
+// [SIERRA-ADD]
+/obj/machinery/sleeper/proc/update_processing()
+	if(!inoperable() && occupant && (filtering > 0 || pump > 0 || stasis > 1))
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/sleeper/power_change()
+	. = ..()
+	update_processing()
+
+/obj/machinery/sleeper/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "occupant" || varname == "filtering" || varname == "pump" || varname == "stasis")
+		update_processing()
+// [/SIERRA-ADD]
+
 /obj/machinery/sleeper/Process()
-	if(inoperable())
-		return
+	if(inoperable() || !occupant) // [SIERRA-EDIT]
+		return PROCESS_KILL
 
 	if(filtering > 0)
 		if(beaker)
@@ -77,6 +93,9 @@
 		occupant.SetStasis(stasis)
 		if (occupant.stat == UNCONSCIOUS && prob(2))
 			to_chat(occupant, SPAN_NOTICE(SPAN_BOLD("... [pick("comfy", "feels slow", "warm")] ...")))
+
+	if(filtering <= 0 && pump <= 0 && stasis <= 1) // [SIERRA-ADD]
+		return PROCESS_KILL
 
 /obj/machinery/sleeper/on_update_icon()
 	ClearOverlays()
@@ -165,6 +184,7 @@
 		if(stasis != nstasis && (nstasis in stasis_settings))
 			stasis = text2num(href_list["stasis"])
 			change_power_consumption(initial(active_power_usage) + stasis_power * (stasis-1), POWER_USE_ACTIVE)
+			update_processing() // [SIERRA-ADD]
 			return TOPIC_REFRESH
 
 /obj/machinery/sleeper/state_transition(singleton/machine_construction/default/new_state)
@@ -225,6 +245,7 @@
 		return
 	to_chat(occupant, SPAN_WARNING("You feel like your blood is being sucked away."))
 	filtering = !filtering
+	update_processing() // [SIERRA-ADD]
 
 /obj/machinery/sleeper/proc/toggle_pump()
 	if(!occupant || !beaker)
@@ -232,6 +253,7 @@
 		return
 	to_chat(occupant, SPAN_WARNING("You feel a tube jammed down your throat."))
 	pump = !pump
+	update_processing() // [SIERRA-ADD]
 
 /obj/machinery/sleeper/proc/go_in(mob/target, mob/user)
 	if (!target)
@@ -284,6 +306,7 @@
 		occupant.client.eye = src
 	SetName("[name] ([occupant])")
 	update_use_power(POWER_USE_ACTIVE)
+	update_processing() // [SIERRA-ADD]
 
 /obj/machinery/sleeper/proc/remove_beaker()
 	if(beaker)

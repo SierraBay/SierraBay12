@@ -61,6 +61,8 @@
 	..(severity)
 
 /obj/machinery/portable_atmospherics/powered/pump/Process()
+	if(stop_if_atmos_idle()) // [SIERRA-ADD]
+		return PROCESS_KILL
 	..()
 	var/power_draw = -1
 

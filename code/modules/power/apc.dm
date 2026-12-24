@@ -17,6 +17,7 @@
 
 // Power channels set to Auto change when power levels rise or drop below a threshold
 
+#define APC_LONGTERM_POWER_MAX 10 // [SIERRA-ADD]
 #define AUTO_THRESHOLD_LIGHTING  50
 #define AUTO_THRESHOLD_EQUIPMENT 25
 // The ENVIRON channel stays on as long as possible, and doesn't have a threshold
@@ -126,7 +127,7 @@
 	var/autoflag= 0		 // 0 = off, 1= eqp and lights off, 2 = eqp off, 3 = all on.
 	var/has_electronics = 0 // 0 - none, 1 - plugged in, 2 - secured by screwdriver
 	var/beenhit = 0 // used for counting how many times it has been hit, used for Aliens at the moment
-	var/longtermpower = 10  // Counter to smooth out power state changes; do not modify.
+	var/longtermpower = APC_LONGTERM_POWER_MAX  // Counter to smooth out power state changes; do not modify.
 	wires = /datum/wires/apc
 	var/update_state = -1
 	var/update_overlay = -1
@@ -590,6 +591,7 @@
 						return TRUE
 					has_electronics = 2
 					set_stat(MACHINE_STAT_MAINT, FALSE)
+					START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 					playsound(src.loc, 'sound/items/Screwdriver.ogg', 50, 1)
 					to_chat(user, "You screw the circuit electronics into place.")
 					update_icon()
@@ -1006,13 +1008,19 @@
 /obj/machinery/power/apc/get_power_usage()
 	if(autoflag)
 		return lastused_total // If not, we need to do something more sophisticated: compute how much power we would need in order to come back online.
+	// [SIERRA-EDIT] - For recovery, lighting/equipment stay in manual state
+	// while the environmental channel also restores automatically.
+	var/area/A = area
+	if(lighting == POWERCHAN_OFF_AUTO && equipment == POWERCHAN_OFF_AUTO && environ == POWERCHAN_OFF_AUTO)
+		return A.used_environ + A.oneoff_environ
 	. = 0
-	if(autoset(lighting, 2) >= POWERCHAN_ON)
-		. += area.usage(LIGHT)
-	if(autoset(equipment, 2) >= POWERCHAN_ON)
-		. += area.usage(EQUIP)
-	if(autoset(environ, 1) >= POWERCHAN_ON)
-		. += area.usage(ENVIRON) // [SIERRA-EDIT] - Check ENVIRON usage instead of duplicate EQUIP lookup
+	if(lighting == POWERCHAN_OFF_TEMP || (lighting >= POWERCHAN_ON && lighting != POWERCHAN_ON_AUTO))
+		. += A.used_light + A.oneoff_light
+	if(equipment == POWERCHAN_OFF_TEMP || (equipment >= POWERCHAN_ON && equipment != POWERCHAN_ON_AUTO))
+		. += A.used_equip + A.oneoff_equip
+	if(environ == POWERCHAN_OFF_TEMP || environ == POWERCHAN_OFF_AUTO || environ >= POWERCHAN_ON)
+		. += A.used_environ + A.oneoff_environ
+	// [/SIERRA-EDIT]
 
 /obj/machinery/power/apc/Process()
 	// [SIERRA-EDIT] - Inline hot area/terminal/cell checks, drop no-op parent call, and prevent low-charge flicker loops
@@ -1021,7 +1029,7 @@
 		return PROCESS_KILL
 
 	if(MACHINE_IS_BROKEN(src) || GET_FLAGS(stat, MACHINE_STAT_MAINT))
-		return
+		return PROCESS_KILL // [SIERRA-EDIT] - Woken on repair/maint completion or VV.
 
 	if(failure_timer)
 		update()
@@ -1030,23 +1038,30 @@
 		force_update = 1
 		return
 
-	lastused_light = (lighting >= POWERCHAN_ON) ? (A.used_light + A.oneoff_light) : 0
-	lastused_equip = (equipment >= POWERCHAN_ON) ? (A.used_equip + A.oneoff_equip) : 0
-	lastused_environ = (environ >= POWERCHAN_ON) ? (A.used_environ + A.oneoff_environ) : 0
-	A.oneoff_equip = 0
-	A.oneoff_light = 0
-	A.oneoff_environ = 0
-
-	lastused_total = lastused_light + lastused_equip + lastused_environ
-
-	//store states to update icon if any change
+	// Capture channel states once for both metering and change detection.
 	var/last_lt = lighting
 	var/last_eq = equipment
 	var/last_en = environ
 	var/last_ch = charging
+	lastused_light = last_lt >= POWERCHAN_ON ? A.used_light + A.oneoff_light : 0
+	lastused_equip = last_eq >= POWERCHAN_ON ? A.used_equip + A.oneoff_equip : 0
+	lastused_environ = last_en >= POWERCHAN_ON ? A.used_environ + A.oneoff_environ : 0
+	A.oneoff_equip = 0
+	A.oneoff_light = 0
+	A.oneoff_environ = 0
+	lastused_total = lastused_light + lastused_equip + lastused_environ
 
 	var/obj/machinery/power/terminal/terminal = cached_terminal ? cached_terminal.terminal : terminal()
 	var/datum/powernet/PN = terminal && terminal.powernet
+	var/obj/item/stock_parts/power/battery/power = cached_battery || (cached_battery = get_component_of_type(/obj/item/stock_parts/power/battery))
+	var/obj/item/cell/cell = power && power.cell
+	var/apc_powered = !GET_FLAGS(stat, MACHINE_STAT_NOPOWER)
+
+	// Steady-state fast path: full cell on healthy powered grid with all channels up.
+	if(charging == 2 && longtermpower == APC_LONGTERM_POWER_MAX && autoflag == 3 && apc_powered && operating && !shorted && !force_update && main_status == 2 && cell && cell.charge >= cell.maxcharge && cell.charge == power.last_cell_charge && PN && PN.avail > 0 && PN.avail >= PN.load)
+		lastused_charging = 0
+		return
+
 	var/avail = PN ? PN.avail : 0
 	var/excess = PN ? (avail - PN.load) : 0
 
@@ -1057,9 +1072,6 @@
 	else
 		main_status = 2
 
-	var/obj/item/stock_parts/power/battery/power = cached_battery || (cached_battery = get_component_of_type(/obj/item/stock_parts/power/battery))
-	var/obj/item/cell/cell = power && power.cell
-	var/apc_powered = !GET_FLAGS(stat, MACHINE_STAT_NOPOWER)
 	if(!cell || shorted) // We aren't going to be doing any power processing in this case.
 		charging = 0
 	else
@@ -1069,16 +1081,19 @@
 		//update state
 		var/cell_charge = cell.charge
 		lastused_charging = max((cell_charge - power.last_cell_charge) * CELLRATE, 0)
-		charging = lastused_charging ? 1 : 0
 		if(cell_charge >= cell.maxcharge)
 			charging = 2
+		else
+			charging = !!lastused_charging
 
 		if(!apc_powered && (excess > 0 || (cell_charge > 0 && cell_charge >= max(1, CELLRATE * get_power_usage()))))
 			power_change() // We are the ones responsible for triggering listeners once power returns, so we run this to detect possible changes.
 			apc_powered = !GET_FLAGS(stat, MACHINE_STAT_NOPOWER)
 
-	// Set channels depending on how much charge we have left
-	update_channels(FALSE, cell, apc_powered)
+	// At the charging cap with all automatic channels on, update_channels has no work.
+	// Keep metering and icon/area updates active even in that steady state.
+	if(!charging || longtermpower < APC_LONGTERM_POWER_MAX || autoflag != 3 || !apc_powered || !operating || shorted || !cell)
+		update_channels(FALSE, cell, apc_powered)
 	// [/SIERRA-EDIT]
 
 	// update icon & area power if anything changed
@@ -1093,7 +1108,7 @@
 	// [SIERRA-EDIT] - Accept pre-fetched cell/power flags and fast-path steady powered APCs
 	// Allow the APC to operate as normal if the cell can charge
 	if(charging)
-		if(longtermpower < 10)
+		if(longtermpower < APC_LONGTERM_POWER_MAX)
 			longtermpower += 1
 	else if(longtermpower > -10)
 		longtermpower -= 2
@@ -1189,7 +1204,10 @@
 
 /obj/machinery/power/apc/set_broken(new_state)
 	if(!new_state || MACHINE_IS_BROKEN(src))
-		return ..()
+		. = ..()
+		if(!new_state && !GET_FLAGS(stat, MACHINE_STAT_MAINT)) // [SIERRA-ADD]
+			START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+		return .
 	visible_message(SPAN_WARNING("\The [src]'s screen flickers with warnings briefly!"))
 	GLOB.power_alarm.triggerAlarm(loc, src)
 	spawn(rand(2,5))
@@ -1205,6 +1223,7 @@
 	charging = initial(charging)
 	autoflag = initial(autoflag)
 	longtermpower = initial(longtermpower)
+	START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 	failure_timer = initial(failure_timer)
 
 	//start with main breaker off, chargemode in the default state and all channels on auto upon reboot
@@ -1287,4 +1306,5 @@
 
 
 
+#undef APC_LONGTERM_POWER_MAX
 #undef APC_UPDATE_ICON_COOLDOWN

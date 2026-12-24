@@ -29,6 +29,9 @@
 	if(ispath(mytape))
 		mytape = new mytape(src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	update_icon()
 
 /obj/item/device/taperecorder/empty
@@ -37,6 +40,9 @@
 /obj/item/device/taperecorder/Destroy()
 	QDEL_NULL(wires)
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	if(mytape)
 		qdel(mytape)
 		mytape = null

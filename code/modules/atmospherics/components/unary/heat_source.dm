@@ -27,6 +27,7 @@
 
 	var/set_temperature = T20C	//thermostat
 	var/heating = 0		//mainly for icon updates
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while powered on
 
 /obj/machinery/atmospherics/unary/heater/atmos_init()
 	..()
@@ -49,6 +50,8 @@
 			break
 
 	update_icon()
+	if(use_power && !inoperable()) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
 
 /obj/machinery/atmospherics/unary/heater/on_update_icon()
@@ -68,13 +71,17 @@
 
 
 /obj/machinery/atmospherics/unary/heater/Process()
-	..()
+	// [SIERRA-EDIT] - Skip parent build_network() when networked, sleep when off, update icon only on state transitions.
+	if(!network && node)
+		build_network()
 
 	if(inoperable() || !use_power)
-		heating = 0
-		update_icon()
-		return
+		if(heating)
+			heating = 0
+			update_icon()
+		return PROCESS_KILL
 
+	var/was_heating = heating
 	if(network && air_contents.total_moles && air_contents.temperature < set_temperature)
 		air_contents.add_thermal_energy(power_rating * HEATER_PERF_MULT)
 		use_power_oneoff(power_rating)
@@ -84,7 +91,19 @@
 	else
 		heating = 0
 
-	update_icon()
+	if(heating != was_heating)
+		update_icon()
+
+/obj/machinery/atmospherics/unary/heater/power_change()
+	. = ..()
+	if(use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/atmospherics/unary/heater/update_use_power(new_use_power)
+	. = ..()
+	if(power_init_complete && new_use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	// [/SIERRA-EDIT]
 
 /obj/machinery/atmospherics/unary/heater/interface_interact(mob/user)
 	ui_interact(user)

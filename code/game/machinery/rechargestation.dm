@@ -25,18 +25,30 @@
 
 	var/weld_power_use = 2300	// power used per point of brute damage repaired. 2.3 kW ~ about the same power usage of a handheld arc welder
 	var/wire_power_use = 500	// power used per point of burn damage repaired.
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while occupied
 
 /obj/machinery/recharge_station/Initialize()
 	. = ..()
 	update_icon()
 
+// [SIERRA-ADD]
+/obj/machinery/recharge_station/power_change()
+	. = ..()
+	if(occupant && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/recharge_station/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "occupant" && occupant)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+// [/SIERRA-ADD]
+
 /obj/machinery/recharge_station/Process()
-	if(inoperable())
-		return
+	if(inoperable() || !occupant) // [SIERRA-EDIT]
+		return PROCESS_KILL
 
 	//First, recharge/repair/etc the occupant
-	if(occupant)
-		process_occupant()
+	process_occupant()
 
 	if(overlay_state() != last_overlay_state)
 		update_icon()
@@ -241,6 +253,8 @@
 	M.reset_view(src)
 	M.forceMove(src)
 	occupant = M
+	if(!inoperable()) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 	update_icon()
 	return 1
 

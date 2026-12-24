@@ -211,7 +211,24 @@
 
 /// Plays a visual effect representing a sound cue for people with vision obstructed by FOV or blindness
 /proc/play_fov_effect(atom/center, range, icon_state, dir = SOUTH, ignore_self = FALSE, angle = 0)
+	if(!length(GLOB.clients))
+		return
 	var/turf/anchor_point = get_turf(center)
+	if(!anchor_point)
+		return
+	// Avoid building view() when no client can be in its bounding square.
+	var/radius = isnum(range) ? range : round(get_greater_view_size_component(range) / 2)
+	var/has_listener = FALSE
+	for(var/client/C as anything in GLOB.clients)
+		var/mob/listener = C.mob
+		if(!isliving(listener))
+			continue
+		var/turf/location = get_turf(listener)
+		if(location && location.z == anchor_point.z && get_dist(location, anchor_point) <= radius)
+			has_listener = TRUE
+			break
+	if(!has_listener)
+		return
 	var/image/fov_image
 	for(var/mob/living/living_mob in view(range, center))
 		var/client/mob_client = living_mob.client

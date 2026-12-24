@@ -119,17 +119,17 @@
 				air1.temperature = air1.temperature - energy_transfer/air1_heat_capacity
 		playsound(src.loc, 'sound/effects/beam.ogg', 25, 0, 10,  is_ambiance = 1)
 
-	//Transfer the air
+	//Transfer the air and dirty only networks that received flow
+	// [SIERRA-EDIT]
 	if (air1)
 		circ1.air2.merge(air1)
+		if(circ1.network2)
+			circ1.network2.update = 1
 	if (air2)
 		circ2.air2.merge(air2)
-
-	//Update the gas networks
-	if(circ1.network2)
-		circ1.network2.update = 1
-	if(circ2.network2)
-		circ2.network2.update = 1
+		if(circ2.network2)
+			circ2.network2.update = 1
+	// [/SIERRA-EDIT]
 
 	//Exceeding maximum power leads to some power loss
 	if(effective_gen > max_power && prob(5))

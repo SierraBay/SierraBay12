@@ -15,7 +15,8 @@
 
 	var/canister_color = "yellow"
 	var/can_label = 1
-	var/last_icon_key // [SIERRA-ADD] - Skip ClearOverlays/AddOverlays when canister icon state is unchanged
+	var/last_icon_key // [SIERRA-ADD]
+	var/last_pressure_tier = -1 // [SIERRA-ADD] - Skip ClearOverlays/AddOverlays when canister icon state is unchanged
 	start_pressure = 45 * ONE_ATMOSPHERE
 	var/temperature_resistance = 1000 + T0C
 	volume = 1000
@@ -124,6 +125,7 @@
 /obj/machinery/portable_atmospherics/canister/on_update_icon()
 	// [SIERRA-EDIT] - Early out when canister visual key has not changed
 	if (destroyed)
+		last_pressure_tier = -1
 		if (last_icon_key == "dead")
 			return
 		last_icon_key = "dead"
@@ -131,16 +133,8 @@
 		icon_state = "[canister_color]-1"
 		return
 
-	var/tank_pressure = return_pressure()
-	var/p_tier
-	if (tank_pressure <= CANISTER_PRESSURE_EMPTY)
-		p_tier = 0
-	else if (tank_pressure <= CANISTER_PRESSURE_LOW)
-		p_tier = 1
-	else if (tank_pressure <= CANISTER_PRESSURE_MID)
-		p_tier = 2
-	else
-		p_tier = 3
+	var/p_tier = get_pressure_tier()
+	last_pressure_tier = p_tier
 
 	var/new_key = "[canister_color]|[!!holding]|[!!connected_port]|[p_tier]"
 	if (new_key == last_icon_key)
@@ -159,12 +153,42 @@
 	AddOverlays("can-o[p_tier]")
 	// [/SIERRA-EDIT]
 
+// [SIERRA-ADD]
+/obj/machinery/portable_atmospherics/canister/proc/get_pressure_tier()
+	var/tank_pressure = air_contents.return_pressure()
+	if (tank_pressure <= CANISTER_PRESSURE_EMPTY)
+		return 0
+	if (tank_pressure <= CANISTER_PRESSURE_LOW)
+		return 1
+	if (tank_pressure <= CANISTER_PRESSURE_MID)
+		return 2
+	return 3
+
+/obj/machinery/portable_atmospherics/canister/proc/update_pressure_icon()
+	if (destroyed)
+		if (last_icon_key != "dead")
+			update_icon()
+		return
+	if (get_pressure_tier() != last_pressure_tier)
+		update_icon()
+
+/obj/machinery/portable_atmospherics/canister/update_connected_icon()
+	update_pressure_icon()
+
+/obj/machinery/portable_atmospherics/canister/has_passive_atmos_work()
+	return !isturf(loc) || air_contents.temperature > PHORON_MINIMUM_BURN_TEMPERATURE
+
+/obj/machinery/portable_atmospherics/canister/can_park_connected_port()
+	return !valve_open && air_contents.temperature <= PHORON_MINIMUM_BURN_TEMPERATURE
+// [/SIERRA-ADD]
+
 /obj/machinery/portable_atmospherics/canister/get_material_melting_point()
 	return temperature_resistance
 
 /obj/machinery/portable_atmospherics/canister/on_death()
 	var/atom/location = loc
 	location.assume_air(air_contents)
+	update_connected_network() // [SIERRA-ADD]
 	destroyed = TRUE
 	playsound(src, 'sound/effects/spray.ogg', 10, TRUE, -3)
 	set_density(FALSE)
@@ -175,7 +199,12 @@
 
 /obj/machinery/portable_atmospherics/canister/Process()
 	if (destroyed)
-		return
+		return PROCESS_KILL // [SIERRA-EDIT]
+
+	if(!valve_open && !has_passive_atmos_work()) // [SIERRA-ADD]
+		can_label = air_contents.return_pressure() < 1
+		update_pressure_icon()
+		return PROCESS_KILL
 
 	..()
 
@@ -195,7 +224,8 @@
 
 			var/returnval = pump_gas_passive(src, air_contents, environment, transfer_moles)
 			if(returnval >= 0)
-				src.update_icon()
+				update_connected_network() // [SIERRA-ADD]
+				update_pressure_icon() // [SIERRA-EDIT]
 				if(holding)
 					holding.queue_icon_update()
 
@@ -209,16 +239,28 @@
 		air_contents.react() //cooking up air cans - add phoron and oxygen, then heat above PHORON_MINIMUM_BURN_TEMPERATURE
 
 /obj/machinery/portable_atmospherics/canister/proc/return_temperature()
-	var/datum/gas_mixture/GM = src.return_air()
+	var/datum/gas_mixture/GM = air_contents // [SIERRA-EDIT] - Only access the mutable mixture through return_air() when needed.
 	if(GM && GM.volume>0)
 		return GM.temperature
 	return 0
 
 /obj/machinery/portable_atmospherics/canister/proc/return_pressure()
-	var/datum/gas_mixture/GM = src.return_air()
+	var/datum/gas_mixture/GM = air_contents // [SIERRA-EDIT]
 	if(GM && GM.volume>0)
 		return GM.return_pressure()
 	return 0
+
+// [SIERRA-ADD] - A caller borrowing the mixture may modify it before the next network cycle.
+/obj/machinery/portable_atmospherics/canister/return_air()
+	update_connected_network()
+	wake_connected_port()
+	return ..()
+
+/obj/machinery/portable_atmospherics/canister/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "air_contents" || varname == "connected_port" || varname == "valve_open")
+		wake_connected_port()
+// [/SIERRA-ADD]
 
 /obj/machinery/portable_atmospherics/canister/use_tool(obj/item/W, mob/living/user, list/click_params)
 	if(istype(user, /mob/living/silicon/robot) && istype(W, /obj/item/tank/jetpack))
@@ -231,6 +273,8 @@
 			transfer_moles = pressure_delta*thejetpack.volume/(air_contents.temperature * R_IDEAL_GAS_EQUATION)//Actually transfer the gas
 			var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
 			thejetpack.merge(removed)
+			wake_atmos_processing() // [SIERRA-ADD]
+			update_connected_network() // [SIERRA-ADD]
 			to_chat(user, "You pulse-pressurize your jetpack from the tank.")
 		return TRUE
 
@@ -246,6 +290,7 @@
 	// this is the data which will be sent to the ui
 	var/data[0]
 	data["name"] = name
+	can_label = air_contents.return_pressure() < 1 // [SIERRA-EDIT] - Keep accurate while parked on a connector
 	data["canLabel"] = can_label ? 1 : 0
 	data["portConnected"] = connected_port ? 1 : 0
 	data["tankPressure"] = round(air_contents.return_pressure() ? air_contents.return_pressure() : 0)
@@ -271,6 +316,9 @@
 			if(!holding)
 				log_open()
 		valve_open = !valve_open
+		if(valve_open) // [SIERRA-ADD]
+			wake_atmos_processing()
+			wake_connected_port()
 		. = TOPIC_REFRESH
 
 	else if (href_list["remove_tank"])
@@ -294,6 +342,7 @@
 		. = TOPIC_REFRESH
 
 	else if (href_list["relabel"])
+		can_label = air_contents.return_pressure() < 1 // [SIERRA-EDIT] - Keep accurate while parked on a connector
 		if (!can_label)
 			return 0
 		var/list/colors = list(\
@@ -363,6 +412,7 @@
 				sleep(10)
 			location.assume_air(air_contents)
 			air_contents = new
+			wake_atmos_processing() // [SIERRA-ADD]
 	return 1
 
 /obj/machinery/portable_atmospherics/canister/nitrogen/New()
