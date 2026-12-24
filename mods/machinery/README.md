@@ -76,6 +76,7 @@ ID мода: MACHINERY
   - `/obj/machinery/door/airlock/Destroy()`
   - `/obj/machinery/door/airlock/on_update_icon()`
   - `/obj/machinery/door/airlock/set_airlock_overlays()`
+  - `/obj/machinery/door/window/set_airlock_overlays()`
   - `/obj/machinery/door/airlock/do_animate()`
   - `/obj/machinery/button/windowtint/activate()`
 <!--

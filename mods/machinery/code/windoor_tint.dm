@@ -51,6 +51,18 @@
 /obj/machinery/door/window/update_tint_appearance()
 	animate(src, color = tinted ? WINDOOR_COLOR_TINTED : (initial(color) || COLOR_WHITE), time = 5)
 
+/// The tint recolors the whole windoor, so its lights, panel and weld have to ignore the door's color
+/obj/machinery/door/window/set_airlock_overlays(state)
+	..()
+	var/list/uncolored_overlays = list()
+	for (var/overlay_appearance in atom_overlay_cache)
+		var/image/overlay = new
+		overlay.appearance = overlay_appearance
+		overlay.appearance_flags |= RESET_COLOR
+		uncolored_overlays += overlay
+	SetOverlays(uncolored_overlays)
+	ImmediateOverlayUpdate()
+
 /// Same duration as the window tint animation
 #define AIRLOCK_TINT_FADE_TIME 5
 
