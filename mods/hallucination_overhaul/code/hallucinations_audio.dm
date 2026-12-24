@@ -190,7 +190,10 @@
 	if(!alarm)
 		return FALSE
 	feedback_details = " Facility warning: Fire alarm at [get_area(alarm)]"
-	holder.playsound_local(get_turf(alarm), 'sound/obj/machinery/rotating_alarm/alert_red.ogg', 40)
+	// Play alarms preference and slider from the SOUND_VOLUME mod, otherwise the volume gives the fake alarm away
+	var/client/C = holder.client
+	if (C?.get_preference_value(/datum/client_preference/play_alarms) == GLOB.PREF_YES)
+		holder.playsound_local(get_turf(alarm), 'sound/obj/machinery/rotating_alarm/alert_red.ogg', 40 * C.get_volume_slider_multiplier(/singleton/sound_volume/alarm))
 	to_chat(holder, SPAN_CLASS("alert", "The fire alarm starts pulsing red. You smell smoke for a moment."))
 	return TRUE
 

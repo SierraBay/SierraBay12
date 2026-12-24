@@ -41,11 +41,17 @@
 	set waitfor = FALSE
 	animate(lightning_overlay, alpha = 255, time = 2)
 	for(var/client/C)
-		if(!isliving(C.mob) || C.mob.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES)
+		// [SIERRA-EDIT] - SOUND_VOLUME
+		// if(!isliving(C.mob) || C.mob.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES) // SIERRA-EDIT - ORIGINAL
+		if(!isliving(C.mob) || C.mob.get_preference_value(/datum/client_preference/play_weather_ambience) != GLOB.PREF_YES)
+		// [/SIERRA-EDIT]
 			continue
 		var/turf/T = get_turf(C.mob)
 		if(!(T.z in affecting_zs))
 			continue
-		sound_to(C.mob, sound('sound/effects/weather/thunder.ogg', repeat = FALSE, wait = 0, volume = 100))
+		// [SIERRA-EDIT] - SOUND_VOLUME
+		// sound_to(C.mob, sound('sound/effects/weather/thunder.ogg', repeat = FALSE, wait = 0, volume = 100)) // SIERRA-EDIT - ORIGINAL
+		sound_to_volume(C.mob, sound('sound/effects/weather/thunder.ogg', repeat = FALSE, wait = 0, volume = 100), /singleton/sound_volume/weather)
+		// [/SIERRA-EDIT]
 	sleep(3)
 	animate(lightning_overlay, alpha = initial(lightning_overlay.alpha), time = 5 SECONDS)

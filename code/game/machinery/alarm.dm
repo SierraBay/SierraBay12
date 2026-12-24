@@ -238,7 +238,10 @@
 
 		if (old_level != danger_level)
 			if(danger_level == 2)
-				playsound(src.loc, 'sound/machines/airalarm.ogg', 25, 0, 4)
+				// [SIERRA-EDIT] - SOUND_VOLUME
+				// playsound(src.loc, 'sound/machines/airalarm.ogg', 25, 0, 4) // SIERRA-EDIT - ORIGINAL
+				playsound(src.loc, 'sound/machines/airalarm.ogg', 25, 0, 4, volume_type = /singleton/sound_volume/alarm)
+				// [/SIERRA-EDIT]
 			apply_danger_level(danger_level)
 	// [/SIERRA-EDIT]
 
@@ -1229,7 +1232,10 @@ FIRE ALARM
 	for(var/obj/machinery/firealarm/FA in area)
 		GLOB.fire_alarm.triggerAlarm(loc, FA, duration)
 	update_icon()
-	playsound(src, 'sound/machines/fire_alarm.ogg', 75, 0)
+	// [SIERRA-EDIT] - SOUND_VOLUME
+	// playsound(src, 'sound/machines/fire_alarm.ogg', 75, 0) // SIERRA-EDIT - ORIGINAL
+	playsound(src, 'sound/machines/fire_alarm.ogg', 75, 0, volume_type = /singleton/sound_volume/alarm)
+	// [/SIERRA-EDIT]
 	return
 
 
