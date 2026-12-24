@@ -11,6 +11,11 @@
 /mob/living/carbon/human/dummy/mortal/merc,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
+"ezi" = (
+/turf/simulated/terrain{
+	pseudo_z = 4
+	},
+/area/centcom)
 "eDA" = (
 /obj/random/biggun,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
@@ -38,9 +43,19 @@
 /obj/item/gun/projectile/automatic/nt41,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
+"jGn" = (
+/turf/simulated/terrain{
+	pseudo_z = 1
+	},
+/area/centcom)
 "jIh" = (
 /mob/living/carbon/human/dummy/mortal/eod_rig,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
+"kAT" = (
+/turf/simulated/terrain{
+	pseudo_z = 3
+	},
 /area/centcom)
 "kSl" = (
 /obj/item/gun/projectile/heavysniper/ant,
@@ -115,6 +130,9 @@
 "sJt" = (
 /obj/structure/table/steel,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
+"tVK" = (
+/turf/simulated/terrain,
 /area/centcom)
 "uzJ" = (
 /turf/unsimulated/wall,
@@ -231,10 +249,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+tVK
+tVK
+tVK
+tVK
 nFA
 nFA
 qRd
@@ -261,10 +279,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+kAT
+tVK
 nFA
 nFA
 qRd
@@ -291,10 +309,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+kAT
+tVK
 nFA
 nFA
 ooX
@@ -321,10 +339,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+kAT
+tVK
 nFA
 nFA
 ooX
@@ -351,10 +369,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+kAT
+tVK
 nFA
 nFA
 odH
@@ -381,10 +399,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+kAT
+tVK
 nFA
 nFA
 odH
@@ -471,10 +489,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+tVK
+tVK
+tVK
+tVK
 nFA
 nFA
 cpC
@@ -501,10 +519,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+kAT
+kAT
+kAT
+kAT
 nFA
 nFA
 cpC
@@ -531,10 +549,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+kAT
+kAT
+kAT
+kAT
 nFA
 nFA
 jIh
@@ -561,10 +579,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+ezi
+ezi
+ezi
+ezi
 nFA
 nFA
 jIh
@@ -591,10 +609,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+ezi
+ezi
+jGn
 nFA
 nFA
 nFA
@@ -621,10 +639,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+jGn
+jGn
+jGn
+jGn
 nFA
 nFA
 nFA
@@ -651,10 +669,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+ezi
+ezi
+ezi
+ezi
 nFA
 nFA
 nFA
@@ -681,10 +699,10 @@ uzJ
 nFA
 nFA
 nFA
-nFA
-nFA
-nFA
-nFA
+kAT
+kAT
+kAT
+kAT
 nFA
 nFA
 nFA
