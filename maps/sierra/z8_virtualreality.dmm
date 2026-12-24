@@ -1241,15 +1241,10 @@
 /turf/simulated/floor/holofloor/grass,
 /area/virtual_reality/cafe)
 "nI" = (
-/obj/floor_decal/industrial/hatch/yellow,
-/obj/structure/disposalpipe/trunk,
-/obj/machinery/disposal,
 /obj/floor_decal/corner/beige{
 	dir = 10
 	},
-/obj/floor_decal/corner/beige{
-	dir = 5
-	},
+/obj/structure/table/standard,
 /turf/simulated/floor/holofloor/tiled/white,
 /area/virtual_reality/infirmary)
 "nJ" = (
@@ -2285,9 +2280,6 @@
 /turf/simulated/floor/holofloor/desert,
 /area/virtual_reality/desert)
 "zg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 1
-	},
 /obj/structure/table/standard,
 /obj/floor_decal/corner/beige{
 	dir = 10
@@ -5005,12 +4997,9 @@
 /area/virtual_reality/shady_room)
 "YE" = (
 /obj/floor_decal/corner/beige{
-	dir = 6
+	dir = 10
 	},
 /obj/structure/bed/chair/padded/blue,
-/obj/floor_decal/corner/beige{
-	dir = 9
-	},
 /turf/simulated/floor/holofloor/tiled/white,
 /area/virtual_reality/infirmary)
 "YF" = (
@@ -41658,7 +41647,7 @@ Ws
 Ws
 Ws
 Ws
-Ws
+ND
 ND
 Wj
 zN
@@ -42264,7 +42253,7 @@ Ws
 Ws
 Ws
 Ws
-Ws
+ND
 ND
 SF
 yG
@@ -43481,7 +43470,7 @@ ND
 av
 JL
 qp
-zg
+YE
 ND
 Ws
 Ws
@@ -43683,7 +43672,7 @@ ND
 ND
 ZK
 vM
-YE
+vM
 ND
 Ws
 Ws

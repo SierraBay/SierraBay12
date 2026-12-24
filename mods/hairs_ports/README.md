@@ -38,7 +38,8 @@ ID мода: HAIR_PORT
 
 ### Оверрайды
 
-- Отсутствуют
+- `mods/hairs_ports/code/_accessory_hair.dm`:
+  - `/datum/sprite_accessory/hair/himecutponytail/icon` - фикс смещения спрайта
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`

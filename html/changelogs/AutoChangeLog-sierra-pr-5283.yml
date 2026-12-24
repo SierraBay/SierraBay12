@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: MapDiffBot снова показывает изменения карт в PR
+delete-after: true

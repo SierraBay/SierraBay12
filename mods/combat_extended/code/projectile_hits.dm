@@ -34,6 +34,8 @@
 	/// Выстрел из оружия (`/obj/item/gun/proc/process_accuracy()`): в броске он гасит
 	/// `ce_gun_accuracy_points` шанса провала сверх своего `hitchance_mod`.
 	var/ce_gun_shot = FALSE
+	/// Whether the launcher suppresses all projectile spread.
+	var/ce_no_spread = FALSE
 	/// `special_miss_modifier` последнего `attack_mob()`, как его передал вызвавший. Кор версия до
 	/// броска успевает вычесть из своего навык стрелка, а в броске Авроры навыка нет.
 	var/ce_special_miss_modifier = 0

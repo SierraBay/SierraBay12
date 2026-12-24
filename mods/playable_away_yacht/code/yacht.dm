@@ -4,15 +4,20 @@
 	color = "#ffc966"
 	vessel_mass = 3000
 	max_speed = 1/(2 SECONDS)
-	initial_generic_waypoints = list(
-		"nav_yacht_1",
-		"nav_yacht_2",
-		"nav_yacht_3",
-		"nav_yacht_antag"
+	initial_restricted_waypoints = list(
+		"Charon" = list("nav_playable_yacht_charon")
 	)
+	initial_generic_waypoints = list(
+		"nav_playable_yacht_1",
+		"nav_playable_yacht_2",
+		"nav_playable_yacht_3",
+		"nav_playable_yacht_antag"
+	)
+	var/ship_name
 
 /obj/overmap/visitable/ship/playable_yacht/New(nloc, max_x, max_y)
-	name = "IPV [pick("Razorshark", "Aurora", "Lighting", "Pequod", "Anansi")], \a [name]"
+	ship_name = "IPV [pick("Razorshark", "Aurora", "Lighting", "Pequod", "Anansi", "Polaris", "Heraclitus", "Quebec", "Lancer", "Stardiver", "Paradox", "Aomori", "Logos")]"
+	name = "[ship_name], \a [name]"
 	..()
 
 /datum/map_template/ruin/away_site/playable_yacht
@@ -51,9 +56,6 @@
 	archetype = /singleton/submap_archetype/yacht
 
 
-
-
-
 /area/playable_yacht
 	icon = 'mods/playable_away_yacht/icons/yacht_icons.dmi'
 
@@ -62,37 +64,12 @@
 	icon_state = "bridge"
 
 /area/playable_yacht/living
-	name = "\improper Yacht living room"
+	name = "\improper Yacht Living"
 	icon_state = "living"
 
-/area/playable_yacht/left_engine
-	name = "\improper Yacht left engine"
+/area/playable_yacht/engine
+	name = "\improper Yacht Engine"
 	icon_state = "engine"
-
-/area/playable_yacht/right_engine
-	name = "\improper Yacht right engine"
-	icon_state = "engine"
-
-/area/playable_yacht/kitchen
-	name = "\improper Yacht kitchen"
-	icon = 'icons/turf/areas.dmi'
-	icon_state = "kitchen"
-
-/area/playable_yacht/sklad
-	name = "\improper Yacht sklad"
-	icon = 'icons/turf/areas.dmi'
-	icon_state = "storage"
-
-
-/area/playable_yacht/relax_zone
-	name = "\improper Yacht relax zone"
-	icon = 'icons/turf/areas.dmi'
-	icon_state = "restrooms"
-
-/area/playable_yacht/main_corridor
-	name = "\improper Yacht corridor"
-	icon = 'icons/turf/areas.dmi'
-	icon_state = "crew_quarters"
 
 
 /obj/shuttle_landmark/nav_playable_yacht/nav1
@@ -111,16 +88,47 @@
 	name = "Playable Yacht Navpoint #4"
 	landmark_tag = "nav_playable_yacht_antag"
 
+/obj/shuttle_landmark/nav_playable_yacht/charon
+	name = "Playable Yacht Navpoint Charon Dock"
+	landmark_tag = "nav_playable_yacht_charon"
 
 
-//Затычки, дабы не ругались юнит тесты.
-/obj/paint/nt_white/playable_yacht
+/obj/machinery/power/smes/buildable/preset/playable_yacht
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil/super_io = 2,
+		/obj/item/stock_parts/smes_coil/super_capacity = 2
+	)
+	_input_maxed = TRUE
+	_output_maxed = TRUE
+	_input_on = TRUE
+	_output_on = TRUE
+	_fully_charged = TRUE
 
-/obj/item/clothing/gloves/wristwatch/gold/yacht
-	desc = "There is a huge expensive yacht in the background of the clock."
+/obj/machinery/power/apc/playable_yacht
+	req_access = list()
 
-/obj/structure/bed/sofa/l/black/yacht
+/obj/machinery/alarm/playable_yacht
+	req_access = list()
 
-/obj/structure/bed/sofa/r/black/yacht
 
-/obj/structure/bed/sofa/m/light/yacht
+// Окна и решётки яхты не смузятся с створками, что-бы не было уродска
+/obj/structure/window/reinforced/full/playable_yacht
+	noblend_objects = list(/obj/machinery/door/window, /obj/machinery/door/blast)
+
+/obj/wingrille_spawn/reinforced/full/playable_yacht
+	win_path = /obj/structure/window/reinforced/full/playable_yacht
+
+/obj/wingrille_spawn/reinforced/full/playable_yacht/handle_grille_spawn(obj/structure/grille/G)
+	G.noblend_objects = list(/obj/machinery/door/window, /obj/machinery/door/blast)
+	G.update_connections()
+	G.update_icon()
+
+
+// Затычки потому что юниттесты
+/obj/floor_decal/corner/darkblue/diagonal
+
+/obj/item/storage/firstaid/brute
+
+/obj/structure/bed/sofa/l/black
+
+/obj/structure/bed/sofa/r/black

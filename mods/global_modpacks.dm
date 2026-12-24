@@ -34,6 +34,7 @@
 #include "RnD/_RnD_includes.dm"
 #include "hivemind/_hivemind_includes.dm"
 #include "nyc_posters/_nyc_posters_includes.dm"
+#include "neon_barsigns/_neon_barsigns_includes.dm"
 #include "pixelshift/_pixelshift_includes.dm"
 #include "statusbar/_statusbar_includes.dm"
 #include "unathi/_unathi_includes.dm"

@@ -10268,7 +10268,7 @@
 /// Допуск на дробные градусы и пиксели расчёта.
 #define CE_RING_TOLERANCE 0.01
 /// Курсор оружия апстрима.
-#define CE_RING_CROSSHAIR 'icons/obj/guns/crosshair.dmi'
+#define CE_RING_CROSSHAIR 'mods/combat_extended/icons/aiming_crosshair.dmi'
 
 /// Стрелок теста кольца разброса: клиента у него нет, а кольцо ему показывается.
 /mob/living/carbon/human/ce_test_ring_viewer/ce_has_spread_ring_viewer()
@@ -10533,8 +10533,8 @@
 		if(cursor.Width() != entry[2] || cursor.Height() != entry[2])
 			failures += "курсор радиуса [entry[1]]: [cursor.Width()]x[cursor.Height()], ожидался [entry[2]]x[entry[2]]"
 		var/list/states = icon_states(cursor)
-		if(length(states) != 1 || states[1] != "")
-			failures += "курсор радиуса [entry[1]]: состояния [json_encode(states)], ожидалось одно \"\""
+		if(length(states) != 3 || states[1] != "" || !("drag" in states) || !("drop" in states))
+			failures += "Expected normal, drag and drop cursor states for radius [entry[1]], got [json_encode(states)]."
 		var/problem = describe_ring_row(cursor, entry[1])
 		if(problem)
 			failures += "курсор радиуса [entry[1]]: [problem]"

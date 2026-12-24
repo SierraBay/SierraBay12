@@ -1,0 +1,5 @@
+author: GarryFlint
+changes:
+  - bugfix: Player-built shuttle walls no longer turn into steel walls when the 
+      shuttle moves
+delete-after: true

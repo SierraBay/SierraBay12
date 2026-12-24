@@ -3645,9 +3645,9 @@
 	dir = 1
 	},
 /obj/machinery/vending/hydronutrients{
-	categories = 3;
 	dir = 1;
-	icon_state = "nutri"
+	icon_state = "nutri";
+	vendor_flags = 3
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/verne/xenosci/workshop)
@@ -4206,8 +4206,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/verne/xenosci/workshop)
 "Bh" = (
-/obj/structure/dispenser/oxygen,
 /obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/suit_cycler{
+	req_access = list()
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/verne/xenosci/equipment)
 "Bn" = (
@@ -6078,6 +6080,7 @@
 /obj/item/collector,
 /obj/item/collector,
 /obj/item/collector,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/verne/xenosci/equipment)
 "Rv" = (
@@ -6199,11 +6202,6 @@
 /obj/item/device/geiger,
 /obj/floor_decal/corner/b_green/mono,
 /obj/item/storage/firstaid/stab,
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/binary/pump/on{
 	dir = 1
 	},
@@ -6456,6 +6454,8 @@
 	dir = 1
 	},
 /obj/floor_decal/corner/b_green/diagonal,
+/obj/structure/dispenser/oxygen,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white,
 /area/verne/xenosci/equipment)
 "UB" = (
@@ -6770,11 +6770,11 @@
 /area/verne/xenosci/workshop)
 "WD" = (
 /obj/structure/cable/cyan,
-/obj/machinery/power/smes/buildable/max_cap_in_out,
 /obj/floor_decal/corner/b_green/mono,
 /obj/structure/extinguisher_cabinet{
 	pixel_x = 32
 	},
+/obj/machinery/power/smes/buildable/preset/verne/shuttle,
 /turf/simulated/floor/tiled/white/monotile,
 /area/verne/catfish)
 "WI" = (

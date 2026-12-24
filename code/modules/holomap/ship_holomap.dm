@@ -372,19 +372,32 @@
 				var/obj/screen/maptext_overlay = new(null)
 				maptext_overlay.icon = null
 				maptext_overlay.layer = HUD_ITEM_LAYER
-				maptext_overlay.maptext = "<span style='text-align:center'>LEVEL [level-1]</span>"
+				// [SIERRA-EDIT] - Decks are numbered from 1
+				// maptext_overlay.maptext = "<span style='text-align:center'>LEVEL [level-1]</span>" // SIERRA-EDIT - ORIGINAL
+				maptext_overlay.maptext = "<span style='text-align:center'>LEVEL [level]</span>"
+				// [/SIERRA-EDIT]
 				maptext_overlay.maptext_width = 96
 				maptext_overlay.pixel_x = (HOLOMAP_ICON_SIZE / 2) - (maptext_overlay.maptext_width / 2)
 				maptext_overlay.pixel_y = HOLOMAP_MARGIN
 
 				LAZYSET(maptexts, "[O.map_z[level]]", maptext_overlay)
 
+			// [SIERRA-EDIT] - Position the cursor before set_level() adds it as an overlay, or the first view shows it at 0,0
+			if(isAI)
+				T = get_turf(user.client.eye)
+			cursor.pixel_x = (T.x - 6 + current_z_offset_x) * PIXEL_MULTIPLIER
+			cursor.pixel_y = (T.y - 6 + current_z_offset_y) * PIXEL_MULTIPLIER
+			// [/SIERRA-EDIT]
 			//Reset to starting zlevel
 			set_level(current_z_index)
+		// [SIERRA-EDIT] - Moved above
+		/* SIERRA-EDIT - ORIGINAL
 		if(isAI)
 			T = get_turf(user.client.eye)
 		cursor.pixel_x = (T.x - 6 + current_z_offset_x) * PIXEL_MULTIPLIER
 		cursor.pixel_y = (T.y - 6 + current_z_offset_y) * PIXEL_MULTIPLIER
+		*/
+		// [/SIERRA-EDIT]
 
 
 /datum/station_holomap/proc/set_level(level)

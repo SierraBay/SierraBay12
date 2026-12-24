@@ -4,7 +4,7 @@ GLOBAL_VAR_AS(maximum_safe_teleport_distance, 15)
 GLOBAL_VAR_AS(minimum_safe_teleport_distance, 5)
 
 /singleton/teleport
-	var/static/list/teleport_blacklist = list(/obj/item/disk/nuclear, /obj/item/storage/backpack/holding, /obj/sparks) //Items that cannot be teleported, or be in the contents of someone who is teleporting.
+	var/static/list/teleport_blacklist = list(/obj/item/disk/nuclear, /obj/item/storage/backpack/holding, /obj/item/storage/bag/trash/bluespace, /obj/sparks) //[SIERRA-EDIT] added trash bag of holding //Items that cannot be teleported, or be in the contents of someone who is teleporting.
 
 /singleton/teleport/proc/teleport(atom/target, atom/destination, precision = 0)
 	if(!can_teleport(target,destination))

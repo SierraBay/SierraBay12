@@ -22,13 +22,16 @@
 	                    SKILL_CONSTRUCTION = SKILL_TRAINED,
 	                    SKILL_ELECTRICAL   = SKILL_TRAINED,
 	                    SKILL_ATMOS        = SKILL_TRAINED,
-	                    SKILL_ENGINES      = SKILL_TRAINED)
+	                    SKILL_ENGINES      = SKILL_TRAINED,
+	                    SKILL_BUREAUCRACY  = SKILL_BASIC,
+	                    SKILL_DEVICES      = SKILL_BASIC)
 
 	max_skill = list(   SKILL_CONSTRUCTION = SKILL_MAX,
 						SKILL_COMPUTER     = SKILL_MAX,
 	                    SKILL_ELECTRICAL   = SKILL_MAX,
 	                    SKILL_ATMOS        = SKILL_MAX,
-	                    SKILL_ENGINES      = SKILL_MAX)
+	                    SKILL_ENGINES      = SKILL_MAX,
+	                    SKILL_DEVICES      = SKILL_MASTER)
 
 	access = list(	access_engine, access_engine_equip, access_maint_tunnels, access_external_airlocks, access_emergency_storage,
 			        access_eva, access_tech_storage, access_atmospherics, access_janitor, access_construction,
