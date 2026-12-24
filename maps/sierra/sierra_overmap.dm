@@ -20,7 +20,7 @@
 		"Phaethon" = list("nav_hangar_phaethon"),
 		"Crucian" = list("nav_hangar_crucian"),
 		"Petrov" = list("nav_petrov_start"),
-		"Cyclopes" = list("nav_merc_dock"), // maps/antag_spawn/mercenary/mercenary.dm shuttle
+		"Cyclopes" = list("nav_merc_sierra_fore"), // maps/antag_spawn/mercenary/mercenary.dm shuttle
 		"Mule" = list("nav_merchant_out"), // ../mods/maps/liberia/_map_liberia.dme shuttle,
 		"Reaper Gunboat" = list("nav_reaper_dock"), // ../mods/maps/sentinel/_map_sentinel.dme shuttle,
 		"SNZ Baydarka" = list("nav_snz_dock"), // ../../mods/maps/farfleet/_map_farfleet.dme shuttle,
@@ -38,8 +38,9 @@
 		"Ascent Caulship" = list("nav_ascent_caulship_sierra"), // mods/_maps/ascent_caulship/code/ascent_caulship_shuttles.dm
 		"IPV Celeste Hauler" = list("nav_celestehauler_sierra", "nav_celestehauler_sierracargo"), // mods/colony_fractions/code/facolony.dm
 		"EE S-class 18-24-1" = list("nav_handpodone_sierra_fore"), // mods/_maps/hand/code/hand_shuttles.dm
-		"Hyena GM Tug-1" = list("nav_handtugone_sierra_fore", "nav_handtugone_sierra_stbd_one", "nav_handtugone_sierra_stbd_three"), // mods/_maps/hand/code/hand_shuttles.dm
-		"Hyena GM Tug-2" = list("nav_handtugtwo_sierra_stbd_one", "nav_handtugtwo_sierra_stbd_three") // mods/_maps/hand/code/hand_shuttles.dm
+		"Hyena GM Tug-1" = list("nav_handtugone_sierra_fore", "nav_handtugone_sierra_star_one", "nav_handtugone_sierra_star_three"), // mods/_maps/hand/code/hand_shuttles.dm
+		"Hyena GM Tug-2" = list("nav_handtugtwo_sierra_star_one", "nav_handtugtwo_sierra_star_three"), // mods/_maps/hand/code/hand_shuttles.dm
+		"ISV Crab" = list("nav_salvage_shuttle_sierra_fore") // mods/_maps/general_maps/code/salvage_shuttle.dm
 		)
 
 	initial_generic_waypoints = list(

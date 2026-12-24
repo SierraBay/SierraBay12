@@ -151,11 +151,6 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
@@ -1423,11 +1418,6 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/map_template/mininghome_power)
 "lz" = (
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
@@ -2196,6 +2186,11 @@
 	d2 = 8;
 	icon_state = "2-8"
 	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 8;
+	icon_state = "1-8"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "tm" = (
@@ -2333,13 +2328,13 @@
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "uF" = (
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "uN" = (
@@ -2619,6 +2614,11 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "wV" = (
@@ -2887,6 +2887,11 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "zw" = (
@@ -3427,6 +3432,11 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "DR" = (
@@ -4525,15 +4535,13 @@
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "NP" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable/yellow{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "NQ" = (
@@ -5163,13 +5171,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/map_template/mininghome_processing)
 "RW" = (
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
+/obj/floor_decal/industrial/warning,
 /obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
 	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
@@ -5195,11 +5201,6 @@
 	d1 = 2;
 	d2 = 4;
 	icon_state = "2-4"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5272,6 +5273,11 @@
 /obj/floor_decal/industrial/warning/corner{
 	dir = 8;
 	icon_state = "warningcorner"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
@@ -5396,13 +5402,12 @@
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_lockers)
 "Ud" = (
+/obj/floor_decal/industrial/warning,
 /obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_hangar)
 "Uh" = (
@@ -5991,11 +5996,6 @@
 /turf/simulated/floor/steel_dirty,
 /area/map_template/mininghome_living_north)
 "Yx" = (
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
@@ -26562,16 +26562,16 @@ yJ
 vQ
 vQ
 vQ
-uF
-Ud
-Ud
-Ud
+vQ
+vQ
+vQ
+vQ
 aE
-Ud
-Ud
-Ud
-Ud
-NP
+vQ
+vQ
+vQ
+vQ
+LT
 Yx
 Yu
 Xr
@@ -26764,7 +26764,7 @@ Wn
 kU
 Oz
 Oz
-RW
+Oz
 Oz
 Oz
 Oz
@@ -26774,7 +26774,7 @@ Oz
 Oz
 Oz
 ql
-Yb
+vB
 en
 Xr
 qf
@@ -26976,7 +26976,7 @@ GM
 GM
 GM
 jN
-Yb
+vB
 Yu
 Xr
 qf
@@ -27178,7 +27178,7 @@ GM
 GM
 GM
 jN
-Yb
+vB
 Wo
 Xr
 vH
@@ -27569,14 +27569,14 @@ VZ
 Xr
 VL
 uY
-fh
+RW
+GM
 GM
 GM
 GM
 GM
 GM
 MN
-GM
 GM
 GM
 GM
@@ -27771,7 +27771,7 @@ VZ
 Xr
 Yu
 vB
-fh
+Ud
 GM
 GM
 GM
@@ -27973,7 +27973,7 @@ VZ
 Xr
 In
 vB
-fh
+Ud
 GM
 GM
 GM
@@ -28377,18 +28377,18 @@ VZ
 Xr
 EN
 AG
-vQ
-vQ
+NP
+uF
 wT
-vQ
-vQ
-vQ
-vQ
+uF
+uF
+uF
+uF
 DQ
-vQ
-vQ
-vQ
-vQ
+uF
+uF
+uF
+uF
 zv
 tg
 yt
