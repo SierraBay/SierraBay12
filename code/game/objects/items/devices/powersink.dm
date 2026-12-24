@@ -112,7 +112,9 @@
 				"[user] activates \the [src]!", \
 				SPAN_NOTICE("You activate \the [src]."),
 				SPAN_CLASS("italics", "You hear a click."))
-			message_admins("Power sink activated by [key_name_admin(user)] at (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[src.x];Y=[src.y];Z=[src.z]'>JMP</a>)")
+			// [SIERRA-EDIT] - HREF_SECURITY
+			message_admins("Power sink activated by [key_name_admin(user)] at (<a href='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[src.x];Y=[src.y];Z=[src.z]'>JMP</a>)")
+			// [/SIERRA-EDIT]
 			log_game("Power sink activated by [key_name(user)] at [get_area_name(src)]")
 			set_mode(OPERATING)
 

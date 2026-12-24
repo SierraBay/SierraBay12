@@ -332,8 +332,11 @@ var/global/list/debug_verbs = list (
 	set name = "Find Leaky Pipes"
 
 	var/list/baddies = list("LEAKY PIPES")
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	for(var/obj/machinery/atmospherics/pipe/P as anything in SSmachines.get_machinery_of_type(/obj/machinery/atmospherics/pipe))
 		if(P.leaking)
-			baddies += "[P] ([P.x],[P.y],[P.z] - <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[P.x];Y=[P.y];Z=[P.z]'>JMP</a>)"
+			baddies += "[P] ([P.x],[P.y],[P.z] - <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[P.x];Y=[P.y];Z=[P.z]'>JMP</a>)"
+	// [/SIERRA-EDIT]
 
 	to_chat(usr,jointext(baddies, "<br>"))

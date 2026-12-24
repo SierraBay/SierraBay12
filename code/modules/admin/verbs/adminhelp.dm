@@ -35,13 +35,15 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 	var/ai_found = 0
 	msg = ""
 	var/list/mobs_found = list()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken(TRUE)
 	for(var/original_word in msglist)
 		var/word = ckey(original_word)
 		if(word)
 			if(!(word in adminhelp_ignored_words))
 				if(word == "ai" && !ai_found)
 					ai_found = 1
-					msg += "<b>[original_word] <a href='byond://?_src_=holder;adminchecklaws=\ref[mob]'>(CL)</A></b> "
+					msg += "<b>[original_word] <a href='byond://?_src_=holder;[href_token];adminchecklaws=\ref[mob]'>(CL)</A></b> "
 					continue
 				else
 					var/mob/found = ckeys[word]
@@ -52,13 +54,14 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 					if(found)
 						if(!(found in mobs_found))
 							mobs_found += found
-							msg += "<b>[original_word] <a href='byond://?_src_=holder;adminmoreinfo=\ref[found]'>(?)</A>"
+							msg += "<b>[original_word] <a href='byond://?_src_=holder;[href_token];adminmoreinfo=\ref[found]'>(?)</A>"
 							if(!ai_found && isAI(found))
 								ai_found = 1
-								msg += " <a href='byond://?_src_=holder;adminchecklaws=\ref[mob]'>(CL)</A>"
+								msg += " <a href='byond://?_src_=holder;[href_token];adminchecklaws=\ref[mob]'>(CL)</A>"
 							msg += "</b> "
 							continue
 		msg += "[original_word] "
+	// [/SIERRA-EDIT]
 
 	return msg
 
@@ -115,7 +118,9 @@ var/global/list/adminhelp_ignored_words = list("unknown","the","a","an","of","mo
 	//Options bar:  mob, details ( admin = 2, dev = 3, character name (0 = just ckey, 1 = ckey and character name), link? (0 no don't make it a link, 1 do so),
 	//		highlight special roles (0 = everyone has same looking name, 1 = antags / special roles get a golden name)
 
-	msg = SPAN_NOTICE("<b>[SPAN_COLOR("red", "HELP: ")][get_options_bar(mob, 2, 1, 1, 1, ticket)] (<a href='byond://?_src_=holder;take_ticket=\ref[ticket]'>[(ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN"]</a>) (<a href='byond://?src=\ref[usr];close_ticket=\ref[ticket]'>CLOSE</a>):</b> [msg]")
+	// [SIERRA-EDIT] - HREF_SECURITY
+	msg = SPAN_NOTICE("<b>[SPAN_COLOR("red", "HELP: ")][get_options_bar(mob, 2, 1, 1, 1, ticket)] (<a href='byond://?_src_=holder;[HrefToken(TRUE)];take_ticket=\ref[ticket]'>[(ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN"]</a>) (<a href='byond://?src=\ref[usr];close_ticket=\ref[ticket]'>CLOSE</a>):</b> [msg]")
+	// [/SIERRA-EDIT]
 
 	var/admin_number_afk = 0
 

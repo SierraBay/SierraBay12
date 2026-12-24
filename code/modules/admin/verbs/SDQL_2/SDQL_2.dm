@@ -103,16 +103,18 @@
 
 				if("select")
 					var/text = ""
+					// [SIERRA-EDIT] - HREF_SECURITY
+					var/href_token = HrefToken()
 					for(var/datum/t in objs)
-						text += "<a href='byond://?_src_=vars;Vars=\ref[t]'>\ref[t]</A>"
+						text += "<a href='byond://?_src_=vars;[href_token];Vars=\ref[t]'>\ref[t]</A>"
 						if(istype(t, /atom))
 							var/atom/a = t
 
 							if(a.x)
-								text += ": [t] at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.x];Y=[a.y];Z=[a.z]'>([a.x], [a.y], [a.z])</a><br>"
+								text += ": [t] at <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[a.x];Y=[a.y];Z=[a.z]'>([a.x], [a.y], [a.z])</a><br>"
 
 							else if(a.loc && a.loc.x)
-								text += ": [t] in <a href='byond://?_src_=vars;Vars=\ref[a.loc]'>[a.loc]</A> at <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[a.loc.x];Y=[a.loc.y];Z=[a.loc.z]'>([a.loc.x], [a.loc.y], [a.loc.z])</a><br>"
+								text += ": [t] in <a href='byond://?_src_=vars;[href_token];Vars=\ref[a.loc]'>[a.loc]</A> at <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[a.loc.x];Y=[a.loc.y];Z=[a.loc.z]'>([a.loc.x], [a.loc.y], [a.loc.z])</a><br>"
 
 							else
 								text += ": [t]<br>"
@@ -120,6 +122,7 @@
 						else
 							text += ": [t]<br>"
 						CHECK_TICK
+					// [/SIERRA-EDIT]
 					if(!text)
 						text = "No results found."
 					show_browser(usr, text, "window=SDQL-result")

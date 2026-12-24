@@ -46,7 +46,9 @@
 				entry += " - <b>[SPAN_CLASS("who_antagonist", C.mob.mind.special_role)]</b>"
 			if(C.is_afk())
 				entry += " (AFK - [C.inactivity2text()])"
-			entry += " (<a href='byond://?_src_=holder;adminmoreinfo=\ref[C.mob]'>?</A>)"
+			// [SIERRA-EDIT] - HREF_SECURITY
+			entry += " (<a href='byond://?_src_=holder;[HrefToken()];adminmoreinfo=\ref[C.mob]'>?</A>)"
+			// [/SIERRA-EDIT]
 			Lines += entry
 	else
 		for(var/client/C in GLOB.clients)

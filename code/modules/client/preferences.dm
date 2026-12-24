@@ -233,6 +233,10 @@
 /datum/preferences/Topic(href, list/href_list)
 	if(..())
 		return 1
+	// [SIERRA-ADD] - HREF_SECURITY
+	if(usr?.client != client && !check_rights(R_ADMIN, FALSE, usr))
+		return 1
+	// [/SIERRA-ADD]
 
 	if (href_list["close"])
 		// [SIERRA-ADD] HEIGHT — Clean up character preview screen objects on window close

@@ -37,13 +37,18 @@
 		entry = replacetext_char(entry, "{ADDR}", player.lastKnownIP)
 		entries[index] = entry
 		--index
-	var/doc = replacetext_char(file2text("html/pages/player_list.html"), "{REF_SRC}", "\ref[src]")
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/doc = replacetext_char(file2text("html/pages/player_list.html"), "{REF_SRC}", "\ref[src];[HrefToken()]")
+	doc = replacetext_char(doc, "{HREF_TOKEN}", HrefToken())
+	// [/SIERRA-EDIT]
 	doc = replacetext_char(doc, "{REF_USR}", "\ref[usr]")
 	doc = replacetext_char(doc, "{ENTRIES}", jointext(entries, null))
 	show_browser(usr, doc, "window=player_list;size=640x480")
 
 // [SIERRA-ADD]
 /datum/admins/proc/player_list()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	var/html = {"
 		<style type="text/css">
 			body { overflow: hidden !important; margin: 0; padding: 10px; box-sizing: border-box; }
@@ -66,8 +71,8 @@
 			<input type="text" id="search_input" class="search-input" oninput="window.filterTable()" onkeyup="window.filterTable()" placeholder="Search for keys, names, jobs, IPs...">
 		</div>
 		<div style="padding-bottom: 10px;">
-			<a href="?_src_=holder;refresh_player_list=1">Refresh</a> |
-			<a href="?_src_=holder;check_antagonist=1">Check Antagonists</a>
+			<a href="?_src_=holder;[href_token];refresh_player_list=1">Refresh</a> |
+			<a href="?_src_=holder;[href_token];check_antagonist=1">Check Antagonists</a>
 		</div>
 		<div style="height: calc(100vh - 140px); overflow-y: auto; border: 1px solid #333; border-radius: 4px;">
 			<table class="data hover" id="player_table">
@@ -84,6 +89,7 @@
 				</thead>
 				<tbody id="player_body">
 	"}
+	// [/SIERRA-EDIT]
 
 	for (var/mob/player as anything in GLOB.player_list)
 		var/job_text = ""
@@ -130,8 +136,9 @@
 			antag_role = (player.mind && player.mind.special_role) ? player.mind.special_role : "Antagonist"
 
 		var/antag_html = (antag_role != "NO") ? "<span class='highlight'>[antag_role]</span>" : "NO"
-		var/multicon_html = is_multicon ? "<a href='?src=\ref[src];show_connections=\ref[player]' class='multikey-warn' title='Multiple connections detected!'>&#91;!&#93;</a>" : ""
-		var/multiban_html = is_multiban ? "<a href='?src=\ref[src];show_bans=\ref[player]' class='multiban-warn' title='Associated bans detected!'>&#91;!&#93;</a>" : ""
+		// [SIERRA-EDIT] - HREF_SECURITY
+		var/multicon_html = is_multicon ? "<a href='?src=\ref[src];[href_token];show_connections=\ref[player]' class='multikey-warn' title='Multiple connections detected!'>&#91;!&#93;</a>" : ""
+		var/multiban_html = is_multiban ? "<a href='?src=\ref[src];[href_token];show_bans=\ref[player]' class='multiban-warn' title='Associated bans detected!'>&#91;!&#93;</a>" : ""
 		var/ref = "\ref[player]"
 		var/src_ref = "\ref[src]"
 
@@ -144,16 +151,17 @@
 					<td style="color: [job_color];">[job_text]</td>
 					<td>[antag_html]</td>
 					<td style="white-space: nowrap;">
-						<a href='?src=[src_ref];adminplayeropts=[ref]' class='action-link'>PP</a>
-						<a href='?src=[src_ref];notes=show;mob=[ref]' class='action-link'>N</a>
-						<a href='?_src_=vars;Vars=[ref]' class='action-link'>VV</a>
-						<a href='?src=[src_ref];traitor=[ref]' class='action-link'>TP</a>
-						<a href='?src=[src_ref];priv_msg=[ref]' class='action-link'>PM</a>
-						<a href='?src=[src_ref];narrateto=[ref]' class='action-link'>DN</a>
-						<a href='?src=[src_ref];adminplayerobservefollow=[ref]' class='action-link'>JMP</a>
+						<a href='?src=[src_ref];[href_token];adminplayeropts=[ref]' class='action-link'>PP</a>
+						<a href='?src=[src_ref];[href_token];notes=show;mob=[ref]' class='action-link'>N</a>
+						<a href='?_src_=vars;[href_token];Vars=[ref]' class='action-link'>VV</a>
+						<a href='?src=[src_ref];[href_token];traitor=[ref]' class='action-link'>TP</a>
+						<a href='?src=[src_ref];[href_token];priv_msg=[ref]' class='action-link'>PM</a>
+						<a href='?src=[src_ref];[href_token];narrateto=[ref]' class='action-link'>DN</a>
+						<a href='?src=[src_ref];[href_token];adminplayerobservefollow=[ref]' class='action-link'>JMP</a>
 					</td>
 				</tr>
 		"}
+		// [/SIERRA-EDIT]
 
 
 

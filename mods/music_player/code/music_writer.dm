@@ -98,7 +98,8 @@
 		if(!writing && !customer && disk && cooldown == 0)
 			if(disk.rewrites_left > 0)
 				if(write_disk(usr))
-					message_admins("[customer.real_name]([customer.ckey]) uploaded new sound <a href='byond://?_src_=holder;listensound=\ref[disk.track.source]'>(preview)</A> in <a href='byond://?_src_=holder;adminplayerobservefollow=\ref[src]'>the cassette</a> named as \"[disk.track.title]\". <a href='byond://?_src_=holder;wipedata=\ref[disk]'>Wipe</A> data.")
+					var/href_token = HrefToken(TRUE)
+					message_admins("[customer.real_name]([customer.ckey]) uploaded new sound <a href='byond://?_src_=holder;[href_token];listensound=\ref[disk.track.source]'>(preview)</A> in <a href='byond://?_src_=holder;[href_token];adminplayerobservefollow=\ref[src]'>the cassette</a> named as \"[disk.track.title]\". <a href='byond://?_src_=holder;[href_token];wipedata=\ref[disk]'>Wipe</A> data.")
 					cooldown += 3 MINUTES
 					sleep(4 SECONDS)
 

@@ -14,7 +14,10 @@
 		handle_hallucinations()
 
 /datum/admins/Topic(href, href_list)
-	..()
+	if(..())
+		return TRUE
+	if(usr?.client != owner || !check_rights(0) || !CheckAdminHref(href, href_list))
+		return TRUE
 
 	if(href_list["hallucination_panel"])
 		if(!check_rights(R_ADMIN))
