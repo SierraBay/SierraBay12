@@ -136,7 +136,7 @@
 		if (overmap_target && overmap_source)
 			var/distance = get_dist(overmap_target, overmap_source)
 			if (distance > GLOB.minimum_safe_teleport_distance)
-				var/interlude_prob = max(100, (distance / GLOB.maximum_safe_teleport_distance) * 100)
+				var/interlude_prob = get_interlude_chance() //[SIERRA-EDIT] - ORIGINAL: max(100, (distance / GLOB.maximum_safe_teleport_distance) * 100)
 				playsound(loc, 'sound/machines/twobeep.ogg', 75, 1)
 				if (interlude_prob > 80)
 					visible_message(SPAN_WARNING("WARNING! Maximum range reached! Interference exceeds safe limits!"))

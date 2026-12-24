@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Исправлены установка и снятие поляризации с дверей и шлюзов
+delete-after: true

@@ -1577,7 +1577,7 @@
 /area/ship/hand/crew/hallway/lower)
 "fV" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "handtugone_shuttle"
+	id_tag = "handtugone_shuttle_pump"
 	},
 /obj/structure/cable{
 	d1 = 2;
@@ -3148,7 +3148,7 @@
 /area/ship/hand/cargo/maints)
 "nU" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "handtugone_shuttle"
+	id_tag = "handtugone_shuttle_pump"
 	},
 /obj/structure/cable{
 	d1 = 4;
@@ -5576,7 +5576,7 @@
 /area/ship/hand/crew/hallway/lower/fore)
 "zW" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "handtugtwo_shuttle"
+	id_tag = "handtugtwo_shuttle_pump"
 	},
 /obj/structure/cable{
 	d1 = 2;
@@ -9498,7 +9498,7 @@
 /area/ship/hand/engineering/port)
 "UG" = (
 /obj/machinery/atmospherics/unary/vent_pump/high_volume/external_air{
-	id_tag = "handtugtwo_shuttle"
+	id_tag = "handtugtwo_shuttle_pump"
 	},
 /obj/structure/cable{
 	d1 = 4;

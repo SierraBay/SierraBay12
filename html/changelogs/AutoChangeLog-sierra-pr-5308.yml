@@ -1,0 +1,5 @@
+author: GarryFlint
+changes:
+  - bugfix: LOOC гостов теперь тоже игнорируется (OOC -> Ignore). LOOC живых без
+      изменений
+delete-after: true
