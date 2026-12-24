@@ -51,53 +51,6 @@
 /obj/machinery/door/window/update_tint_appearance()
 	animate(src, color = tinted ? WINDOOR_COLOR_TINTED : (initial(color) || COLOR_WHITE), time = 5)
 
-/obj/machinery/door/window/use_tool(obj/item/tool, mob/living/user, list/click_params)
-	// Cable Coil - Polarize windoor
-	if (isCoil(tool))
-		if (polarized)
-			USE_FEEDBACK_FAILURE("\The [src] is already polarized.")
-			return TRUE
-		var/obj/item/stack/cable_coil/cable = tool
-		if (!cable.use(1))
-			USE_FEEDBACK_STACK_NOT_ENOUGH(cable, 1, "to wire and polarize \the [src].")
-			return TRUE
-		playsound(src, 'sound/effects/sparks1.ogg', 50, TRUE)
-		polarized = TRUE
-		user.visible_message(
-			SPAN_NOTICE("\The [user] wires and polarizes \the [src] with \a [tool]."),
-			SPAN_NOTICE("You wire and polarize \the [src] with \the [tool].")
-		)
-		return TRUE
-
-	// Multitool - Set polarization ID
-	if (isMultitool(tool) && polarized)
-		var/input = input(user, "What ID would you like to set this door to?", "[src] - Polarization ID", tint_id) as null|text
-		input = sanitizeSafe(input, MAX_NAME_LEN)
-		if (!input || input == tint_id || !user.use_sanity_check(src, tool))
-			return TRUE
-		tint_id = input
-		user.visible_message(
-			SPAN_NOTICE("\The [user] configures \the [src] with \a [tool]."),
-			SPAN_NOTICE("You set \the [src]'s polarization ID to '[tint_id]' with \the [tool].")
-		)
-		return TRUE
-
-	// Wirecutters - Remove wiring
-	if (isWirecutter(tool) && polarized)
-		if (tinted)
-			toggle_tint()
-		new /obj/item/stack/cable_coil(user.loc, 1)
-		polarized = FALSE
-		tint_id = null
-		playsound(src, 'sound/items/Wirecutter.ogg', 50, TRUE)
-		user.visible_message(
-			SPAN_NOTICE("\The [user] cuts \the [src]'s wiring with \a [tool]."),
-			SPAN_NOTICE("You cut \the [src]'s wiring with \the [tool].")
-		)
-		return TRUE
-
-	return ..()
-
 /// Same duration as the window tint animation
 #define AIRLOCK_TINT_FADE_TIME 5
 
@@ -195,37 +148,58 @@
 		flick(flick_state, tint_glass)
 		flick(flick_state, tint_mask)
 
+/// Shared by glass airlocks and windoors, which are airlocks too
 /obj/machinery/door/airlock/use_tool(obj/item/tool, mob/living/user, list/click_params)
-	// Cable Coil (open panel) - Toggle polarization
-	if (isCoil(tool) && p_open && can_polarize())
-		if (!issilicon(user) && isElectrified() && shock(user, 75))
+	// With the panel open wirecutters and multitools are left for the airlock wires
+	var/uses_tint_wiring = polarized && !p_open && (isWirecutter(tool) || isMultitool(tool))
+	if (!can_polarize() || !(isCoil(tool) || uses_tint_wiring))
+		return ..()
+
+	if (!issilicon(user) && isElectrified() && shock(user, 75))
+		return TRUE
+
+	// Cable Coil - Polarize door
+	if (isCoil(tool))
+		if (polarized)
+			USE_FEEDBACK_FAILURE("\The [src] is already polarized.")
 			return TRUE
 		var/obj/item/stack/cable_coil/cable = tool
-		if (polarized)
-			if (tinted)
-				toggle_tint()
-			if (!cable.add(1))
-				new /obj/item/stack/cable_coil(user.loc, 1)
-			polarized = FALSE
-			tint_id = null
-			playsound(src, 'sound/items/Wirecutter.ogg', 50, TRUE)
-			user.visible_message(
-				SPAN_NOTICE("\The [user] removes the tinting wiring from \the [src]."),
-				SPAN_NOTICE("You remove the tinting wiring from \the [src].")
-			)
-			return TRUE
 		if (!cable.use(1))
 			USE_FEEDBACK_STACK_NOT_ENOUGH(cable, 1, "to wire and polarize \the [src].")
 			return TRUE
 		playsound(src, 'sound/effects/sparks1.ogg', 50, TRUE)
 		polarized = TRUE
 		user.visible_message(
-			SPAN_NOTICE("\The [user] wires and polarizes \the [src]'s glass with \a [tool]."),
-			SPAN_NOTICE("You wire and polarize \the [src]'s glass with \the [tool].")
+			SPAN_NOTICE("\The [user] wires and polarizes \the [src] with \a [tool]."),
+			SPAN_NOTICE("You wire and polarize \the [src] with \the [tool].")
 		)
 		return TRUE
 
-	return ..()
+	// Multitool (closed panel) - Set polarization ID
+	if (isMultitool(tool))
+		var/input = input(user, "What ID would you like to set this door to?", "[src] - Polarization ID", tint_id) as null|text
+		input = sanitizeSafe(input, MAX_NAME_LEN)
+		if (!input || input == tint_id || !polarized || !user.use_sanity_check(src, tool))
+			return TRUE
+		tint_id = input
+		user.visible_message(
+			SPAN_NOTICE("\The [user] configures \the [src] with \a [tool]."),
+			SPAN_NOTICE("You set \the [src]'s polarization ID to '[tint_id]' with \the [tool].")
+		)
+		return TRUE
+
+	// Wirecutters (closed panel) - Remove tinting wiring
+	if (tinted)
+		toggle_tint()
+	new /obj/item/stack/cable_coil(user.loc, 1)
+	polarized = FALSE
+	tint_id = null
+	playsound(src, 'sound/items/Wirecutter.ogg', 50, TRUE)
+	user.visible_message(
+		SPAN_NOTICE("\The [user] cuts \the [src]'s tinting wiring with \a [tool]."),
+		SPAN_NOTICE("You cut \the [src]'s tinting wiring with \the [tool].")
+	)
+	return TRUE
 
 // Mapping presets
 

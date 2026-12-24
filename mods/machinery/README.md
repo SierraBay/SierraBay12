@@ -24,8 +24,7 @@ ID мода: MACHINERY
 
 Машина, что генерирует гравитацию на главном корабле карты. Добавляет ему провода и более знакомое игрокам Infinity Sierra поведение.
 
-Электрохромная дверь: поляризуется мотком кабеля, ID задаётся мультитулом (`tint_id`), провод снимается кусачками.
-Электрохромный шлюз: поляризуется и снимается мотком кабеля при открытой панели.
+Электрохромные двери (windoor & glass airlock): поляризуются мотком кабеля. При закрытой панели ID задаётся мультитулом (`tint_id`), а провод снимается кусачками. При открытой панели мультитул и кусачки работают с проводами самого шлюза.
 
 Телепортер пад и проектор: для сборки нужны блюспейс-кристаллы и детали. Эффекты взаимодействия с БОХом и емаг.
 
@@ -73,7 +72,6 @@ ID мода: MACHINERY
   - `/obj/machinery/door/polarized`, `tint_id`, `tinted`, `/obj/machinery/door/airlock/tint_glass`, `tint_mask` (новые переменные)
   - `/obj/machinery/door/set_density()`
   - `/obj/machinery/door/examine()`
-  - `/obj/machinery/door/window/use_tool()`
   - `/obj/machinery/door/airlock/use_tool()`
   - `/obj/machinery/door/airlock/Destroy()`
   - `/obj/machinery/door/airlock/on_update_icon()`
