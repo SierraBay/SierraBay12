@@ -15,6 +15,8 @@ var/global/const/SAFETY_COOLDOWN = 100
 	var/eat_dir = WEST
 	var/chance_to_recycle = 1
 	construct_state = /singleton/machine_construction/default/panel_closed
+	// Ratings are summed, so extra manipulators would push the chance to 100%
+	maximum_component_parts = list(/obj/item/stock_parts/manipulator = 1, /obj/item/stock_parts = 10)
 	uncreated_component_parts = list(
 		/obj/item/stock_parts/radio/receiver,
 		/obj/item/stock_parts/power/apc
