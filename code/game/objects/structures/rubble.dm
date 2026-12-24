@@ -9,7 +9,10 @@
 	anchored = TRUE
 	health_max = 40
 
-	var/list/loot = list(/obj/item/cell,/obj/item/stack/material/iron,/obj/item/stack/material/rods)
+	// [SIERRA-EDIT] - SCRAP_COMPACTOR - Base cell type deletes itself
+	// var/list/loot = list(/obj/item/cell,/obj/item/stack/material/iron,/obj/item/stack/material/rods) // SIERRA-EDIT - ORIGINAL
+	var/list/loot = list(/obj/item/cell/standard,/obj/item/stack/material/iron,/obj/item/stack/material/rods)
+	// [/SIERRA-EDIT]
 	var/lootleft = 1
 	var/emptyprob = 95
 	var/is_rummaging = 0
@@ -58,6 +61,9 @@
 			lootleft--
 			update_icon()
 			to_chat(user, SPAN_NOTICE("You find \a [booty] and pull it carefully out of \the [src]."))
+			// [SIERRA-ADD] - SCRAP_COMPACTOR
+			new /obj/item/scrap_lump(loc)
+			// [/SIERRA-ADD]
 		is_rummaging = 0
 	else
 		to_chat(user, SPAN_WARNING("Someone is already rummaging here!"))
@@ -83,11 +89,35 @@
 		qdel_self()
 		return TRUE
 
+	// [SIERRA-ADD] - SCRAP_COMPACTOR
+	// Shovel - Clear rubble into scrap
+	if (istype(tool, /obj/item/shovel))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] starts digging through \the [src] with \a [tool]."),
+			SPAN_NOTICE("You start digging through \the [src] with \the [tool].")
+		)
+		if (!user.do_skilled((tool.toolspeed * 7) SECONDS, SKILL_HAULING, src) || !user.use_sanity_check(src, tool))
+			return TRUE
+		if (prob(5))
+			var/booty = pickweight(loot)
+			new booty(loc)
+		new /obj/item/scrap_lump(loc)
+		user.visible_message(
+			SPAN_NOTICE("\The [user] digs \the [src] into scrap with \a [tool]."),
+			SPAN_NOTICE("You dig \the [src] into scrap with \the [tool].")
+		)
+		qdel_self()
+		return TRUE
+	// [/SIERRA-ADD]
+
 	return ..()
 
 
 /obj/structure/rubble/on_death()
 	visible_message(SPAN_WARNING("\The [src] breaks apart!"))
+	// [SIERRA-ADD] - SCRAP_COMPACTOR
+	new /obj/item/scrap_lump(loc)
+	// [/SIERRA-ADD]
 	qdel(src)
 
 /obj/structure/rubble/house

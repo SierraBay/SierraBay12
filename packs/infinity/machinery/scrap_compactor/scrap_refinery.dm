@@ -26,9 +26,7 @@ var/global/const/SAFETY_COOLDOWN = 100
 	update_icon()
 
 /obj/machinery/recycler/RefreshParts()
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		chance_to_recycle = 25 * M.rating //% of materials salvaged
-	chance_to_recycle = min(100, chance_to_recycle)
+	chance_to_recycle = clamp(25 * total_component_rating_of_type(/obj/item/stock_parts/manipulator), 1, 100) //% of materials salvaged
 
 /obj/machinery/recycler/examine(mob/user)
 	..()
