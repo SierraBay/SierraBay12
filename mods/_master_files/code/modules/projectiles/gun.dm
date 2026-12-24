@@ -36,41 +36,41 @@
 		shot.ce_point_blank = TRUE
 
 
-/*
-	COMBAT_EXTENDED. Снаряд, которому оружие посчитало точность, помечается выстрелом из оружия:
-	в броске попадания он гасит `ce_gun_accuracy_points` шанса провала
-	(`mods/combat_extended/code/projectile_hits.dm`). И запоминает дугу разброса от отдачи, которая
-	накопилась у стрелка к этому выстрелу (`mods/combat_extended/code/recoil_spread.dm`). До кор
-	версии оружие в прицеле берёт точность прицела, только если стрелок постоял на месте
-	(`mods/combat_extended/code/scopes.dm`).
-*/
+// Save the cone before post-fire recovery state changes. Keep core accuracy and scope bonuses.
 /obj/item/gun/process_accuracy(obj/projectile, mob/living/user, atom/target, burst, held_twohanded)
 	ce_settle_scope_accuracy(user)
 	. = ..()
 	var/obj/item/projectile/shot = projectile
-	if(istype(shot))
-		shot.ce_gun_shot = TRUE
-		shot.ce_no_spread = ce_no_spread
-		if(shot.ce_no_spread)
-			shot.dispersion = 0
-			shot.ce_recoil_arc = 0
-		else
-			shot.ce_recoil_arc = user.ce_get_recoil_arc()
+	if(!istype(shot))
+		return
+	shot.ce_gun_shot = TRUE
+	shot.ce_no_spread = ce_no_spread
+	shot.ce_handheld_arc = null
+	shot.ce_recoil_arc = 0
+	if(ce_no_spread)
+		shot.dispersion = 0
+	else if(ce_uses_handheld_spread(user))
+		// Bay's setup_trajectory() would otherwise roll its own offset before CE aims.
+		shot.dispersion = 0
+		shot.ce_handheld_arc = ce_get_handheld_arc(user, held_twohanded, can_autofire ? ce_get_auto_shots(user) : 0)
+		if(held_twohanded)
+			ce_limit_rifle_penalty(shot, user, target, burst)
+	else
+		shot.ce_recoil_arc = user.ce_get_recoil_arc()
 
 
-/*
-	COMBAT_EXTENDED. После выстрела: стрелок из стойки "укрыться" раскрывается
-	(`mods/combat_extended/code/shields.dm`), а отдача даёт ему стаки разброса
-	(`mods/combat_extended/code/recoil_spread.dm`), и кольцо разброса на курсоре расширяется по ним
-	(`mods/combat_extended/code/spread_ring.dm`).
-*/
+// Only successful shots reach this hook. Preview and dry fire cannot increase spread.
 /obj/item/gun/handle_post_fire(mob/user, atom/target, pointblank = 0, reflex = 0, obj/projectile)
 	. = ..()
 	if(ishuman(user))
 		var/mob/living/carbon/human/shooter = user
 		shooter.ce_note_shot()
 	if(isliving(user))
-		ce_build_recoil(user)
+		if(ce_uses_handheld_spread(user))
+			if(can_autofire)
+				ce_record_auto_shot(user)
+		else
+			ce_build_recoil(user)
 	if(iscarbon(user))
 		user.update_mouse_pointer()
 
@@ -95,6 +95,7 @@
 	. = ..()
 	if(. == INITIALIZE_HINT_QDEL)
 		return
+	ce_configure_spread()
 	ce_add_scope_action()
 
 /obj/item/gun/ui_action_click(mob/living/user)
