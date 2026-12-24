@@ -3551,6 +3551,7 @@
 #include "mods\_master_files\code\controllers\subsystems\ambient_lighting.dm"
 #include "mods\_master_files\code\controllers\subsystems\lighting.dm"
 #include "mods\_master_files\code\datums\extensions\armor\armor.dm"
+#include "mods\_master_files\code\datums\extensions\armor\armor_rig.dm"
 #include "mods\_master_files\code\datums\supplypacks\ammunition\pistol_10mm.dm"
 #include "mods\_master_files\code\datums\supplypacks\ammunition\pistol_7mm.dm"
 #include "mods\_master_files\code\datums\supplypacks\ammunition\rifle_7mm.dm"

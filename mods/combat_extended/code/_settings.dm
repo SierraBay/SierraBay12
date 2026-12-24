@@ -776,50 +776,23 @@ var/global/ce_disarm_gunfire_chance_per_skill = 10
 // ============================================================================================
 // Лазеры и нагрев брони (`laser_heat.dm`)
 // ============================================================================================
-// Жёсткая броня на вещи держит луч вычитанием: рейтинг `laser` × состояние × поправка на жар − AP.
-// Остановленная часть луча греет броню, прошедшая идёт дальше. Мягкая броня, щиты, естественная
-// броня и экзокостюмы остаются на процентной формуле Bay. Множитель жара у каждого луча в
-// `code/items/guns/beams.dm`, свойства материалов у самих материалов (`armor_materials.dm`).
+/// Fraction of shot heat deposited even if the armor blocks none of the damage.
+var/global/ce_laser_transmitted_heat_share = 0.25
 
-/// Теплоёмкость брони без толщины: столько жара держит до белого каления лист нулевой толщины.
-var/global/ce_laser_heat_capacity_base = 100
+/// Scales incoming laser heat before coating absorption and permanent wear.
+var/global/ce_laser_heat_generation_mult = 0.5
 
-/// Теплоёмкость на миллиметр острой брони против пуль. Рейтинг `laser` решает, какую часть луча
-/// броня остановит, а толщина решает, сколько жара она удержит: crimson-хардсьют (16 мм) держит 340,
-/// medium-плита (6 мм) 190 до множителя материала.
-var/global/ce_laser_heat_capacity_per_mm = 15
+/// Protection loss grows with this power of the fraction of white-hot surface temperature.
+var/global/ce_laser_protection_exponent = 2
 
-/// Множитель теплоёмкости брони головы, рук и ног, как у их HP: каски, наручи, поножи и группы
-/// рук и ног зональной брони.
-var/global/ce_laser_heat_limb_capacity_mult = 0.6
+/// Minimum intact laser rating used for capacity, including plates with no laser resistance.
+var/global/ce_laser_capacity_min_rating = 15
+var/global/ce_laser_heat_limb_capacity_mult = 0.7
 
-/// Степень кривой нагрева: температура 0..1 = (жар / теплоёмкость) ^ степень. Меньше единицы,
-/// броня краснеет быстро, а к белому калению идёт всё медленнее: crimson-хардсьют красный со
-/// второго попадания G40E, а добела раскалён только к концу батареи.
-var/global/ce_laser_heat_temperature_exponent = 0.4
-
-/// Жар на единицу остановленного урона луча, до множителя луча и поправки на AP. Остановленное
-/// попадание G40E (40 урона, AP 10, множитель 1) несёт 36 жара.
-var/global/ce_laser_heat_per_damage = 1
-
-/// AP, при котором луч не греет вовсе: жар × (1 − AP / делитель). Пробитие превращает жар в урон,
-/// прошедший насквозь: рентген-карабин (AP 50) греет вдвое слабее и проходит тяжёлые плиты.
-var/global/ce_laser_heat_ap_divisor = 100
-
-/// Насколько раскалённая броня теряет рейтинг `laser`: × (1 − спад × температура ^ степень). При
-/// 0.25 и степени 4 98% на красном, 92% на оранжевом, 80% добела: тяжёлая броня держит луч и
-/// платит жаром.
-var/global/ce_laser_heat_rating_drop = 0.6
-var/global/ce_laser_heat_rating_drop_exponent = 2
-
-/// Степень износа от луча: HP −= жар × износ материала × температура ^ степень. Кубическая, холодную
-/// броню луч почти не изнашивает, раскалённую добела быстро.
+/// Permanent laser wear scales with surface temperature after the hit.
 var/global/ce_laser_wear_exponent = 2
 
-/// Степень, с которой жар отнимает кинетическую броню и ускоряет её износ: × (1 − размягчение
-/// материала × температура ^ степень) для Sharp и Blunt, × (1 + ручка × температура ^ степень) для
-/// износа от пуль и клинков. Квадрат, красная броня почти держит, раскалённая добела теряет много:
-/// стальной crimson-хардсьют добела держит 10.9 мм из 16, винтовку, но не 7.62.
+/// Temperature exponent for extra wear from bullets and melee.
 var/global/ce_laser_hot_kinetic_exponent = 2
 
 /// Насколько быстрее раскалённая добела броня изнашивается от пуль и клинков: × (1 + ручка). При 1:
@@ -839,11 +812,8 @@ var/global/ce_laser_coating_per_rating = 3
 /// Температуры ступеней накала, 0..1: тусклый красный, красный, оранжевый, белое каление.
 var/global/list/ce_laser_heat_stage_temperatures = list(0.25, 0.5, 0.75, 0.95)
 
-/// За сколько секунд броня на воздухе остывает через каждую полосу между ступенями накала, снизу
-/// вверх: ниже тусклого красного, до красного, до оранжевого, до белого и выше белого. Свечение
-/// гаснет (температура уходит ниже тусклого красного) с красного за 30 секунд, с оранжевого за 60,
-/// с белого каления за 120. Остаток жара уходит ещё за 20.
-var/global/list/ce_laser_cooling_band_seconds = list(20, 30, 30, 60, 10)
+/// Seconds from maximum surface temperature to cold in normal air.
+var/global/ce_laser_cooling_seconds = 300
 
 /// Давление, ниже которого броня остывает как в вакууме, кПа. Смотрится на клетке вещи.
 var/global/ce_laser_vacuum_pressure = 20
@@ -854,11 +824,10 @@ var/global/ce_laser_vacuum_cooling_mult = 0.5
 /// Множитель скорости остывания брони на носителе с включённым охладителем: переносным на спине
 /// или в хранилище скафандра либо модулем охлаждения РИГа.
 var/global/ce_laser_cooler_cooling_mult = 2
-/// Множитель ожогов на носителе с включённым охладителем: подбой прокачивается хладагентом.
-var/global/ce_laser_cooler_burn_mult = 0.8
-/// Заряд батареи охладителя на единицу жара, которую он снял сверх естественного остывания.
-/// Раскалённый добела торс crimson-хардсьюта (340 жара) стоит около 170 заряда: меньше 2% большой
-/// батареи переносного охладителя, а сам он на полной мощности тратит около единицы в секунду.
+/// A powered cooler reduces heat transfer and contact burns from the lining.
+var/global/ce_laser_cooler_transfer_mult = 0.8
+
+/// Charge per heat unit removed beyond passive cooling.
 var/global/ce_laser_cooler_charge_per_heat = 1
 
 /// Проводимость материала: доля разницы температур лица и подбоя, которую подбой догоняет за
@@ -869,15 +838,16 @@ var/global/ce_laser_conduction_seconds = 2
 /// medium-плиты (6 мм).
 var/global/ce_laser_conduction_reference_mm = 6
 
-/// Ожоги носителя по температуре подбоя: точки `list(температура подбоя, ожогов за тик Life)`. Тик
-/// Life: две секунды без лагов, ожоги идут вместе с огнём (`handle_fire()`), и лаг их только
-/// замедляет. Это на одну вещь или одну группу зон зональной брони: ожог делится поровну между
-/// закрытыми ею частями тела. Жжёт с красного подбоя, сильно только ближе к белому каления:
-/// раскалённая добела плита печёт грудь и пах по 6 за тик. Ожоги идут мимо брони и только пока вещь
-/// надета. После батареи G40E crimson-хардсьют печёт торс по 13.6 за следующие 10 секунд на часть
-/// тела, а тот, кто так и не снял его до остывания, получает по 113 на грудь и пах.
+/// Lining temperature to kelvin per Life tick. Natural thermoregulation runs separately.
+var/global/list/ce_laser_body_heat_curve = list(
+	list(0.25, 0), list(0.5, 2), list(0.75, 8), list(0.875, 18)
+)
+var/global/ce_laser_body_heat_limb_mult = 0.4
+var/global/ce_laser_body_heat_max = 30
+
+/// Total contact burns per group per Life tick, shared between covered organs.
 var/global/list/ce_laser_burn_curve = list(
-	list(0.5, 0), list(0.75, 3), list(0.95, 12)
+	list(0.75, 0), list(0.95, 2)
 )
 
 /// Множитель ожогов от брони головы, рук и ног: каски, наручей, поножей и групп рук и ног зональной
