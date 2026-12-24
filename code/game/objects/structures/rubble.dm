@@ -82,6 +82,9 @@
 		if (lootleft && prob(1))
 			var/booty = pickweight(loot)
 			new booty(loc)
+		// [SIERRA-ADD] - SCRAP_COMPACTOR
+		new /obj/item/scrap_lump(loc)
+		// [/SIERRA-ADD]
 		user.visible_message(
 			SPAN_NOTICE("\The [user] clears away \the [src] with \a [tool]."),
 			SPAN_NOTICE("You clear away \the [src] with \the [tool].")
