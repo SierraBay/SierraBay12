@@ -50,9 +50,7 @@ ID мода: MACHINERY
 
 - `mods/_master_files/code/modules/events/gravity.dm`:
   - `/datum/event/gravity/announceWhen`
-  - `/datum/event/gravity/generator_tripped` (новая переменная)
   - `/datum/event/gravity/start()`
-  - `/datum/event/gravity/announce()`
   - `/datum/event/gravity/end()`
 - `mods/_master_files/code/modules/power/gravitygenerator.dm`:
   - `/obj/machinery/gravity_generator/use_power`

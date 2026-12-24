@@ -1,7 +1,5 @@
 /datum/event/gravity
-	announceWhen = 0 // Same tick as start(): the ship may leave the cloud before any delay runs out
-	/// Whether this event has actually shut the generator down.
-	var/generator_tripped = FALSE
+	announceWhen = -1 // Never on a timer: start() announces it, and only if the generator was really shut down
 
 /datum/event/gravity/start()
 	var/obj/machinery/gravity_generator/main/GG = GLOB.station_gravity_generator
@@ -12,11 +10,7 @@
 		return
 
 	GG.set_state(FALSE)
-	generator_tripped = TRUE
-
-/datum/event/gravity/announce()
-	if(generator_tripped)
-		..()
+	announce()
 
 // The generator stays off until someone restarts it by hand, and it announces the full charge itself.
 /datum/event/gravity/end()
