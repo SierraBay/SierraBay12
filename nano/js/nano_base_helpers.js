@@ -83,6 +83,16 @@ NanoBaseHelpers = function () {
       return '<div unselectable="on" class="linkActive ' + iconClass + ' ' + elementClass + '" data-href="' + NanoUtility.generateHref(parameters) + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>'
     },
 
+    designIcon: function (icon, size) {
+      if (!icon)
+        return ''
+      if (/^design-[a-f0-9]{32}$/.test(icon))
+        return '<span class="design-size-' + size + ' ' + icon + '"></span>'
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(icon))
+        return ''
+      return '<img src="' + icon + '" height="' + size + '" width="' + size + '">'
+    },
+
     round: function (number) {
       return Math.round(number)
     },

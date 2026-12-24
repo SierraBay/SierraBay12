@@ -469,3 +469,24 @@ RADIATION_LOWER_LIMIT 0.15
 ## Uncomment this to bypass empty z-level checks in certain subsystems. For testing and development purposes only.
 ## Not recommended for live use.
 #RUN_EMPTY_LEVELS
+
+## Asset cache and TGUI CDN configuration
+## Transport mode for browser/TGUI assets: "simple" (default, browse_rsc) or "webroot" (CDN).
+#ASSET_TRANSPORT simple
+
+## Local filesystem webroot directory and public base URL when ASSET_TRANSPORT is "webroot".
+## For local testing, run `tools/localhost-asset-webroot-server.py` (serves ../data/asset-store/ on :58715).
+#ASSET_CDN_WEBROOT data/asset-store/
+#ASSET_CDN_URL http://localhost:58715/
+
+## Preload simple/frontend assets to clients on join (default 0 / disabled).
+#ASSET_SIMPLE_PRELOAD 0
+
+## Legacy cross-round asset cache in cache/assets/ (default 0 / disabled).
+#CACHE_ASSETS 0
+
+## Smart IconForge spritesheet cache in data/spritesheets/smart_cache/ (default 1 / enabled; set 0 to disable).
+#SMART_CACHE_ASSETS 1
+
+## Save generated spritesheet PNG/CSS files into round logs for debugging (default 0 / disabled).
+#SAVE_SPRITESHEETS 0

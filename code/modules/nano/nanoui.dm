@@ -58,6 +58,13 @@ nanoui is used to open and update nano browser uis
 	var/datum/nanoui/master_ui
 	var/list/datum/nanoui/children = list()
 	var/datum/topic_state/state = null
+	// [SIERRA-ADD]
+	var/list/asset_groups
+	var/opening = FALSE
+	var/opened = FALSE
+	var/closing = FALSE
+	var/update_revision = 0
+	// [/SIERRA-ADD]
 
  /**
   * Create a new nanoui instance.
@@ -99,8 +106,6 @@ nanoui is used to open and update nano browser uis
 		ref = nsrc_object
 
 	add_common_assets()
-	var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
-	assets.send(user, ntemplate_filename)
 
 //Do not qdel nanouis. Use close() instead.
 /datum/nanoui/Destroy()
@@ -214,6 +219,7 @@ nanoui is used to open and update nano browser uis
 			"autoUpdateContent" = auto_update_content,
 			"showMap" = show_map,
 			"mapName" = GLOB.using_map.path,
+			"mapImage" = show_map ? get_map_image_url() : null,
 			"mapZLevel" = map_z_level,
 			"mapZLevels" = GLOB.using_map.map_levels,
 			"user" = list("name" = user.name),
@@ -367,12 +373,6 @@ nanoui is used to open and update nano browser uis
   */
 /datum/nanoui/proc/get_html()
 
-	// before the UI opens, add the layout files based on the layout key
-	add_stylesheet("layout_[layout_key].css")
-	add_template("layout", "layout_[layout_key].tmpl")
-	if (layout_header_key)
-		add_template("layoutHeader", "layout_[layout_header_key].tmpl")
-
 	var/head_content = ""
 
 	for (var/filename in scripts)
@@ -427,36 +427,105 @@ nanoui is used to open and update nano browser uis
 </html>
 	"}
 
+// [SIERRA-ADD]
+/datum/nanoui/proc/add_asset_group(asset_type, load_stylesheets = FALSE)
+	if(!ispath(asset_type, /datum/asset/simple))
+		CRASH("NanoUI asset groups must be simple assets: [asset_type]")
+	LAZYSET(asset_groups, asset_type, load_stylesheets)
+
+/datum/nanoui/proc/prepare_required_assets(client/target, mob/opening_user)
+	var/datum/asset/nanoui/common = get_asset_datum(/datum/asset/nanoui)
+	var/list/batch = common.build_batch()
+	for(var/template_key in templates)
+		batch |= templates[template_key]
+	batch |= scripts
+	batch |= stylesheets
+	for(var/asset_type in asset_groups)
+		var/datum/asset/simple/group = get_asset_datum(asset_type)
+		if(!can_continue_open(target, opening_user))
+			return null
+		for(var/asset_name in group.assets)
+			batch[asset_name] = group.assets[asset_name]
+			var/datum/asset_cache_item/item = group.assets[asset_name]
+			if(asset_groups[asset_type] && item.ext == ".css")
+				stylesheets |= asset_name
+	if(show_map)
+		var/datum/asset/simple/nanomaps/maps = get_asset_datum(/datum/asset/simple/nanomaps)
+		batch += maps.assets
+	return batch
+
+/datum/nanoui/proc/deliver_asset_batch(client/target, list/batch)
+	var/datum/asset_transport/transport = SSassets.transport
+	var/queued = transport.queue_assets(target, batch, fail_if_missing = TRUE)
+	if(isnull(queued))
+		return FALSE
+	if(!queued)
+		return TRUE
+	return target.browse_queue_flush() && transport == SSassets.transport && transport.asset_batch_available(target, batch)
+
+/datum/nanoui/proc/can_continue_open(client/target, mob/opening_user)
+	return !closing && !QDELETED(src) && !QDELETED(user) && !QDELETED(src_object) && \
+		target && user == opening_user && user.client == target && target.mob == user && \
+		(!master_ui || (!QDELETED(master_ui) && !master_ui.closing))
+
+/datum/nanoui/proc/prepare_layout_assets()
+	stylesheets |= "layout_[layout_key].css"
+	add_template("layout", "layout_[layout_key].tmpl")
+	if(layout_header_key)
+		add_template("layoutHeader", "layout_[layout_header_key].tmpl")
+	else
+		templates -= "layoutHeader"
+// [/SIERRA-ADD]
+
  /**
   * Open this UI
   *
   * @return nothing
   */
 /datum/nanoui/proc/open()
-	if(!istype(user))
-		stack_trace("Wrong type of nanoui user passed: [user], [user.type]")
+	// [SIERRA-EDIT] - Register pending opens so logout, source teardown and close can cancel them.
+	set waitfor = FALSE
+	if(opening || closing)
 		return
-
-	if(!user?.client)
-		return
-
-	if(!src_object)
+	var/mob/opening_user = user
+	var/client/target = user?.client
+	if(!can_continue_open(target, opening_user))
 		close()
-
-	var/window_size = ""
-	if (width && height)
-		// [SIERRA-ADD]
-		var/multiplier = (text2num(user.client?.prefs?.window_size) || 100) / 100
-		window_size = "size=[round(width * multiplier)]x[round(height * multiplier)];"
-		// [/SIERRA-ADD]
-	if(update_status(0))
-		return // Will be closed by update_status().
-
-	show_browser(user, get_html(), "window=[window_id];[window_size][window_options]")
-	winset(user, "mapwindow.map", "focus=true") // return keyboard focus to map
-	on_close_winset()
-	//onclose(user, window_id)
+		return
+	opening = TRUE
+	if(update_status())
+		return
 	SSnano.ui_opened(src)
+	prepare_layout_assets()
+	var/main_template = templates["main"]
+	var/list/batch = prepare_required_assets(target, opening_user)
+	if(!batch || !can_continue_open(target, opening_user) || update_status())
+		close()
+		return
+	var/delivered = deliver_asset_batch(target, batch)
+	if(!can_continue_open(target, opening_user) || update_status())
+		close()
+		return
+	if(!delivered)
+		to_chat(user, SPAN_WARNING("The interface resources did not finish loading. Open it again to retry."))
+		close()
+		return
+	opening = FALSE
+	if(templates["main"] != main_template)
+		open()
+		return
+	finish_open()
+	// [/SIERRA-EDIT]
+
+/datum/nanoui/proc/finish_open()
+	var/window_size = ""
+	if(width && height)
+		var/multiplier = (text2num(user.client.prefs?.window_size) || 100) / 100
+		window_size = "size=[round(width * multiplier)]x[round(height * multiplier)];"
+	show_browser(user, get_html(), "window=[window_id];[window_size][window_options]")
+	opened = TRUE
+	winset(user, "mapwindow.map", "focus=true")
+	on_close_winset()
 
  /**
   * Reinitialise this UI, potentially with a different template and/or initial data
@@ -468,7 +537,8 @@ nanoui is used to open and update nano browser uis
 		add_template("main", template)
 	if(new_initial_data)
 		set_initial_data(new_initial_data)
-	open()
+	if(!opening)
+		open()
 
  /**
   * Close this UI
@@ -476,15 +546,23 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/proc/close()
+	// [SIERRA-EDIT] - Close pending opens and detach children without invalidating iteration.
+	if(closing)
+		return
+	closing = TRUE
 	is_auto_updating = 0
 	SSnano.ui_closed(src)
-	show_browser(user, null, "window=[window_id]")
-	for(var/datum/nanoui/child in children)
+	if(opened && user?.client)
+		show_browser(user, null, "window=[window_id]")
+	if(master_ui)
+		master_ui.children -= src
+	for(var/datum/nanoui/child as anything in children.Copy())
 		child.close()
 	children.Cut()
 	state = null
 	master_ui = null
 	qdel(src)
+	// [/SIERRA-EDIT]
 
  /**
   * Set the UI window to call the nanoclose verb when the window is closed
@@ -498,7 +576,7 @@ nanoui is used to open and update nano browser uis
 	var/params = "\ref[src]"
 
 	spawn(2)
-		if(!user || !user.client)
+		if(closing || !user?.client)
 			return
 		winset(user, window_id, "on-close=\"nanoclose [params]\"")
 
@@ -508,16 +586,62 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/proc/push_data(data, force_push = 0)
+	SHOULD_NOT_SLEEP(TRUE)
+	if(opening || closing || !opened)
+		return
 	if(update_status(0))
 		return // Closed
 	if (status == STATUS_DISABLED && !force_push)
 		return // Cannot update UI, no visibility
 
+	// [SIERRA-ADD] - The map can be enabled after the initial page has opened.
+	var/revision = ++update_revision
+	if(show_map && defer_map_update(data, revision))
+		return
+	send_update_data(data)
+	// [/SIERRA-ADD]
+
+/datum/nanoui/proc/send_update_data(data)
 	var/list/send_data = get_send_data(data)
 
 //	to_chat(user, list2json_usecache(send_data))// used for debugging //NANO DEBUG HOOK
 
 	to_target(user, output(list2params(list(strip_improper(json_encode(send_data)))),"[window_id].browser:receiveUpdateData"))
+
+// [SIERRA-ADD]
+/datum/nanoui/proc/get_map_image_url()
+	var/datum/asset/simple/nanomaps/maps = get_asset_datum(/datum/asset/simple/nanomaps)
+	var/filename = map_image_file_name(map_z_level)
+	var/datum/asset_cache_item/image = maps.assets[filename]
+	return image ? SSassets.transport.get_asset_url(filename, image) : null
+
+/datum/nanoui/proc/defer_map_update(data, revision)
+	var/mob/opening_user = user
+	var/client/target = user?.client
+	if(!can_continue_open(target, opening_user))
+		return TRUE
+	var/datum/asset/simple/nanomaps/maps = get_asset_datum(/datum/asset/simple/nanomaps)
+	var/datum/asset_transport/transport = SSassets.transport
+	var/queued = transport.queue_assets(target, maps.assets, fail_if_missing = TRUE)
+	if(isnull(queued))
+		close()
+		return TRUE
+	if(!queued)
+		return FALSE
+	// Updates also run from Initialize() and Destroy(), which cannot wait for the client.
+	invoke_async(src, PROC_REF(finish_map_update), data, revision, target, opening_user, transport, maps.assets)
+	return TRUE
+
+/datum/nanoui/proc/finish_map_update(data, revision, client/target, mob/opening_user, datum/asset_transport/transport, list/assets)
+	var/delivered = target.browse_queue_flush()
+	if(!can_continue_open(target, opening_user) || opening || revision != update_revision || update_status())
+		return
+	if(!delivered || transport != SSassets.transport || !transport.asset_batch_available(target, assets))
+		close()
+		return
+	if(revision == update_revision)
+		send_update_data(data)
+// [/SIERRA-ADD]
 
  /**
   * This Topic() proc is called whenever a user clicks on a link within a Nano UI
@@ -527,7 +651,8 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/Topic(href, href_list)
-	update_status(0) // update the status
+	if(opening || closing || update_status(0))
+		return
 	if (status != STATUS_INTERACTIVE || user != usr) // If UI is not interactive or usr calling Topic is not the UI user
 		return
 
@@ -554,6 +679,8 @@ nanoui is used to open and update nano browser uis
   * @return nothing
   */
 /datum/nanoui/proc/try_update(update = 0)
+	if(opening || closing)
+		return
 	if (!src_object || !user)
 		close()
 		return
