@@ -6,6 +6,7 @@ import {
   Input,
   NoticeBox,
   Section,
+  Stack,
   Table,
 } from 'tgui-core/components';
 import { BooleanLike } from 'tgui-core/react';
@@ -21,7 +22,7 @@ import {
   TechnologyView,
 } from './DesignConsole/OperationsViews';
 import { catalogChoices, labResultText } from './DesignConsole/primitives';
-import { ConsoleSidebar } from './DesignConsole/Sidebar';
+import { ConsoleTopBar } from './DesignConsole/Sidebar';
 import { CorporationMark, TechnologyTree } from './DesignConsole/TechTree';
 
 type Entry = { id: string; name: string };
@@ -185,40 +186,51 @@ export const NtosDesignConsole = ({ fallbackTitle = 'Design Console' }) => {
     <NtosWindow title={title} width={1040} height={720}>
       <NtosWindow.Content>
         {screen === 'locked' ? (
-          <div className="DesignConsole__stateScreen">
-            <div className="DesignConsole__stateCard">
-              <Icon name="lock" size={2} />
-              <Box bold fontSize={1.2}>
-                Console locked
-              </Box>
-              <Box color="label">
-                Swipe an authorized ID and unlock to resume lab operations.
-              </Box>
-              <Button icon="unlock" onClick={() => act('unlock')}>
-                Unlock
-              </Button>
-            </div>
-          </div>
+          <Stack vertical fill align="center" justify="center">
+            <Stack.Item>
+              <Section title="Console locked">
+                <Stack vertical align="center" g={1} p={1}>
+                  <Stack.Item>
+                    <Icon name="lock" size={2} color="label" />
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Box color="label">
+                      Swipe an authorized ID and unlock to resume operations.
+                    </Box>
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Button icon="unlock" onClick={() => act('unlock')}>
+                      Unlock
+                    </Button>
+                  </Stack.Item>
+                </Stack>
+              </Section>
+            </Stack.Item>
+          </Stack>
         ) : screen === 'working' ? (
-          <div className="DesignConsole__stateScreen">
-            <div className="DesignConsole__stateCard">
-              <Icon name="cog" size={2} spin />
-              <Box bold fontSize={1.2}>
-                Operation in progress…
-              </Box>
-              <Box color="label">
-                Stand by while the linked equipment finishes processing.
-              </Box>
-            </div>
-          </div>
+          <Stack vertical fill align="center" justify="center">
+            <Stack.Item>
+              <Section title="Working">
+                <Stack align="center" g={1} p={1}>
+                  <Stack.Item>
+                    <Icon name="cog" size={2} spin color="label" />
+                  </Stack.Item>
+                  <Stack.Item>
+                    <Box bold>Operation in progress…</Box>
+                    <Box color="label">
+                      Stand by while the linked equipment finishes processing.
+                    </Box>
+                  </Stack.Item>
+                </Stack>
+              </Section>
+            </Stack.Item>
+          </Stack>
         ) : (
-          <div className="DesignConsole">
-            <ConsoleSidebar
-              title={title}
-              screen={screen}
-              onNavigate={navigate}
-            />
-            <main className="DesignConsole__main">
+          <Stack vertical fill g={0.75} className="DesignConsole">
+            <Stack.Item>
+              <ConsoleTopBar screen={screen} onNavigate={navigate} />
+            </Stack.Item>
+            <Stack.Item grow basis={0} minHeight={0}>
               {screen === 'tech_trees' || (data.lite && screen === 'corps') ? (
                 <TechnologyView />
               ) : screen === 'corps' ? (
@@ -231,8 +243,8 @@ export const NtosDesignConsole = ({ fallbackTitle = 'Design Console' }) => {
               ) : (
                 <FabricatorView key={screen} />
               )}
-            </main>
-          </div>
+            </Stack.Item>
+          </Stack>
         )}
       </NtosWindow.Content>
     </NtosWindow>

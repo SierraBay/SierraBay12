@@ -1,7 +1,7 @@
 import {
   Box,
   Button,
-  Icon,
+  Divider,
   ProgressBar,
   Section,
   Stack,
@@ -12,12 +12,7 @@ import { classes } from 'tgui-core/react';
 import { useBackend } from '../../backend';
 import { sanitizeText } from '../../sanitize';
 import type { NtosDesignConsoleData } from '../NtosDesignConsole';
-import {
-  catalogChoices,
-  labResultText,
-  SlimMeter,
-  StatusPill,
-} from './primitives';
+import { catalogChoices, labResultText } from './primitives';
 
 const SPECTRAL_COLORS: Record<string, string> = {
   red: '#d9534f',
@@ -31,119 +26,106 @@ const AnalyzerPanel = () => {
   const analyzer = data.destroy_data;
   const hasItem = !!analyzer?.has_item;
   const canExtract = !!data.has_disk && !data.disk_read_only;
-  const statusTone = !analyzer ? 'bad' : hasItem ? 'good' : 'muted';
-  const statusLabel = !analyzer ? 'Offline' : hasItem ? 'Loaded' : 'Standby';
 
   return (
     <Section
       title="Destructive analyzer"
-      buttons={<StatusPill tone={statusTone} label={statusLabel} />}
+      buttons={
+        <Box
+          color={!analyzer ? 'bad' : hasItem ? 'good' : 'label'}
+          bold={hasItem || !analyzer}
+        >
+          {!analyzer ? 'Offline' : hasItem ? 'Loaded' : 'Ready'}
+        </Box>
+      }
     >
-      <div className="DesignConsole__analyzerBay">
-        {hasItem ? (
-          <Stack vertical g={0.75}>
-            <Stack.Item>
-              <Stack align="center" justify="space-between" g={0.75}>
-                <Stack.Item grow minWidth={0}>
-                  <Box
-                    bold
-                    fontSize={1.08}
-                    style={{ overflowWrap: 'anywhere' }}
-                  >
-                    {sanitizeText(analyzer.item_name ?? '')}
-                  </Box>
-                </Stack.Item>
-                <Stack.Item>
-                  <Button icon="eject" onClick={() => act('eject_item')}>
-                    Eject item
-                  </Button>
-                </Stack.Item>
-              </Stack>
-            </Stack.Item>
-
-            {!!analyzer.tech_data?.length && (
-              <Stack.Item>
-                <div className="DesignConsole__chipRow">
-                  {analyzer.tech_data.map(({ id, name, level }) => (
-                    <span key={id} className="DesignConsole__techChip">
-                      <span className="DesignConsole__key">
-                        {sanitizeText(name)}
-                      </span>
-                      <span className="DesignConsole__chipLevel DesignConsole__num">
-                        {level}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </Stack.Item>
-            )}
-
-            <Stack.Item>
-              <Stack g={0.5} wrap>
-                <Stack.Item>
-                  <Button
-                    icon="save"
-                    disabled={!canExtract}
-                    tooltip={
-                      !data.has_disk
-                        ? 'Insert a writable disk first'
-                        : data.disk_read_only
-                          ? 'Inserted disk is read-only'
-                          : undefined
-                    }
-                    onClick={() => act('extract_design')}
-                  >
-                    Extract design
-                  </Button>
-                </Stack.Item>
-                <Stack.Item>
-                  <Button
-                    icon="wave-square"
-                    disabled={!analyzer.can_spectral || !!data.spectral_active}
-                    tooltip={
-                      !analyzer.can_spectral
-                        ? 'Item type already spectrally analyzed'
-                        : undefined
-                    }
-                    onClick={() => act('start_spectral')}
-                  >
-                    Spectral analysis
-                  </Button>
-                </Stack.Item>
-                <Stack.Item>
-                  <Button.Confirm
-                    icon="radiation"
-                    color="bad"
-                    confirmContent="Destroy item?"
-                    onClick={() => act('deconstruct')}
-                  >
-                    Deconstruct
-                  </Button.Confirm>
-                </Stack.Item>
-              </Stack>
-            </Stack.Item>
-
-            {!canExtract && (
-              <Stack.Item>
-                <Box color="label" fontSize={0.9}>
-                  <Icon name="circle-info" mr={0.5} />
-                  {!data.has_disk
-                    ? 'Extract requires a data disk.'
-                    : 'Extract disabled: disk is read-only.'}
+      {hasItem ? (
+        <Stack vertical g={0.75}>
+          <Stack.Item>
+            <Stack align="center" justify="space-between" g={0.75}>
+              <Stack.Item grow minWidth={0}>
+                <Box bold style={{ overflowWrap: 'anywhere' }}>
+                  {sanitizeText(analyzer.item_name ?? '')}
                 </Box>
               </Stack.Item>
-            )}
-          </Stack>
-        ) : (
-          <div className="DesignConsole__emptySlot DesignConsole__emptySlot--tall">
-            <Icon
-              name={analyzer ? 'microscope' : 'plug-circle-xmark'}
-              mr={0.75}
-            />
-            <span>{analyzer ? 'No item loaded' : 'Analyzer unavailable'}</span>
-          </div>
-        )}
-      </div>
+              <Stack.Item>
+                <Button icon="eject" onClick={() => act('eject_item')}>
+                  Eject item
+                </Button>
+              </Stack.Item>
+            </Stack>
+          </Stack.Item>
+
+          {!!analyzer.tech_data?.length && (
+            <Stack.Item>
+              <Box color="label">
+                {analyzer.tech_data
+                  .map(({ name, level }) => `${sanitizeText(name)} ${level}`)
+                  .join(' · ')}
+              </Box>
+            </Stack.Item>
+          )}
+
+          <Stack.Item>
+            <Stack g={0.5} wrap>
+              <Stack.Item>
+                <Button
+                  icon="save"
+                  disabled={!canExtract}
+                  tooltip={
+                    !data.has_disk
+                      ? 'Insert a writable disk first'
+                      : data.disk_read_only
+                        ? 'Inserted disk is read-only'
+                        : undefined
+                  }
+                  onClick={() => act('extract_design')}
+                >
+                  Extract design
+                </Button>
+              </Stack.Item>
+              <Stack.Item>
+                <Button
+                  icon="wave-square"
+                  disabled={!analyzer.can_spectral || !!data.spectral_active}
+                  tooltip={
+                    !analyzer.can_spectral
+                      ? 'Item type already spectrally analyzed'
+                      : undefined
+                  }
+                  onClick={() => act('start_spectral')}
+                >
+                  Spectral analysis
+                </Button>
+              </Stack.Item>
+              <Stack.Item>
+                <Button.Confirm
+                  icon="radiation"
+                  color="bad"
+                  confirmContent="Destroy item?"
+                  onClick={() => act('deconstruct')}
+                >
+                  Deconstruct
+                </Button.Confirm>
+              </Stack.Item>
+            </Stack>
+          </Stack.Item>
+
+          {!canExtract && (
+            <Stack.Item>
+              <Box color="label" fontSize="11px">
+                {!data.has_disk
+                  ? 'Extract requires a data disk.'
+                  : 'Extract disabled: disk is read-only.'}
+              </Box>
+            </Stack.Item>
+          )}
+        </Stack>
+      ) : (
+        <Box color="label" italic py={0.75}>
+          {analyzer ? 'No item loaded.' : 'Analyzer unavailable.'}
+        </Box>
+      )}
 
       {!!data.spectral_active && (
         <div className="DesignConsole__spectralPanel">
@@ -201,7 +183,6 @@ const AnalyzerPanel = () => {
                 key={value}
                 className={classes([
                   'DesignConsole__pad',
-                  `is-${value}`,
                   value === data.spectral_flash && 'is-lit',
                 ])}
                 selected={value === data.spectral_flash}
@@ -212,7 +193,7 @@ const AnalyzerPanel = () => {
                   className="DesignConsole__swatch"
                   style={{ backgroundColor: SPECTRAL_COLORS[value] }}
                 />
-                <span className="DesignConsole__padLabel">{value}</span>
+                <span>{value}</span>
               </Button>
             ))}
           </div>
@@ -220,7 +201,7 @@ const AnalyzerPanel = () => {
       )}
 
       {!!data.spectral_result_text && (
-        <div className="DesignConsole__resultBox">
+        <Box mt={0.75} className="DesignConsole__resultBox">
           <Box
             preserveWhitespace
             style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}
@@ -230,7 +211,7 @@ const AnalyzerPanel = () => {
           <Button icon="times" onClick={() => act('clear_spectral')}>
             Dismiss
           </Button>
-        </div>
+        </Box>
       )}
     </Section>
   );
@@ -248,13 +229,14 @@ const ResearchReportPanel = () => {
     <Section
       title="Research report"
       buttons={
-        <Stack g={0.5} align="center">
-          <Stack.Item>
-            <StatusPill
-              tone={totalNew > 0 ? 'good' : 'muted'}
-              label={`+${totalNew} new`}
-            />
-          </Stack.Item>
+        <Stack g={0.75} align="center">
+          {totalNew > 0 && (
+            <Stack.Item>
+              <Box color="good" bold>
+                +{totalNew} new
+              </Box>
+            </Stack.Item>
+          )}
           <Stack.Item>
             <Button onClick={() => act('toggle_report_collapse')}>
               {data.report_collapsed ? 'Expand' : 'Collapse'}
@@ -267,11 +249,11 @@ const ResearchReportPanel = () => {
         <Stack vertical g={0.75}>
           <Stack.Item>
             {rows.length ? (
-              <Table className="DesignConsole__table">
+              <Table>
                 <Table.Row header>
                   <Table.Cell>Technology</Table.Cell>
-                  <Table.Cell textAlign="right">Level</Table.Cell>
-                  <Table.Cell textAlign="right">Compiled</Table.Cell>
+                  <Table.Cell textAlign="right">Lvl</Table.Cell>
+                  <Table.Cell textAlign="right">Comp.</Table.Cell>
                   <Table.Cell textAlign="right">New</Table.Cell>
                   <Table.Cell textAlign="right">Value</Table.Cell>
                 </Table.Row>
@@ -280,45 +262,36 @@ const ResearchReportPanel = () => {
                     <Table.Cell style={{ overflowWrap: 'anywhere' }}>
                       {sanitizeText(name)}
                     </Table.Cell>
-                    <Table.Cell
-                      textAlign="right"
-                      className="DesignConsole__num"
-                    >
+                    <Table.Cell collapsing textAlign="right">
                       {level}
                     </Table.Cell>
-                    <Table.Cell
-                      textAlign="right"
-                      className="DesignConsole__num"
-                    >
+                    <Table.Cell collapsing textAlign="right">
                       {compiled}
                     </Table.Cell>
                     <Table.Cell
+                      collapsing
                       textAlign="right"
-                      className="DesignConsole__num"
                       color={new_levels ? 'good' : 'label'}
                       bold={!!new_levels}
                     >
                       {new_levels ? `+${new_levels}` : 0}
                     </Table.Cell>
-                    <Table.Cell
-                      textAlign="right"
-                      className="DesignConsole__num"
-                    >
+                    <Table.Cell collapsing textAlign="right">
                       {value * 15} {currency}
                     </Table.Cell>
                   </Table.Row>
                 ))}
               </Table>
             ) : (
-              <div className="DesignConsole__emptySlot">
+              <Box color="label" italic>
                 No deconstruction data.
-              </div>
+              </Box>
             )}
           </Stack.Item>
           <Stack.Item>
             <Stack align="center" justify="space-between" g={0.75} wrap>
               <Stack.Item>
-                <Box color="label" fontSize={0.9}>
+                <Box color="label" fontSize="11px">
                   {data.can_compile
                     ? 'Ready to print a research report disk.'
                     : 'Deconstruct higher-level items to collect new data.'}
@@ -331,7 +304,7 @@ const ResearchReportPanel = () => {
                   color={data.can_compile ? 'good' : undefined}
                   onClick={() => act('compile_report')}
                 >
-                  Compile report ({data.report_value})
+                  Compile report ({data.report_value ?? 0})
                 </Button>
               </Stack.Item>
             </Stack>
@@ -358,7 +331,7 @@ const ArtifactCatalogPanel = () => {
       title="Artifact catalog"
       buttons={
         data.catalog_active ? (
-          <StatusPill tone="info" label={`Step ${step}/3`} />
+          <Box color="label">Step {step}/3</Box>
         ) : undefined
       }
     >
@@ -397,30 +370,26 @@ const ArtifactCatalogPanel = () => {
           </Stack.Item>
         </Stack>
       ) : (
-        <Stack vertical g={0.5}>
+        <Table>
           {data.catalog_files?.map((file) => (
-            <Stack.Item key={file.ref}>
-              <Stack align="center" g={0.75}>
-                <Stack.Item>
-                  <Button
-                    icon="book-open"
-                    onClick={() => act('start_catalog', { value: file.ref })}
-                  >
-                    Catalog
-                  </Button>
-                </Stack.Item>
-                <Stack.Item grow minWidth={0}>
-                  <Box style={{ overflowWrap: 'anywhere' }}>
-                    {sanitizeText(file.name)}
-                  </Box>
-                </Stack.Item>
-              </Stack>
-            </Stack.Item>
+            <Table.Row key={file.ref} className="candystripe">
+              <Table.Cell collapsing>
+                <Button
+                  icon="book-open"
+                  onClick={() => act('start_catalog', { value: file.ref })}
+                >
+                  Catalog
+                </Button>
+              </Table.Cell>
+              <Table.Cell style={{ overflowWrap: 'anywhere' }}>
+                {sanitizeText(file.name)}
+              </Table.Cell>
+            </Table.Row>
           ))}
-        </Stack>
+        </Table>
       )}
       {!!data.catalog_result_text && (
-        <div className="DesignConsole__resultBox">
+        <Box mt={0.75} className="DesignConsole__resultBox">
           <Box
             preserveWhitespace
             style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}
@@ -430,7 +399,7 @@ const ArtifactCatalogPanel = () => {
           <Button icon="times" onClick={() => act('clear_catalog')}>
             Dismiss
           </Button>
-        </div>
+        </Box>
       )}
     </Section>
   );
@@ -441,52 +410,50 @@ const TechLevelsPanel = () => {
   const trees = data.tech_trees ?? [];
 
   return (
-    <Section
-      title="Tech levels"
-      buttons={
-        trees.length ? (
-          <StatusPill tone="info" label={`${trees.length} trees`} />
-        ) : undefined
-      }
-    >
+    <Section title={trees.length ? `Tech levels (${trees.length})` : 'Tech levels'}>
       {!trees.length ? (
-        <div className="DesignConsole__emptySlot">
+        <Box color="label" italic>
           {data.has_server
             ? 'No technology telemetry reported.'
             : 'Connect to an R&D server to read tech levels.'}
-        </div>
+        </Box>
       ) : (
-        <div className="DesignConsole__meterList">
+        <Table>
           {trees.map((tech) => {
             const label = sanitizeText(tech.shortname || tech.name, []);
             const max = tech.maxlevel || 0;
             const maxed = max > 0 && tech.level >= max;
-            const tone = maxed ? 'good' : tech.level > 0 ? 'info' : 'bad';
+            const barColor = maxed
+              ? 'good'
+              : tech.level > 0
+                ? undefined
+                : 'bad';
             return (
-              <div key={tech.id} className="DesignConsole__meterRow">
-                <span className="DesignConsole__meterLabel" title={tech.name}>
-                  {label}
-                </span>
-                <div className="DesignConsole__meterBar">
+              <Table.Row key={tech.id} className="candystripe">
+                <Table.Cell collapsing pr={1}>
+                  <span title={tech.name}>{label}</span>
+                </Table.Cell>
+                <Table.Cell>
                   {max > 0 ? (
-                    <Stack align="center" g={0.5}>
-                      <Stack.Item grow minWidth={0}>
-                        <SlimMeter value={tech.level} max={max} tone={tone} />
-                      </Stack.Item>
-                      <Stack.Item>
-                        <span className="DesignConsole__meterReadout DesignConsole__num">
-                          {tech.level}/{max}
-                        </span>
-                      </Stack.Item>
-                    </Stack>
+                    <ProgressBar
+                      value={tech.level}
+                      minValue={0}
+                      maxValue={max}
+                      color={barColor}
+                    />
                   ) : (
-                    <span className="DesignConsole__num">{tech.level}</span>
+                    <Box color="label" fontSize="11px">
+                      —
+                    </Box>
                   )}
-                </div>
-              </div>
+                </Table.Cell>
+                <Table.Cell collapsing pl={1} textAlign="right" bold>
+                  {max > 0 ? `${tech.level}/${max}` : tech.level}
+                </Table.Cell>
+              </Table.Row>
             );
           })}
-        </div>
+        </Table>
       )}
     </Section>
   );
@@ -518,25 +485,21 @@ const LabControlsPanel = () => {
     {
       label: 'Robofabricator',
       screen: 'robotics_fabricator',
-      icon: 'robot',
       online: !!data.has_robotics_fab,
     },
     {
       label: 'Mech fabricator',
       screen: 'mech_fabricator',
-      icon: 'cogs',
       online: !!data.has_mech_fab,
     },
     {
       label: 'Circuit imprinter',
       screen: 'circuit_imprinter',
-      icon: 'microchip',
       online: !!data.has_circuit_imprinter,
     },
     {
       label: 'Analyzer',
       screen: null,
-      icon: 'microscope',
       online: !!data.has_dest_analyzer,
     },
   ];
@@ -545,7 +508,7 @@ const LabControlsPanel = () => {
     <Section
       title="Lab equipment"
       buttons={
-        <Stack g={0.5}>
+        <Stack g={0.4}>
           <Stack.Item>
             <Button
               icon="sliders"
@@ -567,18 +530,20 @@ const LabControlsPanel = () => {
         </Stack>
       }
     >
-      <div className="DesignConsole__stationList">
+      <Table>
         {stations.map((station) => (
-          <div key={station.label} className="DesignConsole__stationRow">
-            <div className="DesignConsole__stationName">
-              <Icon name={station.icon} mr={0.5} />
-              <span>{station.label}</span>
-            </div>
-            <div className="DesignConsole__stationActions">
-              <StatusPill
-                tone={station.online ? 'good' : 'muted'}
-                label={station.online ? 'Online' : 'Offline'}
-              />
+          <Table.Row key={station.label} className="candystripe">
+            <Table.Cell>{station.label}</Table.Cell>
+            <Table.Cell
+              collapsing
+              textAlign="right"
+              pr={1}
+              color={station.online ? 'good' : 'bad'}
+              bold={station.online}
+            >
+              {station.online ? 'Online' : 'Offline'}
+            </Table.Cell>
+            <Table.Cell collapsing textAlign="right">
               {station.screen && (
                 <Button
                   disabled={!station.online}
@@ -587,15 +552,18 @@ const LabControlsPanel = () => {
                   Open
                 </Button>
               )}
-            </div>
-          </div>
+            </Table.Cell>
+          </Table.Row>
         ))}
-      </div>
+      </Table>
 
       {!!data.show_settings && (
-        <div className="DesignConsole__drawer">
-          <div className="DesignConsole__microLabel">Console settings</div>
-          <Stack g={0.5} wrap mt={0.5}>
+        <>
+          <Divider />
+          <Box color="label" mb={0.5} fontSize="11px">
+            Console settings
+          </Box>
+          <Stack g={0.5} wrap>
             <Stack.Item>
               <Button icon="lock" onClick={() => act('lock')}>
                 Lock console
@@ -611,13 +579,16 @@ const LabControlsPanel = () => {
               </Button>
             </Stack.Item>
           </Stack>
-        </div>
+        </>
       )}
 
       {!!data.show_link_menu && (
-        <div className="DesignConsole__drawer">
-          <div className="DesignConsole__microLabel">Device links</div>
-          <Stack g={0.5} wrap mt={0.5}>
+        <>
+          <Divider />
+          <Box color="label" mb={0.5} fontSize="11px">
+            Device links
+          </Box>
+          <Stack g={0.5} wrap>
             <Stack.Item>
               <Button icon="link" onClick={() => act('find_device')}>
                 Reconnect devices
@@ -635,83 +606,40 @@ const LabControlsPanel = () => {
               </Stack.Item>
             ))}
           </Stack>
-        </div>
+        </>
       )}
     </Section>
   );
 };
 
-export const LabView = () => {
-  const { data } = useBackend<NtosDesignConsoleData>();
-  const onlineCount = [
-    data.has_dest_analyzer,
-    data.has_robotics_fab,
-    data.has_mech_fab,
-    data.has_circuit_imprinter,
-  ].filter(Boolean).length;
-
-  return (
-    <Stack vertical fill g={0.75}>
-      <Stack.Item>
-        <div className="DesignConsole__strip">
-          <div className="DesignConsole__kpi">
-            <span className="DesignConsole__microLabel">Lab link</span>
-            <span className="DesignConsole__kpiValue DesignConsole__num">
-              {onlineCount}/4 online
-            </span>
-          </div>
-          <div className="DesignConsole__kpi">
-            <span className="DesignConsole__microLabel">Analyzer</span>
-            <span className="DesignConsole__kpiValue">
-              {!data.destroy_data
-                ? 'Offline'
-                : data.destroy_data.has_item
-                  ? 'Item loaded'
-                  : 'Ready'}
-            </span>
-          </div>
-          <div className="DesignConsole__kpi">
-            <span className="DesignConsole__microLabel">Report yield</span>
-            <span className="DesignConsole__kpiValue DesignConsole__num">
-              {data.report_value ?? 0} {sanitizeText(data.currency_short)}
-            </span>
-          </div>
-          <div className="DesignConsole__kpi">
-            <span className="DesignConsole__microLabel">Tech trees</span>
-            <span className="DesignConsole__kpiValue DesignConsole__num">
-              {data.tech_trees?.length ?? 0}
-            </span>
-          </div>
-        </div>
-      </Stack.Item>
-
-      <Stack.Item grow minHeight={0}>
-        <div className="DesignConsole__labGrid">
-          <div className="DesignConsole__scrollCol">
-            <Stack vertical g={0.75}>
-              <Stack.Item>
-                <AnalyzerPanel />
-              </Stack.Item>
-              <Stack.Item>
-                <ResearchReportPanel />
-              </Stack.Item>
-              <Stack.Item>
-                <ArtifactCatalogPanel />
-              </Stack.Item>
-            </Stack>
-          </div>
-          <div className="DesignConsole__scrollCol">
-            <Stack vertical g={0.75}>
-              <Stack.Item>
-                <TechLevelsPanel />
-              </Stack.Item>
-              <Stack.Item>
-                <LabControlsPanel />
-              </Stack.Item>
-            </Stack>
-          </div>
-        </div>
-      </Stack.Item>
-    </Stack>
-  );
-};
+export const LabView = () => (
+  <Stack fill g={0.75}>
+    <Stack.Item grow basis={0} minWidth={0} minHeight={0}>
+      <div className="DesignConsole__scrollCol">
+        <Stack vertical g={0.75}>
+          <Stack.Item>
+            <AnalyzerPanel />
+          </Stack.Item>
+          <Stack.Item>
+            <ResearchReportPanel />
+          </Stack.Item>
+          <Stack.Item>
+            <ArtifactCatalogPanel />
+          </Stack.Item>
+        </Stack>
+      </div>
+    </Stack.Item>
+    <Stack.Item grow basis={0} minWidth="320px" minHeight={0}>
+      <div className="DesignConsole__scrollCol">
+        <Stack vertical g={0.75}>
+          <Stack.Item>
+            <TechLevelsPanel />
+          </Stack.Item>
+          <Stack.Item>
+            <LabControlsPanel />
+          </Stack.Item>
+        </Stack>
+      </div>
+    </Stack.Item>
+  </Stack>
+);

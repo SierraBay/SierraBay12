@@ -240,7 +240,8 @@ describe('NtosDesignConsole', () => {
     expect(container.textContent).toContain('Materials');
     expect(container.textContent).toContain('3/5');
     expect(container.textContent).toContain('83/128 GQ');
-    expect(container.textContent).toContain('2/4 online');
+    expect(container.textContent).toContain('Online');
+    expect(container.textContent).toContain('Offline');
     expect(container.textContent).toContain('Laser capacitor');
 
     act(() => button('Deconstruct').click());
@@ -256,11 +257,14 @@ describe('NtosDesignConsole', () => {
       has_disk: 0,
     });
     act(() => root.render(<NtosDesignConsole />));
-    const roboBtn = Array.from(
-      container.querySelectorAll<HTMLElement>('.DesignConsole__deviceBtn'),
+    const roboTab = Array.from(
+      container.querySelectorAll<HTMLElement>('.Tab'),
     ).find((el) => el.textContent?.includes('Robofabricator'))!;
-    expect(roboBtn.textContent).toContain('—');
-    expect(roboBtn.textContent).not.toContain('OFF');
+    expect(roboTab.classList.contains('is-disabled')).toBe(false);
+    const diskTab = Array.from(
+      container.querySelectorAll<HTMLElement>('.Tab'),
+    ).find((el) => el.textContent?.includes('Disk'))!;
+    expect(diskTab.classList.contains('is-disabled')).toBe(true);
   });
 
   it('renders material hopper proportions and confirms Clear queue on fabricator', () => {
@@ -391,5 +395,31 @@ describe('NtosDesignConsole', () => {
     act(() => root.render(<NtosDesignConsole />));
     expect(button('Lab')).toBeUndefined();
     expect(container.textContent).toContain('Operation in progress…');
+  });
+
+  it('reports No account instead of Ready and hides 0/0 reputation', () => {
+    Object.assign(mockData, {
+      screen: 'tech_trees',
+      has_server: 1,
+      has_science_account: 0,
+      selected_node_id: 'relay',
+      selected_node: {
+        name: 'NTNet Relay',
+        desc: 'Relay tech.',
+        price: 1000,
+        can_buy: 1,
+        isresearched: 0,
+        requirements: [],
+        unlocks: [{ text: 'Relay' }],
+        corp_id: 'DAIS',
+        current_reputation: 0,
+        required_reputation: 0,
+        reputation_met: 1,
+      },
+    });
+    act(() => root.render(<NtosDesignConsole />));
+    expect(container.textContent).toContain('No account');
+    expect(container.textContent).not.toContain('Ready');
+    expect(container.textContent).not.toContain('0/0');
   });
 });

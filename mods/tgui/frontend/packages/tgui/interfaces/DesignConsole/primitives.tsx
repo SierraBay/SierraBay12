@@ -1,6 +1,13 @@
 import { useState } from 'react';
-import { Box, Button, Icon, Input, Stack } from 'tgui-core/components';
-import { classes } from 'tgui-core/react';
+import {
+  Box,
+  Button,
+  Icon,
+  Input,
+  NoticeBox,
+  Stack,
+  Table,
+} from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
 import { sanitizeText } from '../../sanitize';
@@ -74,28 +81,6 @@ export const formatCost = (
   return Math.round(req * multiplier * 100) / 100;
 };
 
-export const getDiskBarColor = (used: number, max: number) => {
-  const ratio = used / max;
-  if (ratio >= 0.9) return 'bad';
-  if (ratio >= 0.7) return 'average';
-  return 'good';
-};
-
-export const StatusPill = ({
-  tone = 'muted',
-  label,
-  icon,
-}: {
-  tone?: 'good' | 'average' | 'bad' | 'info' | 'muted';
-  label: string;
-  icon?: string;
-}) => (
-  <span className={classes(['DesignConsole__pill', `is-${tone}`])}>
-    {icon ? <Icon name={icon} /> : <span className="DesignConsole__dot" />}
-    <span>{label}</span>
-  </span>
-);
-
 export const ConsoleSearchBar = ({
   placeholder = 'Find a design',
 }: {
@@ -112,6 +97,7 @@ export const ConsoleSearchBar = ({
           fluid
           placeholder={placeholder}
           value={search}
+          onInput={(_, value) => setSearch(value)}
           onChange={(_, value) => setSearch(value)}
           onEnter={submit}
         />
@@ -124,117 +110,14 @@ export const ConsoleSearchBar = ({
       <Stack.Item>
         <Button
           icon="times"
+          tooltip="Clear search"
           onClick={() => {
             setSearch('');
             act('clear_search');
           }}
-        >
-          Clear
-        </Button>
+        />
       </Stack.Item>
     </Stack>
-  );
-};
-
-export const SlimMeter = ({
-  value,
-  max,
-  tone = 'info',
-}: {
-  value: number;
-  max: number;
-  tone?: 'good' | 'average' | 'bad' | 'info';
-}) => {
-  const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  return (
-    <div className="DesignConsole__slimTrack" aria-hidden>
-      <div
-        className={classes(['DesignConsole__slimFill', `is-${tone}`])}
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
-};
-
-export const DiskBayGauge = ({ compact = false }: { compact?: boolean }) => {
-  const { act, data } = useBackend<NtosDesignConsoleData>();
-  const hasDisk = !!data.has_disk;
-  const diskSize = data.disk_size ?? 0;
-  const diskUsed = data.disk_used ?? 0;
-  const hasCapacity = hasDisk && diskSize > 0;
-
-  return (
-    <div className="DesignConsole__bay">
-      <Stack align="center" justify="space-between" g={0.4}>
-        <Stack.Item minWidth={0}>
-          <span className="DesignConsole__microLabel">
-            Disk
-            {hasCapacity ? (
-              <span className="DesignConsole__diskInline DesignConsole__num">
-                {' '}
-                · {diskUsed}/{diskSize} GQ
-              </span>
-            ) : null}
-          </span>
-        </Stack.Item>
-        <Stack.Item>
-          <StatusPill
-            tone={!hasDisk ? 'muted' : data.disk_read_only ? 'average' : 'good'}
-            label={!hasDisk ? 'Empty' : data.disk_read_only ? 'RO' : 'RW'}
-          />
-        </Stack.Item>
-      </Stack>
-
-      <div className="DesignConsole__bayMeter">
-        {hasCapacity ? (
-          <SlimMeter
-            value={diskUsed}
-            max={diskSize}
-            tone={getDiskBarColor(diskUsed, diskSize)}
-          />
-        ) : hasDisk ? (
-          <div className="DesignConsole__bayEmpty">
-            <Icon name="compact-disc" mr={0.5} />
-            <span className="DesignConsole__num">{diskUsed} GQ used</span>
-          </div>
-        ) : (
-          <div className="DesignConsole__bayEmpty">
-            <Icon name="circle" mr={0.5} />
-            No disk inserted
-          </div>
-        )}
-      </div>
-
-      <Stack g={0.5} wrap={!compact} vertical={compact}>
-        <Stack.Item grow={1} basis={compact ? undefined : 0}>
-          <Button
-            fluid
-            icon="eject"
-            disabled={!hasDisk}
-            onClick={() => act('eject_disk')}
-          >
-            Eject
-          </Button>
-        </Stack.Item>
-        <Stack.Item grow={1} basis={compact ? undefined : 0}>
-          <Button
-            fluid
-            icon="sync"
-            disabled={!hasDisk || !data.has_server}
-            tooltip={
-              !hasDisk
-                ? 'Insert a data disk'
-                : !data.has_server
-                  ? 'Connect to an R&D server first'
-                  : 'Upload disk designs to the R&D server'
-            }
-            onClick={() => act('sync')}
-          >
-            Sync disk to server
-          </Button>
-        </Stack.Item>
-      </Stack>
-    </div>
   );
 };
 
@@ -248,64 +131,63 @@ export const QueueList = ({
   current?: string;
   error?: string;
   onClear: () => void;
-}) => (
-  <Stack vertical g={0.75}>
-    {!!error && (
-      <Stack.Item>
-        <Box className="DesignConsole__alert" color="bad">
-          <Icon name="triangle-exclamation" mr={0.5} />
-          {sanitizeText(error)}
-        </Box>
-      </Stack.Item>
-    )}
-    {current !== undefined && (
-      <Stack.Item>
-        <div
-          className={classes([
-            'DesignConsole__activeJob',
-            current ? 'is-running' : 'is-idle',
-          ])}
-        >
-          <Icon
-            name={current ? 'cog' : 'pause-circle'}
-            spin={!!current}
-            mr={0.75}
-          />
-          <Box minWidth={0} style={{ overflowWrap: 'anywhere' }}>
-            {current ? `Printing ${sanitizeText(current)}` : 'Idle'}
-          </Box>
-        </div>
-      </Stack.Item>
-    )}
-    <Stack.Item>
-      {items?.length ? (
-        <ol className="DesignConsole__queue">
-          {items.map((name, index) => (
-            <li key={`${name}-${index}`}>
-              <span className="DesignConsole__queueIdx">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="DesignConsole__queueName">
-                {sanitizeText(name)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="DesignConsole__emptySlot">Queue empty</div>
+}) => {
+  const hasQueued = !!items?.length;
+  const hasCurrent = !!current;
+
+  return (
+    <Stack vertical g={0.75}>
+      {!!error && (
+        <Stack.Item>
+          <NoticeBox danger mb={0}>
+            {sanitizeText(error)}
+          </NoticeBox>
+        </Stack.Item>
       )}
-    </Stack.Item>
-    <Stack.Item>
-      <Button.Confirm
-        fluid
-        icon="trash"
-        color="bad"
-        confirmContent="Clear all?"
-        disabled={!items?.length}
-        onClick={onClear}
-      >
-        Clear queue
-      </Button.Confirm>
-    </Stack.Item>
-  </Stack>
-);
+      {hasCurrent && (
+        <Stack.Item>
+          <Box color="good" bold>
+            <Icon name="cog" spin mr={0.5} />
+            Printing {sanitizeText(current!)}
+          </Box>
+        </Stack.Item>
+      )}
+      <Stack.Item>
+        {hasQueued ? (
+          <Table>
+            {items!.map((name, index) => (
+              <Table.Row key={`${name}-${index}`} className="candystripe">
+                <Table.Cell collapsing color="label">
+                  {index + 1}.
+                </Table.Cell>
+                <Table.Cell style={{ overflowWrap: 'anywhere' }}>
+                  {sanitizeText(name)}
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table>
+        ) : !hasCurrent ? (
+          <Box color="label" italic>
+            Queue empty.
+          </Box>
+        ) : (
+          <Box color="label" italic>
+            No further items queued.
+          </Box>
+        )}
+      </Stack.Item>
+      <Stack.Item>
+        <Button.Confirm
+          fluid
+          icon="trash"
+          color={hasQueued ? 'bad' : undefined}
+          confirmContent="Clear all?"
+          disabled={!hasQueued}
+          onClick={onClear}
+        >
+          Clear queue
+        </Button.Confirm>
+      </Stack.Item>
+    </Stack>
+  );
+};

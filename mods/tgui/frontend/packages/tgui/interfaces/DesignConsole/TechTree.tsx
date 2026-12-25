@@ -20,7 +20,7 @@ export const TechnologyTree = () => {
     return <NoticeBox>No unlocks in this category.</NoticeBox>;
   }
   return (
-    <Box mx={2} my={2}>
+    <Box>
       <div className="RndTree">
         <svg aria-hidden className="RndTree__grid">
           <defs>
