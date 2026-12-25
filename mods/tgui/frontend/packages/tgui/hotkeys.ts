@@ -4,8 +4,9 @@
  * @license MIT
  */
 
-import * as keycodes from 'common/keycodes';
-import { globalEvents, KeyEvent } from './events';
+import { canStealFocus, globalEvents, KeyEvent } from 'tgui-core/events';
+import * as keycodes from 'tgui-core/keycodes';
+
 import { createLogger } from './logging';
 
 const logger = createLogger('hotkeys');
@@ -76,7 +77,6 @@ const handlePassthrough = (key: KeyEvent) => {
   if (keyString === 'Ctrl+F') {
     return;
   }
-  // NOTE: Alt modifier is pretty bad and sticky in IE11.
   if (
     key.event.defaultPrevented ||
     key.isModifierKey() ||
@@ -190,8 +190,17 @@ export const setupHotKeys = () => {
   globalEvents.on('window-blur', () => {
     releaseHeldKeys();
   });
-  globalEvents.on('input-focus', releaseHeldKeys);
+  window.addEventListener('focusin', (event) => {
+    if (event.target instanceof HTMLElement && canStealFocus(event.target)) {
+      releaseHeldKeys();
+    }
+  });
   globalEvents.on('key', (key: KeyEvent) => {
-    handlePassthrough(key);
+    if (
+      !(key.event.target instanceof HTMLElement) ||
+      !canStealFocus(key.event.target)
+    ) {
+      handlePassthrough(key);
+    }
   });
 };

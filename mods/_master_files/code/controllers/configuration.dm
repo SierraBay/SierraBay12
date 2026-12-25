@@ -15,7 +15,7 @@
 		tgui_max_chunk_count = clamp(round(text2num(settings["tgui_max_chunk_count"])), 1, 128)
 	if(settings["asset_transport"])
 		asset_transport = settings["asset_transport"]
-	asset_simple_preload = !!settings["asset_simple_preload"]
+	asset_simple_preload = asset_transport == "simple" && !!settings["asset_simple_preload"]
 	if(settings["asset_cdn_webroot"])
 		asset_cdn_webroot = settings["asset_cdn_webroot"]
 	if(settings["asset_cdn_url"])

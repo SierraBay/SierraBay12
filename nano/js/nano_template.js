@@ -12,36 +12,50 @@ var _helpers = {}
     }
 
     var loadNextTemplate = function () {
-      var templateCount = Object.size(_templateData)
+      var keys = []
+      for (var key in _templateData) {
+        if (_templateData.hasOwnProperty(key))
+          keys.push(key)
+      }
 
-      if (!templateCount) {
+      if (!keys.length) {
           $(document).trigger('templatesLoaded')
           return
       }
-      for (var key in _templateData) {
-        if (!_templateData.hasOwnProperty(key))
-          continue
-        $.when($.ajax({
-          url: _templateData[key],
-          cache: false,
-          dataType: 'text'
-        }))
-        .done(function(templateMarkup) {
-          templateMarkup += '<div class="clearBoth"></div>'
-          try {
-            NanoTemplate.addTemplate(key, templateMarkup)
-          }
-          catch(error) {
-            alert('ERROR: An error occurred while loading the UI: ' + error.message)
-            return
-          }
-          delete _templateData[key]
-          loadNextTemplate()
-        })
-        .fail(function () {
-          alert('ERROR: Loading template ' + key + '(' + _templateData[key] + ') failed!')
-        })
-        return
+
+      var remaining = keys.length
+      var failed = false
+      for (var i = 0; i < keys.length; i++) {
+        (function (templateKey, templateUrl) {
+          $.ajax({
+            url: templateUrl,
+            cache: false,
+            dataType: 'text'
+          })
+          .done(function(templateMarkup) {
+            if (failed)
+              return
+            templateMarkup += '<div class="clearBoth"></div>'
+            try {
+              NanoTemplate.addTemplate(templateKey, templateMarkup)
+            }
+            catch(error) {
+              failed = true
+              alert('ERROR: An error occurred while loading the UI: ' + error.message)
+              return
+            }
+            delete _templateData[templateKey]
+            remaining--
+            if (remaining === 0)
+              $(document).trigger('templatesLoaded')
+          })
+          .fail(function () {
+            if (failed)
+              return
+            failed = true
+            alert('ERROR: Loading template ' + templateKey + '(' + templateUrl + ') failed!')
+          })
+        })(keys[i], _templateData[keys[i]])
       }
     }
 

@@ -15,8 +15,7 @@
 	machine_desc = "A small touchscreen terminal, used to operate an adjacent body scanner, as well as viewing and manipulating its readouts."
 
 	var/list/connected_displays = list()
-	var/list/data = list()
-	var/scan_data
+	var/list/scan_data
 	var/active_tab = "vitals"	//[SIERRA-ADD]
 	var/obj/item/stock_parts/computer/hard_drive/portable/disk = null	//Stores the data disk. [SIERRA-ADD]
 
@@ -73,63 +72,51 @@
 	return ..()
 
 /obj/machinery/body_scanconsole/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/body_scanconsole/CanUseTopic(mob/user)
-	if(!connected)
+/proc/body_scan_report(list/scan, mob/user, tab)
+	var/list/report = list("active_tab" = tab, "header" = null, "details" = null)
+	if(scan)
+		var/skill = user.get_skill_value(SKILL_MEDICAL)
+		report["header"] = display_medical_data_header(scan, skill)
+		report["details"] = tab == "organs" ? display_medical_data_body(scan, skill) : display_medical_data_health(scan, skill)
+	return report
+
+/obj/machinery/body_scanconsole/tgui_status(mob/user, datum/tgui_state/state)
+	if(!connected || connected.inoperable() || inoperable())
 		return STATUS_CLOSE
 	return ..()
 
-/obj/machinery/body_scanconsole/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	data["active_tab"] = active_tab	//[SIERRA-ADD]
-	data["has_disk"] = !!disk
-	if(connected && connected.occupant)
-		data["scanEnabled"] = TRUE
-		if(ishuman(connected.occupant))
-			data["isCompatible"] = TRUE
-		else
-			data["isCompatible"] = FALSE
-	else
-		data["scanEnabled"] = FALSE
-
-	if(!data["scan"])
-		data["html_scan_header"] = "<center>No scan loaded.</center>"
-		data["html_scan_health"] = "&nbsp;"
-		data["html_scan_body"] = "&nbsp;"
-	else
-		data["html_scan_header"] = display_medical_data_header(data["scan"], user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_health"] = display_medical_data_health(data["scan"], user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_body"] = display_medical_data_body(data["scan"], user.get_skill_value(SKILL_MEDICAL))
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/obj/machinery/body_scanconsole/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "body_scanner.tmpl", "Body Scanner", 600, 800)
-		ui.set_initial_data(data)
+		ui = new(user, src, "BodyScanner", "Body Scanner")
 		ui.open()
 
-/obj/machinery/body_scanconsole/OnTopic(mob/user, href_list)
-	//[SIERRA-ADD]
-	if(href_list["set_tab"])
-		if(href_list["set_tab"] in list("vitals", "organs", "reagents", "trauma"))
-			active_tab = href_list["set_tab"]
-			return TOPIC_REFRESH
-		return TOPIC_HANDLED
-	//[/SIERRA-ADD]
-	if(href_list["scan"])
+/obj/machinery/body_scanconsole/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/report = body_scan_report(scan_data, user, active_tab)
+	report["has_disk"] = !!disk
+	report["scanEnabled"] = !!connected?.occupant
+	report["isCompatible"] = ishuman(connected?.occupant)
+	return report
+
+/obj/machinery/body_scanconsole/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	if(action == "set_tab" && (params["tab"] in list("vitals", "organs", "reagents", "trauma")))
+		active_tab = params["tab"]
+		return TRUE
+	if(action == "scan")
 		if (!connected.occupant)
 			to_chat(user, SPAN_WARNING("[icon2html(src, user)]The body scanner is empty."))
-			return TOPIC_REFRESH
+			return TRUE
 		if (!istype(connected.occupant))
 			to_chat(user, SPAN_WARNING("[icon2html(src, user)]The body scanner cannot scan that lifeform."))
-			return TOPIC_REFRESH
-		data["printEnabled"] = TRUE
-		data["eraseEnabled"] = TRUE
-		data["pushEnabled"] = TRUE
-		data["scan"] = connected.occupant.get_raw_medical_data(TRUE, connected.scan_for_present_mutations)
-		data["html_scan_header"] = display_medical_data_header(data["scan"], user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_health"] = display_medical_data_health(data["scan"], user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_body"] = display_medical_data_body(data["scan"], user.get_skill_value(SKILL_MEDICAL))
+			return TRUE
+		scan_data = connected.occupant.get_raw_medical_data(TRUE, connected.scan_for_present_mutations)
 
 		stored_scan_subject = connected.occupant
 		user.visible_message(
@@ -139,45 +126,41 @@
 		)
 		playsound(connected.loc, 'sound/machines/medbayscanner.ogg', 50)
 		savescan() // SIERRA-ADD
-		return TOPIC_REFRESH
+		return TRUE
 
-	if (href_list["print"])
-		if (!data["scan"])
+	if(action == "print")
+		if (!scan_data)
 			to_chat(user, SPAN_WARNING("[icon2html(src, user)]Error: No scan stored."))
-			return TOPIC_REFRESH
-		var/list/scan = data["scan"]
+			return TRUE
+		var/list/scan = scan_data
 		new /obj/item/paper/bodyscan(loc, "Printout error.", "Body scan report - [stored_scan_subject]", scan.Copy())
-		return TOPIC_REFRESH
+		return TRUE
 
-	if(href_list["push"])
+	if(action == "push" && scan_data)
 		if(!length(connected_displays) && !FindDisplays())
 			to_chat(user, SPAN_WARNING("[icon2html(src, user)]Error: No configured displays detected."))
-			return TOPIC_REFRESH
+			return TRUE
 		for(var/obj/machinery/body_scan_display/D in connected_displays)
-			D.add_new_scan(data["scan"])
+			D.add_new_scan(scan_data)
 		user.visible_message(
 			SPAN_NOTICE("\The [user] keys a command into \the [src]."),
 			SPAN_NOTICE("The console beeps, confirming it has successfully sent the scan to the connected displays."),
 			SPAN_ITALIC("You hear someone typing on a terminal, then a beep.")
 		)
-		return TOPIC_REFRESH
+		return TRUE
 
-	if(href_list["erase"])
-		data["scan"] = null
-		data["html_scan"] = null
+	if(action == "erase")
+		scan_data = null
 		stored_scan_subject = null
-		data["eraseEnabled"] = FALSE
-		data["printEnabled"] = FALSE
-		data["pushEnabled"] = FALSE
-		return TOPIC_REFRESH
+		return TRUE
 
 // SIERRA-ADD
-	if(href_list["eject"])
+	if(action == "eject")
 		if(disk)
 			disk.forceMove(get_turf(src))
 			disk = null
 // /SIERRA-ADD
-		return TOPIC_REFRESH
+		return TRUE
 
 /obj/machinery/body_scanconsole/state_transition(singleton/machine_construction/default/new_state)
 	. = ..()
@@ -206,13 +189,13 @@
 		D.forceMove(src)
 		disk = D
 		to_chat(user, SPAN_NOTICE("You add \the [D] to the machine."))
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 /obj/machinery/body_scanconsole/proc/savescan()
 	if(!disk)
 		return
 	var/datum/computer_file/data/bodyscan/file = new /datum/computer_file/data/bodyscan
-	var/list/filedata = data["scan"]
+	var/list/filedata = scan_data
 	var/name = file.set_filename("[connected.occupant]-[stationtime2text()]")
 	disk.save_data_file(name, filedata.Copy(), file_type = /datum/computer_file/data/bodyscan)
 // /SIERRA-ADD

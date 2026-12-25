@@ -1,4 +1,5 @@
 # Ignore built packages:
+.swcrc
 public
 .yarn/sdks
 **.cjs

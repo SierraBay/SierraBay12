@@ -529,7 +529,7 @@ The _flatIcons list is a cache for generated icon files.
 
 			if(layer_image == copy) // 'layer_image' is an /image based on the object being flattened.
 				curblend = BLEND_OVERLAY
-				add = icon(layer_image.icon, layer_image.icon_state, base_icon_dir)
+				add = icon(layer_image.icon, layer_image.icon_state, base_icon_dir, no_anim ? 1 : null)
 			else // 'I' is an appearance object.
 				add = getFlatIcon(image(layer_image), curdir, curicon, curstate, curblend, FALSE, no_anim)
 			if(!add)
@@ -560,7 +560,9 @@ The _flatIcons list is a cache for generated icon files.
 			flat.Blend(rgb(255, 255, 255, appearance.alpha), ICON_MULTIPLY)
 
 		if(no_anim)
-			//Clean up repeated frames
+			var/icon/single = icon(flat, "", SOUTH, 1)
+			if(isicon(single) && single.Width() > 0)
+				return single
 			var/icon/cleaned = new /icon()
 			cleaned.Insert(flat, "", SOUTH, 1, 0)
 			return cleaned
@@ -713,7 +715,7 @@ lighting determines lighting capturing (optional), suppress_errors suppreses err
 
 	for(var/atom/A in atoms)
 		if(A)
-			var/icon/img = getFlatIcon(A)
+			var/icon/img = getFlatIcon(A, no_anim = TRUE)
 			if(istype(img, /icon))
 				if(istype(A, /mob/living) && A:lying)
 					img.BecomeLying()
@@ -729,11 +731,13 @@ lighting determines lighting capturing (optional), suppress_errors suppreses err
 
 	if(lighting)
 		for(var/atom/movable/lighting_overlay/lighting_overlay as anything in render_lighting)
-			var/icon/lighting_overlay_icon = getFlatIcon(lighting_overlay)
+			var/icon/lighting_overlay_icon = getFlatIcon(lighting_overlay, no_anim = TRUE)
 			var/x_offset = (lighting_overlay.x - tx) * world.icon_size
 			var/y_offset = (lighting_overlay.y - ty) * world.icon_size
 			cap.Blend(lighting_overlay_icon, ICON_MULTIPLY, lighting_overlay.pixel_x + x_offset, lighting_overlay.pixel_y + y_offset)
 
-	return cap
+	var/icon/cleaned = new /icon()
+	cleaned.Insert(cap, "", SOUTH, 1, 0)
+	return cleaned
 
 //[/SIERRA-EDIT]

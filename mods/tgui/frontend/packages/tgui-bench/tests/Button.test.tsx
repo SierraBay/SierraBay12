@@ -1,8 +1,6 @@
-import { linkEvent } from 'inferno';
-import { Button } from 'tgui/components';
-import { createRenderer } from 'tgui/renderer';
-
-const render = createRenderer();
+import { ReactNode } from 'react';
+import { render } from 'tgui/renderer';
+import { Button } from 'tgui-core/components';
 
 const handleClick = () => undefined;
 
@@ -16,15 +14,13 @@ export const SingleButtonWithCallback = () => {
   render(node);
 };
 
-export const SingleButtonWithLinkEvent = () => {
-  const node = (
-    <Button onClick={linkEvent(null, handleClick)}>Hello world!</Button>
-  );
+export const SingleButtonWithNamedCallback = () => {
+  const node = <Button onClick={handleClick}>Hello world!</Button>;
   render(node);
 };
 
 export const ListOfButtons = () => {
-  const nodes: JSX.Element[] = [];
+  const nodes: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const node = <Button key={i}>Hello world! {i}</Button>;
     nodes.push(node);
@@ -33,7 +29,7 @@ export const ListOfButtons = () => {
 };
 
 export const ListOfButtonsWithCallback = () => {
-  const nodes: JSX.Element[] = [];
+  const nodes: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const node = (
       <Button key={i} onClick={() => undefined}>
@@ -45,11 +41,11 @@ export const ListOfButtonsWithCallback = () => {
   render(<div>{nodes}</div>);
 };
 
-export const ListOfButtonsWithLinkEvent = () => {
-  const nodes: JSX.Element[] = [];
+export const ListOfButtonsWithNamedCallback = () => {
+  const nodes: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const node = (
-      <Button key={i} onClick={linkEvent(null, handleClick)}>
+      <Button key={i} onClick={handleClick}>
         Hello world! {i}
       </Button>
     );
@@ -59,7 +55,7 @@ export const ListOfButtonsWithLinkEvent = () => {
 };
 
 export const ListOfButtonsWithIcons = () => {
-  const nodes: JSX.Element[] = [];
+  const nodes: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const node = (
       <Button key={i} icon={'arrow-left'}>
@@ -72,7 +68,7 @@ export const ListOfButtonsWithIcons = () => {
 };
 
 export const ListOfButtonsWithTooltips = () => {
-  const nodes: JSX.Element[] = [];
+  const nodes: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const node = (
       <Button key={i} tooltip={'Hello world!'}>

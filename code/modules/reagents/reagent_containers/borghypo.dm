@@ -108,7 +108,7 @@
 				return TRUE
 
 /obj/item/reagent_containers/borghypo/attack_self(mob/user as mob)
-	ui_interact(user)
+	tgui_interact(user)
 
 /obj/item/reagent_containers/borghypo/examine(mob/user, distance)
 	. = ..()
@@ -127,16 +127,39 @@
 				return
 		to_chat(user, SPAN_WARNING("It is currently empty."))
 
-/obj/item/reagent_containers/borghypo/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = TRUE)
-	var/data = list()
-	data["selected"] = mode ? reagent_names[mode] : dispense.ref
-	data["synthReagents"] = reagent_names
-	data["bottles"] = list()
+/obj/item/reagent_containers/borghypo/tgui_state(mob/user)
+	return GLOB.tgui_inventory_state
 
+/obj/item/reagent_containers/borghypo/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BorgHypo", name)
+		ui.open()
+
+/obj/item/reagent_containers/borghypo/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list()
+	data["selected"] = mode ? reagent_names[mode] : dispense?.ref
+	data["synthReagents"] = list()
+	data["bottles"] = list()
+	for(var/datum/reagent/R as anything in reagent_volumes)
+		data["synthReagents"] += list(list("name" = initial(R.name), "volume" = reagent_volumes[R], "color" = initial(R.color)))
+	data["capacity"] = volume
+
+	for(var/obj/item/reagent_containers/bottle in available_bottles())
+		data["bottles"] += list(list(
+			"id" = ref(bottle),
+			"icon" = icon2base64(getFlatIcon(bottle)),
+			"name" = bottle.label_text || bottle.name,
+			"volume" = bottle.reagents?.total_volume || 0,
+			"capacity" = bottle.reagents?.maximum_volume || 0
+		))
+	return data
+
+/obj/item/reagent_containers/borghypo/proc/available_bottles()
 	var/list/bottles = list()
 
 	var/mob/living/silicon/robot/robot = loc
-	if (istype(robot))
+	if (istype(robot) && robot.module)
 		var/list/equipment = robot.module.equipment
 		for (var/obj/item/reagent_containers/glass/container in equipment)
 			// Will pick up on any containers directly in the loadout, like buckets and legacy robot bottles
@@ -149,49 +172,31 @@
 			if (istype(gripper.wrapped, /obj/item/reagent_containers/glass))
 				bottles += gripper.wrapped
 
-	for (var/obj/item/reagent_containers/bottle in bottles)
-		var/iconPath = "bottle-\ref[bottle].png"
-		var/icon/flatIcon = getFlatIcon(bottle)
-		flatIcon.Scale(64, 64) // Scale to avoid blurring in the browser
-		send_rsc(user, flatIcon, iconPath)
-		data["bottles"] += list(list( // It's completely ridiculous that this double list thing is necessary
-			"id" = ref(bottle),
-			"icon" = iconPath,
-			"name" = bottle.label_text || bottle.name,
-			"total_volume" = bottle.reagents ? bottle.reagents.total_volume : 0,
-			"maximum_volume" = bottle.reagents ? bottle.reagents.maximum_volume : 0
-		))
+	return bottles
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		var/nbottles = length(bottles)
-		var/width = max(330, nbottles * 165)
-		var/height = min(600, 240 + 10 * length(reagent_ids))
-		ui = new(user, src, ui_key, "borghypo.tmpl", name, width, height)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.auto_update_layout = TRUE
-		ui.set_auto_update(TRUE)
-
-/obj/item/reagent_containers/borghypo/OnTopic(mob/user, list/href_list, datum/topic_state/state)
-	var/selection = href_list["selected"]
-
-	var/obj/item/reagent_containers/bottle = locate(selection)
-	if (istype(bottle))
-		if (valid_container(user, bottle))
+/obj/item/reagent_containers/borghypo/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	var/selection = params["selected"]
+	if(action != "select" || !istext(selection) || loc != user)
+		return FALSE
+	for(var/obj/item/reagent_containers/bottle in available_bottles())
+		if(ref(bottle) == selection && valid_container(user, bottle) && bottle.reagents?.total_volume)
 			mode = 0
 			dispense = weakref(bottle)
 			to_chat(user, SPAN_NOTICE("Dispensing from \the [bottle]."))
-		return TOPIC_REFRESH
+			return TRUE
 
 	var/index = reagent_names.Find(selection)
 	if (index)
 		mode = index
 		dispense = null
 		to_chat(user, SPAN_NOTICE("Synthesizer is now producing [selection]."))
-		return TOPIC_REFRESH
+		return TRUE
 
-	return TOPIC_NOACTION
+	return FALSE
 
 /**
 * Check the bottle is still accessible.

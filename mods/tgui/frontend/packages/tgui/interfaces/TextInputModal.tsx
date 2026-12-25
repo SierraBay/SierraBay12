@@ -1,9 +1,11 @@
-import { Loader } from './common/Loader';
-import { InputButtons } from './common/InputButtons';
-import { useBackend, useLocalState } from '../backend';
-import { KEY_ENTER, KEY_ESCAPE } from '../../common/keycodes';
-import { Box, Section, Stack, TextArea } from '../components';
+import { useState } from 'react';
+import { Box, Section, Stack, TextArea } from 'tgui-core/components';
+import { KEY_ENTER, KEY_ESCAPE } from 'tgui-core/keycodes';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { InputButtons } from './common/InputButtons';
+import { Loader } from './common/Loader';
 
 type TextInputData = {
   large_buttons: boolean;
@@ -23,8 +25,8 @@ export const removeAllSkiplines = (toSanitize: string) => {
   return toSanitize.replace(/[\r\n]+/g, '');
 };
 
-export const TextInputModal = (props, context) => {
-  const { act, data } = useBackend<TextInputData>(context);
+export const TextInputModal = () => {
+  const { act, data } = useBackend<TextInputData>();
   const {
     max_length,
     message = '',
@@ -33,11 +35,7 @@ export const TextInputModal = (props, context) => {
     timeout,
     title,
   } = data;
-  const [input, setInput] = useLocalState<string>(
-    context,
-    'input',
-    placeholder || ''
-  );
+  const [input, setInput] = useState<string>(placeholder || '');
   const onType = (value: string) => {
     if (value === input) {
       return;
@@ -54,19 +52,20 @@ export const TextInputModal = (props, context) => {
     600,
     130 +
       (message.length > 40 ? Math.ceil(message.length / 4) : 0) +
-      (visualMultiline ? 80 : 0)
+      (visualMultiline ? 80 : 0),
   );
 
   return (
     <Window title={title} width={325} height={windowHeight}>
-      {timeout && <Loader value={timeout} />}
+      {!!timeout && <Loader value={timeout} />}
       <Window.Content
         onKeyDown={(event) => {
-          const keyCode = window.event ? event.which : event.keyCode;
+          const keyCode = event.keyCode;
           if (event.defaultPrevented && keyCode === KEY_ENTER) {
             return;
           }
           if (keyCode === KEY_ENTER && (!visualMultiline || !event.shiftKey)) {
+            event.preventDefault();
             act('submit', { entry: input });
           }
           if (keyCode === KEY_ESCAPE) {
@@ -80,7 +79,7 @@ export const TextInputModal = (props, context) => {
               <Box
                 color="label"
                 preserveWhitespace
-                style={{ 'overflow-wrap': 'break-word' }}
+                style={{ overflowWrap: 'break-word' }}
               >
                 {message}
               </Box>
@@ -102,8 +101,8 @@ export const TextInputModal = (props, context) => {
 };
 
 /** Gets the user input and invalidates if there's a constraint. */
-const InputArea = (props, context) => {
-  const { act, data } = useBackend<TextInputData>(context);
+const InputArea = (props) => {
+  const { act, data } = useBackend<TextInputData>();
   const { max_length, multiline } = data;
   const { input, onType } = props;
 
@@ -122,7 +121,7 @@ const InputArea = (props, context) => {
       }}
       onEnter={(event) => {
         event.stopPropagation();
-        if (visualMultiline && event.shiftKey) {
+        if (visualMultiline && 'shiftKey' in event && event.shiftKey) {
           return;
         }
         event.preventDefault();

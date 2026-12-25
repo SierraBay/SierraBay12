@@ -309,7 +309,7 @@
 			<tr><td colspan='2'>[SPAN_BAD("<center>Viral Pathogen detected in blood stream.</center>")]</td></tr>
 			<tr><td colspan='2'>[SPAN_BAD("<center>Large growth detected in frontal lobe, possibly cancerous.</center>")]</td></tr>
 		*/
-		dat += "<tr class='scan-row-vital'><td colspan = '2'>Antibody levels and immune system perfomance are at [scan["immune_system"]*100]% of baseline.</td></tr>"
+		dat += "<tr class='scan-row-vital'><td colspan = '2'>Antibody levels and immune system performance are at [scan["immune_system"]*100]% of baseline.</td></tr>"
 
 	//summary for the medically disinclined.
 	/*

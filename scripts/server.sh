@@ -1,5 +1,7 @@
 #! /bin/bash
 
+set -o pipefail
+
 [[ -z $DME ]] && DME=baystation12 # DME file/BYOND project to compile and run
 [[ -z $PORT ]] && PORT=5000 # Port to run Dream Daemon on
 [[ -z $GIT ]] && GIT=false # true, false, or any valid command; return value decides whether git is called to update the code
@@ -8,7 +10,6 @@
 [[ -z $GITDIR ]] && GITDIR=. # Directory of code or git repo, relative to $SERVERDIR
 [[ -z $EXTRA_DM_SH_ARGS ]] && EXTRA_DM_SH_ARGS="" # Extra args to pass to dm.sh
 [[ -z $SERVERDIR ]] && SERVERDIR=../ # Location of the server, relative to the directory this script is called with a pwd of
-[[ -z $GULP_PATH ]] && GULP_PATH=gulp # Location of gulp executable
 
 cd $SERVERDIR
 
@@ -39,10 +40,15 @@ while [[ ! -e stopserver ]]; do
 	[[ $UPDATE_FAIL != 0 ]] && exit $UPDATE_FAIL
 
 	# Update
-	cd "$GITDIR"
+	cd "$GITDIR" || exit 1
 	if $GIT; then
 		git fetch $REPO
 		git checkout $BRANCH && git pull $REPO $BRANCH
+	fi
+
+	# Build the browser assets before compiling DM, which consumes them.
+	if ! node scripts/build-tgui.cjs; then
+		exit 1
 	fi
 
 	# Compile
@@ -55,17 +61,6 @@ while [[ ! -e stopserver ]]; do
 		echo "Compilation failed; saving log to 'data/logs/compile_failure_$d.txt'!"
 		echo $DMoutput >> "data/logs/compile_failure_$d.txt"
 		UPDATE_FAIL=1 # this is probably fatal
-	else
-		echo "Compilation successful; running gulp..."
-		cd "$GITDIR/tgui"
-		Goutput="$($GULP_PATH | tee /dev/fd/5)"
-		Gret=$?
-		cd - # from $GITDIR/tgui
-		if [[ $Gret != 0 ]]; then # tgui might be borked but it shouldn't totally break stuff, so no UPDATE_FAIL here
-			d="$(date '+%X %x')"
-			echo "Gulp failed; saving log to 'data/logs/compile_failure_$d.txt'!"
-			echo $Goutput >> "data/logs/compile_failure_$d.txt"
-		fi
 	fi
 
 	[[ $UPDATE_FAIL != 0 ]] && exit $UPDATE_FAIL
@@ -76,8 +71,12 @@ while [[ ! -e stopserver ]]; do
 		cp "$GITDIR/$DME.rsc" .
 		cp -r "$GITDIR/nano" .
 		[[ ! -e btime.so && -e "$GITDIR/btime.so" ]] && cp "$GITDIR/btime.so" .
-		[[ ! -e tgui/assets ]] && mkdir -p tgui/assets
-		cp -r "$GITDIR/tgui/assets" ./tgui
+		tgui_dir=mods/tgui/frontend
+		mkdir -p "$tgui_dir/public" "$tgui_dir/packages/tgfont/static"
+		cp "$GITDIR/$tgui_dir/public/"{tgui.html,tgui.bundle.js,tgui.bundle.css} "$tgui_dir/public/" || exit 1
+		cp "$GITDIR/$tgui_dir/packages/tgfont/static/"tgfont.{css,eot,woff2} "$tgui_dir/packages/tgfont/static/" || exit 1
+		mkdir -p mods/tgui
+		cp -r "$GITDIR/mods/tgui/resources" mods/tgui/ || exit 1
 		[[ ! -e .git/logs ]] && mkdir -p .git/logs
 		cp "$GITDIR/.git/HEAD" ./.git/HEAD
 		cp "$GITDIR/.git/logs/HEAD" ./.git/logs/HEAD

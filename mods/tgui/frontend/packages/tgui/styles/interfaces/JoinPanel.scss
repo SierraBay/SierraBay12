@@ -1,0 +1,148 @@
+.JoinPanel__columns {
+  column-count: 3;
+  column-gap: 8px;
+}
+
+.JoinPanel__card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.JoinPanel__cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.75);
+}
+
+.JoinPanel__cardOpen {
+  font-size: 11px;
+  font-weight: normal;
+  color: rgba(0, 0, 0, 0.72);
+  white-space: nowrap;
+}
+
+.JoinPanel__cardBody {
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.JoinPanel__row {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.JoinPanel__jobBtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.1);
+  color: #000000;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.22);
+    border-color: rgba(0, 0, 0, 0.38);
+  }
+
+  &:active:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.3);
+  }
+
+  &:disabled {
+    background-color: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: rgba(0, 0, 0, 0.55);
+    cursor: default;
+  }
+}
+
+.JoinPanel__jobBtn--head {
+  font-weight: bold;
+}
+
+.JoinPanel__jobTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.JoinPanel__pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.JoinPanel__pip {
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 1px;
+  background-color: transparent;
+}
+
+.JoinPanel__pip--filled {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+.JoinPanel__pip--disabled {
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+.JoinPanel__jobInfo {
+  flex: 0 0 112px;
+  width: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.1);
+  color: #000000;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.JoinPanel__jobInfo--head {
+  font-weight: bold;
+}
+
+.JoinPanel__jobInfo--disabled {
+  background-color: #999999;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.JoinPanel__submaps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.JoinPanel__submaps .JoinPanel__card {
+  margin-bottom: 0;
+}

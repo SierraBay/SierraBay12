@@ -1,0 +1,58 @@
+/**
+ * Copyright (c) 2020 Aleksej Komarov
+ * SPDX-License-Identifier: MIT
+ */
+
+.theme-ntos_cat {
+  &:root {
+    --color-kitty: hsl(300, 100%, 85%);
+    --color-cuttie: hsl(5, 100%, 75%);
+
+    // Base
+    --font-family: Consolas, monospace;
+    --font-family-mono: Consolas, monospace;
+    --color-base: #773b20;
+    --color-primary: var(--color-kitty);
+    --color-secondary: var(--color-cuttie);
+    --color-section: rgba(54, 23, 40, 0.91);
+    --color-text: hsl(from var(--color-kitty) h s calc(l + 10));
+    --color-text-translucent: hsl(from var(--color-kitty) h s l / 0.75);
+    --color-label: #ffd1dd;
+    --color-good: var(--color-kitty);
+    --color-action: var(--color-kitty);
+    --base-gradient-spread: 12;
+
+    // Components
+    --button-background-default: hsl(from var(--color-kitty) h s 66);
+    --button-background-selected: hsl(227.5, 37.5%, 45%);
+    --button-background-caution: hsl(30, 87.5%, 34%);
+    --input-background: #371829;
+    --input-color: #ffe9f3;
+    --tooltip-background-lightness: 50;
+
+    .Layout__content {
+      background-color: #d87917;
+      background-image: url('../../assets/bg-cat.svg');
+      background-size: 100%;
+      background-repeat: no-repeat;
+    }
+  }
+
+  .Section {
+    outline: var(--border-thickness-small) solid var(--color-cuttie);
+  }
+
+  .Button {
+    background-color: hsl(0, 0%, 100%);
+    color: #8c2044;
+
+    &--selected {
+      background-color: #952453;
+      color: white;
+    }
+  }
+
+  .NtosWindow__header {
+    background-color: hsl(248, 17%, 27%);
+  }
+}

@@ -164,4 +164,4 @@
 				driver.metadata_buffer["artifact_effectrange"] = "[art.my_effect.effectrange]"
 		driver.data_buffer = jointext(dat, "\[br\]\[br\]")
 		playsound(src, 'sound/effects/fastbeep.ogg', 20)
-		SSnano.update_uis(driver.NM)
+		SStgui.update_uis(driver.NM)

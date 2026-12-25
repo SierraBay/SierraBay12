@@ -188,7 +188,7 @@ export const AutowikiTarget = new Juke.Target({
 export const YarnTarget = new Juke.Target({
   parameters: [CiParameter],
   inputs: [
-    "mods/tgui/frontend/.yarn/+(cache|releases|plugins|sdks)/**/*",
+    "mods/tgui/frontend/.yarn/+(cache|releases|plugins|patches|sdks)/**/*",
     "mods/tgui/frontend/**/package.json",
     "mods/tgui/frontend/yarn.lock",
   ],
@@ -233,9 +233,10 @@ export const TguiTarget = new Juke.Target({
   dependsOn: [YarnTarget],
   inputs: [
     "mods/tgui/frontend/.yarn/install-target",
+    "mods/tgui/frontend/.swcrc",
     "mods/tgui/frontend/webpack.config.js",
     "mods/tgui/frontend/**/package.json",
-    "mods/tgui/frontend/packages/**/*.+(js|cjs|ts|tsx|scss)",
+    "mods/tgui/frontend/packages/**/*.+(js|jsx|cjs|ts|tsx|scss|svg|png|jpg)",
     "mods/tgui/frontend/packages/tgfont/static/**",
   ],
   outputs: [

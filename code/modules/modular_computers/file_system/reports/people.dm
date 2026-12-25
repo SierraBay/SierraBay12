@@ -2,10 +2,16 @@
 /datum/report_field/people/proc/send_email(mob/user)
 	if(!get_value())
 		return //No one to send to anyway.
-	var/subject = sanitize(input(user, "Email Subject:", "Document Email", "Report Submission: [owner.display_name()]") as null|text)
-	var/body = sanitize(replacetext(input(user, "Email Body:", "Document Email", "Please see the attached document.") as null|message, "\n", "\[br\]"), MAX_PAPER_MESSAGE_LEN)
+	var/raw_subject = input(user, "Email Subject:", "Document Email", "Report Submission: [owner.display_name()]") as null|text
+	if(isnull(raw_subject))
+		return
+	var/subject = sanitize(raw_subject)
+	var/raw_body = input(user, "Email Body:", "Document Email", "Please see the attached document.") as null|message
+	if(isnull(raw_body))
+		return
+	var/body = sanitize(replacetext(raw_body, "\n", "\[br\]"), MAX_PAPER_MESSAGE_LEN)
 	var/attach_report = (alert(user, "Do you wish to attach [owner.display_name()]?","Document Email", "Yes.", "No.") == "Yes.") ? 1 : 0
-	if(alert(user, "Are you sure you want to send this email?","Document Email", "Yes.", "No.") == "No.")
+	if(alert(user, "Are you sure you want to send this email?","Document Email", "Yes.", "No.") != "Yes.")
 		return
 	var/datum/computer_file/data/text/report_file
 	if(attach_report)
@@ -18,20 +24,26 @@
 		report_file.filename = owner.filename
 	if(perform_send(subject, body, report_file))
 		to_chat(user, SPAN_NOTICE("The email has been sent."))
+	else
+		to_chat(user, SPAN_WARNING("Failed to send email: no reachable recipient email accounts found."))
 
 //Helper procs.
 /datum/report_field/people/proc/perform_send(subject, body, attach_report)
-	return
+	return FALSE
 
 /datum/report_field/people/proc/send_to_recipient(subject, body, attach_report, recipient)
+	if(!ntnet_global || !recipient)
+		return FALSE
 	var/datum/computer_file/data/email_account/server = ntnet_global.find_email_by_name(EMAIL_DOCUMENTS)
+	if(!server)
+		return FALSE
 	var/datum/computer_file/data/email_message/message = new()
 	message.title = subject
 	message.stored_data = sanitize(body, MAX_MESSAGE_LEN, FALSE)
 	message.source = server.login
 	message.recipient = recipient
 	message.attachment = attach_report
-	server.send_mail(recipient, message)
+	return server.send_mail(recipient, message)
 
 /datum/report_field/people/proc/format_output(name, rank, milrank)
 	. = list()
@@ -69,8 +81,7 @@
 
 /datum/report_field/people/from_manifest/perform_send(subject, body, attach_report)
 	var/login = find_email(value["name"])
-	send_to_recipient(subject, body, attach_report, login)
-	return 1
+	return send_to_recipient(subject, body, attach_report, login)
 
 //Lets you select multiple people.
 /datum/report_field/people/list_from_manifest
@@ -126,8 +137,11 @@
 				set_value(value - list(formatted_manifest[input]))
 
 //Batch-emails the list.
-/datum/report_field/people/list_from_manifest/perform_send(subject, body, attach_report)
+/datum/report_field/people/list_from_manifest/perform_send(subject, body, datum/computer_file/attach_report)
+	var/sent = 0
 	for(var/entry in value)
 		var/login = find_email(entry["name"])
-		send_to_recipient(subject, body, attach_report, login)
-	return 1
+		var/datum/computer_file/attachment_copy = istype(attach_report) ? attach_report.clone() : attach_report
+		if(send_to_recipient(subject, body, attachment_copy, login))
+			sent++
+	return sent > 0

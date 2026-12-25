@@ -1,4 +1,5 @@
-import { globalEvents } from '../events';
+import { globalEvents, setupGlobalEvents } from 'tgui-core/events';
+
 import { setupHotKeys } from '../hotkeys';
 
 jest.mock('../logging', () => ({
@@ -18,13 +19,14 @@ describe('SSInput macro passthrough', () => {
         'default.communication-ooc.command': '"ooc"',
       }),
     };
+    setupGlobalEvents();
     setupHotKeys();
     await Promise.resolve();
   });
 
   beforeEach(() => {
     jest.useFakeTimers();
-    window.dispatchEvent(new Event('focus'));
+    document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
   });
 
   afterEach(() => {
@@ -36,14 +38,14 @@ describe('SSInput macro passthrough', () => {
   const key = (
     type: string,
     keyCode: number,
-    target: Element = document.body
+    target: Element = document.body,
   ) =>
     target.dispatchEvent(
       new KeyboardEvent(type, {
         bubbles: true,
         keyCode,
         which: keyCode,
-      })
+      }),
     );
 
   const commands = () => (Byond.command as jest.Mock).mock.calls.flat();

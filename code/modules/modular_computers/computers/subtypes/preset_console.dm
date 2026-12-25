@@ -207,7 +207,8 @@
 
 /obj/machinery/computer/modular/preset/helm
 	default_software = list(
-		/datum/computer_file/program/ship/engine_control
+		/datum/computer_file/program/ship/engine_control,
+		/datum/computer_file/program/ship/helm,
 	)
 	uncreated_component_parts = list(
 		/obj/item/stock_parts/computer/ship_interface

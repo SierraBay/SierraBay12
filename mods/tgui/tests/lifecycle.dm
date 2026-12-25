@@ -47,7 +47,42 @@
 	qdel(window)
 	qdel(host)
 
+/datum/tgui_window/tgui_test
+	var/update_count = 0
+
+/datum/tgui_window/tgui_test/send_raw_message(message, force)
+	update_count++
+
+/datum/unit_test/tgui_lifecycle/proc/check_updates()
+	var/datum/tgui_test_host/host = new
+	var/datum/tgui/ui = new(null, host, "AlertModal")
+	var/datum/tgui_window/tgui_test/window = new
+	ui.window = window
+	var/list/payload = list("config" = list("status" = STATUS_INTERACTIVE), "data" = list("value" = 1))
+	ui.send_payload(payload.Copy(), full = TRUE)
+	ui.send_payload(payload)
+	if(window.update_count != 1)
+		fail("An unchanged tick repeated the initial full update.")
+	payload["data"]["value"] = 2
+	ui.send_payload(payload)
+	payload["config"]["status"] = STATUS_UPDATE
+	ui.send_payload(payload)
+	payload["shared"] = list("tab" = "other")
+	ui.send_payload(payload)
+	ui.send_payload(payload)
+	if(window.update_count != 4)
+		fail("Data, status or shared state changes were lost or duplicated.")
+	ui.send_payload(payload, force = TRUE)
+	ui.send_payload(payload.Copy(), full = TRUE)
+	ui.send_payload(payload)
+	if(window.update_count != 6)
+		fail("Forced or full updates did not refresh the digest.")
+	ui.close()
+	qdel(window)
+	qdel(host)
+
 /datum/unit_test/tgui_lifecycle/start_test()
+	check_updates()
 	check_manual_refresh()
 	var/initial_count = length(SStgui.open_uis)
 	var/old_stage = SSatoms.atom_init_stage

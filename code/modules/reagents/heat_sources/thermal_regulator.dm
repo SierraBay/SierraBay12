@@ -76,7 +76,7 @@
 	return ..()
 
 /obj/machinery/reagent_temperature/interface_interact(mob/user)
-	interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/reagent_temperature/ProcessAtomTemperature()
@@ -147,35 +147,73 @@
 	SetOverlays(adding_overlays)
 
 /obj/machinery/reagent_temperature/interact(mob/user)
+	tgui_interact(user)
 
-	var/dat = list()
-	dat += "<table>"
+/obj/machinery/reagent_temperature/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ThermalRegulator", capitalize(name))
+		ui.open()
 
-	dat += "<tr><td>Temperature Mode:</td><td><a href='byond://?src=\ref[src];switch_mode=heating'>[heating ? "Heat" : "Chill"]</a></td></tr>"
+/obj/machinery/reagent_temperature/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list()
+	data["active"] = (use_power == POWER_USE_ACTIVE)
+	data["operable"] = !inoperable()
+	data["heating"] = !!heating
+	data["current_temp"] = floor(temperature - T0C)
+	data["target_temp"] = round(target_temperature - T0C)
+	data["min_temp"] = round(min_temperature - T0C)
+	data["max_temp"] = round(max_temperature - T0C)
+	data["step"] = heating_power
+	data["has_container"] = !!container
+	if(container)
+		data["container_name"] = container.name
+		data["container_temp"] = floor(container.temperature - T0C)
+		if(container.reagents)
+			data["container_volume"] = container.reagents.total_volume
+			data["container_capacity"] = container.reagents.maximum_volume
+		else
+			data["container_volume"] = null
+			data["container_capacity"] = null
+	else
+		data["container_name"] = null
+		data["container_temp"] = null
+		data["container_volume"] = null
+		data["container_capacity"] = null
+	return data
 
-	dat += "<tr><td>Target temperature:</td><td>"
-
-	if(target_temperature > min_temperature)
-		dat += "<a href='byond://?src=\ref[src];adjust_temperature=-[heating_power]'>-</a> "
-
-	dat += "[target_temperature - T0C]C"
-
-	if(target_temperature < max_temperature)
-		dat += " <a href='byond://?src=\ref[src];adjust_temperature=[heating_power]'>+</a>"
-
-	dat += "</td></tr>"
-
-	dat += "<tr><td>Current temperature:</td><td>[floor(temperature - T0C)]C</td></tr>"
-
-	dat += "<tr><td>Loaded container:</td>"
-	dat += "<td>[container ? "[container.name] ([floor(container.temperature - T0C)]C) <a href='byond://?src=\ref[src];remove_container=1'>Remove</a>" : "None."]</td></tr>"
-
-	dat += "<tr><td>Switched:</td><td><a href='byond://?src=\ref[src];toggle_power=1'>[use_power == POWER_USE_ACTIVE ? "On" : "Off"]</a></td></tr>"
-	dat += "</table>"
-
-	var/datum/browser/popup = new(user, "\ref[src]-reagent_temperature_window", "[capitalize(name)]")
-	popup.set_content(jointext(dat, null))
-	popup.open()
+/obj/machinery/reagent_temperature/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	switch(action)
+		if("toggle_power")
+			if(ToggleUsePower() != TOPIC_REFRESH)
+				to_chat(user, SPAN_WARNING("The button clicks, but nothing happens."))
+				return FALSE
+			return TRUE
+		if("switch_mode")
+			ToggleMode()
+			return TRUE
+		if("adjust_temperature")
+			var/delta = text2num(params["delta"])
+			if(isnull(delta))
+				return FALSE
+			target_temperature = clamp(target_temperature + delta, min_temperature, max_temperature)
+			return TRUE
+		if("set_temperature")
+			var/temp_c = text2num(params["temperature"])
+			if(isnull(temp_c))
+				return FALSE
+			target_temperature = clamp(temp_c + T0C, min_temperature, max_temperature)
+			return TRUE
+		if("remove_container")
+			if(!container)
+				return FALSE
+			eject_beaker(user)
+			return TRUE
+	return FALSE
 
 /obj/machinery/reagent_temperature/CanUseTopic(mob/user, state, href_list)
 	if(href_list && href_list["remove_container"])

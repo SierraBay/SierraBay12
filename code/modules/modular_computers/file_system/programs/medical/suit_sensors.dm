@@ -46,33 +46,89 @@
 			return TRUE
 	return FALSE
 
-/datum/nano_module/program/crew_monitor/Topic(href, href_list)
-	if(..()) return 1
-
-	if(href_list["track"])
-		if(isAI(usr))
-			var/mob/living/silicon/ai/AI = usr
-			var/mob/living/carbon/human/H = locate(href_list["track"]) in SSmobs.mob_list
-			if(hassensorlevel(H, SUIT_SENSOR_TRACKING))
-				AI.ai_actual_track(H)
-		return 1
+// [SIERRA-EDIT] - Share the NTOS interface with the standalone console and silicon subsystems.
+/datum/nano_module/program/crew_monitor
+	var/tgui_interface = "NtosCrewMonitor"
 
 /datum/nano_module/program/crew_monitor/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
-	var/list/data = host.initial_data(program)
+	tgui_interact(user)
 
-	data["isAI"] = isAI(user)
-	var/Z = get_host_z()
-	data["crewmembers"] = crew_repository.health_data(Z)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/datum/nano_module/program/crew_monitor/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user?.client)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "crew_monitor.tmpl", "Crew Monitoring Computer", 1050, 800, state = state)
-
-		// adding a template with the key "mapContent" enables the map ui functionality
-		ui.add_template("mapContent", "crew_monitor_map_content.tmpl")
-		// adding a template with the key "mapHeader" replaces the map header content
-		ui.add_template("mapHeader", "crew_monitor_map_header.tmpl")
-
-		ui.set_initial_data(data)
+		ui = new(user, src, tgui_interface, "Crew Monitoring Computer")
 		ui.open()
-		ui.set_auto_update(1)
+
+/datum/nano_module/program/crew_monitor/tgui_state(mob/user)
+	return !program && issilicon(host) ? GLOB.tgui_self_state : ..()
+
+/datum/nano_module/program/crew_monitor/tgui_status(mob/user, datum/tgui_state/state)
+	if(!user?.client || QDELETED(host))
+		return STATUS_CLOSE
+	if(program)
+		if(QDELETED(program.computer) || !program.can_run(user) || !program.computer.get_ntnet_status())
+			return STATUS_CLOSE
+	else if(istype(host, /obj/machinery/computer/crew))
+		return host.tgui_status(user, state)
+	return ..()
+
+/datum/nano_module/program/crew_monitor/ui_assets(mob/user)
+	. = ..()
+	. += get_asset_datum(/datum/asset/simple/nanomaps)
+
+/datum/nano_module/program/crew_monitor/tgui_static_data(mob/user)
+	var/datum/asset/simple/nanomaps/maps = get_asset_datum(/datum/asset/simple/nanomaps)
+	var/list/decks = list()
+	for(var/z_level in GLOB.using_map.map_levels)
+		var/filename = map_image_file_name(z_level)
+		// [SIERRA-EDIT]
+		var/deck_number = GLOB.using_map.deck_numbers_by_z?["[z_level]"] || z_level
+		decks += list(list("z" = z_level, "number" = deck_number, "image" = maps.assets[filename] ? filename : null))
+		// [/SIERRA-EDIT]
+	return list("decks" = decks)
+
+/datum/nano_module/program/crew_monitor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_ntos_header_data(user)
+	if(!program)
+		data["PC_hasheader"] = FALSE
+		data["PC_device_theme"] = user.get_preference_value(/datum/client_preference/ntos_theme)
+	var/host_z = get_host_z()
+	var/list/crewmembers = list()
+	for(var/list/report as anything in crew_repository.health_data(host_z))
+		if(report["sensor_type"] < SUIT_SENSOR_BINARY)
+			continue
+		var/list/entry = report.Copy()
+		entry -= list("stat", "true_oxygenation")
+		crewmembers += list(entry)
+	data["host_z"] = host_z
+	data["is_ai"] = isAI(user)
+	data["crewmembers"] = crewmembers
+	return data
+
+/datum/nano_module/program/crew_monitor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(action != "track" || !isAI(ui.user) || !istext(params["ref"]))
+		return FALSE
+	var/mob/living/carbon/human/target = locate(params["ref"]) in SSmobs.mob_list
+	var/host_z = get_host_z()
+	if(!can_track_target(target, host_z, params["ref"]))
+		return FALSE
+	var/mob/living/silicon/ai/ai = ui.user
+	ai.ai_actual_track(target)
+	return TRUE
+
+/datum/nano_module/program/crew_monitor/proc/can_track_target(mob/living/carbon/human/target, host_z, target_ref)
+	if(!istype(target) || QDELETED(target) || !hassensorlevel(target, SUIT_SENSOR_TRACKING))
+		return FALSE
+	var/obj/item/clothing/under/uniform = target.w_uniform
+	var/target_z = get_z(target)
+	if(!uniform.has_sensor || !host_z || !target_z || !AreConnectedZLevels(host_z, target_z))
+		return FALSE
+	for(var/list/report as anything in crew_repository.health_data(host_z))
+		if(report["ref"] == target_ref && report["sensor_type"] >= SUIT_SENSOR_TRACKING && report["z"] > 0)
+			return TRUE
+	return FALSE
+// [SIERRA-EDIT]

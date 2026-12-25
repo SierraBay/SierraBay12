@@ -69,13 +69,52 @@
 	var/datum/asset/simple/common = get_asset_datum(/datum/asset/simple/nanoui_common)
 	var/datum/asset/simple/templates = get_asset_datum(/datum/asset/simple/nanoui_templates)
 	var/datum/asset/simple/designs = get_asset_datum(/datum/asset/simple/sierra_designs)
-	if(length(uncommon))
-		if(!islist(uncommon))
-			uncommon = list(uncommon)
-		SSassets.transport.send_assets(client, uncommon)
-	common.send(client)
-	templates.send(client)
-	designs.send(client)
+	if(!length(uncommon))
+		common.send(client)
+		templates.send(client)
+		designs.send(client)
+		return
+	if(!islist(uncommon))
+		uncommon = list(uncommon)
+	var/static/list/optional_images = list(
+		"uiBackground-NTsci.png",
+		"uiBackground-NTengi.png",
+		"uiBackground-NTmed.png",
+		"uiBackground-Syndicate.png",
+		"science.png"
+	)
+	var/static/list/template_extras = list()
+	var/list/common_assets = common.assets
+	var/list/to_send = common_assets.Copy()
+	to_send -= optional_images
+	for(var/z in GLOB.using_map.map_levels)
+		var/map_file = map_image_file_name(z)
+		if(map_file)
+			to_send -= map_file
+	for(var/asset_name in uncommon)
+		if(!(asset_name in to_send))
+			to_send += asset_name
+		if(!findtext(asset_name, ".tmpl"))
+			continue
+		var/list/extras = template_extras[asset_name]
+		if(isnull(extras))
+			extras = list()
+			var/datum/asset_cache_item/TACI = SSassets.cache[asset_name]
+			var/txt = TACI?.resource ? file2text(TACI.resource) : ""
+			if(findtext(txt, "ntscieMode"))
+				extras += "uiBackground-NTsci.png"
+			if(findtext(txt, "ntengiMode"))
+				extras += "uiBackground-NTengi.png"
+			if(findtext(txt, "ntmedMode"))
+				extras += "uiBackground-NTmed.png"
+			if(findtext(txt, "syndicateMode"))
+				extras += "uiBackground-Syndicate.png"
+			if(findtext(txt, "science.png"))
+				extras += "science.png"
+			template_extras[asset_name] = extras
+		for(var/extra in extras)
+			to_send |= extra
+	SSassets.transport.send_assets(client, to_send)
 
 /datum/asset/simple/sierra_designs
 	legacy = TRUE
@@ -83,7 +122,6 @@
 
 /// Map-only mappings avoid loading NanoUI's libraries into native TGUI pages.
 /datum/asset/simple/nanomaps
-	legacy = TRUE
 	keep_local_name = TRUE
 
 /datum/asset/simple/nanomaps/register()
@@ -103,7 +141,7 @@
 			var/obj/item/reagent_containers/food/drinks/glass2/glass = item
 			icon_state = initial(glass.base_icon)
 		var/filename = sanitizeFileName("[design.build_path].png")
-		assets[filename] = icon(icon_file || "", icon_state, SOUTH)
+		assets[filename] = icon(icon_file || "", icon_state, SOUTH, 1)
 		design.ui_data["icon"] = filename
 	return ..()
 

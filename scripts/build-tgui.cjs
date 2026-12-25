@@ -2,7 +2,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const frontend = path.resolve(__dirname, '../mods/tgui/frontend');
-const yarn = path.join(frontend, '.yarn/releases/yarn-4.0.2.cjs');
+const yarn = path.join(frontend, '.yarn/releases/yarn-4.8.1.cjs');
 const env = {
   ...process.env,
   CI: 'true',
@@ -23,6 +23,7 @@ function run(args) {
 run(['install', '--immutable']);
 if (process.argv.includes('--check')) {
   run(['tgui:tsc']);
+  run(['tgui:lint']);
   run(['exec', 'jest', '--ci', '--runInBand']);
 }
 run(['tgui:build']);

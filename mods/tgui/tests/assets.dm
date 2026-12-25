@@ -47,11 +47,22 @@
 	if(!first.legacy || !first.keep_local_name || SSassets.transport.get_asset_url("tgui_unit_test.txt") != "tgui_unit_test.txt")
 		fail("Fixed-name browser assets lost their compatibility name.")
 	var/datum/asset_transport/webroot/cdn = new
+	for(var/filename in list("tgui.bundle.js", "tgui.bundle.css", "buttons.mp4", "loop.mp4"))
+		var/datum/asset_cache_item/item = SSassets.cache[filename]
+		if(!item || item.legacy || !cdn.get_asset_suffex(item))
+			fail("CDN asset [filename] is missing or still sent via browse_rsc.")
 	if(cdn.get_asset_suffex(first) != "asset.[first.hash].txt")
 		fail("CDN URLs do not use the registered content hash.")
 	qdel(cdn)
 	SSassets.cache -= "tgui_unit_test.txt"
 	qdel(first)
+	var/icon/multi_frame_tail = icon('mods/tajara/icons/tajara_body/tail.dmi', "tajtail_idle0", SOUTH)
+	var/icon/single_frame_tail = icon('mods/tajara/icons/tajara_body/tail.dmi', "tajtail_idle0", SOUTH, 1)
+	var/raw_b64 = icon2base64(multi_frame_tail, "tgui_test_tail_raw")
+	var/flat_b64 = tgui_single_frame_icon_base64(multi_frame_tail, "tgui_test_tail_flat")
+	var/expected_b64 = icon2base64(single_frame_tail, "tgui_test_tail_expected")
+	if(!length(flat_b64) || length(flat_b64) >= length(raw_b64) || flat_b64 != expected_b64)
+		fail("tgui_single_frame_icon_base64 did not collapse multi-frame icon to frame 1 (raw=[length(raw_b64)], flat=[length(flat_b64)], expected=[length(expected_b64)]).")
 	if(!reported)
 		pass("TGUI, NanoUI and existing chat share registered assets.")
 	return TRUE

@@ -10,5 +10,10 @@
 /obj/machinery/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	. = ..()
 	if(!.)
-		CouldUseTopic(usr)
+		CouldUseTopic(ui?.user || usr)
+
+/obj/machinery/tgui_close(mob/user)
+	if(user?.machine == src)
+		user.unset_machine()
+	return ..()
 

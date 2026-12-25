@@ -13,7 +13,7 @@ process.chdir(__dirname);
 
 const sleep = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
-const IE_TIMEOUT_SECONDS = 60;
+const BROWSER_TIMEOUT_SECONDS = 60;
 
 const setup = async () => {
   const server = fastify();
@@ -31,15 +31,7 @@ const setup = async () => {
     .readFileSync(path.join(publicDir, 'tgui.html'), 'utf-8')
     .replace('<!-- tgui:assets -->\n', assets);
 
-  const fastifyStatic = require('@fastify/static');
-  const metaSym = Object.getOwnPropertySymbols(fastifyStatic).find((s) =>
-    s.toString().includes('plugin-meta')
-  );
-  if (metaSym && fastifyStatic[metaSym]) {
-    fastifyStatic[metaSym].fastify = '>=3.x';
-  }
-
-  server.register(fastifyStatic, {
+  server.register(require('@fastify/static'), {
     root: publicDir,
   });
 
@@ -75,18 +67,18 @@ const setup = async () => {
   });
 
   try {
-    await server.listen(3002, '0.0.0.0');
+    await server.listen({ port: 3002, host: '127.0.0.1' });
   } catch (err) {
     console.error(err);
     process.exit(1);
   }
 
   if (process.platform === 'win32') {
-    exec(`start "" "iexplore" "http://127.0.0.1:3002"`);
+    exec(`start "" "http://127.0.0.1:3002"`);
   }
 
-  console.log('Waiting for Internet Explorer to respond.');
-  for (let i = 0; i < IE_TIMEOUT_SECONDS; i++) {
+  console.log('Waiting for the browser at http://127.0.0.1:3002.');
+  for (let i = 0; i < BROWSER_TIMEOUT_SECONDS; i++) {
     await sleep(1000);
     if (hasResponded) {
       return;
