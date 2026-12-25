@@ -11,6 +11,7 @@
 	- Толчок растёт со штрафом оружия за одну руку, `one_hand_penalty`: это единственное число Бэй,
 	  которое отличает пистолет от винтовки и пулемёта. Без хвата двумя руками штраф считается
 	  несколько раз (`ce_get_recoil_strength()`). В OnyxBay пистолет и пулемёт толкают одинаково.
+	- Навык оружия меняет длину толчка и случайный сдвиг. У обученного стрелка множитель равен единице.
 	- Толчок это одна цепочка анимации из относительных шагов: туда, пауза, обратно
 	  (`ce_play_view_kick()`). Вид возвращается туда, где был (и на сдвиг прицела, если стрелок
 	  смотрит в него), а толчки очереди складываются. В OnyxBay возврат шёл в ноль и сдвиг вида
@@ -51,7 +52,18 @@
 /// Длина толчка вида от выстрела, пиксели: `ce_view_kick_px_per_point` на очко силы отдачи
 /// (`ce_get_recoil_strength()`). Ноль: оружие вид не толкает.
 /obj/item/gun/proc/ce_get_view_kick_reach(mob/user)
-	return ce_get_recoil_strength(user) * ce_view_kick_px_per_point
+	var/strength = ce_get_recoil_strength(user)
+	if(!strength)
+		return 0
+	return strength * ce_view_kick_px_per_point * ce_get_view_kick_skill_mult(user?.ce_get_shooter_skill())
+
+
+/// Camera kick multiplier for effective Weapons Expertise. A shooter without a skill uses the baseline.
+/proc/ce_get_view_kick_skill_mult(skill_level)
+	if(isnull(skill_level))
+		return 1
+	var/level = clamp(skill_level, SKILL_MIN, SKILL_MAX)
+	return max(0, 1 + (SKILL_TRAINED - level) * ce_view_kick_per_skill)
 
 
 /**
@@ -59,9 +71,8 @@
  * оружие вид не толкает. У выстрела в свою клетку направления нет: толчок нулевой, от него остаётся
  * один случайный сдвиг.
  */
-/obj/item/gun/proc/ce_get_view_kick(mob/user, atom/target)
+/obj/item/gun/proc/ce_get_view_kick(mob/user, atom/target, reach = ce_get_view_kick_reach(user))
 	RETURN_TYPE(/list)
-	var/reach = ce_get_view_kick_reach(user)
 	if(!reach)
 		return null
 	var/turf/from_turf = get_turf(user)
@@ -77,10 +88,13 @@
  * орудия меха, которое вид не толкает вовсе, и у стрелка без клиента.
  */
 /obj/item/gun/proc/ce_kick_view(mob/user, atom/target)
-	var/list/kick = ce_get_view_kick(user, target)
-	if(!kick || !user.client)
+	if(!user?.client)
 		return TRUE
-	var/jitter = ce_get_view_kick_reach(user) * ce_view_kick_jitter_share
+	var/reach = ce_get_view_kick_reach(user)
+	if(!reach)
+		return TRUE
+	var/list/kick = ce_get_view_kick(user, target, reach)
+	var/jitter = reach * ce_view_kick_jitter_share
 	ce_play_view_kick(user.client, kick[1] + (rand() * 2 - 1) * jitter, kick[2] + (rand() * 2 - 1) * jitter)
 	return TRUE
 

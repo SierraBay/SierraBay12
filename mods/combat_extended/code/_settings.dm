@@ -1080,6 +1080,22 @@ var/global/ce_ricochet_max_penetrating = 3
 // по чему щёлкнули, вектор идёт в неё без округления угла. План и сравнение с Авророй: README,
 // "Попиксельная стрельба и физические промахи".
 
+// Handheld spread half-angles in degrees, indexed by SKILL_WEAPONS from Unskilled to Master.
+var/global/list/ce_semi_half_angles = list(6.125, 3.15, 2.8, 2.45, 2.1)
+var/global/list/ce_auto_half_angles = list(29.75, 13, 10, 8, 6.5)
+var/global/ce_compact_spread_mult = 1.15
+var/global/ce_precision_spread_mult = 0.75
+var/global/ce_spread_grip_divisor = 8
+var/global/ce_burst_spread_step = 0.15
+var/global/ce_burst_spread_steps = 5
+var/global/ce_auto_spread_shots = 4
+/// Deciseconds after a shot before recovery starts, then time per recovered shot.
+var/global/ce_auto_recovery_delay = 3
+var/global/ce_auto_recovery_step = 1
+/// Minimum combined weapon accuracy and bulk before shooter, aim and burst modifiers.
+var/global/ce_rifle_handling_floor = -1
+
+// Legacy spread for unprofiled shots and the physical hits fallback.
 /// Дуга разброса на единицу `dispersion` оружия, градусы: снаряд отклоняется не дальше половины
 /// дуги в каждую сторону. Кор `setup_trajectory()` бросает ±9° на единицу, но там пуля попадала,
 /// войдя в клетку шириной 32 пикселя, а здесь линия должна пройти через тело шириной 20. 11 (около
@@ -1192,6 +1208,9 @@ var/global/ce_miss_pass_share = 70
 /// руку (обычный пистолет) толкает вид на 8 пикселей. Тряска Бэй: 32.
 var/global/ce_view_kick_px_per_point = 4
 
+/// Fraction of base camera kick added per level below Trained or removed per level above it.
+var/global/ce_view_kick_per_skill = 0.375
+
 /// Случайный сдвиг толчка, доля его длины в каждую сторону по каждой оси. 0.25 взято из OnyxBay: там
 /// ±1 пиксель на 4 пикселя толчка.
 var/global/ce_view_kick_jitter_share = 0.25
@@ -1220,11 +1239,7 @@ var/global/ce_view_kick_back_time = 3
 // ============================================================================================
 // Разброс от отдачи (`recoil_spread.dm`)
 // ============================================================================================
-// Образец CEV Eris (`/mob/living/var/recoil`): отдача копится на стрелке, идёт в угол разброса и
-// убывает сама. Там выстрел прибавляет силу отдачи оружия на отдачу пули (`kickback()`), потолок
-// 45 (`MAX_ACCURACY_OFFSET`), а каждые 0.1 с отдача теряет 0.4 и десятую часть остатка
-// (`calc_recoil()`): с потолка она сходит за 2.5 с. Числа ниже свои: стаки здесь меряет сила
-// толчка вида (`ce_get_recoil_strength()`), а убывают они по одному.
+// Legacy recoil stacks are only used outside the handheld spread model.
 
 /// Дуга разброса на стак отдачи, градусы: снаряд отклоняется не дальше половины дуги в каждую
 /// сторону. Прибавляется после навыка: умелый стрелок гасит разброс оружия, но не отдачу. Ноль
@@ -1240,6 +1255,9 @@ var/global/ce_recoil_spread_max_stacks = 30
 /// режиме (5 стаков, выстрел раз в децисекунду) доходит до потолка за 8 выстрелов, а с потолка
 /// стаки сходят за 3 с. Ноль и меньше: стаки не держатся вовсе.
 var/global/ce_recoil_spread_decay_time = 1
+
+/// Deciseconds before recoil starts decaying, per Weapons Expertise level below Trained.
+var/global/ce_recoil_spread_delay_per_skill = 3
 
 /// На столько больше стаков за выстрел получает стрелок за каждый уровень навыка оружия ниже
 /// обученного (`SKILL_TRAINED`), доля. За каждый уровень выше: на столько же меньше. 0.25 это шаг
