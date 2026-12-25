@@ -15,6 +15,8 @@ var/global/const/SAFETY_COOLDOWN = 100
 	var/eat_dir = WEST
 	var/chance_to_recycle = 1
 	construct_state = /singleton/machine_construction/default/panel_closed
+	// Ratings are summed, so extra manipulators would push the chance to 100%
+	maximum_component_parts = list(/obj/item/stock_parts/manipulator = 1, /obj/item/stock_parts = 10)
 	uncreated_component_parts = list(
 		/obj/item/stock_parts/radio/receiver,
 		/obj/item/stock_parts/power/apc
@@ -26,9 +28,7 @@ var/global/const/SAFETY_COOLDOWN = 100
 	update_icon()
 
 /obj/machinery/recycler/RefreshParts()
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		chance_to_recycle = 25 * M.rating //% of materials salvaged
-	chance_to_recycle = min(100, chance_to_recycle)
+	chance_to_recycle = clamp(25 * total_component_rating_of_type(/obj/item/stock_parts/manipulator), 1, 100) //% of materials salvaged
 
 /obj/machinery/recycler/examine(mob/user)
 	..()

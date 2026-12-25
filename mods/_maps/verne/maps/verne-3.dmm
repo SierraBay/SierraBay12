@@ -1026,6 +1026,9 @@
 /obj/structure/table/standard,
 /obj/floor_decal/corner/b_green/mono,
 /obj/item/storage/box/glasses/pint,
+/obj/machinery/media/music_writer{
+	pixel_x = -32
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/verne/common/messseating)
 "fv" = (
@@ -2076,6 +2079,22 @@
 	},
 /turf/simulated/floor/tiled/freezer,
 /area/verne/common/kitchen/fridge)
+"oj" = (
+/obj/machinery/door/firedoor,
+/obj/wallframe_spawn/reinforced/hull/verne,
+/obj/machinery/door/blast/regular{
+	dir = 4;
+	id_tag = "verneblast";
+	name = "Verne Protective Blast Doors"
+	},
+/obj/paint_stripe/gunmetal,
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/plating,
+/area/verne/bridge)
 "or" = (
 /obj/structure/table/woodentable,
 /obj/random/clipboard,
@@ -3179,6 +3198,11 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/item/music_player/boombox/custom_tape{
+	pixel_y = 7;
+	pixel_x = -2
+	},
+/obj/item/music_tape/custom,
 /turf/simulated/floor/carpet/blue2,
 /area/verne/common/professor)
 "xi" = (
@@ -14666,7 +14690,7 @@ vE
 oy
 Up
 kz
-kz
+oj
 gg
 gg
 gg

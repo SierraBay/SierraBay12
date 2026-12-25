@@ -1,3 +1,7 @@
+/obj/item/gun
+	/// Whether shots from this gun have zero spread.
+	var/ce_no_spread = FALSE
+
 /*
 	COMBAT_EXTENDED. Стрельба из-за щита (`mods/combat_extended/code/shields.dm`). Из стойки
 	"укрыться" стреляет только мастер, и выстрел раскрывает его голову и руку с оружием.
@@ -46,7 +50,12 @@
 	var/obj/item/projectile/shot = projectile
 	if(istype(shot))
 		shot.ce_gun_shot = TRUE
-		shot.ce_recoil_arc = user.ce_get_recoil_arc()
+		shot.ce_no_spread = ce_no_spread
+		if(shot.ce_no_spread)
+			shot.dispersion = 0
+			shot.ce_recoil_arc = 0
+		else
+			shot.ce_recoil_arc = user.ce_get_recoil_arc()
 
 
 /*

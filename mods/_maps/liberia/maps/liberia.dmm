@@ -822,32 +822,49 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "bz" = (
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/portables_connector,
-/obj/machinery/door/window/brigdoor/southright{
-	req_access = newlist()
-	},
 /obj/structure/window/reinforced{
 	dir = 4
+	},
+/obj/machinery/atm/liberia/mule{
+	pixel_y = 30
+	},
+/obj/machinery/door/window/northleft{
+	autoclose = 1;
+	autoset_access = 0;
+	name = "ATM Private";
+	dir = 2
+	},
+/obj/floor_decal/industrial/outline/yellow,
+/obj/machinery/atmospherics/pipe/simple/hidden/red{
+	dir = 6
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "bA" = (
-/obj/machinery/atmospherics/portables_connector,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/door/window/brigdoor/southright{
-	req_access = newlist()
+/obj/machinery/atm/liberia/mule{
+	pixel_y = 30
+	},
+/obj/machinery/door/window/northright{
+	autoclose = 1;
+	autoset_access = 0;
+	name = "ATM Private";
+	dir = 2
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/red{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "bB" = (
 /obj/paint/silver,
 /obj/paint_stripe/yellow,
-/obj/machinery/atmospherics/pipe/simple/hidden/red,
+/obj/machinery/atmospherics/pipe/simple/hidden/red{
+	dir = 9
+	},
 /turf/simulated/wall/r_titanium,
 /area/liberia/mule)
 "bC" = (
@@ -1044,11 +1061,16 @@
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
 "bT" = (
-/obj/floor_decal/corner/green{
-	dir = 5
+/obj/floor_decal/corner/brown{
+	dir = 10
+	},
+/obj/structure/cable/blue{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 6
+	dir = 10
 	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
@@ -1059,17 +1081,19 @@
 /obj/floor_decal/corner/green{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 4
-	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
 "bV" = (
-/obj/floor_decal/corner/green{
-	dir = 5
+/obj/floor_decal/corner/brown{
+	dir = 10
+	},
+/obj/structure/cable/blue{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 4
+	dir = 5
 	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
@@ -1077,13 +1101,10 @@
 /obj/floor_decal/corner/green{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/simple/hidden/red,
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
 "bX" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/floor_decal/corner/green{
 	dir = 5
 	},
@@ -1093,7 +1114,6 @@
 /obj/wallframe_spawn/reinforced/titanium,
 /obj/paint/silver,
 /obj/paint_stripe/yellow,
-/obj/machinery/atmospherics/pipe/simple/hidden/red,
 /turf/simulated/floor/plating,
 /area/liberia/mule)
 "bZ" = (
@@ -1346,10 +1366,10 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
-	dir = 9
-	},
 /obj/catwalk_plated,
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
+	dir = 10
+	},
 /turf/simulated/floor/plating,
 /area/liberia/mule)
 "cs" = (
@@ -1409,10 +1429,10 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "cw" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 4
-	},
 /obj/catwalk_plated,
+/obj/machinery/atmospherics/pipe/simple/hidden/red{
+	dir = 9
+	},
 /turf/simulated/floor/plating,
 /area/liberia/mule)
 "cx" = (
@@ -1420,10 +1440,7 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 10
+	dir = 6
 	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
@@ -1438,7 +1455,6 @@
 	locked = 1;
 	name = "Ship Exterior"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/red,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/liberia/mule)
 "cz" = (
@@ -1673,6 +1689,9 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
+	dir = 4
+	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
 "cV" = (
@@ -1683,6 +1702,9 @@
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan{
+	dir = 4
 	},
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
@@ -1695,9 +1717,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/simple/hidden,
 /turf/simulated/floor/tiled,
 /area/liberia/mule)
 "cX" = (
@@ -1812,9 +1832,6 @@
 	icon_state = "4-8"
 	},
 /obj/paint_stripe/yellow,
-/obj/machinery/atmospherics/pipe/simple/hidden/red{
-	dir = 9
-	},
 /turf/simulated/floor/plating,
 /area/liberia/mule)
 "dh" = (
@@ -2024,7 +2041,6 @@
 "dx" = (
 /obj/structure/table/steel,
 /obj/machinery/cell_charger,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
 /obj/structure/cable/blue{
 	d2 = 2;
 	icon_state = "0-2"
@@ -2049,7 +2065,6 @@
 /obj/machinery/suit_storage_unit/standard_unit{
 	req_access = list("ACCESS_MERCHANT")
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/borderfloor{
 	dir = 1
@@ -2623,18 +2638,18 @@
 /turf/simulated/floor/tiled/dark,
 /area/liberia/bridge)
 "ep" = (
-/obj/machinery/atm{
-	pixel_y = -30
-	},
 /obj/structure/window/reinforced{
 	dir = 4
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/door/window/northleft{
-	autoclose = 1;
-	autoset_access = 0;
-	name = "ATM Private"
+/obj/machinery/atmospherics/portables_connector{
+	dir = 1
 	},
+/obj/machinery/door/window/brigdoor/southright{
+	req_access = newlist();
+	dir = 1
+	},
+/obj/machinery/portable_atmospherics/canister/air,
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "eq" = (
@@ -3592,7 +3607,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/liberia/engineeringstorage)
 "fY" = (
-/obj/machinery/atm{
+/obj/machinery/atm/liberia{
 	pixel_x = -30
 	},
 /obj/structure/disposalpipe/segment,
@@ -8834,18 +8849,18 @@
 /turf/simulated/floor/tiled,
 /area/liberia/traidingroom)
 "VS" = (
-/obj/machinery/atm{
-	pixel_y = -30
-	},
 /obj/structure/window/reinforced{
 	dir = 8
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/door/window/northright{
-	autoclose = 1;
-	autoset_access = 0;
-	name = "ATM Private"
+/obj/machinery/atmospherics/portables_connector{
+	dir = 1
 	},
+/obj/machinery/door/window/brigdoor/southright{
+	req_access = newlist();
+	dir = 1
+	},
+/obj/machinery/portable_atmospherics/canister/air,
 /turf/simulated/floor/tiled/steel_grid,
 /area/liberia/mule)
 "VX" = (
@@ -24755,9 +24770,9 @@ aa
 aa
 bo
 bv
-bT
+bX
 cr
-cV
+bV
 ef
 bo
 aa
@@ -25159,7 +25174,7 @@ aa
 ex
 ex
 bx
-bV
+bX
 ct
 cV
 eg
@@ -25361,7 +25376,7 @@ aa
 kf
 ex
 by
-bV
+bX
 cu
 cV
 eh
@@ -25767,7 +25782,7 @@ ex
 bz
 bW
 cw
-cV
+bT
 ep
 ex
 aa

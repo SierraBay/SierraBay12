@@ -53,6 +53,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 4;
+	icon_state = "1-4"
+	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
 "ah" = (
@@ -97,13 +102,10 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/structure/sign/warning/high_voltage{
-	pixel_x = -32
-	},
 /obj/machinery/computer/air_control{
 	dir = 4;
 	frequency = 1442;
-	input_tag = "patrol_rust";
+	input_tag = "gkk_patrol_rust";
 	name = "RUST Injector Control Console";
 	output_tag = null
 	},
@@ -111,10 +113,6 @@
 	dir = 4;
 	pixel_x = -22;
 	req_access = list("ACCESS_ICCGN")
-	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
@@ -150,10 +148,10 @@
 "at" = (
 /obj/machinery/atmospherics/omni/mixer{
 	tag_north = 2;
-	tag_south = 1;
-	tag_south_con = 0.71;
 	tag_east = 1;
-	tag_east_con = 0.29
+	tag_east_con = 0.6;
+	tag_west_con = 0.4;
+	tag_west = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -206,19 +204,6 @@
 /obj/shuttle_landmark/facolony/celestehauler/farfleet,
 /turf/space,
 /area/space)
-"aE" = (
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/machinery/ion_engine{
-	dir = 8;
-	opacity = 1
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/ship/farfleet/maintenance/engine)
 "aG" = (
 /obj/machinery/light,
 /obj/machinery/sleeper{
@@ -254,31 +239,23 @@
 /area/ship/farfleet/command/bridge)
 "aI" = (
 /obj/floor_decal/industrial/outline/yellow,
-/obj/structure/extinguisher_cabinet{
-	pixel_x = -24;
-	dir = 4
-	},
 /obj/machinery/firealarm{
 	dir = 1;
 	pixel_y = -24
-	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
 	},
 /obj/machinery/fabricator/hacked{
 	desc = "Your typical Autolathe. It appears to have much more options than your regular one, however...";
 	name = "Unlocked Autolathe"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ship/farfleet/engineering/equipment)
-"aK" = (
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/alarm{
 	dir = 4;
 	pixel_x = -22;
 	req_access = list("ACCESS_ICCGN")
 	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ship/farfleet/engineering/equipment)
+"aK" = (
+/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
 	},
@@ -290,6 +267,9 @@
 	},
 /obj/item/stack/material/aluminium/fifty,
 /obj/item/stack/material/plastic/fifty,
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/equipment)
 "aL" = (
@@ -516,9 +496,7 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/command/launcher)
 "bn" = (
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 8
-	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "bs" = (
@@ -542,6 +520,11 @@
 /obj/machinery/door/firedoor{
 	req_access = list("ACCESS_ICCGN")
 	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor,
 /area/ship/farfleet/engineering/fussion/control)
 "bw" = (
@@ -552,9 +535,14 @@
 /turf/simulated/floor/wood/maple,
 /area/ship/farfleet/maintenance)
 "bx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
-	dir = 10
+/obj/machinery/atmospherics/portables_connector{
+	dir = 4
 	},
+/obj/floor_decal/industrial/outline{
+	color = "#55007f";
+	name = "purple outline"
+	},
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "by" = (
@@ -599,11 +587,6 @@
 	dir = 8;
 	pixel_x = 23;
 	pixel_y = -10
-	},
-/obj/machinery/light/small{
-	dir = 4;
-	pixel_x = 0;
-	pixel_y = 0
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/hallway)
@@ -779,7 +762,8 @@
 /area/ship/farfleet/engineering/fussion/control)
 "bS" = (
 /obj/machinery/atmospherics/binary/pump/high_power{
-	dir = 1
+	dir = 1;
+	name = "Hangar CO2 Supply"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -810,21 +794,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/atmos_equipment)
-"bY" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 4;
-	icon_state = "1-4"
-	},
-/obj/machinery/atmospherics/valve/shutoff/fuel,
-/obj/floor_decal/industrial/shutoff,
-/obj/machinery/shieldgen{
-	req_access = list("ACCESS_ICCGN")
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/ship/farfleet/maintenance/engine)
 "ca" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	dir = 10
@@ -960,7 +929,7 @@
 /obj/machinery/atmospherics/unary/outlet_injector{
 	frequency = 1442;
 	icon_state = "map_injector";
-	id = "patrol_rust";
+	id = "gkk_patrol_rust";
 	use_power = 1;
 	dir = 1;
 	injecting = 1
@@ -974,9 +943,6 @@
 	},
 /area/ship/farfleet/engineering/fussion/control)
 "cp" = (
-/obj/floor_decal/industrial/warning{
-	dir = 8
-	},
 /obj/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -1027,10 +993,6 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/crew/hallway/lower)
 "cx" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4;
-	icon_state = "conpipe-c"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
 	},
@@ -1049,6 +1011,10 @@
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 9
 	},
+/obj/structure/disposalpipe/segment{
+	dir = 4;
+	icon_state = "pipe-c"
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/medbay)
 "cB" = (
@@ -1065,11 +1031,11 @@
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance/waste)
 "cD" = (
-/obj/floor_decal/industrial/outline/yellow,
-/obj/structure/window/reinforced{
-	dir = 4
-	},
 /obj/machinery/portable_atmospherics/canister/hydrogen,
+/obj/floor_decal/industrial/outline{
+	color = "#55007f";
+	name = "purple outline"
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "cE" = (
@@ -1147,9 +1113,8 @@
 	dir = 4;
 	req_access = list("ACCESS_ICCGN")
 	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
+/obj/structure/extinguisher_cabinet{
+	pixel_y = 28
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/equipment)
@@ -1186,9 +1151,6 @@
 /turf/simulated/floor,
 /area/ship/farfleet/dock)
 "cQ" = (
-/obj/machinery/light/small{
-	dir = 8
-	},
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/recharge_station,
 /turf/simulated/floor/tiled/dark/monotile,
@@ -1255,11 +1217,6 @@
 /obj/floor_decal/corner/yellow{
 	dir = 9
 	},
-/obj/machinery/firealarm{
-	dir = 8;
-	pixel_x = -24;
-	pixel_y = 0
-	},
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -1291,6 +1248,9 @@
 /obj/item/taperoll/engineering/farfleet{
 	pixel_x = -7;
 	pixel_y = -8
+	},
+/obj/machinery/light{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/hallway)
@@ -1388,6 +1348,9 @@
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
+	},
+/obj/machinery/light{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/equipment)
@@ -1559,9 +1522,11 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "dE" = (
-/obj/machinery/meter,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
 	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 5
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -1793,7 +1758,7 @@
 	req_access = list("ACCESS_ICCGN")
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/dock)
@@ -1962,11 +1927,8 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "eP" = (
-/obj/floor_decal/industrial/outline/yellow,
-/obj/structure/window/reinforced{
-	dir = 4
-	},
 /obj/machinery/portable_atmospherics/canister/oxygen,
+/obj/floor_decal/industrial/outline/blue,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "eR" = (
@@ -2110,6 +2072,11 @@
 	pixel_x = 24;
 	pixel_y = 1
 	},
+/obj/machinery/alarm{
+	dir = 1;
+	pixel_y = -25;
+	req_access = list("ACCESS_ICCGN")
+	},
 /turf/simulated/floor/carpet/blue3,
 /area/ship/farfleet/command/bridge)
 "fq" = (
@@ -2145,12 +2112,13 @@
 	},
 /area/ship/farfleet/engineering/fussion/control)
 "fs" = (
-/obj/machinery/door/blast/regular{
-	dir = 2;
-	id_tag = "farfleet_fusion"
-	},
 /obj/structure/grille,
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/door/blast/regular{
+	dir = 2;
+	id_tag = "farfleet_fusion";
+	name = "Vent"
+	},
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -2203,39 +2171,29 @@
 	pixel_y = 32
 	},
 /obj/structure/table/steel_reinforced,
-/obj/structure/cable/yellow{
-	d2 = 4;
-	icon_state = "0-4"
-	},
 /obj/item/sticky_pad/random{
 	pixel_x = -8;
 	pixel_y = 10
 	},
 /obj/item/paper/farfleet/reactor,
+/obj/structure/cable/yellow{
+	d2 = 2;
+	icon_state = "0-2"
+	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
 "fA" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
+/obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 8
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 9
 	},
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -22;
-	req_access = list("ACCESS_ICCGN")
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
-/area/ship/farfleet/maintenance/engine)
+/turf/simulated/floor/tiled/techfloor,
+/area/ship/farfleet/engineering/atmospherics)
 "fB" = (
 /obj/machinery/radio_beacon{
 	opacity = 1
@@ -2557,7 +2515,7 @@
 	id = "sdisposalp"
 	},
 /obj/decal/cleanable/cobweb,
-/obj/machinery/light/small/red{
+/obj/machinery/light/small{
 	dir = 1
 	},
 /turf/simulated/floor/reinforced{
@@ -2754,7 +2712,6 @@
 	icon_state = "1-2"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/door/airlock/command{
 	name = "Communication Relay"
 	},
@@ -2933,6 +2890,10 @@
 	dir = 4
 	},
 /obj/floor_decal/industrial/warning/fulltile,
+/obj/structure/sign/warning/engineering_access{
+	dir = 1;
+	pixel_y = -32
+	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/atmos_equipment)
 "hY" = (
@@ -2943,6 +2904,7 @@
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/portable_atmospherics/canister/air,
+/obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "ia" = (
@@ -2970,31 +2932,29 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 8
 	},
-/obj/machinery/light/small{
-	dir = 4;
-	icon_state = "bulb1"
-	},
 /obj/structure/backup_server,
 /obj/floor_decal/industrial/outline/blue,
+/obj/machinery/light/small{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "ij" = (
-/obj/machinery/atmospherics/portables_connector{
-	dir = 1;
-	icon_state = "map_connector"
+/obj/machinery/atmospherics/valve{
+	dir = 4;
+	name = "Hangar CO2 Supply"
 	},
-/obj/floor_decal/industrial/hatch/blue{
-	color = "#00b8b2"
+/obj/floor_decal/industrial/outline/grey{
+	color = "#b95a00"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "ik" = (
-/obj/machinery/atmospherics/omni/mixer{
-	tag_south = 1;
-	tag_east = 2;
-	tag_west = 1;
-	tag_south_con = 0.71;
-	tag_west_con = 0.29
+/obj/machinery/light/spot{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/boron,
 /turf/simulated/floor/plating,
@@ -3011,25 +2971,13 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/crew/hallway/lower)
 "iz" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/door/firedoor{
+	req_access = list("ACCESS_ICCGN")
+	},
 /obj/machinery/door/airlock/highsecurity{
 	name = "Accelerator Bay";
 	dir = 8
-	},
-/obj/machinery/door/firedoor{
-	req_access = list("ACCESS_ICCGN")
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/maintenance/engine)
@@ -3040,15 +2988,13 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/eva)
 "iK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden{
-	dir = 5;
-	icon_state = "intact"
-	},
 /obj/floor_decal/industrial/warning/corner,
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
+/obj/machinery/atmospherics/omni/mixer{
+	tag_east = 1;
+	tag_west = 1;
+	tag_west_con = 0.29;
+	tag_north = 2;
+	tag_east_con = 0.71
 	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
@@ -3162,13 +3108,9 @@
 	pixel_y = 20;
 	pixel_x = 6
 	},
-/obj/item/reagent_containers/food/drinks/glass2/coffeecup/tall/black{
-	pixel_x = -8;
-	pixel_y = 18
-	},
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup/STC{
-	pixel_x = -13;
-	pixel_y = 1
+	pixel_x = -9;
+	pixel_y = 7
 	},
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup/STC{
 	pixel_x = -3;
@@ -3298,11 +3240,6 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/light_switch{
-	dir = 8;
-	pixel_x = 23;
-	pixel_y = -6
-	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/equipment)
 "jE" = (
@@ -3336,14 +3273,17 @@
 	pixel_x = 0;
 	pixel_y = 26
 	},
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
 "jJ" = (
-/obj/machinery/shield_diffuser,
-/obj/floor_decal/industrial/warning/fulltile,
-/turf/simulated/floor/reinforced{
-	map_airless = 1
+/obj/machinery/atmospherics/valve/shutoff/fuel{
+	dir = 8
 	},
+/obj/catwalk_plated/dark,
+/turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/atmospherics)
 "jO" = (
 /obj/machinery/firealarm{
@@ -3374,6 +3314,9 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -3482,9 +3425,10 @@
 /obj/floor_decal/spline/fancy/black{
 	dir = 4
 	},
-/obj/machinery/alarm{
+/obj/machinery/status_light{
+	pixel_x = 0;
 	pixel_y = 24;
-	req_access = list("ACCESS_ICCGN")
+	id_tag = "FarFleet_Eng"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
@@ -3527,18 +3471,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/atmos_equipment)
-"kE" = (
-/obj/floor_decal/industrial/outline/red,
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
-	},
-/obj/machinery/atmospherics/unary/tank/nitrogen{
-	start_pressure = 15000;
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/ship/farfleet/engineering/atmospherics)
 "kF" = (
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/dock)
@@ -3579,10 +3511,6 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
-	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "kP" = (
@@ -3595,30 +3523,30 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "kQ" = (
 /obj/wallframe_spawn/reinforced_phoron/hull,
-/obj/machinery/atmospherics/pipe/simple/visible/black,
 /obj/machinery/door/blast/regular{
 	density = 0;
 	dir = 2;
 	icon_state = "pdoor0";
 	id_tag = "farfleet_engineview";
-	name = "blast door";
+	name = "Viewing port";
 	opacity = 0
 	},
 /obj/paint/hull,
 /obj/machinery/door/firedoor{
 	req_access = list("ACCESS_ICCGN")
 	},
+/obj/machinery/atmospherics/pipe/simple/visible/fuel,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -3723,14 +3651,14 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
 	},
-/obj/machinery/light/small{
-	dir = 1
-	},
 /obj/machinery/light_switch{
 	pixel_x = -8;
 	pixel_y = 27
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -3810,9 +3738,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "lu" = (
 /obj/floor_decal/iccglogo/top_right,
@@ -3835,11 +3761,6 @@
 	},
 /obj/structure/bed/chair/comfy/black{
 	dir = 1
-	},
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
 	},
 /obj/structure/cable{
 	d1 = 4;
@@ -3885,9 +3806,6 @@
 /area/ship/farfleet/medbay/surgery)
 "lC" = (
 /obj/structure/window/reinforced,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
 /obj/machinery/reagentgrinder{
 	pixel_y = -1;
 	pixel_x = -1
@@ -3956,9 +3874,6 @@
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/pipedispenser/disposal{
 	anchored = 1
-	},
-/obj/machinery/light{
-	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -4099,14 +4014,14 @@
 /turf/simulated/floor/reinforced,
 /area/ship/farfleet/command/launcher)
 "mq" = (
+/obj/paint/red,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 8
+	dir = 4
 	},
 /obj/structure/shuttle/engine/heater{
 	dir = 4;
 	opacity = 1
 	},
-/obj/paint/red,
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/maintenance/engine)
 "ms" = (
@@ -4207,29 +4122,20 @@
 /area/ship/farfleet/engineering/storage)
 "mP" = (
 /obj/floor_decal/industrial/outline/yellow,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
 /obj/machinery/portable_atmospherics/canister/nitrogen,
-/obj/machinery/light{
-	dir = 1
-	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "mQ" = (
 /obj/floor_decal/industrial/outline/blue,
 /obj/machinery/atmospherics/unary/tank/oxygen{
-	dir = 4
+	dir = 4;
+	start_pressure = 20000
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
 "mT" = (
 /obj/machinery/firealarm{
 	pixel_y = 24
-	},
-/obj/machinery/light_switch{
-	pixel_x = 10;
-	pixel_y = 27
 	},
 /obj/machinery/alarm{
 	dir = 4;
@@ -4300,18 +4206,16 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/dock)
 "nl" = (
-/obj/floor_decal/industrial/shutoff,
-/obj/machinery/atmospherics/valve/shutoff/fuel,
-/obj/machinery/light/small{
-	dir = 4;
-	icon_state = "bulb1"
+/obj/machinery/light/spot{
+	dir = 4
 	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 4
+	},
+/obj/machinery/meter,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "nm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
 /obj/machinery/light/small{
 	dir = 4;
 	icon_state = "bulb1"
@@ -4568,14 +4472,12 @@
 	icon_state = "0-2"
 	},
 /obj/machinery/portable_atmospherics/canister/sleeping_agent,
+/obj/machinery/light/spot{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "nM" = (
-/obj/machinery/light/small{
-	dir = 4;
-	pixel_x = 0;
-	pixel_y = 0
-	},
 /obj/machinery/power/port_gen/pacman{
 	anchored = 1
 	},
@@ -4596,8 +4498,9 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
 "nP" = (
-/obj/machinery/meter,
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel,
+/obj/machinery/atmospherics/binary/pump/high_power{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "nS" = (
@@ -4606,11 +4509,6 @@
 	icon_state = "0-8"
 	},
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/structure/sign/warning/compressed_gas{
-	dir = 1;
-	pixel_x = 0;
-	pixel_y = -37
-	},
 /obj/machinery/power/apc{
 	dir = 4;
 	name = "east bump";
@@ -4669,9 +4567,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 5
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "on" = (
 /obj/machinery/optable,
@@ -4697,14 +4593,12 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "op" = (
-/obj/machinery/firealarm{
-	pixel_y = 24
-	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
-	},
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	dir = 4
+	},
+/obj/machinery/alarm{
+	pixel_y = 24;
+	req_access = list("ACCESS_ICCGN")
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -4788,16 +4682,10 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/command/launcher)
 "oH" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
-/obj/machinery/light/small/red{
+/obj/machinery/light/small{
 	dir = 8
 	},
 /turf/simulated/floor/reinforced{
@@ -4827,6 +4715,10 @@
 	use_power = 1
 	},
 /obj/floor_decal/industrial/warning/fulltile,
+/obj/structure/sign/warning/hot_exhaust{
+	dir = 4;
+	pixel_x = -32
+	},
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -4847,11 +4739,11 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
 	},
-/obj/machinery/light/small{
-	dir = 8
-	},
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/portable_atmospherics/powered/pump/filled,
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/atmos_equipment)
 "oW" = (
@@ -4887,9 +4779,9 @@
 	dir = 4
 	},
 /obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
 	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
@@ -4987,17 +4879,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "pz" = (
-/obj/machinery/atmospherics/valve/shutoff/fuel,
-/obj/floor_decal/industrial/shutoff,
+/obj/machinery/atmospherics/pipe/simple/hidden/fuel{
+	dir = 10
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
-"pC" = (
-/obj/structure/sign/warning/hot_exhaust{
-	dir = 4;
-	pixel_x = -32
-	},
-/turf/space,
-/area/space)
 "pE" = (
 /obj/structure/missile/he{
 	dir = 1
@@ -5094,14 +4980,12 @@
 /obj/machinery/smartfridge/secure/medbay{
 	req_access = list("ACCESS_ICCGN")
 	},
-/obj/machinery/door/window/brigdoor/northright{
-	dir = 2
-	},
 /obj/structure/wall_frame/standard,
 /obj/paint/dark_gunmetal,
 /obj/machinery/door/firedoor{
 	req_access = list("ACCESS_ICCGN")
 	},
+/obj/machinery/door/window/brigdoor/northright,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/medbay)
 "pV" = (
@@ -5274,17 +5158,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/medbay)
-"qT" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 4;
-	opacity = 1
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 8
-	},
-/obj/paint/red,
-/turf/simulated/wall/r_wall,
-/area/ship/farfleet/maintenance/engine)
 "rb" = (
 /obj/floor_decal/corner/darkblue{
 	dir = 4
@@ -5328,21 +5201,9 @@
 /area/ship/farfleet/medbay)
 "rg" = (
 /obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
-	},
-/obj/machinery/power/apc{
-	name = "south bump";
-	pixel_y = -24
-	},
-/obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/disposalpipe/segment{
 	dir = 8;
 	icon_state = "pipe-c"
@@ -5352,7 +5213,17 @@
 	d2 = 8;
 	icon_state = "1-8"
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
 /obj/structure/catwalk,
+/obj/machinery/power/apc/high/critical{
+	pixel_y = -24;
+	req_access = list("ACCESS_ICCGN")
+	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance/engine)
 "rn" = (
@@ -5416,8 +5287,7 @@
 	},
 /obj/floor_decal/industrial/hatch/yellow,
 /obj/machinery/door/airlock/atmos{
-	name = "Atmospherics Maintenance";
-	req_access = list("ACCESS_ICCGN");
+	name = "Atmospherics";
 	secured_wires = 1
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -5457,9 +5327,6 @@
 /obj/structure/sign/double/iccgflag/left{
 	pixel_y = 32
 	},
-/obj/floor_decal/spline/fancy/black/corner{
-	dir = 8
-	},
 /obj/machinery/light{
 	dir = 8
 	},
@@ -5467,9 +5334,10 @@
 /obj/machinery/computer/modular/preset/navigation{
 	dir = 4
 	},
-/obj/floor_decal/techfloor/corner,
-/obj/floor_decal/industrial/outline/red,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/floor_decal/borderfloorblack{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "rQ" = (
 /obj/structure/dispenser/oxygen,
@@ -5572,12 +5440,13 @@
 	},
 /obj/floor_decal/industrial/warning,
 /obj/machinery/atmospherics/unary/outlet_injector{
-	injecting = 1;
-	use_power = 1
+	frequency = 1442;
+	icon_state = "map_injector";
+	id = "iccgn_in_fuel";
+	use_power = 1;
+	injecting = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "sv" = (
 /obj/paint/dark_gunmetal,
@@ -5614,9 +5483,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 6
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "sH" = (
 /obj/machinery/door/airlock/highsecurity{
@@ -5650,26 +5517,7 @@
 	cell_type = /obj/item/cell/high
 	},
 /obj/floor_decal/borderfloorblack{
-	dir = 4
-	},
-/obj/floor_decal/corner/red/border{
-	dir = 4
-	},
-/obj/floor_decal/borderfloorblack/corner2{
-	dir = 5
-	},
-/obj/floor_decal/borderfloorblack{
-	dir = 8
-	},
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/obj/floor_decal/borderfloorblack/corner2{
-	dir = 10
-	},
-/obj/floor_decal/spline/fancy/black,
-/obj/machinery/door/window/phoronreinforced{
-	dir = 1
+	dir = 6
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
@@ -5742,11 +5590,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/crew/comms)
 "sV" = (
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/portables_connector{
 	dir = 8
 	},
 /obj/floor_decal/industrial/warning,
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "sW" = (
@@ -6022,9 +5870,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "un" = (
@@ -6047,14 +5893,13 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "uG" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/tank/carbon_dioxide{
-	dir = 1
+	dir = 1;
+	start_pressure = 20000
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
@@ -6121,13 +5966,7 @@
 /obj/floor_decal/borderfloorblack{
 	dir = 5
 	},
-/obj/floor_decal/corner/red/border{
-	dir = 5
-	},
-/obj/floor_decal/borderfloorblack/corner{
-	dir = 8
-	},
-/obj/floor_decal/corner/red/bordercorner{
+/obj/floor_decal/corner/red{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
@@ -6217,29 +6056,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "va" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
 	},
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10;
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/obj/paint/red,
+/turf/simulated/wall/r_wall,
 /area/ship/farfleet/maintenance/engine)
 "vg" = (
 /obj/machinery/pointdefense{
@@ -6370,9 +6191,6 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/crew/hallway)
 "vK" = (
-/obj/machinery/door/window{
-	dir = 8
-	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "vW" = (
@@ -6385,7 +6203,8 @@
 /area/ship/farfleet/crew/brig/emergency_armory)
 "vX" = (
 /obj/machinery/atmospherics/unary/tank/air{
-	dir = 1
+	dir = 1;
+	start_pressure = 5000
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -6433,23 +6252,11 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/medbay/storage)
 "wl" = (
-/obj/structure/bed/chair/comfy/blue{
-	dir = 8
-	},
-/obj/structure/window/boron_reinforced{
+/obj/floor_decal/borderfloorblack,
+/obj/floor_decal/corner/red{
 	dir = 4
 	},
-/obj/floor_decal/spline/fancy/black,
-/obj/structure/window/boron_reinforced,
-/obj/floor_decal/techfloor/corner{
-	dir = 1
-	},
-/obj/floor_decal/industrial/outline/yellow,
-/obj/item/clothing/accessory/prayer_beads{
-	pixel_x = 1;
-	pixel_y = -1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
+/turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "wm" = (
 /obj/machinery/sleeper{
@@ -6502,6 +6309,11 @@
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
@@ -6611,9 +6423,7 @@
 /turf/simulated/floor/plating,
 /area/ship/farfleet/command/launcher)
 "xs" = (
-/obj/machinery/atmospherics/pipe/simple/visible/yellow{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/simple/visible/yellow,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "xw" = (
@@ -6705,18 +6515,18 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/crew/brig/emergency_armory)
 "xO" = (
-/obj/floor_decal/industrial/warning/fulltile,
-/obj/machinery/fusion_fuel_compressor,
-/turf/simulated/floor/reinforced,
+/obj/structure/closet/crate/radiation,
+/obj/item/stack/material/deuterium/fifty,
+/obj/item/stack/material/deuterium/fifty,
+/obj/item/stack/material/deuterium/fifty,
+/obj/item/stack/material/tritium/fifty,
+/obj/item/stack/material/tritium/fifty,
+/obj/item/stack/material/tritium/fifty,
+/turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "xQ" = (
 /obj/floor_decal/industrial/warning{
 	dir = 4
-	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
@@ -6963,9 +6773,6 @@
 	pixel_y = 0
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
 /obj/floor_decal/industrial/shutoff{
 	dir = 8
 	},
@@ -7113,23 +6920,18 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/medbay/morgue)
 "Ad" = (
-/obj/floor_decal/spline/fancy/black{
-	dir = 10
-	},
-/obj/structure/window/boron_reinforced,
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/machinery/computer/modular/preset/munitions/iccg{
 	dir = 4
 	},
-/obj/structure/window/boron_reinforced{
-	dir = 8
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/floor_decal/techfloor/corner{
+/obj/floor_decal/borderfloorblack{
+	dir = 10
+	},
+/obj/floor_decal/corner/red{
 	dir = 4
 	},
-/obj/floor_decal/industrial/outline/red,
-/turf/simulated/floor/tiled/dark/monotile,
+/turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "Aj" = (
 /obj/paint/silver,
@@ -7335,6 +7137,9 @@
 /obj/machinery/light{
 	dir = 1
 	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/command/bridge)
 "BD" = (
@@ -7453,14 +7258,18 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/dock)
 "Cg" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8";
-	pixel_y = 0
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
 	},
-/obj/paint/red,
-/turf/simulated/wall/r_wall,
+/obj/structure/table/rack/dark,
+/obj/item/ladder_mobile{
+	pixel_x = 0;
+	pixel_y = 5
+	},
+/obj/item/ladder_mobile,
+/turf/simulated/floor/reinforced{
+	map_airless = 1
+	},
 /area/ship/farfleet/maintenance/engine)
 "Ci" = (
 /obj/item/tank/hydrogen,
@@ -7485,25 +7294,20 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/command/launcher)
-"Cl" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
-	start_pressure = 20000;
-	dir = 1
+"Cm" = (
+/obj/structure/cable/yellow{
+	d2 = 4;
+	icon_state = "0-4"
+	},
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/power/port_gen/pacman/mrs{
+	anchored = 1
 	},
 /obj/floor_decal/industrial/outline/yellow,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/ship/farfleet/engineering/atmospherics)
-"Cm" = (
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/obj/structure/closet/crate/radiation,
-/obj/item/stack/material/deuterium/fifty,
-/obj/item/stack/material/deuterium/fifty,
-/obj/item/stack/material/deuterium/fifty,
-/obj/item/stack/material/tritium/fifty,
-/obj/item/stack/material/tritium/fifty,
-/obj/item/stack/material/tritium/fifty,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "Cn" = (
@@ -7556,15 +7360,20 @@
 	},
 /area/ship/farfleet/maintenance/waste)
 "CD" = (
-/obj/machinery/alarm{
-	pixel_y = 24;
-	req_access = list("ACCESS_ICCGN")
-	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 8
-	},
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/light/spot{
+	dir = 1
+	},
+/obj/machinery/firealarm{
+	pixel_y = 24
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -7615,17 +7424,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/crew/brig/emergency_armory)
 "CK" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 6
 	},
-/obj/item/ladder_mobile{
-	pixel_x = 0;
-	pixel_y = 5
-	},
-/obj/item/ladder_mobile,
-/obj/structure/table/rack/dark,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -7644,7 +7445,7 @@
 /obj/floor_decal/corner/lightgrey{
 	dir = 8
 	},
-/obj/machinery/light,
+/obj/machinery/light/spot,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "CO" = (
@@ -7724,9 +7525,7 @@
 	id_tag = "FarFleet_Eng";
 	name = "Sensor"
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "Dl" = (
 /obj/structure/catwalk,
@@ -7755,8 +7554,10 @@
 /obj/floor_decal/corner/black{
 	dir = 10
 	},
-/obj/machinery/atmospherics/pipe/manifold4w/visible/fuel,
 /obj/machinery/meter,
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Dz" = (
@@ -7866,21 +7667,16 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/ship/farfleet/medbay)
 "En" = (
-/obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/portables_connector{
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 1
 	},
-/obj/floor_decal/industrial/hatch/orange{
-	color = "#55007f"
-	},
+/obj/machinery/meter,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Eq" = (
 /obj/floor_decal/industrial/outline/yellow,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
+/obj/machinery/atmospherics/unary/vent_pump/on,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Es" = (
@@ -8028,9 +7824,8 @@
 	tag_north = 1;
 	tag_north_con = 0.21
 	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
+/obj/machinery/light/spot{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -8200,9 +7995,6 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/floor_decal/industrial/danger,
@@ -8380,7 +8172,6 @@
 	pixel_x = 0;
 	pixel_y = -42
 	},
-/obj/machinery/light/small/red,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -8389,6 +8180,7 @@
 	dir = 8
 	},
 /obj/structure/catwalk,
+/obj/machinery/light/small,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance/engine)
 "GJ" = (
@@ -8526,7 +8318,7 @@
 "Hv" = (
 /obj/paint/hull,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/wall/ocp_wall,
 /area/ship/farfleet/engineering/atmospherics)
@@ -8682,12 +8474,10 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/dock)
 "Ih" = (
-/obj/machinery/atmospherics/unary/tank/oxygen{
-	dir = 4;
-	start_pressure = 30000
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
+	dir = 8
 	},
-/obj/floor_decal/industrial/outline/blue,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Ik" = (
 /obj/structure/extinguisher_cabinet{
@@ -8815,10 +8605,10 @@
 	pixel_y = -32;
 	dir = 1
 	},
-/obj/machinery/light,
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	dir = 9
 	},
+/obj/machinery/light/spot,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Jy" = (
@@ -8956,7 +8746,7 @@
 "JY" = (
 /obj/paint/silver,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/engineering/atmospherics)
@@ -8981,9 +8771,11 @@
 /obj/machinery/atmospherics/pipe/simple/visible/black{
 	dir = 4
 	},
-/obj/machinery/light/small{
+/obj/machinery/light/spot{
 	dir = 1
 	},
+/obj/machinery/computer/modular/preset/helm,
+/obj/item/paper/farfleet/engine,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Kv" = (
@@ -9050,6 +8842,7 @@
 	pixel_x = -22;
 	req_access = list("ACCESS_ICCGN")
 	},
+/obj/machinery/light/spot,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "KC" = (
@@ -9105,13 +8898,13 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/command/launcher)
 "KK" = (
-/obj/machinery/atmospherics/pipe/simple/visible/fuel,
-/obj/machinery/meter,
 /obj/machinery/firealarm{
 	dir = 4;
 	pixel_x = 26
 	},
-/turf/simulated/floor/tiled/techfloor,
+/obj/machinery/atmospherics/valve/shutoff/fuel,
+/obj/catwalk_plated/dark,
+/turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/atmospherics)
 "KO" = (
 /obj/floor_decal/industrial/warning/corner{
@@ -9152,12 +8945,6 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/crew/hallway/lower)
 "KV" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
@@ -9178,12 +8965,17 @@
 /turf/simulated/floor/plating,
 /area/ship/farfleet/command/launcher)
 "Ld" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
-	dir = 1;
-	start_pressure = 20000
+/obj/structure/grille,
+/obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/door/blast/regular{
+	dir = 2;
+	id_tag = "farfleet_fusion";
+	name = "Vent"
 	},
-/obj/floor_decal/industrial/outline/yellow,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/machinery/shield_diffuser,
+/turf/simulated/floor/reinforced{
+	map_airless = 1
+	},
 /area/ship/farfleet/engineering/atmospherics)
 "Lf" = (
 /obj/decal/cleanable/dirt,
@@ -9430,20 +9222,9 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "MD" = (
-/obj/structure/cable/yellow{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/machinery/power/port_gen/pacman/mrs{
-	anchored = 1
-	},
-/obj/floor_decal/industrial/warning,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/plating,
+/obj/machinery/fusion_fuel_compressor,
+/obj/floor_decal/industrial/warning/fulltile,
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/fussion/control)
 "MG" = (
 /obj/structure/cable{
@@ -9651,7 +9432,7 @@
 /obj/floor_decal/corner/grey/bordercorner,
 /obj/structure/disposalpipe/segment{
 	dir = 4;
-	icon_state = "conpipe-c"
+	icon_state = "pipe-c"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/crew/hallway/lower)
@@ -9675,9 +9456,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 9
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "NF" = (
 /obj/structure/cable/yellow{
@@ -9749,17 +9528,11 @@
 /turf/simulated/wall/ocp_wall,
 /area/ship/farfleet/engineering/atmospherics)
 "NL" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/fuel{
-	dir = 6
-	},
 /obj/decal/cleanable/cobweb,
-/obj/machinery/light/small/red{
+/obj/machinery/light/small{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
 /turf/simulated/floor/reinforced{
@@ -10143,11 +9916,6 @@
 /obj/paint/dark_gunmetal,
 /obj/wallframe_spawn/reinforced_phoron,
 /obj/paint_stripe/yellow,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /obj/machinery/door/blast/regular{
 	dir = 4;
 	id_tag = "fusion_observation_farfleet"
@@ -10187,6 +9955,11 @@
 	},
 /obj/structure/bed/chair/comfy/brown{
 	dir = 4
+	},
+/obj/structure/cable/yellow{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
@@ -10274,21 +10047,19 @@
 	},
 /area/ship/farfleet/engineering/fussion/control)
 "PV" = (
-/obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/portables_connector{
 	dir = 4
 	},
-/obj/machinery/light/small{
-	dir = 8;
-	icon_state = "bulb1"
-	},
+/obj/floor_decal/industrial/outline/green,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "PY" = (
-/obj/floor_decal/industrial/warning/corner{
-	dir = 1
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable/yellow{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "Qa" = (
@@ -10574,10 +10345,12 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Rj" = (
-/obj/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 10
+/obj/machinery/atmospherics/portables_connector{
+	dir = 8;
+	icon_state = "map_connector"
 	},
+/obj/floor_decal/industrial/outline/blue,
+/obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Rk" = (
@@ -10742,21 +10515,13 @@
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 4
 	},
-/obj/machinery/light/small{
-	dir = 4;
-	icon_state = "bulb1"
-	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Su" = (
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
+/obj/machinery/atmospherics/portables_connector{
+	dir = 4
 	},
-/obj/floor_decal/industrial/warning/corner{
-	dir = 8
-	},
+/obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/plating,
 /area/ship/farfleet/engineering/fussion/control)
 "Sv" = (
@@ -10848,7 +10613,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/floor_decal/industrial/hatch/yellow,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/firedoor{
 	req_access = list("ACCESS_ICCGN")
 	},
@@ -10866,24 +10630,25 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/fuel,
-/obj/machinery/computer/modular/preset/helm{
-	dir = 8
-	},
 /obj/machinery/button/blast_door{
 	id_tag = "farfleet_fusion";
-	name = "Chamber Vent Control";
-	pixel_y = 26;
-	pixel_x = 4;
+	name = "Chamber Vent control";
+	pixel_y = 24;
+	pixel_x = 6;
 	req_access = list("ACCESS_ICCGN")
 	},
 /obj/machinery/button/blast_door{
 	id_tag = "farfleet_engineview";
-	name = "Chamber viewing port control";
-	pixel_x = -7;
-	pixel_y = 26;
+	name = "Chamber Viewing Port control";
+	pixel_x = -6;
+	pixel_y = 24;
 	req_access = list("ACCESS_ICCGN")
 	},
-/obj/item/paper/farfleet/engine,
+/obj/machinery/computer/air_control{
+	input_tag = "iccgn_in_fuel";
+	sensor_tag = "FarFleet_Eng";
+	frequency = 1442
+	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Ti" = (
@@ -10918,11 +10683,6 @@
 	pixel_y = 33;
 	pixel_x = 0;
 	req_access = list("ACCESS_ICCGN")
-	},
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/engineering/fussion/control)
@@ -10976,22 +10736,15 @@
 /obj/structure/sign/double/iccgflag/right{
 	pixel_y = 32
 	},
-/obj/floor_decal/borderfloorblack,
 /obj/floor_decal/borderfloorblack{
 	dir = 1
 	},
-/obj/floor_decal/corner/red/border,
-/obj/floor_decal/corner/red/border{
-	dir = 1
+/obj/structure/bed/chair/comfy/blue{
+	dir = 8
 	},
-/obj/floor_decal/borderfloorblack/corner2{
-	dir = 4
+/obj/floor_decal/corner/red{
+	dir = 8
 	},
-/obj/floor_decal/borderfloorblack/corner2,
-/obj/floor_decal/corner/red/bordercorner2{
-	dir = 4
-	},
-/obj/floor_decal/corner/red/bordercorner2,
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "TF" = (
@@ -11007,14 +10760,12 @@
 "TH" = (
 /obj/decal/cleanable/dirt,
 /obj/floor_decal/industrial/outline/yellow,
-/obj/machinery/light/small{
-	dir = 4;
-	pixel_x = 0;
-	pixel_y = 0
-	},
 /obj/structure/table/steel_reinforced,
 /obj/item/scrubpack/standard,
 /obj/machinery/recharger,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ship/farfleet/engineering/atmos_equipment)
 "TL" = (
@@ -11130,7 +10881,8 @@
 "Ut" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/machinery/atmospherics/unary/tank/air{
-	dir = 1
+	dir = 1;
+	start_pressure = 5000
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
@@ -11244,9 +10996,11 @@
 /turf/simulated/wall/r_wall,
 /area/ship/farfleet/maintenance)
 "VN" = (
-/obj/machinery/atmospherics/binary/pump/high_power{
-	max_pressure_setting = 20000;
-	power_rating = 65000
+/obj/machinery/atmospherics/portables_connector{
+	dir = 8
+	},
+/obj/floor_decal/industrial/outline/grey{
+	color = "#b95a00"
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
@@ -11409,12 +11163,16 @@
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance)
 "WH" = (
-/obj/machinery/atmospherics/portables_connector,
-/obj/floor_decal/industrial/outline/grey{
-	color = "#b95a00"
+/obj/machinery/atmospherics/pipe/simple/visible/fuel{
+	dir = 4
 	},
-/turf/simulated/floor/tiled/techfloor,
-/area/ship/farfleet/engineering/atmospherics)
+/obj/machinery/shieldgen{
+	req_access = list("ACCESS_ICCGN")
+	},
+/turf/simulated/floor/reinforced{
+	map_airless = 1
+	},
+/area/ship/farfleet/maintenance/engine)
 "WK" = (
 /obj/machinery/atmospherics/unary/tank/nitrogen{
 	start_pressure = 20000;
@@ -11517,11 +11275,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/ship/farfleet/engineering/atmospherics)
 "Xn" = (
+/obj/floor_decal/industrial/outline/red,
 /obj/machinery/atmospherics/unary/tank/nitrogen{
-	start_pressure = 15000;
+	start_pressure = 20000;
 	dir = 4
 	},
-/obj/floor_decal/industrial/outline/red,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/ship/farfleet/engineering/atmospherics)
 "Xp" = (
@@ -11548,7 +11306,8 @@
 /area/ship/farfleet/engineering/fussion/control)
 "XD" = (
 /obj/machinery/atmospherics/binary/pump/high_power{
-	dir = 1
+	dir = 1;
+	name = "Engine CO2 Supply"
 	},
 /obj/structure/closet/hydrant{
 	pixel_x = 24
@@ -11569,12 +11328,6 @@
 /turf/simulated/floor/tiled/dark,
 /area/ship/farfleet/command/bridge)
 "XK" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2";
-	pixel_y = 0
-	},
 /obj/machinery/atmospherics/pipe/manifold/visible/fuel{
 	dir = 8
 	},
@@ -11583,7 +11336,6 @@
 	pixel_x = -24;
 	pixel_y = 0
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -11601,11 +11353,6 @@
 	dir = 9
 	},
 /obj/structure/catwalk,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
 /turf/simulated/floor/plating,
 /area/ship/farfleet/maintenance)
 "XN" = (
@@ -11662,9 +11409,7 @@
 /obj/floor_decal/industrial/warning{
 	dir = 10
 	},
-/turf/simulated/floor/reinforced{
-	map_airless = 1
-	},
+/turf/simulated/floor/reinforced,
 /area/ship/farfleet/engineering/atmospherics)
 "Yi" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -11794,10 +11539,6 @@
 	pressure_checks_default = 2;
 	use_power = 1
 	},
-/obj/structure/sign/warning/hot_exhaust{
-	dir = 4;
-	pixel_x = -32
-	},
 /obj/floor_decal/industrial/warning/fulltile,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
@@ -11810,13 +11551,13 @@
 /obj/structure/disposalpipe/trunk{
 	dir = 4
 	},
-/obj/machinery/light/small/red,
 /obj/machinery/conveyor{
 	id_tag = "pc_disposal";
 	id = "sdisposalp";
 	dir = 1
 	},
 /obj/floor_decal/industrial/hatch/yellow,
+/obj/machinery/light/small,
 /turf/simulated/floor/reinforced{
 	map_airless = 1
 	},
@@ -21489,11 +21230,11 @@ gg
 nN
 Mu
 mQ
-Ih
-bQ
+mQ
+nv
 WK
 Xn
-kE
+Xn
 nv
 nv
 mD
@@ -22220,7 +21961,7 @@ pw
 nv
 mP
 Eq
-VS
+fA
 TL
 Mp
 YV
@@ -22700,19 +22441,19 @@ CK
 NL
 KV
 XK
-va
-fA
+KV
+KV
 oH
-bY
+KV
 pt
 Bd
 Bd
 bc
-Uc
-zZ
+Kt
+pz
 dE
-bn
-bS
+Ih
+Ih
 SI
 uG
 fG
@@ -22819,24 +22560,24 @@ sv
 Ey
 sv
 Cg
-qT
+va
 mq
 mq
 mq
 mq
-mq
-Cg
+va
+WH
 hK
 NE
 Ye
 aN
-Kt
+Uc
 bx
-pz
+jJ
 nP
-Xm
+Pb
 ei
-Ld
+uG
 fG
 PD
 aa
@@ -22940,14 +22681,14 @@ Cx
 sv
 Ey
 sv
-Cg
+mq
+mq
 eC
 eC
 eC
 eC
-eC
-eC
-Cg
+mq
+mq
 hK
 lr
 sr
@@ -22955,10 +22696,10 @@ kQ
 lI
 at
 En
-pu
+bn
 VN
 Dx
-Cl
+uG
 fG
 PD
 aa
@@ -23062,14 +22803,14 @@ Cx
 sv
 Ey
 sv
-aE
+eC
+eC
 aa
 aa
 aa
 aa
-aa
-aa
-aE
+eC
+eC
 hK
 uo
 Dj
@@ -23077,10 +22818,10 @@ NK
 uY
 Rj
 ij
-WH
-kh
+pu
+bS
 fC
-Cl
+uG
 fG
 PD
 aa
@@ -23202,7 +22943,7 @@ nl
 xH
 XD
 Sq
-Cl
+uG
 fG
 PD
 aa
@@ -23437,7 +23178,7 @@ aa
 aa
 aa
 PD
-fs
+Ld
 mD
 JY
 Rp
@@ -23559,8 +23300,8 @@ aa
 aa
 aa
 zh
-jJ
-pC
+aa
+aa
 YG
 oM
 aa

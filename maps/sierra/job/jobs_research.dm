@@ -29,7 +29,7 @@
 
 
 	min_skill = list(
-			SKILL_BUREAUCRACY	=	SKILL_BASIC,
+			SKILL_BUREAUCRACY	=	SKILL_TRAINED,
 			SKILL_COMPUTER		=	SKILL_BASIC,
 			SKILL_FINANCE		=	SKILL_BASIC,
 			SKILL_BOTANY		=	SKILL_BASIC,
@@ -130,6 +130,8 @@
 			"Clerk (RND)",
 			"Field Assistant"
 		)
+
+	min_skill = list(SKILL_SCIENCE = SKILL_BASIC)
 
 	max_skill = list(
 			SKILL_DEVICES		=	SKILL_MAX,

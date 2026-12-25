@@ -270,6 +270,9 @@
 	if (HasAbove(current_location.z))
 		for (var/area/area_to_check in shuttle_area)
 			for (var/turf/destination_turf in area_to_check.contents)
+				// [SIERRA-ADD] - The shuttle turf cached OUTSIDE_YES while it had no roof yet. Without this reset, painting the ceiling above makes it take the exterior air and wipes the shuttle's own air.
+				destination_turf.last_outside_check = OUTSIDE_UNCERTAIN
+				// [/SIERRA-ADD]
 				var/turf/turf_above = GetAbove(destination_turf)
 				if (istype(turf_above, get_base_turf_by_area(turf_above)) || istype(turf_above, /turf/simulated/open))
 					if (get_area(turf_above) in shuttle_area)
