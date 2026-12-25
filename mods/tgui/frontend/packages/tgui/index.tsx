@@ -31,6 +31,7 @@ import './styles/themes/nologo.scss';
 import './styles/themes/safe.scss';
 import './styles/themes/securestorage.scss';
 import './styles/themes/security.scss';
+import './styles/themes/character_setup.scss';
 
 import { perf } from 'common/perf';
 import { setupGlobalEvents } from 'tgui-core/events';
