@@ -210,14 +210,13 @@
 	options["female"] = /obj/item/clothing/suit/color/storage/neo_blaser/female
 	gear_tweaks += new/datum/gear_tweak/path(options)
 
-//У одежды ниже ломается выбор цвета, описания и прочий кал. Почему? Если бы я знал
-//TODO: починить джакеты ниже
 /datum/gear/suit/neo_jacket
 	display_name = "neo jacket"
 	path = /obj/item/clothing/suit/color/storage/neo_jacket
 	flags = GEAR_HAS_COLOR_SELECTION
 
 /datum/gear/suit/neo_jacket/New()
+	. = ..()
 	var/list/options = list()
 	options["man"] = /obj/item/clothing/suit/color/storage/neo_jacket
 	options["female"] = /obj/item/clothing/suit/color/storage/neo_jacket/female

@@ -985,7 +985,12 @@ BLIND     // can't see anything
 			bodytype = H.species.get_bodytype(H)
 
 		if(gender_icons && bodytype == SPECIES_HUMAN && H.gender == FEMALE)
-			. = "_f" + suffix
+			// [SIERRA-EDIT] - Женский спрайт ищем в файле самой вещи, иначе он не виден у модовой одежды
+			// . = "_f" + suffix // SIERRA-EDIT - ORIGINAL
+			var/under_icon = icon_override || item_icons?[slot_w_uniform_str] || GLOB.default_onmob_icons[slot_w_uniform_str]
+			if("[worn_state || icon_state]_f[suffix]" in icon_states(under_icon))
+				. = "_f" + suffix
+			// [/SIERRA-EDIT]
 
 /obj/item/clothing/under/get_icon_state(mob/user_mob, slot)
 	if(item_state_slots && item_state_slots[slot])
@@ -993,14 +998,13 @@ BLIND     // can't see anything
 	else
 		. = icon_state
 	if(!findtext(.,"_s", -2)) // If we don't already have our suffix
-		if((icon_state + "_f_s") in icon_states(GLOB.default_onmob_icons[slot_w_uniform_str]))
-			//SIERRA-ADD Шмотки могут смотреть в моды
-			. +=  get_gender_suffix()
-		else if((icon_state + "_f_s") in icon_states(GLOB.moded_onmob_icons[slot_w_uniform_str]))
+		// [SIERRA-EDIT] - Наличие женского спрайта проверяет get_gender_suffix(), в руках его не бывает
+		// if((icon_state + "_f_s") in icon_states(GLOB.default_onmob_icons[slot_w_uniform_str])) // SIERRA-EDIT - ORIGINAL
+		if(slot == slot_w_uniform_str)
 			. +=  get_gender_suffix()
 		else
 			. += "_s"
-			//SIERRA-ADD
+		// [/SIERRA-EDIT]
 
 /obj/item/clothing/under/attack_hand(mob/user)
 	if(accessories && length(accessories))
