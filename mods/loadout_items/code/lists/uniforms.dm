@@ -287,3 +287,28 @@
 /datum/gear/uniform/tattered_clothes
 	display_name = "tattered clothes"
 	path = /obj/item/clothing/under/tattered_clothes
+
+/datum/gear/uniform/highwaistpants
+	display_name = "high waist pants"
+	path = /obj/item/clothing/under/highwaistpants
+
+/datum/gear/uniform/sweaterdress
+	display_name = "open-back sweater dress, colour select"
+	path = /obj/item/clothing/under/sweaterdress
+	flags = GEAR_HAS_COLOR_SELECTION
+
+/datum/gear/uniform/martial
+	display_name = "martial arts outfit selection"
+	path = /obj/item/clothing/under/martial
+	flags = GEAR_HAS_TYPE_SELECTION
+
+/datum/gear/uniform/shirt_and_trousers
+	display_name = "shirt and trousers selection"
+	path = /obj/item/clothing/under
+
+/datum/gear/uniform/shirt_and_trousers/New()
+	..()
+	var/outfits = list()
+	outfits += /obj/item/clothing/under/tequila
+	outfits += /obj/item/clothing/under/kinema
+	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(outfits)

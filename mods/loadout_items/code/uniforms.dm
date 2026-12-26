@@ -785,3 +785,80 @@
 	icon_state = "edgy"
 	item_state = "edgy"
 	worn_state = "edgy"
+
+/obj/item/clothing/under/highwaistpants
+	name = "high waist pants"
+	desc = "A pair of brown high-waisted pants. Comes with a black shirt!"
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "high_waist_pants"
+	worn_state = "high_waist_pants"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/sweaterdress
+	name = "open-back sweater dress"
+	desc = "Sweaters are for when it's cold. This one barely covers your hips and leaves your back and shoulders bare, yet guards the neckline like a state secret. Make up your mind already."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "sweaterdress"
+	worn_state = "sweaterdress"
+	gender_icons = 1
+	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/martial
+	name = "hakama"
+	desc = "A dark blue kimono jacket and wide pleated black hakama pants. Swordsmanship not included."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "hakama"
+	worn_state = "hakama"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/martial/gi
+	name = "white gi"
+	desc = "A plain white martial arts uniform. The belt has to be earned."
+	icon_state = "gi_white"
+	worn_state = "gi_white"
+
+/obj/item/clothing/under/tequila
+	name = "rumpled shirt and flared trousers"
+	desc = "A rumpled white shirt tucked into mustard flared trousers. The faded tag reads 'Tequila & Sunset'. It has clearly survived a very long night."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "tequila_shirt"
+	worn_state = "tequila_shirt"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/kinema
+	name = "white shirt and brown slacks"
+	desc = "A neat short-sleeved shirt and brown slacks by 'Kinema Motorwear'. The pocket is exactly the size of a notebook."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "kinema_shirt"
+	worn_state = "kinema_shirt"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
