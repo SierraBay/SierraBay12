@@ -88,7 +88,10 @@ var/global/vs_control/vsc = new
 		settings -= V
 
 	for(var/V in settings)
-		if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC") || findtextEx(V,"_METHOD"))
+		// [SIERRA-EDIT] - Labels are not settings
+		// if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC") || findtextEx(V,"_METHOD")) // SIERRA-EDIT - ORIGINAL
+		if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC") || findtextEx(V,"_METHOD") || findtextEx(V,"_NAME"))
+		// [/SIERRA-EDIT]
 			settings -= V
 
 	settings -= "settings"
@@ -116,10 +119,18 @@ var/global/vs_control/vsc = new
 	show_browser(user, dat,"window=settings")
 
 /vs_control/Topic(href,href_list)
+	// [SIERRA-ADD]
+	if(!check_rights(R_ADMIN|R_SERVER|R_DEBUG))
+		return
+	// [/SIERRA-ADD]
 	if("changevar" in href_list)
 		ChangeSetting(usr,href_list["changevar"])
 
 /vs_control/proc/ChangeSetting(mob/user,ch)
+	// [SIERRA-ADD]
+	if(!(ch in plc.settings) && !(ch in settings))
+		return
+	// [/SIERRA-ADD]
 	var/vw
 	var/how = "Text"
 	var/display_description = ch
@@ -335,7 +346,10 @@ var/global/vs_control/vsc = new
 		settings -= V
 
 	for(var/V in settings)
-		if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC"))
+		// [SIERRA-EDIT] - Labels are not settings
+		// if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC")) // SIERRA-EDIT - ORIGINAL
+		if(findtextEx(V,"_RANDOM") || findtextEx(V,"_DESC") || findtextEx(V,"_NAME"))
+		// [/SIERRA-EDIT]
 			settings -= V
 
 	settings -= "settings"

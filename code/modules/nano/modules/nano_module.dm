@@ -41,10 +41,22 @@
 		return 1 //This is faster, and often enough.
 	return has_access(access, get_access(user)) //Also checks the mob's ID.
 
-/datum/nano_module/Topic(href, href_list)
-	if(topic_manager && topic_manager.Topic(href, href_list))
+// [SIERRA-EDIT]
+/datum/nano_module/CanUseTopic(mob/user, datum/topic_state/state = ismob(host) ? GLOB.self_state : GLOB.default_state)
+	return ..()
+
+/datum/nano_module/Topic(href, href_list, datum/topic_state/state)
+	// NanoUI has already checked the user when it passes a state
+	if(!state)
+		var/datum/checked = nano_host()
+		if(!isobj(checked)) // objects also check their power and access
+			checked = src
+		if(checked.CanUseTopic(usr) != STATUS_INTERACTIVE)
+			return TRUE
+	if(topic_manager && topic_manager.Topic(href, href_list, state))
 		return TRUE
 	. = ..()
+// [/SIERRA-EDIT]
 
 /datum/nano_module/proc/get_host_z()
 	return get_z(nano_host())

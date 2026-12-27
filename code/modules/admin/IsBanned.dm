@@ -40,11 +40,17 @@
 		var/cidquery = ""
 		if(address)
 			failedip = 0
-			ipquery = " OR ip = '[address]' "
+			// [SIERRA-EDIT]
+			// ipquery = " OR ip = '[address]' " // SIERRA-EDIT - ORIGINAL
+			ipquery = " OR ip = '[sanitizeSQL("[address]")]' "
+			// [/SIERRA-EDIT]
 
 		if(computer_id)
 			failedcid = 0
-			cidquery = " OR computerid = '[computer_id]' "
+			// [SIERRA-EDIT]
+			// cidquery = " OR computerid = '[computer_id]' " // SIERRA-EDIT - ORIGINAL
+			cidquery = " OR computerid = '[sanitizeSQL("[computer_id]")]' "
+			// [/SIERRA-EDIT]
 
 		var/DBQuery/query = dbcon.NewQuery("SELECT ckey, ip, computerid, a_ckey, reason, expiration_time, duration, bantime, bantype FROM erro_ban WHERE (ckey = '[ckeytext]' [ipquery] [cidquery]) AND (bantype = 'PERMABAN'  OR (bantype = 'TEMPBAN' AND expiration_time > Now())) AND isnull(unbanned)")
 

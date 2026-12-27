@@ -63,7 +63,10 @@
 		ui.open()
 		ui.set_auto_update(1)
 
-/obj/machinery/telecomms/Topic(href, href_list)
+/obj/machinery/telecomms/Topic(href, href_list, datum/topic_state/state)
+	// A working AI is let through, see /datum/nanoui/proc/update_status()
+	if((!isAI(usr) || usr.stat != CONSCIOUS) && CanUseTopic(usr, state || GLOB.outside_state, href_list) != STATUS_INTERACTIVE)
+		return TRUE
 	return OnTopic(usr, href_list)
 
 /obj/machinery/telecomms/OnTopic(user, href_list)
@@ -145,6 +148,10 @@
 					return
 
 			var/tag = input(usr, "Specify tag.", src, "") as null|text
+			if(tag)
+				tag = sanitize(tag, MAX_NAME_LEN)
+			if(isnull(tag) || !canAccess(usr)) // cancelled or too long; an empty tag shows the frequency number
+				return TRUE
 			var/color = input(usr, "Select color.", src, "") as null|anything in (channel_color_presets + "Custom color")
 
 			if(color == "Custom color")
@@ -152,7 +159,7 @@
 			else
 				color = channel_color_presets[color]
 
-			if(freq < 10000)
+			if(freq < 10000 && canAccess(usr))
 				channel_tags.Add(list(list(freq, tag, color)))
 				temp = "New tagging rule assigned:[freq] GHz -> \"[tag]\" ([color])"
 

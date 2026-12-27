@@ -21,8 +21,8 @@
 	if(!badge_string)
 		var/confirm = alert("Set badges's faction as your own faction?", "Badge Choice", "Yes", "No")
 		if(confirm == "No")
-			var/choice = input(usr,"Choose your badge's faction","Badge Choice","") as text|null
-			if(!choice)
+			var/choice = sanitize(input(usr,"Choose your badge's faction","Badge Choice","") as text|null, MAX_LNAME_LEN)
+			if(!choice || badge_string || loc != user) // the tags could be set or lost while the window was open
 				return
 			badge_string = choice
 		if(confirm == "Yes")

@@ -1,4 +1,5 @@
 /datum/nano_module/piano_editor
+	available_to_ai = FALSE // [SIERRA-ADD]
 	var/datum/synthesized_song/song
 	var/datum/real_instrument/instrument
 	var/list/save_buffer = list() 
@@ -8,6 +9,11 @@
 	..()
 	src.instrument = I
 	src.song = S
+
+// [SIERRA-ADD]
+/datum/nano_module/piano_editor/nano_host()
+	return instrument?.owner
+// [/SIERRA-ADD]
 
 /datum/nano_module/piano_editor/ui_interact(mob/user, ui_key = "piano_editor", datum/nanoui/ui = null, force_open = 0)
 	var/list/data = list()

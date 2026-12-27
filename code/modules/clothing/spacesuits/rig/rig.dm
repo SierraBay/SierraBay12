@@ -677,8 +677,25 @@
 
 	return 1
 
+// [SIERRA-ADD]
+/// Whether the mob wears the suit or is loaded into its IIS module
+/obj/item/rig/proc/has_suit_controls(mob/user)
+	if(!user)
+		return FALSE
+	if(user.back == src) // not wearer: it is also set for a suit held in hand
+		return TRUE
+	for(var/obj/item/rig_module/ai_container/module in installed_modules)
+		if(module.contains(user))
+			return TRUE
+	return FALSE
+// [/SIERRA-ADD]
+
 //TODO: Fix Topic vulnerabilities for malfunction and AI override.
 /obj/item/rig/Topic(href,href_list)
+	// [SIERRA-ADD]
+	if(!has_suit_controls(usr))
+		return 0
+	// [/SIERRA-ADD]
 	if(!check_suit_access(usr))
 		return 0
 

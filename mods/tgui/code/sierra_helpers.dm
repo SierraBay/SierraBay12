@@ -10,7 +10,11 @@
 /proc/log_tgui(user_or_client, text, context)
 	if(!text)
 		return
-	log_debug("TGUI[context ? " ([context])" : ""] [key_name(user_or_client)]: [text]")
+	var/prefix = "TGUI[context ? " ([context])" : ""] [key_name(user_or_client)]:"
+	if(config.log_debug)
+		game_log("DEBUG", "[prefix] [text]")
+	// Same as log_debug(), but the file gets the text as is
+	to_debug_listeners("[prefix] [html_encode(text)]")
 
 /// Return HTML to load an asset URL, including assets hosted on a CDN.
 /proc/url2htmlloader(url)

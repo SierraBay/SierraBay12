@@ -132,14 +132,25 @@
 		. = "<td colspan = 4>[thing]</td>"
 
 /datum/persistent/Topic(href, href_list)
+	// [SIERRA-ADD]
+	if(!check_rights(R_ADMIN))
+		return TRUE
+	// [/SIERRA-ADD]
 	. = ..()
 	if(!.)
 		if(href_list["remove_entry"])
 			var/datum/value = locate(href_list["remove_entry"])
-			if(istype(value))
+			// [SIERRA-EDIT]
+			// if(istype(value)) // SIERRA-EDIT - ORIGINAL
+			if(has_admin_data && istype(value) && LAZYISIN(SSpersistence.tracking_values[type], value))
+			// [/SIERRA-EDIT]
 				RemoveValue(value)
 				. = TRUE
 		if(.)
-			var/mob/user = locate(href_list["caller"])
-			if(user)
-				SSpersistence.show_info(user)
+			// [SIERRA-EDIT]
+			// var/mob/user = locate(href_list["caller"]) // SIERRA-EDIT - ORIGINAL
+			// if(user) // SIERRA-EDIT - ORIGINAL
+			// 	SSpersistence.show_info(user) // SIERRA-EDIT - ORIGINAL
+			if(usr)
+				SSpersistence.show_info(usr)
+			// [/SIERRA-EDIT]

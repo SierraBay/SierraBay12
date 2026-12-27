@@ -193,7 +193,12 @@
 	if(interpreter.GetVar("$source") in S.stored_names)
 		setname = interpreter.GetVar("$source")
 	else
-		setname = "<i>[interpreter.GetVar("$source")]</i>"
+		// Parts of the name may already be encoded or in italics
+		var/list/name_parts = split_html_tags("[interpreter.GetVar("$source")]")
+		for(var/i = 2, i <= length(name_parts), i += 2)
+			name_parts[i] = ""
+		setname = html_decode(jointext(name_parts, ""))
+		setname = "<i>[sanitize(copytext_char(setname, 1, 2 * MAX_LNAME_LEN + 1))]</i>"
 
 	if(signal.data["name"] != setname)
 		signal.data["realname"] = setname

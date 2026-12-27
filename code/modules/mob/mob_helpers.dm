@@ -228,6 +228,13 @@ var/global/list/organ_rel_size = list(
 		. = html_encode(.)
 
 /proc/slur(phrase)
+	// [SIERRA-ADD] - Slur only the text between the tags
+	var/list/parts = split_html_tags(phrase)
+	if(length(parts) > 1)
+		for(var/i = 1, i <= length(parts), i += 2)
+			parts[i] = slur(parts[i])
+		return jointext(parts, "")
+	// [/SIERRA-ADD]
 	phrase = html_decode(phrase)
 	var/leng = length_char(phrase)
 	var/counter = length_char(phrase)
@@ -250,7 +257,10 @@ var/global/list/organ_rel_size = list(
 				newletter+="'"
 			// 10-15 - Do nothing
 		newphrase+="[newletter]";counter-=1
-	return newphrase
+	// [SIERRA-EDIT]
+	// return newphrase // SIERRA-EDIT - ORIGINAL
+	return html_encode(newphrase)
+	// [/SIERRA-EDIT]
 
 /proc/stutter(n)
 	var/te = html_decode(n)

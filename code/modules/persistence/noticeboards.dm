@@ -198,7 +198,10 @@
 
 	if(href_list["remove"])
 		var/obj/item/paper = locate(href_list["remove"])
-		if (paper)
+		// [SIERRA-EDIT]
+		// if (paper) // SIERRA-EDIT - ORIGINAL
+		if(istype(paper) && paper.loc == src)
+		// [/SIERRA-EDIT]
 			remove_paper(paper)
 			user.put_in_any_hand_if_possible(paper)
 			paper.add_fingerprint(user)
@@ -206,8 +209,12 @@
 		. = TOPIC_REFRESH
 
 	if(href_list["write"])
-		var/obj/item/P = locate(href_list["write"])
-		if(!P)
+		// [SIERRA-EDIT]
+		// var/obj/item/P = locate(href_list["write"]) // SIERRA-EDIT - ORIGINAL
+		// if(!P) // SIERRA-EDIT - ORIGINAL
+		var/obj/item/paper/P = locate(href_list["write"])
+		if(!istype(P) || P.loc != src)
+		// [/SIERRA-EDIT]
 			return
 		var/obj/item/pen/pen = user.IsHolding(/obj/item/pen)
 		if(istype(pen))

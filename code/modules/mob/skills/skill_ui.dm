@@ -259,6 +259,11 @@ Admin version, with debugging options.
 	.["antag_buff"] = length(skillset.owner.fetch_buffs_of_type(/datum/skill_buff/antag))
 	.["antag"] = skillset.owner && skillset.owner.mind && player_is_antag(skillset.owner.mind)
 
+// [SIERRA-ADD] - The admin may have left the mob that opened the panel
+/datum/nano_module/skill_ui/admin/CanUseTopic(mob/user, datum/topic_state/state = GLOB.admin_state)
+	return ..()
+// [/SIERRA-ADD]
+
 /datum/nano_module/skill_ui/admin/Topic(href, href_list)
 	if(..())
 		return 1
