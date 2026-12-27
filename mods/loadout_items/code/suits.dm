@@ -476,3 +476,39 @@
 	desc = "A victorian style tailcoat with golden buttons, fancy!"
 	icon_state = "victorian_coat_red"
 	item_state = "victorian_coat_red"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/veymed
+	name = "\improper Vey-Med labcoat"
+	desc = "A suit that protects against minor chemical spills. It has blue stripes on the sleeves and the company logo on the chest, denoting it as a Vey-Med labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_veymed"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/xion
+	name = "\improper Xion Industrial labcoat"
+	desc = "A suit that protects against minor chemical spills. It has an orange collar, cuffs and hem, denoting it as a Xion Industrial labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_xion"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/wardt
+	name = "\improper Ward-Takahashi labcoat"
+	desc = "A suit that protects against minor chemical spills. It has orange stripes on the sleeves, dark cuffs and an orange badge on the chest, denoting it as a Ward-Takahashi labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_wardt"

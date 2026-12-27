@@ -260,6 +260,14 @@
 	corps += /obj/item/clothing/under/kms_uniform
 	corps += /obj/item/clothing/under/kms_utility_uniform
 	corps += /obj/item/clothing/under/barc
+	corps += /obj/item/clothing/under/slate
+	corps += /obj/item/clothing/under/gilthari
+	corps += /obj/item/clothing/under/veymed
+	corps += /obj/item/clothing/under/xion
+	corps += /obj/item/clothing/under/einstein
+	corps += /obj/item/clothing/under/xynergy
+	corps += /obj/item/clothing/under/freetrade
+	corps += /obj/item/clothing/under/sibi
 	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(corps)
 
 /datum/gear/uniform/facloth
