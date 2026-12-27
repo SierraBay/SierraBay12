@@ -1,0 +1,13 @@
+author: Userbaza
+changes:
+  - rscadd: Добавил в лодаут пальто, тренчи, федоры, бомберы, кимоно, хакаму, 
+      ги, свитер-платье и ретро-комплекты Tequila & Sunset и Kinema Motorwear
+  - rscadd: Добавил форму Gilthari, Vey-Med, Xion, Einstein Engines, Xynergy, 
+      Free Trade Union, SIBI и Slate Sisters
+  - rscadd: Добавил халаты Vey-Med, Xion и Ward-Takahashi, вернул в лодаут 
+      халаты Zeng-Hu, Morpheus и Bishop
+  - tweak: Корпоративные халаты теперь доступны медикам, робототехнику и 
+      биомеханику
+  - bugfix: Починил женские спрайты у модовой одежды и выбор цвета у neo blaser 
+      и neo jacket
+delete-after: true
