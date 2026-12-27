@@ -79,3 +79,8 @@
 	cost = 1
 	allowed_branches = list(/datum/mil_branch/contractor)
 	allowed_factions = list(FACTION_BARC)
+
+/datum/gear/head/fedora
+	display_name = "fedora selection"
+	path = /obj/item/clothing/head/fedora/classic
+	flags = GEAR_HAS_TYPE_SELECTION

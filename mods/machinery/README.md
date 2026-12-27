@@ -49,8 +49,9 @@ ID мода: MACHINERY
 ### Оверрайды
 
 - `mods/_master_files/code/modules/events/gravity.dm`:
-  - `/datum/event/gravity/setup()`
+  - `/datum/event/gravity/announceWhen`
   - `/datum/event/gravity/start()`
+  - `/datum/event/gravity/end()`
 - `mods/_master_files/code/modules/power/gravitygenerator.dm`:
   - `/obj/machinery/gravity_generator/use_power`
   - `/obj/machinery/gravity_generator/unacidable`

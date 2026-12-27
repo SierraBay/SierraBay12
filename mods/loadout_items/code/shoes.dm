@@ -37,3 +37,21 @@
 	desc = "A pair of boots, made of gray leather with iron sock. They have engravings that says 'Made in Iolaus'"
 	icon_state = "heavy_boots"
 	item_state = "heavy_boots"
+
+/obj/item/clothing/shoes/retro
+	name = "green snakeskin shoes"
+	desc = "A pair of loud green snakeskin shoes by 'Tequila & Sunset'. Losing one of them would be a tragedy."
+	icon = 'mods/loadout_items/icons/obj_feet.dmi'
+	item_icons = list(
+		slot_shoes_str = 'mods/loadout_items/icons/onmob_feet.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "tequila_shoes"
+	item_state = "tequila_shoes"
+
+/obj/item/clothing/shoes/retro/kinema
+	name = "laced motorist boots"
+	desc = "A pair of tall laced boots by 'Kinema Motorwear'. Practical, polished and quietly judgemental."
+	icon_state = "kinema_boots"
+	item_state = "kinema_boots"
