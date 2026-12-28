@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Emergency shutters can now break
+delete-after: true

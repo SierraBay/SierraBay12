@@ -101,27 +101,27 @@
 	landmark_tag = "nav_handtugone_sierra_fore"
 	docking_controller = "nuke_shuttle_dock_airlock"
 
-/obj/shuttle_landmark/handtugone/sierra_stbd_one
-	name = "Dock STBD-1"
-	landmark_tag = "nav_handtugone_sierra_stbd_one"
+/obj/shuttle_landmark/handtugone/sierra_star_one
+	name = "Dock STAR-1"
+	landmark_tag = "nav_handtugone_sierra_star_one"
 	docking_controller = "merchant_shuttle_station"
 	special_dock_targets = list("Hyena GM Tug-1" = "handtugoner_shuttle")
 
-/obj/shuttle_landmark/handtugone/sierra_stbd_three
-	name = "Dock STBD-3"
-	landmark_tag = "nav_handtugone_sierra_stbd_three"
+/obj/shuttle_landmark/handtugone/sierra_star_three
+	name = "Dock STAR-3"
+	landmark_tag = "nav_handtugone_sierra_star_three"
 	docking_controller = "admin_shuttle_dock"
 	special_dock_targets = list("Hyena GM Tug-1" = "handtugoner_shuttle")
 
-/obj/shuttle_landmark/handtugtwo/sierra_stbd_one
-	name = "Dock STBD-1"
-	landmark_tag = "nav_handtugtwo_sierra_stbd_one"
+/obj/shuttle_landmark/handtugtwo/sierra_star_one
+	name = "Dock STAR-1"
+	landmark_tag = "nav_handtugtwo_sierra_star_one"
 	docking_controller = "merchant_shuttle_station"
 	special_dock_targets = list("Hyena GM Tug-2" = "handtugtwor_shuttle")
 
-/obj/shuttle_landmark/handtugtwo/sierra_stbd_three
-	name = "Dock STBD-3"
-	landmark_tag = "nav_handtugtwo_sierra_stbd_three"
+/obj/shuttle_landmark/handtugtwo/sierra_star_three
+	name = "Dock STAR-3"
+	landmark_tag = "nav_handtugtwo_sierra_star_three"
 	docking_controller = "admin_shuttle_dock"
 	special_dock_targets = list("Hyena GM Tug-2" = "handtugtwor_shuttle")
 

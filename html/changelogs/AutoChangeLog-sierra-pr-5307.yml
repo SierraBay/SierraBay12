@@ -1,0 +1,5 @@
+author: Jojorwells
+changes:
+  - tweak: Window doors can now be bolted, welded, hacked, have their ID scan 
+      disabled like airlocks can.
+delete-after: true

@@ -3,6 +3,7 @@
 
 #include "_tajara.dm"
 
+#include "code/ears.dm"
 #include "code/gears.dm"
 #include "code/language.dm"
 #include "code/robolimbs.dm"

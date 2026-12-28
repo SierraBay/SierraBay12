@@ -10,6 +10,11 @@
 	icon = 'icons/mob/human_races/species/human/hair.dmi'
 	var/flags
 
+// [SIERRA-ADD] - TAJARA - причёска под головным убором
+/datum/sprite_accessory/hair/proc/get_covered_style(mob/living/carbon/human/wearer)
+	return GLOB.hair_styles_list["Short Hair"]
+// [/SIERRA-ADD]
+
 /datum/sprite_accessory/hair/bald
 	name = "Bald"
 	icon_state = "bald"

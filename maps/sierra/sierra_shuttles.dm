@@ -177,7 +177,7 @@ SIERRA_ESCAPE_POD(11)
 //Merchant
 
 /obj/shuttle_landmark/merchant/out
-	name = "Dock STBD-1"
+	name = "Dock STAR-1"
 	landmark_tag = "nav_merchant_out"
 	docking_controller = "merchant_shuttle_station"
 
@@ -200,7 +200,7 @@ SIERRA_ESCAPE_POD(11)
 	base_turf = /turf/simulated/floor/plating
 
 /obj/shuttle_landmark/admin/out
-	name = "Dock STBD-3"
+	name = "Dock STAR-3"
 	landmark_tag = "nav_admin_out"
 	docking_controller = "admin_shuttle_dock"
 
@@ -222,7 +222,7 @@ SIERRA_ESCAPE_POD(11)
 	docking_controller = "centcom_shuttle_bay"
 
 /obj/shuttle_landmark/ferry/out
-	name = "Dock PRSD-2"
+	name = "Dock PORT-2"
 	landmark_tag = "nav_ferry_out"
 	docking_controller = "centcom_shuttle_dock"
 
@@ -248,9 +248,9 @@ SIERRA_ESCAPE_POD(11)
 	name = "East of Bridge"
 	landmark_tag = "nav_merc_deck5"
 
-/obj/shuttle_landmark/merc/dock
+/obj/shuttle_landmark/merc/sierra_fore
 	name = "Dock FORE-0"
-	landmark_tag = "nav_merc_dock"
+	landmark_tag = "nav_merc_sierra_fore"
 	docking_controller = "nuke_shuttle_dock_airlock"
 
 //Skipjack
@@ -365,7 +365,7 @@ SIERRA_ESCAPE_POD(11)
 	docking_controller = "specops_shuttle_cent"
 
 /obj/shuttle_landmark/specops/out
-	name = "Dock STBD-2"
+	name = "Dock STAR-2"
 	landmark_tag = "nav_specops_out"
 	docking_controller = "specops_dock"
 
@@ -566,21 +566,21 @@ SIERRA_ESCAPE_POD(11)
 // docking ladmarks
 
 /obj/shuttle_landmark/sierra/deck4/vox_raider
-	name = "Dock STBD-3"
+	name = "Dock STAR-3"
 	landmark_tag = "nav_deck4_vox_raider"
 	docking_controller = "admin_shuttle_dock"
 
 /obj/shuttle_landmark/sierra/deck4/skrellshuttle
-	name = "Dock STBD-3"
+	name = "Dock STAR-3"
 	landmark_tag = "nav_deck4_skrellshuttle"
 	docking_controller = "admin_shuttle_dock"
 
 /obj/shuttle_landmark/sierra/deck4/event
-	name = "Dock STBD-3"
+	name = "Dock STAR-3"
 	landmark_tag = "nav_deck4_event_dock"
 	docking_controller = "admin_shuttle_dock"
 
 /obj/shuttle_landmark/sierra/deck4/skrellscout
-	name = "Dock PRSD-3"
+	name = "Dock PORT-3"
 	landmark_tag = "nav_deck4_skrellscout"
 	docking_controller = "rescue_shuttle_dock_airlock"

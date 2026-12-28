@@ -66,6 +66,44 @@
 	return
 
 // rubble //
+/obj/structure/rubble
+	// The base type lists abstract /obj/item/cell, which deletes itself on spawn
+	loot = list(/obj/item/cell/standard, /obj/item/stack/material/iron, /obj/item/stack/material/rods)
+
+/obj/structure/rubble/use_tool(obj/item/tool, mob/user, list/click_params)
+	// Shovel - Clear rubble into scrap
+	if (istype(tool, /obj/item/shovel))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] starts digging through \the [src] with \a [tool]."),
+			SPAN_NOTICE("You start digging through \the [src] with \the [tool].")
+		)
+		if (!user.do_skilled((tool.toolspeed * 7) SECONDS, SKILL_HAULING, src) || !user.use_sanity_check(src, tool))
+			return TRUE
+		if (prob(3))
+			var/booty = pickweight(loot)
+			new booty(loc)
+		user.visible_message(
+			SPAN_NOTICE("\The [user] digs \the [src] into scrap with \a [tool]."),
+			SPAN_NOTICE("You dig \the [src] into scrap with \the [tool].")
+		)
+		qdel_self()
+		return TRUE
+	return ..()
+
+/obj/structure/rubble/qdel_self()
+	new /obj/item/scrap_lump(loc)
+	..()
+
+/obj/structure/rubble/on_death()
+	new /obj/item/scrap_lump(loc)
+	..()
+
+/obj/structure/rubble/attack_hand(mob/user)
+	var/old_lootleft = lootleft
+	..()
+	if (lootleft < old_lootleft)
+		new /obj/item/scrap_lump(loc)
+
 /obj/structure/rubble/proc/make_cube()
 	var/obj/container = new /obj/structure/scrap_cube(loc, lootleft)
 	forceMove(container)

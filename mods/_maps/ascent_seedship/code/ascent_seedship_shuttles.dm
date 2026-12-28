@@ -81,11 +81,11 @@
 /// Other Landmarks
 
 /obj/shuttle_landmark/ascent_tricho/sierra
-	name = "Dock PRSD-3"
+	name = "Dock PORT-3"
 	landmark_tag = "nav_ascent_tricho_sierra"
 	docking_controller = "rescue_shuttle_dock_airlock"
 
 /obj/shuttle_landmark/ascent_lepido/sierra
-	name = "Dock STBD-1"
+	name = "Dock STAR-1"
 	landmark_tag = "nav_ascent_lepido_sierra"
 	docking_controller = "merchant_shuttle_station"

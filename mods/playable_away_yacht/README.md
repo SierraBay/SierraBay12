@@ -19,7 +19,7 @@ ID мода: RUST_G
 
 ### Описание мода
 
-Мод добавляет играбельную авейку - яхту для отдыха. Идея взята с инфинити.
+Мод добавляет играбельную авейку - яхту для отдыха. Карта перенесена с билда Infinity (`maps/away_inf/yacht`)
 <!--
   Что он делает, что добавляет: что, куда, зачем и почему - всё здесь.
   А также любая полезная информация.
@@ -67,8 +67,19 @@ ID мода: RUST_G
 
 ### Авторы:
 
-Shegar - Кодер
-_Pyaderin - Заказчик
+Shegar - Изначальный кодер мода
+_Pyaderin - Изначальный заказчик
+Userbaza - Перенос карты с Infinity
+
+Авторы карты. Источники: [infinitystation/Baystation12](https://github.com/infinitystation/Baystation12/tree/master/maps/away_inf/yacht) и [ss220-space/Baystation12](https://github.com/ss220-space/Baystation12/tree/master220/maps/away_inf/yacht), основа - яхта Baystation12.
+
+- Archemagus - переработка яхты и роль яхтсмена (infinitystation#1633, #1646, #1856)
+- XDinka - «Чудо-яхта v2.1» (infinitystation#2285, #2288)
+- Terror4000rus - перенос яхты на Infinity и её обновление
+- uzername - аварийный шкаф и скафандры в машинном (infinitystation#2216)
+- bear1ake - мелкие правки
+- NovAV33 - перекладка солнечных панелей (ss220-space#65)
+- kelgaras - правки мебели (ss220-space#146, #249)
 <!--
   Здесь находится твой никнейм
   Если работал совместно - никнеймы тех, кто помогал.

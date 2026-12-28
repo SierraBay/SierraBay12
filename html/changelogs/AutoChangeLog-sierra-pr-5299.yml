@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - admin: Spawned map templates no longer delete their own double airlocks
+delete-after: true

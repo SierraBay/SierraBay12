@@ -9,30 +9,56 @@
 	. = ..()
 	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/helmet.dmi')
 
+/obj/item/clothing/head/xeno/scarf/Initialize()
+	. = ..()
+	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/helmet.dmi')
+
 //MASKS
-/obj/item/clothing/mask/balaclava/Initialize()
+/obj/item/clothing/mask/Initialize()
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (!LAZYACCESS(sprite_sheets, SPECIES_TAJARA))
+		LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
 
-/obj/item/clothing/mask/breath/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+//Без таярского спрайта маска была невидимой
+/obj/item/clothing/mask/use_spritesheet(bodytype, slot, icon_state)
+	if (bodytype != SPECIES_TAJARA || slot != slot_wear_mask_str)
+		return ..()
+	var/tajaran_sheet = sprite_sheets?[SPECIES_TAJARA]
+	return tajaran_sheet && (icon_state in icon_states(tajaran_sheet))
 
-/obj/item/clothing/mask/gas/aquabreather/Initialize()
+//Бандана при надевании сбрасывает sprite_sheets
+/obj/item/clothing/mask/bandana/equipped(mob/user, slot)
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (slot == slot_wear_mask)
+		LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
 
-/obj/item/clothing/mask/gas/budget/Initialize()
-	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+//UNIFORMS
+/proc/is_tajaran_female(mob/living/carbon/human/wearer)
+	return istype(wearer) && wearer.gender == FEMALE && wearer.species.get_bodytype(wearer) == SPECIES_TAJARA
 
-/obj/item/clothing/mask/gas/half/Initialize()
+/obj/item/clothing/under/get_gender_suffix(suffix = "_s")
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (gender_icons && is_tajaran_female(loc))
+		. = "_f" + suffix
 
-/obj/item/clothing/mask/surgical/Initialize()
+/obj/item/clothing/under/get_icon_state(mob/user_mob, slot)
 	. = ..()
-	LAZYSET(sprite_sheets, SPECIES_TAJARA, 'mods/tajara/icons/sprite_sheets/mask.dmi')
+	if (slot != slot_w_uniform_str || !gender_icons || !is_tajaran_female(user_mob))
+		return
+	var/base = item_state_slots?[slot] || icon_state
+	if (. != "[base]_s")
+		return
+	var/female = "[base]_f_s"
+	var/tajaran_sheet = sprite_sheets?[SPECIES_TAJARA]
+	var/own_icon = item_icons?[slot_w_uniform_str]
+	if ((tajaran_sheet && (female in icon_states(tajaran_sheet))) || (own_icon && (female in icon_states(own_icon))))
+		return female
+
+/obj/item/clothing/under/use_spritesheet(bodytype, slot, icon_state)
+	if (bodytype != SPECIES_TAJARA || slot != slot_w_uniform_str)
+		return ..()
+	var/tajaran_sheet = sprite_sheets?[SPECIES_TAJARA]
+	return tajaran_sheet && (icon_state in icon_states(tajaran_sheet))
 
 //suit
 /obj/item/clothing/suit/Initialize()

@@ -1,0 +1,5 @@
+author: GarryFlint
+changes:
+  - bugfix: Maintenance drones no longer self-destruct when entering a delivery 
+      chute
+delete-after: true

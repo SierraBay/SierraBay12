@@ -1,0 +1,6 @@
+author: GarryFlint
+changes:
+  - rscadd: Раскапывание лопатой куч мусора дает лом и небольшой шанс находки
+  - bugfix: Исправлен ручной обыск блестящей кучи мусора
+  - bugfix: Починен шанс переработки Recycler'а из лома в refined листы
+delete-after: true

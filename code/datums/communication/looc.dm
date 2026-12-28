@@ -24,6 +24,9 @@
 	var/list/listening_clients = list()
 
 	var/key = C.key
+	// [SIERRA-ADD] - Only LOOC from ghosts can be ignored, living players may be saying something important
+	var/can_be_ignored = isghost(C.mob)
+	// [/SIERRA-ADD]
 
 	for(var/listener in listening_hosts)
 		var/mob/listening_mob = listener
@@ -31,11 +34,19 @@
 		if(!t)
 			continue
 		listening_clients |= t
+		// [SIERRA-ADD]
+		if(can_be_ignored && t.is_key_ignored(key))
+			continue
+		// [/SIERRA-ADD]
 		var/received_message = t.receive_looc(C, key, message, listening_mob.looc_prefix())
 		receive_communication(C, t, received_message)
 
 	for(var/client/adm as anything in GLOB.admins)	//Now send to all admins that weren't in range.
 		if(!(adm in listening_clients) && adm.get_preference_value(/datum/client_preference/staff/show_rlooc) == GLOB.PREF_SHOW)
+			// [SIERRA-ADD]
+			if(can_be_ignored && adm.is_key_ignored(key))
+				continue
+			// [/SIERRA-ADD]
 			var/received_message = adm.receive_looc(C, key, message, "R")
 			receive_communication(C, adm, received_message)
 

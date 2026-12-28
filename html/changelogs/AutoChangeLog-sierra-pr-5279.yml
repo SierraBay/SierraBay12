@@ -1,0 +1,5 @@
+author: Userbaza
+changes:
+  - maptweak: Взамен поделки Шегара возвращена красивая яхта с инфинити.
+  - bugfix: Дорожный конус вновь имеет спрайт.
+delete-after: true

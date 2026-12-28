@@ -14,4 +14,5 @@
 	(`mods/combat_extended/code/spread_ring.dm`). Нет курсора апстрима: кольцо с точкой посередине.
 */
 /obj/item/gun/get_mouse_pointer(mob/user)
-	return ce_get_spread_ring_pointer(user, ..())
+	var/crosshair = ..() ? 'mods/combat_extended/icons/aiming_crosshair.dmi' : null
+	return ce_get_spread_ring_pointer(user, crosshair)
