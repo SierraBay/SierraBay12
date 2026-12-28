@@ -5,13 +5,13 @@
 	var/list/verified_assets = list()
 
 /datum/asset_transport/webroot/Load()
-	if(validate_config(log = FALSE))
+	if (validate_config(log = FALSE))
 		load_existing_assets()
 
 /// Processes thru any assets that were registered before we were loaded as a transport.
 /datum/asset_transport/webroot/proc/load_existing_assets()
 	verified_assets.Cut()
-	for(var/asset_name in SSassets.cache)
+	for (var/asset_name in SSassets.cache)
 		var/datum/asset_cache_item/ACI = SSassets.cache[asset_name]
 		save_asset_to_webroot(ACI)
 		CHECK_TICK
@@ -20,11 +20,11 @@
 /// We also save it to the CDN webroot at this step instead of waiting for send_assets()
 /// asset_name - the identifier of the asset
 /// asset - the actual asset file or an asset_cache_item datum.
-/datum/asset_transport/webroot/register_asset(asset_name, asset)
-	. = ..()
+/datum/asset_transport/webroot/register_asset(asset_name, asset, file_hash, dmi_path, legacy, keep_local_name)
+	. = ..(asset_name, asset, file_hash, dmi_path, legacy, keep_local_name)
 	var/datum/asset_cache_item/ACI = .
 
-	if(istype(ACI) && ACI.hash)
+	if (istype(ACI) && ACI.hash)
 		save_asset_to_webroot(ACI)
 
 /// Saves the asset to the webroot taking into account namespaces and hashes.
@@ -51,7 +51,7 @@
 /// asset_name - Name of the asset.
 /// asset_cache_item - asset cache item datum for the asset, optional, overrides asset_name
 /datum/asset_transport/webroot/get_asset_url(asset_name, datum/asset_cache_item/asset_cache_item)
-	if(!istype(asset_cache_item))
+	if (!istype(asset_cache_item))
 		asset_cache_item = SSassets.cache[asset_name]
 	var/url = config.asset_cdn_url //config loading will handle making sure this ends in a /
 	var/suffix = get_asset_suffex(asset_cache_item)
@@ -60,13 +60,13 @@
 /datum/asset_transport/webroot/proc/get_asset_suffex(datum/asset_cache_item/asset_cache_item)
 	if(!istype(asset_cache_item) || !asset_cache_item.hash)
 		return null
-	var/base = ""
+	var/base = "[copytext(asset_cache_item.hash, 1, 3)]/"
 	var/filename = "asset.[asset_cache_item.hash][asset_cache_item.ext]"
-	if(length(asset_cache_item.namespace))
+	if (length(asset_cache_item.namespace))
 		if(!safe_path_component(asset_cache_item.namespace))
 			return null
-		base = "namespaces/[asset_cache_item.namespace]/"
-		if(!asset_cache_item.namespace_parent)
+		base = "namespaces/[copytext(asset_cache_item.namespace, 1, 3)]/[asset_cache_item.namespace]/"
+		if (!asset_cache_item.namespace_parent)
 			filename = "[asset_cache_item.name]"
 	if(!safe_path_component(filename))
 		return null
@@ -78,23 +78,8 @@
 	return istext(component) && component != "." && component != ".." && safe_component.Find(component)
 
 
-/// webroot asset sending - does nothing unless passed legacy assets
-/datum/asset_transport/webroot/send_assets(client/client, list/asset_list)
-	. = FALSE
-	var/list/legacy_assets = list()
-	if(!islist(asset_list))
-		asset_list = list(asset_list)
-	for(var/asset_name in asset_list)
-		var/datum/asset_cache_item/ACI = asset_list[asset_name]
-		if(!istype(ACI))
-			ACI = SSassets.cache[asset_name]
-		if(!ACI)
-			legacy_assets += asset_name //pass it on to base send_assets so it can output an error
-			continue
-		if(ACI.legacy)
-			legacy_assets[asset_name] = ACI
-	if(length(legacy_assets))
-		. = ..(client, legacy_assets)
+/datum/asset_transport/webroot/uses_browse_rsc(datum/asset_cache_item/item)
+	return item.legacy
 
 
 /// webroot slow asset sending - does nothing.
@@ -102,12 +87,12 @@
 	return FALSE
 
 /datum/asset_transport/webroot/validate_config(log = TRUE)
-	if(!config.asset_cdn_url)
-		if(log)
-			log_debug("ERROR: [type]: Invalid Config: asset_cdn_url")
+	if (!config.asset_cdn_url)
+		if (log)
+			log_asset("ERROR: [type]: Invalid Config: ASSET_CDN_URL")
 		return FALSE
-	if(!config.asset_cdn_webroot)
-		if(log)
-			log_debug("ERROR: [type]: Invalid Config: asset_cdn_webroot")
+	if (!config.asset_cdn_webroot)
+		if (log)
+			log_asset("ERROR: [type]: Invalid Config: ASSET_CDN_WEBROOT")
 		return FALSE
 	return TRUE

@@ -1,11 +1,9 @@
 // TGUI
 /client
-	var/connection_time
 	/// Native window dimensions use display pixels rather than CSS pixels.
 	var/window_scaling = 1
 
 /client/New(TopicData)
-	connection_time = world.time
 	. = ..()
 	invoke_async(src, PROC_REF(acquire_dpi))
 
@@ -32,8 +30,8 @@
 	if(href_list["asset_cache_confirm_arrival"])
 		asset_cache_confirm_arrival(href_list["asset_cache_confirm_arrival"])
 		return
-	if(href_list["asset_cache_preload_data"])
-		asset_cache_preload_data(href_list["asset_cache_preload_data"])
+	if(href_list["asset_restore"])
+		asset_cache_preload_data(href_list)
 		return
 	if(href_list["tgui"] && user_acted(src) && tgui_Topic(href_list))
 		return
@@ -45,8 +43,6 @@
 		qdel(tgui_windows[window_id])
 	QDEL_NULL(tgui_credits)
 	tgui_windows = null
-	sent_assets = null
-	completed_asset_jobs = null
-	pending_asset_jobs = null
+	clear_asset_cache_state()
 	return ..()
 

@@ -71,7 +71,14 @@ NanoBaseCallbacks = function () {
             transform: 'scale(' + zoomLevel + ')',
           })
         })
-      $('#uiMapImage').attr('src', updateData['config']['mapName'] + '-' + updateData['config']['mapZLevel'] + '.png')
+      if (updateData['config']['showMap']) {
+        var image = updateData['config']['mapImage']
+        if (image) {
+          $('#uiMapImage').attr('src', image)
+        } else {
+          $('#uiMapImage').removeAttr('src')
+        }
+      }
       return updateData
     }
   }

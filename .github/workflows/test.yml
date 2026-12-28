@@ -11,8 +11,9 @@ env:
   BYOND_MAJOR: "516"
   BYOND_MINOR: "1667"
   SPACEMAN_DMM_VERSION: suite-1.11
-  RUST_G_REPO: "ss220-space/rust-g-tg"
-  RUST_G_VERSION: "3.0.0-ss220"
+  RUST_G_REPO: "tgstation/rust-g"
+  RUST_G_VERSION: "7.0.0"
+  RUST_G_TOOLCHAIN: "1.98.1"
 
 jobs:
   Frontend:
@@ -112,7 +113,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.byond/bin/librust_g.so
-          key: "rust_g-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}"
+          key: "rust_g-source-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}-${{ env.RUST_G_TOOLCHAIN }}-ubuntu-22.04"
       - name: Install rust_g
         run: ./scripts/install-rust_g.sh
       - name: Run Tests
@@ -151,7 +152,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.byond/bin/librust_g.so
-          key: "rust_g-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}"
+          key: "rust_g-source-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}-${{ env.RUST_G_TOOLCHAIN }}-ubuntu-22.04"
       - name: Install rust_g
         run: ./scripts/install-rust_g.sh
       - name: Run Tests
@@ -190,7 +191,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.byond/bin/librust_g.so
-          key: "rust_g-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}"
+          key: "rust_g-source-${{ env.RUST_G_REPO }}-${{ env.RUST_G_VERSION }}-${{ env.RUST_G_TOOLCHAIN }}-ubuntu-22.04"
       - name: Install rust_g
         run: ./scripts/install-rust_g.sh
       - name: Run Tests
