@@ -81,6 +81,7 @@ type FabricatorData = {
   categories?: string[];
   show_category?: string;
   designs?: FabricatorDesign[];
+  can_build_map?: Record<string, BooleanLike>;
   current?: FabricatorDesign;
   progress?: number;
   queue?: QueueItem[];
@@ -256,6 +257,7 @@ const DesignsPane = () => {
     mat_efficiency = 1,
     disk,
     designs = [],
+    can_build_map,
   } = data;
 
   const [search, setSearch] = useState('');
@@ -292,12 +294,15 @@ const DesignsPane = () => {
           <Stack vertical g={0.5}>
             {filteredDesigns.map((design) => {
               const isUnfolded = unfolded === design.filename;
+              const canBuild = can_build_map
+                ? Boolean(can_build_map[design.filename])
+                : Boolean(design.can_build);
               return (
                 <Stack.Item key={design.filename}>
                   <Box
                     p={0.75}
                     backgroundColor={
-                      design.can_build
+                      canBuild
                         ? 'rgba(255, 255, 255, 0.04)'
                         : 'rgba(180, 40, 40, 0.14)'
                     }
@@ -315,7 +320,7 @@ const DesignsPane = () => {
                       )}
                       <Stack.Item grow minWidth={0}>
                         <Box
-                          color={design.can_build ? 'white' : 'bad'}
+                          color={canBuild ? 'white' : 'bad'}
                           style={{
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',

@@ -92,6 +92,20 @@
 
 	var/list/saved_designs = list()
 
+	var/static_designs_built = FALSE
+	var/obj/item/stock_parts/computer/hard_drive/portable/static_disk
+	var/obj/item/stock_parts/computer/hard_drive/portable/static_disk2
+	var/static_disk_files_len = -1
+	var/static_disk2_files_len = -1
+	var/static_show_category
+	var/static_saved_designs_len = 0
+	var/list/static_categories_ref
+	var/static_categories_len = 0
+	var/list/static_special_actions_ref
+	var/static_special_actions_len = 0
+	var/list/cached_design_files
+	var/list/cached_designs_ui
+
 	wires = /datum/wires/fabricator
 	base_type = /obj/machinery/fabricator
 	construct_state = /singleton/machine_construction/default/panel_closed
@@ -112,8 +126,73 @@
 		var/material/M = SSmaterials.get_material_by_name(material)
 		if(stored_material[material] > M.units_per_sheet)
 			M.place_sheet(get_turf(src), round(stored_material[material] / M.units_per_sheet), M.name)
+	cached_design_files = null
+	cached_designs_ui = null
+	static_disk = null
+	static_disk2 = null
+	static_categories_ref = null
+	static_special_actions_ref = null
 	QDEL_NULL(wires)
 	return ..()
+
+/obj/machinery/fabricator/proc/is_static_data_dirty()
+	if(!static_designs_built)
+		return TRUE
+	if(static_disk != disk || static_disk_files_len != (disk ? length(disk.stored_files) : -1))
+		return TRUE
+	if(have_disk2 && (static_disk2 != disk2 || static_disk2_files_len != (disk2 ? length(disk2.stored_files) : -1)))
+		return TRUE
+	if(static_show_category != show_category)
+		return TRUE
+	if(static_saved_designs_len != length(saved_designs))
+		return TRUE
+	if(static_categories_ref != categories || static_categories_len != LAZYLEN(categories))
+		return TRUE
+	if(static_special_actions_ref != special_actions || static_special_actions_len != LAZYLEN(special_actions))
+		return TRUE
+	return FALSE
+
+/obj/machinery/fabricator/proc/rebuild_static_designs_cache()
+	var/list/L = list()
+	var/list/files = list()
+	var/list/seen_designs = list()
+	var/list/all_design_files = list()
+	all_design_files += design_list()
+	if(have_disk2)
+		all_design_files += design_list_two()
+	for(var/d in all_design_files)
+		var/datum/computer_file/binary/design/design_file = d
+		if(!design_file?.design)
+			continue
+		var/design_key = design_file.filename || design_file.design.id
+		if(design_key in seen_designs)
+			continue
+		var/cat = design_file.design.category
+		if(show_category && !(islist(cat) ? (show_category in cat) : (cat == show_category)))
+			continue
+		seen_designs[design_key] = TRUE
+		files += design_file
+		L.Add(list(design_file.ui_data()))
+
+	cached_design_files = files
+	cached_designs_ui = L
+	static_disk = disk
+	static_disk_files_len = disk ? length(disk.stored_files) : -1
+	static_disk2 = have_disk2 ? disk2 : null
+	static_disk2_files_len = (have_disk2 && disk2) ? length(disk2.stored_files) : -1
+	static_show_category = show_category
+	static_saved_designs_len = length(saved_designs)
+	static_categories_ref = categories
+	static_categories_len = LAZYLEN(categories)
+	static_special_actions_ref = special_actions
+	static_special_actions_len = LAZYLEN(special_actions)
+	static_designs_built = TRUE
+
+/obj/machinery/fabricator/proc/notify_static_data_changed()
+	static_designs_built = FALSE
+	if(LAZYLEN(SStgui.open_uis_by_src[TGUI_REF(src)]))
+		rebuild_static_designs_cache()
+		update_tgui_static_data_for_all_viewers()
 
 /obj/machinery/fabricator/proc/materials_data()
 	var/list/data = list()
@@ -146,14 +225,23 @@
 	return data
 
 
+/obj/machinery/fabricator/tgui_static_data(mob/user)
+	if(is_static_data_dirty())
+		rebuild_static_designs_cache()
+	return list(
+		"have_disk" = !!have_disk,
+		"have_disk2" = !!have_disk2,
+		"have_reagents" = !!have_reagents,
+		"have_materials" = !!have_materials,
+		"have_design_selector" = !!have_design_selector,
+		"queue_max" = queue_max,
+		"categories" = categories || list(),
+		"special_actions" = special_actions,
+		"designs" = cached_designs_ui || list(),
+	)
+
 /obj/machinery/fabricator/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
-
-	data["have_disk"] = !!have_disk
-	data["have_disk2"] = !!have_disk2
-	data["have_reagents"] = !!have_reagents
-	data["have_materials"] = !!have_materials
-	data["have_design_selector"] = !!have_design_selector
 
 	data["error"] = error
 	data["paused"] = !!paused
@@ -171,35 +259,20 @@
 	) : null
 
 	if(categories)
-		data["categories"] = categories
 		data["show_category"] = show_category
-
-	data["special_actions"] = special_actions
 
 	data |= materials_data()
 
-	var/list/L = list()
-	var/list/seen_designs = list()
-	var/list/all_design_files = list()
-	all_design_files += design_list()
-	if(have_disk2)
-		all_design_files += design_list_two()
-	for(var/d in all_design_files)
-		var/datum/computer_file/binary/design/design_file = d
-		if(!design_file?.design)
+	if(!cached_design_files)
+		rebuild_static_designs_cache()
+	var/list/can_build_map = list()
+	for(var/datum/computer_file/binary/design/design_file as anything in cached_design_files)
+		if(QDELETED(design_file) || !design_file.design)
 			continue
 		var/design_key = design_file.filename || design_file.design.id
-		if(design_key in seen_designs)
-			continue
-		var/cat = design_file.design.category
-		if(show_category && !(islist(cat) ? (show_category in cat) : (cat == show_category)))
-			continue
-		seen_designs[design_key] = TRUE
-		var/list/ddata = design_file.ui_data()
-		ddata["can_build"] = (check_materials(design_file.design) == ERR_OK)
-		L.Add(list(ddata))
-
-	data["designs"] = L
+		if(check_materials(design_file.design) == ERR_OK)
+			can_build_map[design_key] = TRUE
+	data["can_build_map"] = can_build_map
 
 	data["current"] = current_file ? current_file.ui_data() : null
 	data["progress"] = current_file ? progress : 0
@@ -235,7 +308,6 @@
 		Q.Add(list(QR))
 
 	data["queue"] = Q
-	data["queue_max"] = queue_max
 
 	return data
 
@@ -254,6 +326,11 @@
 	return tgui_interact(user)
 
 /obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
+	if(is_static_data_dirty())
+		rebuild_static_designs_cache()
+		update_tgui_static_data_for_all_viewers()
+		if(ui || SStgui.get_open_ui(user, src))
+			return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Fabricator", capitalize(name))
@@ -337,14 +414,14 @@
 				eject_disk(user)
 			else
 				insert_disk(user)
-			return TRUE
+			return FALSE
 
 		if("disk2")
 			if(disk2)
 				eject_disk2(user)
 			else
 				insert_disk2(user)
-			return TRUE
+			return FALSE
 
 		if("container")
 			if(container)
@@ -357,13 +434,17 @@
 			if(!categories)
 				return FALSE
 			var/cat_name = params["name"]
+			var/old_category = show_category
 			if(istext(cat_name) && (cat_name in categories))
 				show_category = cat_name
-				return TRUE
-			var/new_category = istext(params["index"]) ? text2num(params["index"]) : params["index"]
-			if(isnum(new_category) && new_category >= 1 && new_category <= length(categories))
-				show_category = categories[new_category]
-				return TRUE
+			else
+				var/new_category = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+				if(isnum(new_category) && new_category >= 1 && new_category <= length(categories))
+					show_category = categories[new_category]
+				else
+					return FALSE
+			if(show_category != old_category)
+				notify_static_data_changed()
 			return FALSE
 
 		if("eject_material")
@@ -481,7 +562,7 @@
 	inserted_disk.forceMove(src)
 	disk = inserted_disk
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk] into [src]."))
-	SStgui.update_uis(src)
+	notify_static_data_changed()
 
 /obj/machinery/fabricator/proc/insert_disk2(mob/living/user, obj/item/stock_parts/computer/hard_drive/portable/inserted_disk2)
 	if(!inserted_disk2 && istype(user))
@@ -507,7 +588,7 @@
 	inserted_disk2.forceMove(src)
 	disk2 = inserted_disk2
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk2] into slot B of [src]."))
-	SStgui.update_uis(src)
+	notify_static_data_changed()
 
 /obj/machinery/fabricator/proc/insert_beaker(mob/living/user, obj/item/reagent_containers/glass/beaker)
 	if(!beaker && istype(user))
@@ -585,7 +666,7 @@
 	if(user)
 		to_chat(user, SPAN_NOTICE("You remove \the [disk] from slot A of \the [src]."))
 	disk = null
-	SStgui.update_uis(src)
+	notify_static_data_changed()
 
 //This proc ejects the autolathe disk, but it also does some DRM fuckery to prevent exploits
 /obj/machinery/fabricator/proc/eject_disk2(mob/living/user)
@@ -618,7 +699,7 @@
 	if(user)
 		to_chat(user, SPAN_NOTICE("You remove \the [disk2] from slot B of \the [src]."))
 	disk2 = null
-	SStgui.update_uis(src)
+	notify_static_data_changed()
 
 /obj/machinery/fabricator/AltClick(mob/living/user)
 	if(user.incapacitated())

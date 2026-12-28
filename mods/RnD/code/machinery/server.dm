@@ -24,6 +24,8 @@
 	var/produces_heat = 1
 	idle_power_usage = 800
 	var/delay = 10
+	/// Monotonic counter bumped whenever the server's installed design set changes.
+	var/designs_version = 0
 	req_access = list()
 
 
@@ -107,6 +109,7 @@
 				files.design_categories_protolathe |= cat
 			else if(D.build_type & IMPRINTER)
 				files.design_categories_imprinter |= cat
+	designs_version++
 
 /// Returns a flat list of all design files across all installed HDDs (including uncategorized).
 /obj/machinery/r_n_d/server/proc/get_all_hdd_files()
@@ -295,6 +298,7 @@
 		var/obj/item/stock_parts/computer/hard_drive/HDD = AM
 		if(HDD.rnd_category && (HDD.rnd_category in rnd_drives))
 			rnd_drives -= HDD.rnd_category
+			designs_version++
 		HDD.rnd_category = null
 		HDD.name = initial(HDD.name)
 
@@ -458,6 +462,31 @@
 /obj/machinery/r_n_d/server/centcom/Process()
 	return PROCESS_KILL //don't need process()
 */
+var/global/list/rnd_node_category_map
+var/global/list/rnd_tech_categories_ui
+
+/proc/get_rnd_node_category_map()
+	if(!rnd_node_category_map)
+		rnd_node_category_map = list()
+		for(var/cat_id in rnd_tech_categories)
+			var/list/cat_data = rnd_tech_categories[cat_id]
+			var/list/trees = cat_data["trees"]
+			if(trees)
+				for(var/corp_id in trees)
+					var/list/tree = trees[corp_id]
+					if(tree && tree["nodes"])
+						for(var/node_id in tree["nodes"])
+							rnd_node_category_map[node_id] = cat_id
+	return rnd_node_category_map
+
+/proc/get_rnd_tech_categories_ui()
+	if(!rnd_tech_categories_ui)
+		rnd_tech_categories_ui = list()
+		for(var/cat_id in rnd_tech_categories)
+			var/list/cat_data = rnd_tech_categories[cat_id]
+			rnd_tech_categories_ui += list(list("id" = cat_id, "name" = cat_data["name"]))
+	return rnd_tech_categories_ui
+
 /obj/machinery/computer/rdservercontrol
 	name = "\improper R&D server controller"
 	icon_keyboard = "rd_key"
@@ -475,6 +504,46 @@
 	var/selected_data_category = null // For filtering technologies by category
 	var/design_search_text = null // For searching designs on screen 4
 	var/selected_design_category = null // For filtering designs by category on screen 4
+	var/obj/machinery/r_n_d/server/last_static_server
+	var/last_static_designs_version = -1
+	var/list/cached_design_categories
+
+/obj/machinery/computer/rdservercontrol/Destroy()
+	temp_server = null
+	last_static_server = null
+	cached_design_categories = null
+	return ..()
+
+/obj/machinery/computer/rdservercontrol/proc/is_static_state_dirty()
+	if(temp_server && (QDELETED(temp_server) || !temp_server.files))
+		temp_server = null
+		screen = 0
+	if(!cached_design_categories || last_static_server != temp_server)
+		return TRUE
+	if(temp_server && last_static_designs_version != temp_server.designs_version)
+		return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdservercontrol/proc/refresh_design_categories_cache()
+	if(temp_server && !QDELETED(temp_server) && temp_server.files)
+		var/list/all_categories = list()
+		for(var/datum/design/D in temp_server.get_all_designs())
+			if(D.category)
+				for(var/cat in D.category)
+					all_categories |= cat
+			else
+				all_categories |= "Unspecified"
+
+		var/list/cat_filter = list()
+		for(var/cat in all_categories)
+			cat_filter += list(list("id" = cat, "name" = cat))
+		cached_design_categories = cat_filter
+		last_static_server = temp_server
+		last_static_designs_version = temp_server.designs_version
+	else
+		cached_design_categories = list()
+		last_static_server = null
+		last_static_designs_version = -1
 
 /obj/machinery/computer/rdservercontrol/CanUseTopic(user)
 	if(!allowed(user) && !emagged)
@@ -560,6 +629,10 @@
 							continue
 						if(S != temp_server)
 							servers += S
+			if(is_static_state_dirty())
+				refresh_design_categories_cache()
+				update_tgui_static_data_for_all_viewers()
+				return FALSE
 			return TRUE
 
 		if("upload_toggle")
@@ -592,6 +665,10 @@
 			var/datum/tech/T = locate(params["ref"]) in temp_server.files.researched_tech
 			if(T)
 				temp_server.files.forget_all(params["ref"])
+				if(is_static_state_dirty())
+					refresh_design_categories_cache()
+					update_tgui_static_data_for_all_viewers()
+					return FALSE
 			return TRUE
 
 		if("reset_technology")
@@ -600,6 +677,10 @@
 			var/datum/technology/T = locate(params["ref"]) in temp_server.files.researched_nodes
 			if(T)
 				temp_server.files.forget_techology(T)
+				if(is_static_state_dirty())
+					refresh_design_categories_cache()
+					update_tgui_static_data_for_all_viewers()
+					return FALSE
 			return TRUE
 
 		if("select_data_category")
@@ -680,6 +761,10 @@
 						PS.files.AddDesign2Known(D)
 						to_chat(user, SPAN_NOTICE("Design \"[D.name]\" published to public server."))
 						break
+			if(is_static_state_dirty())
+				refresh_design_categories_cache()
+				update_tgui_static_data_for_all_viewers()
+				return FALSE
 			return TRUE
 
 		if("delete_design")
@@ -689,6 +774,10 @@
 			if(D)
 				temp_server.files._remove_design_from_drives(D.id)
 				to_chat(user, SPAN_NOTICE("Design \"[D.name]\" deleted from [temp_server.name]."))
+				if(is_static_state_dirty())
+					refresh_design_categories_cache()
+					update_tgui_static_data_for_all_viewers()
+					return FALSE
 			return TRUE
 
 		if("copy_design_choose")
@@ -783,10 +872,23 @@
 	tgui_interact(user)
 
 /obj/machinery/computer/rdservercontrol/tgui_interact(mob/user, datum/tgui/ui)
+	if(is_static_state_dirty())
+		refresh_design_categories_cache()
+		update_tgui_static_data_for_all_viewers()
+		if(ui || SStgui.get_open_ui(user, src))
+			return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "RdServerControl", "R&D Server Control")
 		ui.open()
+
+/obj/machinery/computer/rdservercontrol/tgui_static_data(mob/user)
+	if(is_static_state_dirty())
+		refresh_design_categories_cache()
+	return list(
+		"categories" = get_rnd_tech_categories_ui(),
+		"design_categories" = cached_design_categories || list(),
+	)
 
 /obj/machinery/computer/rdservercontrol/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	// If the selected server was deconstructed, drop the reference and return to main screen.
@@ -862,26 +964,10 @@
 					))
 				data["tech_trees"] = tech_list
 
-				// Pre-build node_id -> category_id map
-				var/list/node_category_map = list()
-				for(var/cat_id in rnd_tech_categories)
-					var/list/cat_data = rnd_tech_categories[cat_id]
-					var/list/trees = cat_data["trees"]
-					if(trees)
-						for(var/corp_id in trees)
-							var/list/tree = trees[corp_id]
-							if(tree && tree["nodes"])
-								for(var/node_id in tree["nodes"])
-									node_category_map[node_id] = cat_id
-
-				// Build category list and grouped technologies
-				var/list/categories_list = list()
-				for(var/cat_id in rnd_tech_categories)
-					var/list/cat_data = rnd_tech_categories[cat_id]
-					categories_list += list(list("id" = cat_id, "name" = cat_data["name"]))
+				var/list/node_category_map = get_rnd_node_category_map()
 
 				var/list/categorized_techs = list()
-				// Group by category using the pre-built map
+				// Group by category using the cached map
 				var/list/cat_buckets = list()
 				for(var/t in temp_server.files.researched_nodes)
 					var/datum/technology/T = t
@@ -909,7 +995,6 @@
 						"nodes" = cat_buckets[cat_id]
 					))
 
-				data["categories"] = categories_list
 				data["categorized_technologies"] = categorized_techs
 
 		if(3) // Server Transfer
@@ -941,20 +1026,6 @@
 						break
 				data["design_search"] = design_search_text
 				data["selected_design_category"] = selected_design_category
-
-				// Always collect category list (lightweight pass, no ref building)
-				var/list/all_categories = list()
-				for(var/datum/design/D in temp_server.get_all_designs())
-					if(D.category)
-						for(var/cat in D.category)
-							all_categories |= cat
-					else
-						all_categories |= "Unspecified"
-
-				var/list/cat_filter = list()
-				for(var/cat in all_categories)
-					cat_filter += list(list("id" = cat, "name" = cat))
-				data["design_categories"] = cat_filter
 
 				// Only build design list when a category or search filter is active
 				// (sending all designs at once causes "Invalid string length" in NanoUI)

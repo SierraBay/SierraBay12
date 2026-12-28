@@ -20,6 +20,7 @@ type AppearanceChangerData = {
   pronouns: string;
   change_skin_tone: boolean;
   skin_tone: number;
+  max_skin_tone?: number;
   change_skin_color: boolean;
   skin_color: string;
   change_eye_color: boolean;
@@ -41,7 +42,8 @@ type AppearanceChangerData = {
   facial_hair_styles?: string[];
   facial_hair_style?: string;
   change_languages: boolean;
-  languages?: { name: string; selected: boolean }[];
+  languages?: string[];
+  selected_languages?: string[];
 };
 
 type Picker = 'race' | 'hair' | 'facial_hair';
@@ -68,7 +70,9 @@ export const AppearanceChanger = () => {
     facial_hair_style,
     change_languages,
     languages = [],
+    selected_languages = [],
   } = data;
+  const selectedLanguageSet = new Set(selected_languages);
   const [picker, setPicker] = useState<Picker | null>(null);
   const [search, setSearch] = useState('');
 
@@ -213,20 +217,23 @@ export const AppearanceChanger = () => {
         )}
         {Boolean(change_languages) && (
           <Section title="Languages">
-            {languages.map(({ name, selected }) => (
-              <Button.Checkbox
-                key={name}
-                checked={selected}
-                onClick={() =>
-                  act('language', {
-                    language: name,
-                    language_mode: selected ? 'rem' : 'add',
-                  })
-                }
-              >
-                {name}
-              </Button.Checkbox>
-            ))}
+            {languages.map((name) => {
+              const selected = selectedLanguageSet.has(name);
+              return (
+                <Button.Checkbox
+                  key={name}
+                  checked={selected}
+                  onClick={() =>
+                    act('language', {
+                      language: name,
+                      language_mode: selected ? 'rem' : 'add',
+                    })
+                  }
+                >
+                  {name}
+                </Button.Checkbox>
+              );
+            })}
           </Section>
         )}
         {activePicker && picker && (

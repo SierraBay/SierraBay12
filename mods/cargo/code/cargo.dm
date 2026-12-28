@@ -44,11 +44,38 @@
 /datum/nano_module/program/supply/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, state = GLOB.default_state)
 	tgui_interact(user)
 
+/datum/nano_module/program/supply/proc/sync_categories()
+	var/singleton/security_state/security_state = GET_SINGLETON(GLOB.using_map.security_state)
+	if(!LAZYLEN(category_names) || !LAZYLEN(category_contents) || current_security_level != security_state.current_security_level || emagged_memory != emagged)
+		generate_categories()
+		current_security_level = security_state.current_security_level
+		emagged_memory = emagged
+		if(selected_category && !(selected_category in category_names))
+			selected_category = null
+		return TRUE
+	return FALSE
+
 /datum/nano_module/program/supply/tgui_interact(mob/user, datum/tgui/ui)
+	if(sync_categories())
+		update_tgui_static_data_for_all_viewers()
+		if(ui || SStgui.get_open_ui(user, src))
+			return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "NtosSupply", name)
 		ui.open()
+
+/datum/nano_module/program/supply/tgui_static_data(mob/user)
+	sync_categories()
+	var/datum/shuttle/autodock/ferry/supply/shuttle = SSsupply.shuttle
+	return list(
+		"currency" = GLOB.using_map.local_currency_name,
+		"currency_short" = GLOB.using_map.local_currency_name_short,
+		"shuttle_name" = shuttle?.name || "Supply Shuttle",
+		"is_NTOS" = istype(nano_host(), /obj/item/modular_computer),
+		"categories" = category_names,
+		"possible_purchases" = selected_category ? (category_contents[selected_category] || list()) : list(),
+	)
 
 /datum/nano_module/program/supply/tgui_state(mob/user)
 	return !program && issilicon(nano_host()) ? GLOB.tgui_self_state : ..()
@@ -56,11 +83,6 @@
 /datum/nano_module/program/supply/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = get_ntos_header_data(user)
 	var/is_admin = emagged || check_access(user, admin_access) || istype(user, /mob/living/silicon/ai)
-	var/singleton/security_state/security_state = GET_SINGLETON(GLOB.using_map.security_state)
-	if(!LAZYLEN(category_names) || !LAZYLEN(category_contents) || current_security_level != security_state.current_security_level || emagged_memory != emagged )
-		generate_categories()
-		current_security_level = security_state.current_security_level
-		emagged_memory = emagged
 
 	data["is_admin"] = !!is_admin
 	if(is_admin)
@@ -69,8 +91,6 @@
 	data["screen"] = screen
 	var/datum/money_account/cargo_acc = department_accounts["Снабжения"]
 	data["credits"] = cargo_acc?.money || 0
-	data["currency"] = GLOB.using_map.local_currency_name
-	data["currency_short"] = GLOB.using_map.local_currency_name_short
 	os = get_extension(nano_host(), /datum/extension/interactive/ntos)
 	if(os)
 		card_slot = os.get_component(PART_CARD)
@@ -88,10 +108,8 @@
 	data["card_inserted"] = card_inserted
 	switch(screen)
 		if(1)// Main ordering menu
-			data["categories"] = category_names
 			if(selected_category)
 				data["category"] = selected_category
-				data["possible_purchases"] = category_contents[selected_category]
 				data["showing_contents_of"] = showing_contents_of_ref
 				data["contents_of_order"] = showing_contents_of_ref ? contents_of_order : list()
 
@@ -107,7 +125,6 @@
 
 		if(3)// Shuttle monitoring and control
 			var/datum/shuttle/autodock/ferry/supply/shuttle = SSsupply.shuttle
-			data["shuttle_name"] = shuttle?.name || "Supply Shuttle"
 			if(istype(shuttle))
 				data["shuttle_location"] = shuttle.at_station() ? GLOB.using_map.name : "Remote location"
 			else
@@ -130,7 +147,6 @@
 				data["requests"] = requests
 				data["done"] = done
 				data["can_print"] = !!can_print()
-				data["is_NTOS"] = istype(nano_host(), /obj/item/modular_computer) // Can we even use notifications?
 				data["notifications_enabled"] = !!notifications_enabled
 
 	return data
@@ -155,8 +171,14 @@
 
 		if("select_category")
 			clear_order_contents()
-			if(istext(params["category"]) && (params["category"] in category_names))
-				selected_category = params["category"]
+			var/categories_changed = sync_categories()
+			var/next_category = params["category"]
+			if(istext(next_category) && (next_category in category_names) && next_category != selected_category)
+				selected_category = next_category
+				categories_changed = TRUE
+			if(categories_changed)
+				update_tgui_static_data_for_all_viewers()
+				return FALSE
 			return TRUE
 
 		if("set_screen")
