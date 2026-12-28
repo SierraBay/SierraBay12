@@ -130,12 +130,12 @@
 
 /obj/machinery/r_n_d/server/use_tool(obj/item/I, mob/living/user, list/click_params)
 	if(isMultitool(I) && !panel_open)
-		to_chat(user, SPAN_NOTICE("\The [src]: текущий сетевой ID — [server_id ? server_id : "не задан (0)"]."))
-		var/new_id = input(user, "Введите новый числовой ID сервера (1–99). Текущий: [server_id]", "Сетевой ID сервера", server_id) as num|null
+		to_chat(user, SPAN_NOTICE("\The [src]: current network ID is [server_id ? server_id : "unset (0)"]."))
+		var/new_id = input(user, "Enter new numeric server ID (1-99). Current: [server_id]", "Server Network ID", server_id) as num|null
 		if(!isnull(new_id))
 			new_id = round(clamp(new_id, 0, 99))
 			server_id = new_id
-			to_chat(user, SPAN_NOTICE("\The [src]: сетевой ID установлен как [server_id]."))
+			to_chat(user, SPAN_NOTICE("\The [src]: network ID set to [server_id]."))
 		return TRUE
 	// Insert an RnD HDD when panel is open
 	if(panel_open && istype(I, /obj/item/stock_parts/computer/hard_drive))
@@ -151,31 +151,50 @@
 				HDD.name = "System R&D Drive"
 				rnd_drives["System"] = HDD
 				load_rnd_state()
-				to_chat(user, SPAN_NOTICE("Системный диск установлен. Данные сервера восстановлены."))
+				to_chat(user, SPAN_NOTICE("System drive installed. Server data restored."))
 				update_icon()
+				SStgui.update_uis(src)
 				return TRUE
-		to_chat(user, SPAN_NOTICE("Установлен [I.name]. Назначьте категорию через интерфейс сервера."))
+		to_chat(user, SPAN_NOTICE("Installed [I.name]. Assign a category via the server panel."))
 		update_icon()
+		SStgui.update_uis(src)
 		return TRUE
 	return ..()
 
 /obj/machinery/r_n_d/server/attack_hand(mob/user)
+	if(..())
+		return TRUE
+	return interface_interact(user)
+
+/obj/machinery/r_n_d/server/attack_ai(mob/user)
+	return interface_interact(user)
+
+/obj/machinery/r_n_d/server/attack_ghost(mob/user)
 	return interface_interact(user)
 
 /obj/machinery/r_n_d/server/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/r_n_d/server/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
+
+/obj/machinery/r_n_d/server/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RdServerPanel", name)
+		ui.open()
+
+/obj/machinery/r_n_d/server/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 	data["server_id"]  = server_id
 	data["health"]     = health
-	data["operable"]   = operable()
-	data["panel_open"] = panel_open
+	data["operable"]   = !!operable()
+	data["panel_open"] = !!panel_open
 
 	var/list/hdd_list = list()
 	var/list/registered_hdds = list()
-	// Зарегистрированные диски (есть в rnd_drives)
+	// Registered drives (stored in rnd_drives)
 	for(var/cat in rnd_drives)
 		var/obj/item/stock_parts/computer/hard_drive/HDD = rnd_drives[cat]
 		registered_hdds += HDD
@@ -188,7 +207,7 @@
 			"max"  = HDD.max_capacity,
 			"pct"  = round(HDD.used_capacity / max(1, HDD.max_capacity) * 100)
 		))
-	// Диски физически в сервере, но не зарегистрированные в rnd_drives
+	// Drives physically in the server without an assigned rnd_drives slot
 	for(var/obj/item/stock_parts/computer/hard_drive/HDD in src)
 		if(HDD in registered_hdds)
 			continue
@@ -203,63 +222,72 @@
 		))
 	data["hdds"] = hdd_list
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-rdserver_panel.tmpl", "[src.name]", 500, 420)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
 
-/obj/machinery/r_n_d/server/OnTopic(mob/user, list/href_list, datum/topic_state/state)
-	if(href_list["eject"])
-		if(!panel_open)
-			return TOPIC_NOACTION
-		var/obj/item/stock_parts/computer/hard_drive/HDD = locate(href_list["eject"]) in src
-		if(HDD && !QDELETED(HDD))
-			save_rnd_state()
-			var/old_name = HDD.name
-			rnd_drives -= HDD.rnd_category
-			HDD.forceMove(get_turf(src))
-			user.put_in_hands(HDD)
-			to_chat(user, SPAN_NOTICE("Диск [old_name] извлечён."))
-			update_icon()
-		return TOPIC_REFRESH
+/obj/machinery/r_n_d/server/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
 
-	if(href_list["assign_cat"])
-		if(!panel_open)
-			return TOPIC_NOACTION
-		var/obj/item/stock_parts/computer/hard_drive/HDD = locate(href_list["assign_cat"]) in src
-		if(!HDD || QDELETED(HDD))
-			return TOPIC_REFRESH
-		var/list/cats = list("System")
-		for(var/datum/design/D in SSresearch.all_designs)
-			if(!D.category) continue
-			for(var/c in D.category)
-				cats |= get_hdd_category(c)
-		for(var/c in rnd_drives)
-			if(rnd_drives[c] != HDD)
-				cats -= c
-		if(!length(cats))
-			to_chat(user, SPAN_WARNING("Нет свободных категорий."))
-			return TOPIC_REFRESH
-		var/old_cat = HDD.rnd_category
-		var/choice = input(user, "Выберите категорию для диска:", "Назначение категории") as null|anything in cats
-		if(!choice || QDELETED(src) || QDELETED(HDD))
-			return TOPIC_REFRESH
-		if(old_cat)
-			rnd_drives -= old_cat
-		HDD.rnd_category = choice
-		HDD.name = "[choice] R&D Drive"
-		rnd_drives[choice] = HDD
-		to_chat(user, SPAN_NOTICE("Диск назначен категории \"[choice]\"."))
-		if(choice == "System")
+	var/mob/user = ui.user
+
+	switch(action)
+		if("eject")
+			if(!panel_open)
+				return FALSE
+			var/obj/item/stock_parts/computer/hard_drive/HDD = locate(params["ref"]) in src
+			if(HDD && !QDELETED(HDD))
+				save_rnd_state()
+				var/old_name = HDD.name
+				rnd_drives -= HDD.rnd_category
+				HDD.forceMove(get_turf(src))
+				user.put_in_hands(HDD)
+				to_chat(user, SPAN_NOTICE("Drive [old_name] ejected."))
+				update_icon()
+			return TRUE
+
+		if("assign_cat")
+			if(!panel_open)
+				return FALSE
+			var/obj/item/stock_parts/computer/hard_drive/HDD = locate(params["ref"]) in src
+			if(!HDD || QDELETED(HDD))
+				return FALSE
+			var/list/cats = list("System")
+			for(var/datum/design/D in SSresearch.all_designs)
+				if(!D.category)
+					continue
+				for(var/c in D.category)
+					cats |= get_hdd_category(c)
+			for(var/c in rnd_drives)
+				if(rnd_drives[c] != HDD)
+					cats -= c
+			if(!length(cats))
+				to_chat(user, SPAN_WARNING("No unassigned categories available."))
+				return TRUE
+			var/old_cat = HDD.rnd_category
+			var/choice = tgui_input_list(user, "Select a category for this drive:", "Assign Drive Category", cats)
+			if(!choice || !(choice in cats) || QDELETED(src) || QDELETED(HDD) || HDD.loc != src || !panel_open)
+				return TRUE
+			if(tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			if(old_cat)
+				rnd_drives -= old_cat
+			HDD.rnd_category = choice
+			HDD.name = "[choice] R&D Drive"
+			rnd_drives[choice] = HDD
+			if(files)
+				_rebuild_design_categories()
+			to_chat(user, SPAN_NOTICE("Drive assigned to category \"[choice]\"."))
+			if(choice == "System")
+				load_rnd_state()
+			return TRUE
+
+		if("load_rnd")
 			load_rnd_state()
-		return TOPIC_REFRESH
+			to_chat(user, SPAN_NOTICE("Research data loaded from System drive."))
+			return TRUE
 
-	if(href_list["load_rnd"])
-		load_rnd_state()
-		to_chat(user, SPAN_NOTICE("Данные с системного диска загружены на сервер."))
-		return TOPIC_REFRESH
+	return FALSE
 
 /obj/machinery/r_n_d/server/Exited(atom/movable/AM, direction)
 	. = ..()
@@ -320,7 +348,7 @@
 		if("Research")
 			return "Weapon, Misc, Reverse Engineered"
 		if("System")
-			return "Корневой раздел матрицы. Журнал исследований, сертификаты разработок, корпоративные соглашения"
+			return "Root matrix partition. Research log, design certificates, corporate agreements"
 	return ""
 
 
@@ -351,8 +379,8 @@
 
 /obj/machinery/r_n_d/server/Process()
 	..()
-	var/datum/gas_mixture/environment = loc.return_air()
-	var/temp = environment.temperature
+	var/datum/gas_mixture/environment = loc?.return_air()
+	var/temp = environment ? environment.temperature : T20C
 	var/old_health = health
 	if(temp >= (T0C + 70))
 		health = max(0, health - 2)
@@ -450,7 +478,6 @@
 
 /obj/machinery/computer/rdservercontrol/CanUseTopic(user)
 	if(!allowed(user) && !emagged)
-		to_chat(user, SPAN_WARNING("You do not have the required access level"))
 		return STATUS_CLOSE
 	return ..()
 
@@ -464,156 +491,185 @@
 		I.forceMove(src)
 		loaded_disk = I
 		to_chat(user, SPAN_NOTICE("You insert \the [I] into \the [src]."))
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 		return
 
-	return 	. = ..()
+	return . = ..()
 
-/obj/machinery/computer/rdservercontrol/OnTopic(user, href_list, state)
-	if(href_list["go_screen"])
-		screen = text2num(href_list["go_screen"])
-		selected_data_category = null
-		selected_design_category = null
-		design_search_text = null
-		. = TOPIC_REFRESH
+/obj/machinery/computer/rdservercontrol/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
 
-	else if(href_list["select_server"])
-		temp_server = null
-		consoles = list()
-		servers = list()
-		// Locate by direct ref if provided (reliable, no server_id collisions)
-		if(href_list["server_ref"])
-			temp_server = locate(href_list["server_ref"])
-			if(!istype(temp_server, /obj/machinery/r_n_d/server))
-				temp_server = null
-		// Fallback: search by server_id with z-level filter
-		if(!temp_server)
-			var/target_id = text2num(href_list["select_server"])
+	var/mob/user = ui.user
+	if(isliving(user) && !isAI(user) && !allowed(user) && !emagged)
+		to_chat(user, SPAN_WARNING("You do not have the required access level."))
+		return TRUE
+
+	switch(action)
+		if("go_screen")
+			var/next = istext(params["screen"]) ? text2num(params["screen"]) : params["screen"]
+			if(isnum(next) && (next in list(0, 1, 2, 3, 4)))
+				screen = next
+				selected_data_category = null
+				selected_design_category = null
+				design_search_text = null
+			return TRUE
+
+		if("select_server")
+			temp_server = null
+			consoles = list()
+			servers = list()
 			var/turf/ctrl_turf = get_turf(src)
-			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-				var/turf/ST = get_turf(S)
-				if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
-					continue
-				if(ST && !AreConnectedZLevels(ST.z, ctrl_turf.z))
-					continue
-				if(S.server_id == target_id)
-					temp_server = S
-					break
-		if(temp_server)
-			var/target_screen = text2num(href_list["target_screen"])
-			screen = target_screen
-			selected_data_category = null
-			if(target_screen == 1)
-				for(var/obj/machinery/computer/rdconsole/C as anything in SSmachines.get_machinery_of_type(/obj/machinery/computer/rdconsole))
-					if(C.get_server())
-						consoles += C
-			else if(target_screen == 3)
-				var/turf/ctrl_turf = get_turf(src)
+			if(istext(params["server_ref"]))
+				var/obj/machinery/r_n_d/server/candidate = locate(params["server_ref"])
+				if(istype(candidate) && !QDELETED(candidate) && !(istype(candidate, /obj/machinery/r_n_d/server/centcom) && !badmin))
+					var/turf/ST = get_turf(candidate)
+					if(ST && ctrl_turf && AreConnectedZLevels(ST.z, ctrl_turf.z))
+						temp_server = candidate
+			if(!temp_server)
+				var/target_id = istext(params["select_server"]) ? text2num(params["select_server"]) : params["select_server"]
 				for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+					if(QDELETED(S))
+						continue
 					var/turf/ST = get_turf(S)
 					if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
 						continue
-					if(ST && !AreConnectedZLevels(ST.z, ctrl_turf.z))
+					if(!ST || !ctrl_turf || !AreConnectedZLevels(ST.z, ctrl_turf.z))
 						continue
-					if(S != temp_server)
-						servers += S
-		. = TOPIC_REFRESH
+					if(S.server_id == target_id)
+						temp_server = S
+						break
+			if(temp_server)
+				var/target_screen = istext(params["target_screen"]) ? text2num(params["target_screen"]) : params["target_screen"]
+				if(isnum(target_screen) && (target_screen in list(1, 2, 3, 4)))
+					screen = target_screen
+				selected_data_category = null
+				if(screen == 1)
+					for(var/obj/machinery/computer/rdconsole/C as anything in SSmachines.get_machinery_of_type(/obj/machinery/computer/rdconsole))
+						if(!QDELETED(C) && C.get_server())
+							consoles += C
+				else if(screen == 3)
+					for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+						if(QDELETED(S))
+							continue
+						var/turf/ST = get_turf(S)
+						if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
+							continue
+						if(!ST || !ctrl_turf || !AreConnectedZLevels(ST.z, ctrl_turf.z))
+							continue
+						if(S != temp_server)
+							servers += S
+			return TRUE
 
-	else if(href_list["upload_toggle"])
-		var/num = text2num(href_list["upload_toggle"])
-		if(num in temp_server.id_with_upload)
-			temp_server.id_with_upload -= num
-		else
-			temp_server.id_with_upload += num
-		. = TOPIC_REFRESH
+		if("upload_toggle")
+			if(!temp_server)
+				return FALSE
+			var/num = istext(params["id"]) ? text2num(params["id"]) : params["id"]
+			if(!isnum(num))
+				return FALSE
+			if(num in temp_server.id_with_upload)
+				temp_server.id_with_upload -= num
+			else
+				temp_server.id_with_upload += num
+			return TRUE
 
-	else if(href_list["download_toggle"])
-		var/num = text2num(href_list["download_toggle"])
-		if(num in temp_server.id_with_download)
-			temp_server.id_with_download -= num
-		else
-			temp_server.id_with_download += num
-		. = TOPIC_REFRESH
+		if("download_toggle")
+			if(!temp_server)
+				return FALSE
+			var/num = istext(params["id"]) ? text2num(params["id"]) : params["id"]
+			if(!isnum(num))
+				return FALSE
+			if(num in temp_server.id_with_download)
+				temp_server.id_with_download -= num
+			else
+				temp_server.id_with_download += num
+			return TRUE
 
-//[SIERRA-EDIT] - MODPACK_RND
-	else if(href_list["reset_tech"])
-		var/choice = alert("Are you sure you want to reset this technology to its default data? Data lost cannot be recovered.", "Technology Data Reset", "Continue", "Cancel")
-		if(choice == "Continue")
-			temp_server.files.forget_all(href_list["reset_tech"])
-		. = TOPIC_REFRESH
+		if("reset_tech")
+			if(!temp_server?.files)
+				return FALSE
+			var/datum/tech/T = locate(params["ref"]) in temp_server.files.researched_tech
+			if(T)
+				temp_server.files.forget_all(params["ref"])
+			return TRUE
 
-	else if(href_list["reset_technology"])
-		var/choice = alert("Are you sure you want to delete this design? Data lost cannot be recovered.", "Techology Deletion", "Continue", "Cancel")
-		var/techology = temp_server.files.researched_tech[href_list["reset_technology"]]
-		if(choice == "Continue" && techology)
-			temp_server.files.forget_techology(techology)
-		. = TOPIC_REFRESH
+		if("reset_technology")
+			if(!temp_server?.files)
+				return FALSE
+			var/datum/technology/T = locate(params["ref"]) in temp_server.files.researched_nodes
+			if(T)
+				temp_server.files.forget_techology(T)
+			return TRUE
 
-	else if(href_list["select_data_category"])
-		selected_data_category = href_list["select_data_category"]
-		if(selected_data_category == "__all__")
-			selected_data_category = null
-		. = TOPIC_REFRESH
+		if("select_data_category")
+			var/cat = params["category"]
+			selected_data_category = (!istext(cat) || cat == "__all__") ? null : cat
+			return TRUE
 
-	else if(href_list["toggle_ban_design"])
-		if(temp_server)
-			var/datum/design/D = locate(href_list["toggle_ban_design"]) in temp_server.get_all_designs()
+		if("toggle_ban_design")
+			if(!temp_server)
+				return FALSE
+			var/datum/design/D = locate(params["ref"]) in temp_server.get_all_designs()
 			if(D)
 				var/design_id = "[D.id]"
 				if(design_id in temp_server.files.banned_designs)
 					temp_server.files.banned_designs -= design_id
 				else
 					temp_server.files.banned_designs += design_id
-		. = TOPIC_REFRESH
+			return TRUE
 
-	else if(href_list["download_design_to_disk"])
-		if(!temp_server)
-			return
-		if(!loaded_disk)
-			to_chat(user, SPAN_WARNING("Вставьте диск дизайнов."))
-			. = TOPIC_REFRESH
-			return
-		if(loaded_disk.blueprint)
-			to_chat(user, SPAN_WARNING("На диске уже есть дизайн. Извлеките диск или очистите его."))
-			. = TOPIC_REFRESH
-			return
-		var/datum/design/D = locate(href_list["download_design_to_disk"]) in temp_server.get_all_designs()
-		if(D)
-			loaded_disk.blueprint = D
-			to_chat(user, SPAN_NOTICE("Дизайн \"[D.name]\" записан на диск."))
-		. = TOPIC_REFRESH
+		if("download_design_to_disk")
+			if(!temp_server)
+				return FALSE
+			if(!loaded_disk)
+				to_chat(user, SPAN_WARNING("Insert a design disk first."))
+				return TRUE
+			if(loaded_disk.blueprint)
+				to_chat(user, SPAN_WARNING("The disk already contains a design. Eject or clear it first."))
+				return TRUE
+			var/datum/design/D = locate(params["ref"]) in temp_server.get_all_designs()
+			if(D)
+				loaded_disk.blueprint = D
+				to_chat(user, SPAN_NOTICE("Design \"[D.name]\" written to disk."))
+			return TRUE
 
-	else if(href_list["eject_disk"])
-		if(loaded_disk)
-			loaded_disk.forceMove(get_turf(src))
-			to_chat(user, SPAN_NOTICE("Диск извлечён."))
-			loaded_disk = null
-		. = TOPIC_REFRESH
+		if("eject_disk")
+			if(loaded_disk)
+				loaded_disk.forceMove(get_turf(src))
+				to_chat(user, SPAN_NOTICE("Disk ejected."))
+				loaded_disk = null
+			return TRUE
 
-	else if(href_list["clear_disk"])
-		if(loaded_disk && loaded_disk.blueprint)
-			loaded_disk.blueprint = null
-			to_chat(user, SPAN_NOTICE("Данные на диске очищены."))
-		. = TOPIC_REFRESH
+		if("clear_disk")
+			if(loaded_disk?.blueprint)
+				loaded_disk.blueprint = null
+				to_chat(user, SPAN_NOTICE("Disk data cleared."))
+			return TRUE
 
-	else if(href_list["design_search"])
-		var/input = sanitizeSafe(input(user, "Введите текст для поиска", "Поиск дизайна") as null|text, MAX_LNAME_LEN)
-		design_search_text = input
-		. = TOPIC_REFRESH
+		if("design_search")
+			var/query = params["query"]
+			if(isnull(query))
+				query = tgui_input_text(user, "Enter design search query:", "Design Search", design_search_text, max_length = MAX_LNAME_LEN, encode = FALSE)
+			else if(istext(query))
+				query = sanitizeSafe(query, MAX_LNAME_LEN, encode = 0)
+			if(!QDELETED(src))
+				design_search_text = (istext(query) && length(trimtext(query))) ? trimtext(query) : null
+			return TRUE
 
-	else if(href_list["clear_design_search"])
-		design_search_text = null
-		. = TOPIC_REFRESH
+		if("clear_design_search")
+			design_search_text = null
+			return TRUE
 
-	else if(href_list["select_design_category"])
-		selected_design_category = href_list["select_design_category"]
-		if(selected_design_category == "__all__")
-			selected_design_category = null
-		. = TOPIC_REFRESH
+		if("select_design_category")
+			var/cat = params["category"]
+			selected_design_category = (!istext(cat) || cat == "__all__") ? null : cat
+			return TRUE
 
-	else if(href_list["publish_design"])
-		if(temp_server)
-			var/datum/design/D = locate(href_list["publish_design"]) in temp_server.get_all_designs()
+		if("publish_design")
+			if(!temp_server)
+				return FALSE
+			var/datum/design/D = locate(params["ref"]) in temp_server.get_all_designs()
 			if(D)
 				var/turf/ctrl_turf = get_turf(src)
 				for(var/obj/machinery/r_n_d/server/PS as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
@@ -622,71 +678,117 @@
 					var/turf/ps_turf = get_turf(PS)
 					if(ps_turf && AreConnectedZLevels(ps_turf.z, ctrl_turf.z) && PS.operable())
 						PS.files.AddDesign2Known(D)
-						to_chat(user, SPAN_NOTICE("Дизайн \"[D.name]\" опубликован на публичном сервере."))
+						to_chat(user, SPAN_NOTICE("Design \"[D.name]\" published to public server."))
 						break
-		. = TOPIC_REFRESH
+			return TRUE
 
-	else if(href_list["delete_design"])
-		if(temp_server)
-			var/datum/design/D = locate(href_list["delete_design"]) in temp_server.get_all_designs()
+		if("delete_design")
+			if(!temp_server)
+				return FALSE
+			var/datum/design/D = locate(params["ref"]) in temp_server.get_all_designs()
 			if(D)
 				temp_server.files._remove_design_from_drives(D.id)
-				to_chat(user, SPAN_NOTICE("Дизайн \"[D.name]\" удалён с сервера [temp_server.name]."))
-		. = TOPIC_REFRESH
+				to_chat(user, SPAN_NOTICE("Design \"[D.name]\" deleted from [temp_server.name]."))
+			return TRUE
 
-	else if(href_list["copy_design_choose"])
-		if(temp_server)
-			var/datum/design/D = locate(href_list["copy_design_choose"]) in temp_server.get_all_designs()
-			if(D)
-				var/turf/ctrl_turf = get_turf(src)
-				var/list/available = list()
-				for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-					if(S == temp_server)
-						continue
-					var/turf/s_turf = get_turf(S)
-					if(!s_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
-						continue
-					available[S.name] = S
-				if(length(available))
-					var/choice = input(user, "Выберите целевой сервер", "Копировать дизайн") as null|anything in available
-					if(choice)
-						var/obj/machinery/r_n_d/server/target = available[choice]
-						target.files.AddDesign2Known(D)
-						to_chat(user, SPAN_NOTICE("Дизайн \"[D.name]\" скопирован на [target.name]."))
-				else
-					to_chat(user, SPAN_WARNING("Нет доступных серверов для копирования."))
-		. = TOPIC_REFRESH
+		if("copy_design_choose")
+			if(!temp_server)
+				return FALSE
+			var/datum/design/D = locate(params["ref"]) in temp_server.get_all_designs()
+			if(!D)
+				return FALSE
+			var/turf/ctrl_turf = get_turf(src)
+			var/list/available = list()
+			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+				if(S == temp_server || QDELETED(S))
+					continue
+				if(istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin)
+					continue
+				var/turf/s_turf = get_turf(S)
+				if(!s_turf || !ctrl_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
+					continue
+				var/label = S.name
+				if(label in available)
+					label = "[S.name] (ID: [S.server_id], \ref[S])"
+				available[label] = S
+			if(!length(available))
+				to_chat(user, SPAN_WARNING("No target servers available for copying."))
+				return TRUE
+			var/choice = tgui_input_list(user, "Select target server:", "Copy Design", available)
+			if(!choice || !(choice in available) || QDELETED(src) || QDELETED(temp_server))
+				return TRUE
+			if(tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			var/obj/machinery/r_n_d/server/target = available[choice]
+			if(target && !QDELETED(target))
+				target.files.AddDesign2Known(D)
+				to_chat(user, SPAN_NOTICE("Design \"[D.name]\" copied to [target.name]."))
+			return TRUE
 
-	else if(href_list["send_to"])
-		var/target_id = text2num(href_list["send_to"])
-		var/turf/send_ctrl_turf = get_turf(src)
-		for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-			var/turf/s_turf = get_turf(S)
-			if(s_turf && !AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
-				continue
-			if(S.server_id == target_id && temp_server)
-				S.files.download_from(temp_server.files)
-				break
-		. = TOPIC_REFRESH
+		if("send_to")
+			if(!temp_server?.files)
+				return FALSE
+			var/turf/send_ctrl_turf = get_turf(src)
+			var/obj/machinery/r_n_d/server/target = istext(params["ref"]) ? locate(params["ref"]) : null
+			if(istype(target) && !QDELETED(target) && !(istype(target, /obj/machinery/r_n_d/server/centcom) && !badmin))
+				var/turf/s_turf = get_turf(target)
+				if(s_turf && send_ctrl_turf && AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
+					target.files.download_from(temp_server.files)
+				return TRUE
+			var/target_id = istext(params["id"]) ? text2num(params["id"]) : params["id"]
+			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+				if(QDELETED(S) || (istype(S, /obj/machinery/r_n_d/server/centcom) && !badmin))
+					continue
+				var/turf/s_turf = get_turf(S)
+				if(s_turf && send_ctrl_turf && !AreConnectedZLevels(s_turf.z, send_ctrl_turf.z))
+					continue
+				if(S.server_id == target_id)
+					S.files.download_from(temp_server.files)
+					break
+			return TRUE
 
-	else if(href_list["set_public_server"])
-		var/target_id = text2num(href_list["set_public_server"])
-		var/turf/ctrl_turf = get_turf(src)
-		for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
-			var/turf/s_turf = get_turf(S)
-			if(!s_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
-				continue
-			var/was_public = S.is_public_server
-			S.is_public_server = (S.server_id == target_id)
-			if(!was_public && S.is_public_server)
-				to_chat(user, SPAN_NOTICE("[S.name] назначен публичным сервером дизайнов."))
-		. = TOPIC_REFRESH
+		if("set_public_server")
+			var/obj/machinery/r_n_d/server/target_srv = istext(params["ref"]) ? locate(params["ref"]) : null
+			var/target_id = istext(params["id"]) ? text2num(params["id"]) : params["id"]
+			var/turf/ctrl_turf = get_turf(src)
+			for(var/obj/machinery/r_n_d/server/S as anything in SSmachines.get_machinery_of_type(/obj/machinery/r_n_d/server))
+				if(QDELETED(S))
+					continue
+				var/turf/s_turf = get_turf(S)
+				if(!s_turf || !ctrl_turf || !AreConnectedZLevels(s_turf.z, ctrl_turf.z))
+					continue
+				var/was_public = S.is_public_server
+				var/is_match = istype(target_srv) ? (S == target_srv) : (S.server_id == target_id)
+				S.is_public_server = is_match
+				if(!was_public && S.is_public_server)
+					to_chat(user, SPAN_NOTICE("[S.name] designated as the public design server."))
+			return TRUE
+
+	return FALSE
+
+/obj/machinery/computer/rdservercontrol/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/rdservercontrol/attack_ghost(mob/user)
+	tgui_interact(user)
 
 /obj/machinery/computer/rdservercontrol/interface_interact(mob/user)
-	ui_interact(user)
+	if(!allowed(user) && !emagged)
+		to_chat(user, SPAN_WARNING("You do not have the required access level."))
+		return TRUE
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/rdservercontrol/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
+
+/obj/machinery/computer/rdservercontrol/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RdServerControl", "R&D Server Control")
+		ui.open()
+
+/obj/machinery/computer/rdservercontrol/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	// If the selected server was deconstructed, drop the reference and return to main screen.
 	if(temp_server && (QDELETED(temp_server) || !temp_server.files))
 		temp_server = null
@@ -733,7 +835,11 @@
 				data["server_name"] = temp_server.name
 				var/list/console_list = list()
 				for(var/obj/machinery/computer/rdconsole/C in consoles)
+					if(QDELETED(C))
+						continue
 					var/turf/console_turf = get_turf(C)
+					if(!console_turf)
+						continue
 					console_list += list(list(
 						"name" = "[console_turf.loc]",
 						"id" = C.id,
@@ -811,9 +917,12 @@
 				data["server_name"] = temp_server.name
 				var/list/transfer_list = list()
 				for(var/obj/machinery/r_n_d/server/S in servers)
+					if(QDELETED(S))
+						continue
 					transfer_list += list(list(
 						"name" = S.name,
-						"id" = S.server_id
+						"id" = S.server_id,
+						"ref" = "\ref[S]"
 					))
 				data["transfer_servers"] = transfer_list
 
@@ -884,11 +993,7 @@
 					data["design_groups"] = list()
 					data["require_filter"] = 1
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "rdservercontrol.tmpl", "R&D Server Control", 1300, 800)
-		ui.set_initial_data(data)
-		ui.open()
+	return data
 
 /obj/machinery/computer/rdservercontrol/emag_act(remaining_charges, mob/user)
 	if(!emagged)
@@ -896,7 +1001,7 @@
 		emagged = TRUE
 		req_access.Cut()
 		to_chat(user, SPAN_NOTICE("You disable the security protocols."))
-		src.updateUsrDialog()
+		SStgui.update_uis(src)
 		return 1
 
 /obj/machinery/r_n_d/server/robotics

@@ -15,16 +15,20 @@
 	winset(C, "lobbybrowser", "is-disabled=false;is-visible=true")
 
 	if(isnewplayer(C.mob))
-		var/datum/asset/lobby_assets = get_asset_datum(/datum/asset/simple/mod_lobby) // Sending fonts+png+mp4 assets to the client
+		var/datum/asset/lobby_assets = get_asset_datum(/datum/asset/simple/mod_lobby) // Sending fonts and images to the client
 		var/datum/asset/fa_assets = get_asset_datum(/datum/asset/simple/fontawesome)  // Sending font awesome to the client
 		lobby_assets.send(C)
 		fa_assets.send(C)
 
+		var/datum/asset/buttons = get_asset_datum(/datum/asset/simple/mod_lobby_buttons)
+		buttons.send(C)
+		var/html = replacetextEx(base_lobby_html, "buttons.mp4", SSassets.transport.get_asset_url("buttons.mp4"))
 		if (!Master.current_runlevel)
 			// Sending big video only if it's needed
 			var/datum/asset/loop = get_asset_datum(/datum/asset/simple/mod_lobby_loop)
 			loop.send(C)
+			html = replacetextEx(html, "loop.mp4", SSassets.transport.get_asset_url("loop.mp4"))
 
 		var/mob/new_player/player = C.mob
-		show_browser(C, replacetext_char(base_lobby_html, "\[player-ref]", "\ref[player]"), "window=lobbybrowser")
+		show_browser(C, replacetext_char(html, "\[player-ref]", "\ref[player]"), "window=lobbybrowser")
 		update_titlescreen(C)

@@ -25,6 +25,7 @@
 
 		user.visible_message("[user] adds \a [O] to \the [src]!", "You add \a [O] to \the [src]!")
 		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 	src.attack_hand(user)
 
@@ -40,49 +41,11 @@
 		icon_state = "centrifuge"
 
 /obj/machinery/computer/centrifuge/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/centrifuge/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	user.set_machine(src)
-
-	var/data[0]
-	data["antibodies"] = null
-	data["pathogens"] = null
-	data["is_antibody_sample"] = null
-
-	if (curing)
-		data["busy"] = "Isolating antibodies..."
-	else if (isolating)
-		data["busy"] = "Isolating pathogens..."
-	else
-		data["sample_inserted"] = !!sample
-
-		if (sample)
-			var/datum/reagent/blood/B = locate(/datum/reagent/blood) in sample.reagents.reagent_list
-			if (B)
-				data["antibodies"] = antigens2string(B.data["antibodies"], none=null)
-
-				var/list/pathogens[0]
-				var/list/virus = B.data["virus2"]
-				for (var/ID in virus)
-					var/datum/disease2/disease/V = virus[ID]
-					pathogens.Add(list(list("name" = V.name(), "spread_type" = V.spreadtype, "reference" = "\ref[V]")))
-
-				if (LAZYLEN(pathogens) > 0)
-					data["pathogens"] = pathogens
-
-			else
-				var/datum/reagent/antibodies/A = locate(/datum/reagent/antibodies) in sample.reagents.reagent_list
-				if(A)
-					data["antibodies"] = antigens2string(A.data["antibodies"], none=null)
-				data["is_antibody_sample"] = 1
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-isolation_centrifuge.tmpl", src.name, 400, 500)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/machinery/computer/centrifuge/Process()
 	if(stat & (MACHINE_STAT_NOPOWER|MACHINE_IS_BROKEN(src))) return
@@ -91,11 +54,17 @@
 		curing -= 1
 		if (curing == 0)
 			cure()
+			if(!isolating)
+				busy_total = 0
+		SStgui.update_uis(src)
 
 	if (isolating)
 		isolating -= 1
 		if(isolating == 0)
 			isolate()
+			if(!curing)
+				busy_total = 0
+		SStgui.update_uis(src)
 
 	if(virus2)
 		infect_nearby(virus2)
@@ -180,6 +149,8 @@
 	ping("\The [src] pings, \"Pathogen isolated.\"")
 
 /obj/machinery/computer/centrifuge/proc/print(mob/user)
+	if(!sample || !sample.reagents)
+		return
 	var/obj/item/paper/P = new /obj/item/paper(loc)
 	P.SetName("paper - Pathology Report")
 	P.info = {"
@@ -220,3 +191,141 @@
 "}
 
 	state("The nearby computer prints out a pathology report.")
+
+/obj/machinery/computer/centrifuge
+	var/busy_total = 0
+
+/obj/machinery/computer/centrifuge/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/computer/centrifuge/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "IsolationCentrifuge", "Isolation Centrifuge")
+		ui.open()
+
+/obj/machinery/computer/centrifuge/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list(
+		"busy" = curing ? "Isolating antibodies..." : (isolating ? "Isolating pathogens..." : null),
+		"busy_remaining" = curing ? curing : (isolating ? isolating : 0),
+		"busy_total" = (curing || isolating) ? max(busy_total, curing || isolating, 1) : 0,
+		"sample_inserted" = !!sample,
+		"sample_empty" = sample ? (!sample.reagents || sample.reagents.total_volume <= 0) : FALSE,
+		"sample_name" = sample ? sample.name : null,
+		"has_blood" = FALSE,
+		"is_antibody_sample" = FALSE,
+		"antibodies" = null,
+		"pathogens" = list(),
+	)
+
+	if(curing || isolating || !sample || !sample.reagents)
+		return data
+
+	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in sample.reagents.reagent_list
+	if(B)
+		data["has_blood"] = TRUE
+		if(islist(B.data))
+			if(islist(B.data["antibodies"]))
+				data["antibodies"] = antigens2string(B.data["antibodies"], none = null)
+			var/list/virus = B.data["virus2"]
+			if(islist(virus))
+				var/list/pathogens = list()
+				for(var/ID in virus)
+					var/datum/disease2/disease/V = virus[ID]
+					if(!istype(V))
+						continue
+					pathogens += list(list(
+						"name" = V.name(),
+						"spread_type" = V.spreadtype,
+						"reference" = "\ref[V]",
+					))
+				data["pathogens"] = pathogens
+	else
+		var/datum/reagent/antibodies/A = locate(/datum/reagent/antibodies) in sample.reagents.reagent_list
+		if(A)
+			data["is_antibody_sample"] = TRUE
+			if(islist(A.data) && islist(A.data["antibodies"]))
+				data["antibodies"] = antigens2string(A.data["antibodies"], none = null)
+
+	return data
+
+/obj/machinery/computer/centrifuge/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(curing || isolating)
+		return FALSE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("print")
+			if(!sample || !sample.reagents)
+				return FALSE
+			print(user)
+			return TRUE
+
+		if("sample")
+			if(!sample)
+				return FALSE
+			sample.dropInto(loc)
+			sample = null
+			return TRUE
+
+		if("isolate")
+			if(!sample || !sample.reagents)
+				return FALSE
+			var/datum/reagent/blood/B = locate(/datum/reagent/blood) in sample.reagents.reagent_list
+			if(!B || !islist(B.data) || !islist(B.data["virus2"]))
+				return FALSE
+			var/ref = params["ref"]
+			if(!istext(ref) || !length(ref))
+				return FALSE
+			var/datum/disease2/disease/target_virus = null
+			var/list/viruses = B.data["virus2"]
+			for(var/ID in viruses)
+				var/datum/disease2/disease/V = viruses[ID]
+				if(istype(V) && "\ref[V]" == ref)
+					target_virus = V
+					break
+			if(!target_virus)
+				return FALSE
+			virus2 = target_virus.getcopy()
+			isolating = 40
+			busy_total = 40
+			operator_skill = user.get_skill_value(core_skill)
+			on_update_icon()
+			return TRUE
+
+		if("antibody")
+			if(!sample || !sample.reagents)
+				return FALSE
+			var/datum/reagent/blood/B = locate(/datum/reagent/blood) in sample.reagents.reagent_list
+			if(!B)
+				src.state("\The [src] buzzes, \"No antibody carrier detected.\"", "blue")
+				return FALSE
+			if(!islist(B.data) || !islist(B.data["antibodies"]) || !length(B.data["antibodies"]))
+				src.state("\The [src] buzzes, \"No antibodies detected in sample.\"", "blue")
+				return FALSE
+			var/delay = 20
+			var/list/viruses = B.data["virus2"]
+			if(islist(viruses) && length(viruses))
+				var/ID = pick(viruses)
+				var/datum/disease2/disease/V = viruses[ID]
+				if(istype(V))
+					virus2 = V.getcopy()
+			operator_skill = user.get_skill_value(core_skill)
+			var/has_toxins = locate(/datum/reagent/toxin) in sample.reagents.reagent_list
+			var/has_radium = sample.reagents.has_reagent(/datum/reagent/radium)
+			if(has_toxins || has_radium)
+				src.state("\The [src] beeps, \"Pathogen purging speed above nominal.\"", "blue")
+				if(has_toxins)
+					delay = delay / 2
+				if(has_radium)
+					delay = delay / 2
+			curing = max(1, round(delay))
+			busy_total = curing
+			playsound(src.loc, 'sound/machines/juicer_old.ogg', 50, 1)
+			on_update_icon()
+			return TRUE
+
+	return FALSE

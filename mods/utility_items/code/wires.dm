@@ -83,7 +83,7 @@
 
 /datum/wires/alarm/SolveWireFunction(function)
 	var/sf = ""
-	var/obj/machinery/power/apc/AIR = holder
+	var/obj/machinery/alarm/AIR = holder
 	switch(function)
 		if(AALARM_WIRE_IDSCAN)
 			sf = "Port A"

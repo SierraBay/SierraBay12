@@ -124,13 +124,12 @@
 	data["mat_capacity"] = storage_capacity
 
 	data["container"] = !!container
+	var/list/L = list()
 	if(container && container.reagents)
-		var/list/L = list()
 		for(var/datum/reagent/R in container.reagents.reagent_list)
 			var/list/LE = list("name" = R.name, "amount" = R.volume)
 			L.Add(list(LE))
-
-		data["reagents"] = L
+	data["reagents"] = L
 
 	var/list/M = list()
 	for(var/mtype in stored_material)
@@ -147,34 +146,29 @@
 	return data
 
 
-/obj/machinery/fabricator/ui_data(mob/user)
+/obj/machinery/fabricator/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 
-	data["have_disk"] = have_disk
-	data["have_disk2"] = have_disk2
-	data["have_reagents"] = have_reagents
-	data["have_materials"] = have_materials
-	data["have_design_selector"] = have_design_selector
+	data["have_disk"] = !!have_disk
+	data["have_disk2"] = !!have_disk2
+	data["have_reagents"] = !!have_reagents
+	data["have_materials"] = !!have_materials
+	data["have_design_selector"] = !!have_design_selector
 
 	data["error"] = error
-	data["paused"] = paused
+	data["paused"] = !!paused
 
 	data["unfolded"] = unfolded
 
-	data["speed"] = speed
+	data["disk"] = disk ? list(
+		"name" = disk.get_disk_name(),
+		"read_only" = !!disk.read_only
+	) : null
 
-	if(disk)
-		data["disk"] = list(
-			"name" = disk.get_disk_name(),
-			"read_only" = disk.read_only
-		)
-
-	if(disk2 && have_disk2)
-		data["disk2"] = list(
-			"name" = disk2.get_disk_name(),
-			"read_only" = disk2.read_only
-		)
-
+	data["disk2"] = (disk2 && have_disk2) ? list(
+		"name" = disk2.get_disk_name(),
+		"read_only" = !!disk2.read_only
+	) : null
 
 	if(categories)
 		data["categories"] = categories
@@ -185,49 +179,46 @@
 	data |= materials_data()
 
 	var/list/L = list()
-	for(var/d in design_list())
+	var/list/seen_designs = list()
+	var/list/all_design_files = list()
+	all_design_files += design_list()
+	if(have_disk2)
+		all_design_files += design_list_two()
+	for(var/d in all_design_files)
 		var/datum/computer_file/binary/design/design_file = d
-		if(!design_file.design)
+		if(!design_file?.design)
 			continue
-		// Skip hidden or server-banned designs
-		if(can_print(design_file) == ERR_NOTFOUND)
+		var/design_key = design_file.filename || design_file.design.id
+		if(design_key in seen_designs)
 			continue
-		if(!show_category || design_file.design.category == show_category)
-			var/list/ddata = design_file.ui_data()
-			ddata["can_build"] = (check_materials(design_file.design) == ERR_OK)
-			L.Add(list(ddata))
-
-	var/list/O = list()
-	for(var/f in design_list_two())
-		var/datum/computer_file/binary/design/design_file = f
-		if(!design_file.design)
+		var/cat = design_file.design.category
+		if(show_category && !(islist(cat) ? (show_category in cat) : (cat == show_category)))
 			continue
-		if(can_print(design_file) == ERR_NOTFOUND)
-			continue
-		if(!show_category || design_file.design.category == show_category)
-			var/list/ddata = design_file.ui_data()
-			ddata["can_build"] = (check_materials(design_file.design) == ERR_OK)
-			O.Add(list(ddata))
-
-	L |= O
+		seen_designs[design_key] = TRUE
+		var/list/ddata = design_file.ui_data()
+		ddata["can_build"] = (check_materials(design_file.design) == ERR_OK)
+		L.Add(list(ddata))
 
 	data["designs"] = L
 
-
-	if(current_file)
-		data["current"] = current_file.ui_data()
-		data["progress"] = progress
+	data["current"] = current_file ? current_file.ui_data() : null
+	data["progress"] = current_file ? progress : 0
 
 	var/list/Q = list()
-
 	var/list/qmats = stored_material.Copy()
+	if(current_file?.design)
+		for(var/rmat in current_file.design.materials)
+			if(!(rmat in qmats))
+				qmats[rmat] = 0
+			qmats[rmat] -= get_design_material_cost(current_file.design, rmat)
 
-	for(var/i = 1; i <= LAZYLEN(queue); i++)
+	for(var/i = 1 to LAZYLEN(queue))
 		var/datum/computer_file/binary/design/design_file = queue[i]
+		if(!design_file?.design)
+			continue
 		var/list/QR = design_file.ui_data()
 
 		QR["ind"] = i
-
 		QR["error"] = 0
 
 		for(var/rmat in design_file.design.materials)
@@ -246,28 +237,26 @@
 	data["queue"] = Q
 	data["queue_max"] = queue_max
 
-
 	return data
 
 
+/obj/machinery/fabricator/ui_assets(mob/user)
+	. = ..()
+	. += get_asset_datum(/datum/asset/simple/sierra_designs)
+
 /obj/machinery/fabricator/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data(user, ui_key)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/obj/machinery/fabricator/attack_ai(mob/user)
+	return tgui_interact(user)
+
+/obj/machinery/fabricator/attack_ghost(mob/user)
+	return tgui_interact(user)
+
+/obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "mods-autolathe.tmpl", capitalize(name), 660, 720)
-
-		// template keys starting with _ are not appended to the UI automatically and have to be called manually
-		ui.add_template("_materials", "mods-autolathe_materials.tmpl")
-		ui.add_template("_reagents", "mods-autolathe_reagents.tmpl")
-		ui.add_template("_designs", "mods-autolathe_designs.tmpl")
-		ui.add_template("_queue", "mods-autolathe_queue.tmpl")
-
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
+		ui = new(user, src, "Fabricator", capitalize(name))
 		ui.open()
 
 /obj/machinery/fabricator/use_tool(obj/item/I, mob/living/user, list/click_params)
@@ -327,121 +316,146 @@
 	ui_interact(user)
 	wires.Interact(user)
 
-/obj/machinery/fabricator/Topic(href, href_list)
-	if(..())
-		return
-
-	usr.set_machine(src)
-
-	if(href_list["insert"])
-		eat(usr)
+/obj/machinery/fabricator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
 		return TRUE
 
-	if(href_list["disk"])
-		if(disk)
-			eject_disk(usr)
-		else
-			insert_disk(usr)
-		return TRUE
+	var/mob/user = ui.user
+	if(!check_user(user))
+		return FALSE
 
-	if(href_list["disk2"])
-		if(disk2)
-			eject_disk2(usr)
-		else
-			insert_disk2(usr)
-		return TRUE
+	user.set_machine(src)
 
-	if(href_list["container"])
-		if(container)
-			eject_beaker(usr)
-		else
-			insert_beaker(usr)
-		return TRUE
+	switch(action)
+		if("insert")
+			eat(user)
+			return TRUE
 
-	if(href_list["category"] && categories)
-		var/new_category = text2num(href_list["category"])
+		if("disk")
+			if(disk)
+				eject_disk(user)
+			else
+				insert_disk(user)
+			return TRUE
 
-		if(new_category && new_category <= length(categories))
-			show_category = categories[new_category]
-		return TRUE
+		if("disk2")
+			if(disk2)
+				eject_disk2(user)
+			else
+				insert_disk2(user)
+			return TRUE
 
-	if(href_list["eject_material"] && (!current_file || paused || error))
-		var/material = href_list["eject_material"]
-		var/material/M = SSmaterials.get_material_by_name(material)
+		if("container")
+			if(container)
+				eject_beaker(user)
+			else
+				insert_beaker(user)
+			return TRUE
 
-		if(!M.stack_type)
-			return
+		if("category")
+			if(!categories)
+				return FALSE
+			var/cat_name = params["name"]
+			if(istext(cat_name) && (cat_name in categories))
+				show_category = cat_name
+				return TRUE
+			var/new_category = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(new_category) && new_category >= 1 && new_category <= length(categories))
+				show_category = categories[new_category]
+				return TRUE
+			return FALSE
 
-		var/num = input("Enter sheets number to eject. 0-[round(stored_material[material]/2000)]","Eject",0) as num
-		if(!CanUseTopic(usr))
-			return
+		if("eject_material")
+			if(current_file && !paused && !error)
+				return FALSE
+			var/material = params["material"]
+			if(!istext(material))
+				return FALSE
+			var/material/M = SSmaterials.get_material_by_name(material)
+			if(!M?.stack_type || isnull(stored_material[material]))
+				return FALSE
 
-		num = min(max(num,0), stored_material[material])
+			var/per_sheet = M.units_per_sheet || 2000
+			var/max_sheets = round(stored_material[material] / per_sheet)
+			var/num = isnull(params["amount"]) ? tgui_input_number(user, "Enter sheets number to eject (0-[max_sheets]):", "Eject Material", 1, max_sheets, 0) : params["amount"]
+			if(QDELETED(src) || !istype(user) || isnull(num) || !isnum(num))
+				return TRUE
+			if(tgui_status(user, state) != STATUS_INTERACTIVE || (current_file && !paused && !error) || isnull(stored_material[material]))
+				return FALSE
 
-		eject(material, num)
-		return TRUE
+			num = clamp(round(num), 0, stored_material[material])
+			if(num > 0)
+				eject(material, num)
+			return TRUE
 
+		if("add_to_queue")
+			var/recipe_filename = params["filename"]
+			if(!istext(recipe_filename))
+				return FALSE
+			var/datum/computer_file/binary/design/design_file
+			var/list/DL = list()
+			DL |= design_list()
+			DL |= design_list_two()
 
-	if(href_list["add_to_queue"])
-		var/recipe_filename = href_list["add_to_queue"]
-		var/datum/computer_file/binary/design/design_file
+			for(var/f in DL)
+				var/datum/computer_file/temp_file = f
+				if(temp_file.filename == recipe_filename)
+					design_file = temp_file
+					break
 
-		var/list/DL = list()
+			if(!design_file)
+				return FALSE
 
-		DL |= design_list()
-		DL |= design_list_two()
-
-		for(var/f in DL)
-			var/datum/computer_file/temp_file = f
-			if(temp_file.filename == recipe_filename)
-				design_file = temp_file
-				break
-
-		if(design_file)
 			var/amount = 1
+			if(params["several"])
+				amount = tgui_input_number(user, "How many \"[design_file.design.name]\" would you like to print?", "Print Quantity", 1, queue_max, 1)
+				var/list/current_dl = design_list() | design_list_two()
+				if(QDELETED(src) || isnull(amount) || !isnum(amount) || !(design_file in current_dl))
+					return TRUE
+				if(tgui_status(user, state) != STATUS_INTERACTIVE)
+					return FALSE
+			else if(!isnull(params["amount"]) && isnum(params["amount"]))
+				amount = params["amount"]
 
-			if(href_list["several"])
-				amount = input("How many \"[design_file.design.name]\" you want to print ?", "Print several") as null|num
-				if(!CanUseTopic(usr) || !(design_file in DL))
-					return
-
+			amount = clamp(round(amount), 1, queue_max)
 			queue_design(design_file, amount)
+			return TRUE
 
-		return TRUE
+		if("remove_from_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 1 && ind <= LAZYLEN(queue))
+				queue.Cut(ind, ind + 1)
+			return TRUE
 
-	if(href_list["remove_from_queue"])
-		var/ind = text2num(href_list["remove_from_queue"])
-		if(ind >= 1 && ind <= LAZYLEN(queue))
-			queue.Cut(ind, ind + 1)
-		return TRUE
+		if("move_up_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 2 && ind <= LAZYLEN(queue))
+				queue.Swap(ind, ind - 1)
+			return TRUE
 
-	if(href_list["move_up_queue"])
-		var/ind = text2num(href_list["move_up_queue"])
-		if(ind >= 2 && ind <= LAZYLEN(queue))
-			queue.Swap(ind, ind - 1)
-		return TRUE
+		if("move_down_queue")
+			var/ind = istext(params["index"]) ? text2num(params["index"]) : params["index"]
+			if(isnum(ind) && ind >= 1 && ind <= LAZYLEN(queue) - 1)
+				queue.Swap(ind, ind + 1)
+			return TRUE
 
-	if(href_list["move_down_queue"])
-		var/ind = text2num(href_list["move_down_queue"])
-		if(ind >= 1 && ind <= LAZYLEN(queue)-1)
-			queue.Swap(ind, ind + 1)
-		return TRUE
+		if("abort_print")
+			abort()
+			return TRUE
 
+		if("pause")
+			paused = !paused
+			return TRUE
 
-	if(href_list["abort_print"])
-		abort()
-		return TRUE
+		if("unfold")
+			var/target = params["filename"]
+			if(!istext(target))
+				return FALSE
+			unfolded = (unfolded == target) ? null : target
+			return TRUE
 
-	if(href_list["pause"])
-		paused = !paused
-		return TRUE
-
-	if(href_list["unfold"])
-		if(unfolded == href_list["unfold"])
-			unfolded = null
-		else
-			unfolded = href_list["unfold"]
-		return TRUE
+	return FALSE
 
 /obj/machinery/fabricator/proc/insert_disk(mob/living/user, obj/item/stock_parts/computer/hard_drive/portable/inserted_disk)
 	if(!inserted_disk && istype(user))
@@ -467,7 +481,7 @@
 	inserted_disk.forceMove(src)
 	disk = inserted_disk
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk] into [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/proc/insert_disk2(mob/living/user, obj/item/stock_parts/computer/hard_drive/portable/inserted_disk2)
 	if(!inserted_disk2 && istype(user))
@@ -493,7 +507,7 @@
 	inserted_disk2.forceMove(src)
 	disk2 = inserted_disk2
 	to_chat(user, SPAN_NOTICE("You insert \the [inserted_disk2] into slot B of [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/proc/insert_beaker(mob/living/user, obj/item/reagent_containers/glass/beaker)
 	if(!beaker && istype(user))
@@ -519,7 +533,7 @@
 	beaker.forceMove(src)
 	container = beaker
 	to_chat(user, SPAN_NOTICE("You put \the [beaker] into [src]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 
 /obj/machinery/fabricator/proc/eject_beaker(mob/living/user)
@@ -530,12 +544,14 @@
 		return
 
 	container.forceMove(dropInto(loc))
-	to_chat(usr, SPAN_NOTICE("You remove \the [container] from \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [container] from \the [src]."))
 
 	if(istype(user) && Adjacent(user))
 		user.put_in_hands(container)
 
 	container = null
+	SStgui.update_uis(src)
 
 
 //This proc ejects the autolathe disk, but it also does some DRM fuckery to prevent exploits
@@ -543,15 +559,22 @@
 	if(!disk)
 		return
 
-	var/list/design_list = design_list()
+	var/list/removed_designs = list()
+	for(var/datum/computer_file/binary/design/D in design_list())
+		if(D.design)
+			removed_designs[D.design] = TRUE
+	if(disk2 && have_disk2)
+		for(var/datum/computer_file/binary/design/D in design_list_two())
+			removed_designs -= D.design
 
-	// Go through the queue and remove any recipes we find which came from this disk
-	for(var/design in queue)
-		if(design in design_list)
-			queue -= design
+	var/list/kept_queue = list()
+	for(var/datum/computer_file/binary/design/Q in queue)
+		if(!(Q.design in removed_designs))
+			kept_queue += Q
+	queue = kept_queue
 
 	//Check the current too
-	if(current_file in design_list)
+	if(current_file && (current_file.design in removed_designs))
 		//And abort it if it came from this disk
 		abort()
 
@@ -559,23 +582,32 @@
 	//Digital Rights have been successfully managed. The corporations win again.
 	//Now they will graciously allow you to eject the disk
 	disk.forceMove(get_turf(src))
-	to_chat(usr, SPAN_NOTICE("You remove \the [disk] from slot A of \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [disk] from slot A of \the [src]."))
 	disk = null
+	SStgui.update_uis(src)
 
 //This proc ejects the autolathe disk, but it also does some DRM fuckery to prevent exploits
 /obj/machinery/fabricator/proc/eject_disk2(mob/living/user)
 	if(!disk2)
 		return
 
-	var/list/design_list_two = design_list_two()
+	var/list/removed_designs = list()
+	for(var/datum/computer_file/binary/design/D in design_list_two())
+		if(D.design)
+			removed_designs[D.design] = TRUE
+	if(disk && have_disk)
+		for(var/datum/computer_file/binary/design/D in design_list())
+			removed_designs -= D.design
 
-	// Go through the queue and remove any recipes we find which came from this disk
-	for(var/design in queue)
-		if(design in design_list_two)
-			queue -= design
+	var/list/kept_queue = list()
+	for(var/datum/computer_file/binary/design/Q in queue)
+		if(!(Q.design in removed_designs))
+			kept_queue += Q
+	queue = kept_queue
 
 	//Check the current too
-	if(current_file in design_list_two)
+	if(current_file && (current_file.design in removed_designs))
 		//And abort it if it came from this disk
 		abort()
 
@@ -583,8 +615,10 @@
 	//Digital Rights have been successfully managed. The corporations win again.
 	//Now they will graciously allow you to eject the disk
 	disk2.forceMove(get_turf(src))
-	to_chat(usr, SPAN_NOTICE("You remove \the [disk2] from slot B of \the [src]."))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You remove \the [disk2] from slot B of \the [src]."))
 	disk2 = null
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/AltClick(mob/living/user)
 	if(user.incapacitated())
@@ -616,8 +650,10 @@
 		to_chat(user, SPAN_WARNING("[src] does not support material recycling."))
 		return FALSE
 
-	if(istype(eating, /obj/item/stack))
+	if(istype(eating, /obj/item/stack/material))
 		var/obj/item/stack/material/stack = eating
+		if(!stack.material)
+			return FALSE
 		var/material = stack.material.name
 		var/stack_singular = "[stack.material.use_name] [stack.material.sheet_singular_name]" // eg "steel sheet", "wood plank"
 		var/stack_plural = "[stack.material.use_name] [stack.material.sheet_plural_name]" // eg "steel sheets", "wood planks"
@@ -658,7 +694,7 @@
 			isdesignnotexist = FALSE
 			for(var/material in D.materials)
 				if(stored_material[material] < storage_capacity)
-					stored_material[material] += ((D.materials[material]/4)/mat_efficiency)
+					stored_material[material] = min(storage_capacity, stored_material[material] + (D.materials[material] / 4))
 		if(isdesignnotexist)
 			for(var/obj/O in eating.GetAllContents())
 				var/list/_matter = O.matter
@@ -667,7 +703,7 @@
 						if(material in unsuitable_materials)
 							continue
 						if(stored_material[material] < storage_capacity)
-							stored_material[material] += ((_matter[material]/4)/mat_efficiency)
+							stored_material[material] = min(storage_capacity, stored_material[material] + (_matter[material] / 4))
 		qdel(eating)
 		return TRUE
 
@@ -799,14 +835,13 @@
 	if(paused)
 		return ERR_PAUSED
 
-	if(progress <= 0)
-		if(!design_file || !design_file.design)
-			return ERR_NOTFOUND
+	if(!design_file || !design_file.design)
+		return ERR_NOTFOUND
 
-		var/datum/design/design = design_file.design
-		var/error_mat = check_materials(design)
-		if(error_mat != ERR_OK)
-			return error_mat
+	var/datum/design/design = design_file.design
+	var/error_mat = check_materials(design)
+	if(error_mat != ERR_OK)
+		return error_mat
 
 	return ERR_OK
 
@@ -816,7 +851,7 @@
 	if(stat & MACHINE_STAT_NOPOWER)
 		working = FALSE
 	update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/fabricator/Process()
 	if(stat & MACHINE_STAT_NOPOWER)
@@ -831,13 +866,13 @@
 			working = TRUE
 			progress += speed
 
+			if(current_file.design && progress >= current_file.design.time)
+				finish_construction()
+
 		else if(err in error_messages)
 			error = error_messages[err]
 		else
 			error = "Unknown error."
-
-		if(current_file.design && progress >= current_file.design.time)
-			finish_construction()
 
 	else
 		error = null
@@ -848,15 +883,16 @@
 
 	special_process()
 	update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 
 /obj/machinery/fabricator/proc/consume_materials(datum/design/design)
 	for(var/material in design.materials)
 		stored_material[material] = max(0, stored_material[material] - get_design_material_cost(design, material))
 
-	for(var/reagent in design.chemicals)
-		container.reagents.remove_reagent(reagent, design.chemicals[reagent])
+	if(LAZYLEN(design.chemicals) && container?.reagents)
+		for(var/reagent in design.chemicals)
+			container.reagents.remove_reagent(reagent, design.chemicals[reagent])
 
 	return TRUE
 
@@ -879,52 +915,37 @@
 /obj/machinery/fabricator/proc/eject(material, amount)
 	var/recursive = amount == -1 ? 1 : 0
 	material = lowertext(material)
-	var/mattype
-	switch(material)
-		if(MATERIAL_STEEL)
-			mattype = /obj/item/stack/material/steel
-		if(MATERIAL_PLASTEEL)
-			mattype = /obj/item/stack/material/plasteel
-		if(MATERIAL_GLASS)
-			mattype = /obj/item/stack/material/glass
-		if(MATERIAL_ALUMINIUM)
-			mattype = /obj/item/stack/material/aluminium
-		if(MATERIAL_PLASTIC)
-			mattype = /obj/item/stack/material/plastic
-		if(MATERIAL_GOLD)
-			mattype = /obj/item/stack/material/gold
-		if(MATERIAL_SILVER)
-			mattype = /obj/item/stack/material/silver
-		if(MATERIAL_DIAMOND)
-			mattype = /obj/item/stack/material/diamond
-		if(MATERIAL_PHORON)
-			mattype = /obj/item/stack/material/phoron
-		if(MATERIAL_URANIUM)
-			mattype = /obj/item/stack/material/uranium
-		else
-			return
-	var/obj/item/stack/material/S = new mattype(loc)
+	var/material/M = SSmaterials.get_material_by_name(material)
+	if(!M?.stack_type || stored_material[material] <= 0)
+		return
+	var/obj/item/stack/S = new M.stack_type(loc)
+	var/per_sheet = M.units_per_sheet || 2000
+	if(istype(S, /obj/item/stack/material))
+		var/obj/item/stack/material/MS = S
+		per_sheet = MS.perunit || per_sheet
 	if(amount <= 0)
 		amount = S.max_amount
-	var/ejected = min(round(stored_material[material] / S.perunit), amount)
+	var/ejected = min(round(stored_material[material] / per_sheet), amount)
 	S.amount = min(ejected, amount)
 	if(S.amount <= 0)
 		qdel(S)
 		return
-	stored_material[material] -= ejected * S.perunit
-	if(recursive && stored_material[material] >= S.perunit)
+	stored_material[material] -= ejected * per_sheet
+	if(recursive && stored_material[material] >= per_sheet)
 		eject(material, -1)
-		S.update_materials()
+		if(istype(S, /obj/item/stack/material))
+			var/obj/item/stack/material/MS = S
+			MS.update_materials()
 
 
 /obj/machinery/fabricator/dismantle()
 	eject_disk()
+	eject_disk2()
 	for(var/mat in stored_material)
-		if(ispath(mat, /material))
-			var/mat_name = stored_material[mat]
-			var/material/M = SSmaterials.get_material_by_name(mat_name)
-			if(stored_material[mat] > M.units_per_sheet)
-				M.place_sheet(get_turf(src), round(stored_material[mat] / M.units_per_sheet), M.name)
+		var/material/M = SSmaterials.get_material_by_name(mat)
+		if(M?.stack_type && stored_material[mat] >= M.units_per_sheet)
+			M.place_sheet(get_turf(src), round(stored_material[mat] / M.units_per_sheet), M.name)
+			stored_material[mat] = 0
 	..()
 	return TRUE
 
@@ -955,7 +976,8 @@
 	if(working)
 		print_post()
 	current_file = null
-	paused = TRUE
+	progress = 0
+	paused = FALSE
 	working = FALSE
 	update_icon()
 
@@ -994,7 +1016,7 @@
 
 /obj/machinery/fabricator/micro/check_materials(datum/design/design)
 	. = ..()
-	var/cat = design.category[1]
+	var/cat = islist(design.category) ? (length(design.category) ? design.category[1] : null) : design.category
 	if(!(cat == "Cookware" || cat == "Cutlery" || cat == "Drinking Glasses" || cat == "Medical"))
 		return ERR_NOCOMPAT
 
