@@ -2,7 +2,7 @@ name: Build TGUI
 description: Install the pinned frontend dependencies and compile browser assets.
 inputs:
   check:
-    description: Run TypeScript and Jest checks before building.
+    description: Run TypeScript, ESLint and Jest checks before building.
     default: 'false'
 runs:
   using: composite
