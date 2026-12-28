@@ -1,6 +1,7 @@
 // [SIERRA-EDIT] - Migrate Piano Visualizer from NanoUI to TGUI 6
 /datum/nano_module/visualizer
 	name = "Piano Visualizer"
+	available_to_ai = FALSE
 	var/datum/real_instrument/instrument
 	var/list/active_notes = list()
 

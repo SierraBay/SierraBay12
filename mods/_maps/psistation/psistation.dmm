@@ -4348,12 +4348,12 @@
 /obj/machinery/atmospherics/pipe/simple/visible,
 /obj/machinery/door/airlock/external/bolted/cycling{
 	frequency = 1380;
-	id_tag = "nuke_shuttle_dock_airlock_inner";
+	id_tag = "psistation_dock_airlock_inner";
 	name = "Docking Port Airlock"
 	},
 /obj/machinery/access_button/airlock_interior{
 	frequency = 1380;
-	master_tag = "nuke_shuttle_dock_airlock";
+	master_tag = "psistation_dock_airlock";
 	name = "interior access button";
 	pixel_x = -27;
 	pixel_y = -5;
@@ -7503,7 +7503,7 @@
 	dir = 8;
 	display_name = "Fore Dock";
 	frequency = 1380;
-	id_tag = "nuke_shuttle_dock_airlock";
+	id_tag = "psistation_dock_airlock";
 	pixel_x = 20;
 	req_access = list("ACCESS_EXTERNAL")
 	},
@@ -10643,8 +10643,8 @@
 /obj/floor_decal/industrial/warning/half,
 /obj/machinery/airlock_sensor{
 	frequency = 1380;
-	id_tag = "nuke_shuttle_dock_airlock_sensor";
-	master_tag = "nuke_shuttle_dock_airlock";
+	id_tag = "psistation_dock_airlock_sensor";
+	master_tag = "psistation_dock_airlock";
 	pixel_y = 24
 	},
 /turf/simulated/floor/plating,
@@ -11030,12 +11030,12 @@
 /obj/machinery/door/airlock/external/bolted/cycling{
 	dir = 4;
 	frequency = 1380;
-	id_tag = "nuke_shuttle_dock_airlock_outer";
+	id_tag = "psistation_dock_airlock_outer";
 	name = "Docking Port Airlock"
 	},
 /obj/machinery/access_button/airlock_exterior{
 	frequency = 1380;
-	master_tag = "nuke_shuttle_dock_airlock";
+	master_tag = "psistation_dock_airlock";
 	name = "exterior access button";
 	pixel_y = 24;
 	req_access = list("ACCESS_EXTERNAL")

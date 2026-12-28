@@ -1,6 +1,7 @@
 // [SIERRA-EDIT] - Migrate Piano Roll Editor from NanoUI to TGUI 6
 /datum/nano_module/piano_editor
 	name = "Piano Roll Editor"
+	available_to_ai = FALSE
 	var/datum/synthesized_song/song
 	var/datum/real_instrument/instrument
 	var/list/save_buffer = list()
