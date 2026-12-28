@@ -152,29 +152,7 @@
 	AutoUpdateAI(src)
 
 /obj/machinery/power/turbine/interact(mob/user)
-
-	if ( (get_dist(src, user) > 1 ) || (inoperable()) && (!istype(user, /mob/living/silicon/ai)) )
-		user.machine = null
-		close_browser(user, "window=turbine")
-		return
-
-	user.machine = src
-
-	var/t = "<TT><B>Gas Turbine Generator</B><HR><PRE>"
-
-	t += "Generated power : [round(lastgen)] W<BR><BR>"
-
-	t += "Turbine: [round(compressor.rpm)] RPM<BR>"
-
-	t += "Starter: [ compressor.starter ? "<a href='byond://?src=\ref[src];str=1'>Off</A> <B>On</B>" : "<B>Off</B> <a href='byond://?src=\ref[src];str=1'>On</A>"]"
-
-	t += "</PRE><HR><a href='byond://?src=\ref[src];close=1'>Close</A>"
-
-	t += "</TT>"
-	show_browser(user, t, "window=turbine")
-	onclose(user, "turbine")
-
-	return
+	tgui_interact(user)
 
 /obj/machinery/power/turbine/CanUseTopic(mob/user, href_list)
 	if(!user.IsAdvancedToolUser())
@@ -216,30 +194,11 @@
 	return ..()
 
 /obj/machinery/computer/turbine_computer/interface_interact(mob/user)
-	interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/turbine_computer/interact(mob/user)
-	user.machine = src
-	var/dat
-	if(src.compressor)
-		dat += {"<BR><B>Gas turbine remote control system</B><HR>
-		\nTurbine status: [ src.compressor.starter ? "<a href='byond://?src=\ref[src];str=1'>Off</A> <B>On</B>" : "<B>Off</B> <a href='byond://?src=\ref[src];str=1'>On</A>"]
-		\n<BR>
-		\nTurbine speed: [src.compressor.rpm]rpm<BR>
-		\nPower currently being generated: [src.compressor.turbine.lastgen]W<BR>
-		\nInternal gas temperature: [src.compressor.gas_contained.temperature]K<BR>
-		\nVent doors: [ src.door_status ? "<a href='byond://?src=\ref[src];doors=1'>Closed</A> <B>Open</B>" : "<B>Closed</B> <a href='byond://?src=\ref[src];doors=1'>Open</A>"]
-		\n</PRE><HR><a href='byond://?src=\ref[src];view=1'>View</A>
-		\n</PRE><HR><a href='byond://?src=\ref[src];close=1'>Close</A>
-		\n<BR>
-		\n"}
-	else
-		dat += SPAN_DANGER("No compatible attached compressor found.")
-
-	show_browser(user, dat, "window=computer;size=400x500")
-	onclose(user, "computer")
-	return
+	tgui_interact(user)
 
 
 
@@ -267,3 +226,105 @@
 
 	if(. == TOPIC_REFRESH)
 		interact(user)
+
+/obj/machinery/power/turbine/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/power/turbine/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/power/turbine/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/power/turbine/tgui_status(mob/user, datum/tgui_state/state)
+	if(inoperable() && !isAI(user) && !isobserver(user))
+		return STATUS_CLOSE
+	if(!user.IsAdvancedToolUser() && !isobserver(user))
+		return min(..(), STATUS_UPDATE)
+	return ..()
+
+/obj/machinery/power/turbine/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GasTurbine", "Gas Turbine Generator")
+		ui.open()
+
+/obj/machinery/power/turbine/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
+		"connected" = !!compressor,
+		"starter" = !!compressor?.starter,
+		"rpm" = round(compressor ? compressor.rpm : 0),
+		"power" = round(lastgen),
+	)
+
+/obj/machinery/power/turbine/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	if(action == "toggle_starter")
+		if(!compressor)
+			return FALSE
+		compressor.starter = !compressor.starter
+		return TRUE
+
+	return FALSE
+
+// --- Remote Turbine Computer ---
+
+/obj/machinery/computer/turbine_computer/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/turbine_computer/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/turbine_computer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "TurbineComputer", "Gas Turbine Control")
+		ui.open()
+
+/obj/machinery/computer/turbine_computer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
+		"connected" = !!compressor,
+		"starter" = !!compressor?.starter,
+		"rpm" = round(compressor ? compressor.rpm : 0),
+		"power" = round(compressor?.turbine ? compressor.turbine.lastgen : 0),
+		"temp" = round(compressor?.gas_contained ? compressor.gas_contained.temperature : 0, 0.1),
+		"door_status" = !!door_status,
+		"has_doors" = !!length(doors),
+	)
+
+/obj/machinery/computer/turbine_computer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("toggle_starter")
+			if(!compressor)
+				return FALSE
+			compressor.starter = !compressor.starter
+			return TRUE
+
+		if("toggle_doors")
+			if(!length(doors))
+				return FALSE
+			var/opening = !door_status
+			door_status = opening
+			for(var/obj/machinery/door/blast/D in doors)
+				if(opening)
+					invoke_async(D, TYPE_PROC_REF(/obj/machinery/door, open))
+				else
+					invoke_async(D, TYPE_PROC_REF(/obj/machinery/door, close))
+			return TRUE
+
+		if("view")
+			if(!compressor || !user?.client)
+				return FALSE
+			user.client.eye = compressor
+			return TRUE
+
+	return FALSE

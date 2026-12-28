@@ -49,12 +49,12 @@
 
 // On user click opens the UI of this computer.
 /obj/machinery/computer/power_monitor/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 // Uses dark magic to operate the NanoUI of this computer.
 /obj/machinery/computer/power_monitor/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	power_monitor.ui_interact(user, ui_key, ui, force_open)
+	tgui_interact(user)
 
 
 // Verifies if any warnings were registered by connected sensors.
@@ -63,3 +63,12 @@
 		if(S.check_grid_warning())
 			return 1
 	return 0
+
+/obj/machinery/computer/power_monitor/Destroy()
+	QDEL_NULL(power_monitor)
+	return ..()
+
+/obj/machinery/computer/power_monitor/tgui_interact(mob/user, datum/tgui/ui)
+	if(!power_monitor)
+		power_monitor = new(src)
+	power_monitor.tgui_interact(user, ui)

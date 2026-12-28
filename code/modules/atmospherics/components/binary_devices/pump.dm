@@ -136,33 +136,10 @@ Thus, the two variables affect pump operation are set in New():
 	return 1
 
 /obj/machinery/atmospherics/binary/pump/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	if(inoperable())
-		return
-
-	// this is the data which will be sent to the ui
-	var/data[0]
-
-	data = list(
-		"on" = use_power,
-		"pressure_set" = round(target_pressure*100),	//Nano UI can't handle rounded non-integers, apparently.
-		"max_pressure" = max_pressure_setting,
-		"last_flow_rate" = round(last_flow_rate*10),
-		"last_power_draw" = round(last_power_draw),
-		"max_power_draw" = power_rating,
-	)
-
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "gas_pump.tmpl", name, 470, 290)
-		ui.set_initial_data(data)	// when the ui is first opened this is the data it will use
-		ui.open()					// open the new ui window
-		ui.set_auto_update(1)		// auto update every Master Controller tick
+	tgui_interact(user)
 
 /obj/machinery/atmospherics/binary/pump/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/atmospherics/binary/pump/Topic(href,href_list)
@@ -235,3 +212,56 @@ Thus, the two variables affect pump operation are set in New():
 		"set_power" = /singleton/public_access/public_variable/use_power,
 		"set_output_pressure" = /singleton/public_access/public_variable/pump_target_output
 	)
+
+/obj/machinery/atmospherics/binary/pump/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/atmospherics/binary/pump/tgui_status(mob/user, datum/tgui_state/state)
+	if(inoperable())
+		return STATUS_CLOSE
+	return min(..(), CanUseTopic(user))
+
+/obj/machinery/atmospherics/binary/pump/tgui_interact(mob/user, datum/tgui/ui)
+	if(inoperable())
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GasPump", name)
+		ui.open()
+
+/obj/machinery/atmospherics/binary/pump/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
+		"on" = !!use_power,
+		"pressure_set" = round(target_pressure, 0.01),
+		"max_pressure" = max_pressure_setting,
+		"default_pressure" = ONE_ATMOSPHERE,
+		"last_flow_rate" = round(last_flow_rate, 0.1),
+		"last_power_draw" = round(last_power_draw),
+		"max_power_draw" = power_rating,
+	)
+
+/obj/machinery/atmospherics/binary/pump/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	switch(action)
+		if("power")
+			update_use_power(!use_power)
+		if("pressure")
+			var/raw = params["value"]
+			if(raw == "min")
+				target_pressure = 0
+			else if(raw == "max")
+				target_pressure = max_pressure_setting
+			else if(raw == "default")
+				target_pressure = min(ONE_ATMOSPHERE, max_pressure_setting)
+			else
+				var/new_pressure = istext(raw) ? text2num(raw) : raw
+				if(!isnum(new_pressure))
+					return FALSE
+				target_pressure = clamp(new_pressure, 0, max_pressure_setting)
+		else
+			return FALSE
+	update_icon()
+	add_fingerprint(ui.user)
+	return TRUE
