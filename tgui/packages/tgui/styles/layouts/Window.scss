@@ -25,6 +25,12 @@
   bottom: 0;
   left: 0;
   right: 0;
+  contain: layout style;
+}
+
+.tgui-window-dragging .Window__rest {
+  pointer-events: none;
+  user-select: none;
 }
 
 .Window__contentPadding {

@@ -34,9 +34,14 @@ GLOBAL_LIST_EMPTY(radio_jammers)
 		STOP_PROCESSING(SSobj, src)
 		GLOB.radio_jammers -=src
 		is_active = FALSE
+// [SIERRA-ADD] - Update TGUI when jammer shuts down from empty cell
+		SStgui.update_uis(src)
+// [/SIERRA-ADD]
 
 /obj/item/device/radio_jammer/attack_self(mob/living/user)
-	ui_interact(user)
+// [SIERRA-EDIT] - Switch radio jammer UI from NanoUI to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
 /obj/item/device/radio_jammer/get_cell()
 	return bcell
@@ -88,57 +93,86 @@ GLOBAL_LIST_EMPTY(radio_jammers)
 	if(signal?.encryption == code)
 		toggle()
 
-/obj/item/device/radio_jammer/OnTopic(mob/user, list/href_list, state)
-	if (href_list["enable_jammer"])
-		toggle()
-		return TOPIC_REFRESH
-	if (href_list["disable_jammer"])
-		toggle()
-		return TOPIC_REFRESH
-	if(href_list["increase_range"])
-		range = min(range + 1, 10)
-		square_radius = range ** 2
-		return TOPIC_REFRESH
-	if(href_list["decrease_range"])
-		range = max(range - 1, 0)
-		square_radius = range ** 2
-		return TOPIC_REFRESH
-	if(href_list["set_code"])
-		var/adj = text2num(href_list["code"])
-		if(!adj)
-			code = input("Set radio activation code","Radio activation") as num
-		if (QDELETED(src) || CanUseTopic(user, state, href_list) == STATUS_INTERACTIVE)
-			return TOPIC_HANDLED
-		else
-			code += adj
-		code = clamp(code,1,100)
-		return TOPIC_REFRESH
-	if (href_list["set_frequency"])
-		var/adj = text2num(href_list["frequency"])
-		if(!adj)
-			var/temp = input("Set a four digit radio frequency without decimals","Radio activation") as num
-			set_frequency(sanitize_frequency(temp, RADIO_LOW_FREQ, RADIO_HIGH_FREQ))
-		if (QDELETED(src) || CanUseTopic(user, state, href_list) == STATUS_INTERACTIVE)
-			return TOPIC_HANDLED
-		return TOPIC_REFRESH
-
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /obj/item/device/radio_jammer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = list(
+	tgui_interact(user)
+
+/obj/item/device/radio_jammer/tgui_state(mob/user)
+	return GLOB.tgui_hands_state
+
+/obj/item/device/radio_jammer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RadioJammer", "Portable Radio Jammer")
+		ui.open()
+
+/obj/item/device/radio_jammer/tgui_static_data(mob/user)
+	return list(
+		"max_range" = 10,
+		"min_freq" = RADIO_LOW_FREQ,
+		"max_freq" = RADIO_HIGH_FREQ,
+	)
+
+/obj/item/device/radio_jammer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
 		"active" = is_active,
+		"has_cell" = !!bcell,
 		"current_charge" = bcell ? round(bcell.charge, 1) : 0,
 		"max_charge" = bcell ? bcell.maxcharge : 0,
 		"range" = range,
-		"max_range" = 10,
 		"frequency" = format_frequency(frequency),
+		"raw_frequency" = frequency,
 		"code" = code,
-		"total_cost" = "[ceil(JAMMER_POWER_CONSUMPTION(10))]"
+		"total_cost" = ceil(JAMMER_POWER_CONSUMPTION(10)),
 	)
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "radio_jammer.tmpl", "Portable Radio Jammer", 300, 640)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(TRUE)
+
+/obj/item/device/radio_jammer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	switch(action)
+		if("enable_jammer")
+			if(!is_active)
+				toggle(user)
+			return TRUE
+		if("disable_jammer")
+			if(is_active)
+				toggle(user)
+			return TRUE
+		if("increase_range")
+			range = clamp(range + 1, 0, 10)
+			square_radius = range ** 2
+			return TRUE
+		if("decrease_range")
+			range = clamp(range - 1, 0, 10)
+			square_radius = range ** 2
+			return TRUE
+		if("set_range")
+			var/new_range = params["range"]
+			if(!isnum(new_range))
+				return FALSE
+			range = clamp(round(new_range), 0, 10)
+			square_radius = range ** 2
+			return TRUE
+		if("set_code")
+			var/new_code = params["code"]
+			if(!isnum(new_code))
+				new_code = tgui_input_number(user, "Set radio activation code", "Radio activation", code, 100, 1, tgui_state = state)
+			if(QDELETED(src) || !isnum(new_code) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			code = clamp(round(new_code), 1, 100)
+			return TRUE
+		if("set_frequency")
+			var/new_freq = params["frequency"]
+			if(!isnum(new_freq))
+				new_freq = tgui_input_number(user, "Set a four digit radio frequency without decimals", "Radio activation", frequency, RADIO_HIGH_FREQ, RADIO_LOW_FREQ, tgui_state = state)
+			if(QDELETED(src) || !isnum(new_freq) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			set_frequency(sanitize_frequency(round(new_freq), RADIO_LOW_FREQ, RADIO_HIGH_FREQ))
+			return TRUE
+// [/SIERRA-EDIT]
 
 /obj/item/device/radio_jammer/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	if (isCrowbar(tool))

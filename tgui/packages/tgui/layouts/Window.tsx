@@ -145,15 +145,15 @@ export const Window = (props: Props) => {
         <>
           <div
             className="Window__resizeHandle__e"
-            onMouseDown={resizeStartHandler(1, 0)}
+            onPointerDown={resizeStartHandler(1, 0)}
           />
           <div
             className="Window__resizeHandle__s"
-            onMouseDown={resizeStartHandler(0, 1)}
+            onPointerDown={resizeStartHandler(0, 1)}
           />
           <div
             className="Window__resizeHandle__se"
-            onMouseDown={resizeStartHandler(1, 1)}
+            onPointerDown={resizeStartHandler(1, 1)}
           />
         </>
       )}

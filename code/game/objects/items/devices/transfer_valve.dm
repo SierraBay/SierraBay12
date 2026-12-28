@@ -42,7 +42,9 @@
 		attached_device.holder = src
 		attached_device.set_secure(TRUE)
 		attacher = user
-		SSnano.update_uis(src)
+// [SIERRA-EDIT] - Update TGUI instead of NanoUI
+		SStgui.update_uis(src)
+// [/SIERRA-EDIT]
 		GLOB.bombers += "[key_name(user)] attach \a [tool] to a transfer valve."
 		log_and_message_admins("[key_name_admin(user)] attached \a [tool] to a transfer valve.", user, get_turf(src))
 		user.visible_message(
@@ -90,7 +92,9 @@
 			log_and_message_admins("[key_name_admin(user)] attached both tanks to a transfer valve.", user, get_turf(src))
 		w_class = max(initial(w_class), tank_one.w_class, tank_two?.w_class)
 		update_icon()
-		SSnano.update_uis(src)
+// [SIERRA-EDIT] - Update TGUI instead of NanoUI
+		SStgui.update_uis(src)
+// [/SIERRA-EDIT]
 		user.visible_message(
 			SPAN_NOTICE("\The [user] attaches \a [tool] to \a [src]."),
 			SPAN_NOTICE("You attach \the [tool] to \the [src].")
@@ -111,30 +115,89 @@
 	if (panel_open)
 		to_chat(user, SPAN_WARNING("The device's panel is open!"))
 		return
-	ui_interact(user)
+// [SIERRA-EDIT] - Switch tank transfer valve UI from NanoUI to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
 /obj/item/device/transfer_valve/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+// [SIERRA-EDIT] - Forward NanoUI entrypoint to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
-	// this is the data which will be sent to the ui
-	var/data[0]
-	data["attachmentOne"] = tank_one ? tank_one.name : null
-	data["attachmentTwo"] = tank_two ? tank_two.name : null
-	data["valveAttachment"] = attached_device ? attached_device.name : null
-	data["valveOpen"] = valve_open ? TRUE : FALSE
-	data["armed"] = armed ? TRUE : FALSE
+// [SIERRA-ADD] - TGUI backend for tank transfer valve
+/obj/item/device/transfer_valve/tgui_state(mob/user)
+	return GLOB.tgui_hands_state
 
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "transfer_valve.tmpl", "Tank Transfer Valve", 460, 280)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
+/obj/item/device/transfer_valve/tgui_status(mob/user, datum/tgui_state/state)
+	if(panel_open)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/item/device/transfer_valve/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "TransferValve", "Tank Transfer Valve")
 		ui.open()
-		// auto update every Master Controller tick
-		//ui.set_auto_update(1)
+
+/obj/item/device/transfer_valve/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
+		"attachmentOne" = tank_one ? tank_one.name : null,
+		"attachmentTwo" = tank_two ? tank_two.name : null,
+		"valveAttachment" = attached_device ? attached_device.name : null,
+		"valveOpen" = !!valve_open,
+		"armed" = !!armed,
+	)
+
+/obj/item/device/transfer_valve/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!armed)
+		switch(action)
+			if("tankone")
+				if(tank_one)
+					remove_tank(tank_one)
+					return TRUE
+				return FALSE
+			if("tanktwo")
+				if(tank_two)
+					remove_tank(tank_two)
+					return TRUE
+				return FALSE
+			if("open")
+				if(tank_one && tank_two)
+					toggle_valve()
+					return TRUE
+				return FALSE
+			if("rem_device")
+				if(attached_device)
+					attached_device.dropInto(loc)
+					attached_device.holder = null
+					attached_device = null
+					update_icon()
+					return TRUE
+				return FALSE
+			if("device")
+				if(attached_device)
+					attached_device.attack_self(user)
+					return TRUE
+				return FALSE
+			if("arm")
+				if(attached_device && tank_one && tank_two)
+					toggle_armed()
+					return TRUE
+				return FALSE
+	else if(action == "activate" && attached_device)
+		attached_device.activate()
+		visible_message(SPAN_WARNING("The [attached_device] blips!"), range = 3)
+		var/turf/T = get_turf(src)
+		if(T)
+			message_admins("[key_name_admin(user)] triggered \the [src]. (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[T.x];Y=[T.y];Z=[T.z]'>JMP</a>)")
+		return TRUE
+	return FALSE
+// [/SIERRA-ADD]
 
 /obj/item/device/transfer_valve/Topic(href, href_list)
 	..()

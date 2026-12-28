@@ -35,7 +35,9 @@ var/global/list/default_pai_software = list()
 
 
 /mob/living/silicon/pai/proc/paiInterface()
-	ui_interact(src)
+// [SIERRA-EDIT] - Switch pAI main interface from NanoUI to TGUI
+	tgui_interact(src)
+// [/SIERRA-EDIT]
 
 /mob/living/silicon/pai/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
 	if(user != src)
@@ -50,46 +52,98 @@ var/global/list/default_pai_software = list()
 			if(ui) ui.set_status(STATUS_CLOSE, 0)
 		return
 
-	var/data[0]
+// [SIERRA-EDIT] - Forward main pAI interface to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
-	// Software we have bought
-	var/bought_software[0]
-	// Software we have not bought
-	var/not_bought_software[0]
+// [SIERRA-ADD] - TGUI backend for pAI software interface
+/mob/living/silicon/pai/tgui_state(mob/user)
+	return GLOB.tgui_self_state
+
+/mob/living/silicon/pai/tgui_interact(mob/user, datum/tgui/ui)
+	if(user != src)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PaiInterface", "pAI Software Interface")
+		ui.open()
+
+/mob/living/silicon/pai/tgui_static_data(mob/user)
+	var/list/emotions = list()
+	for(var/ename in pai_emotions)
+		emotions += list(list(
+			"name" = ename,
+			"id" = pai_emotions[ename],
+		))
+	return list(
+		"emotions" = emotions,
+	)
+
+/mob/living/silicon/pai/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/bought_software = list()
+	var/list/not_bought_software = list()
 
 	for(var/key in pai_software_by_key)
 		var/datum/pai_software/S = pai_software_by_key[key]
-		var/software_data[0]
-		software_data["name"] = S.name
-		software_data["id"] = S.id
 		if(key in software)
-			software_data["on"] = S.is_active(src)
-			bought_software[LIST_PRE_INC(bought_software)] = software_data
+			bought_software += list(list(
+				"name" = S.name,
+				"id" = S.id,
+				"on" = !!S.is_active(src),
+			))
 		else
-			software_data["ram"] = S.ram_cost
-			not_bought_software[LIST_PRE_INC(not_bought_software)] = software_data
+			not_bought_software += list(list(
+				"name" = S.name,
+				"id" = S.id,
+				"ram" = S.ram_cost,
+			))
 
-	data["bought"] = bought_software
-	data["not_bought"] = not_bought_software
-	data["available_ram"] = ram
+	return list(
+		"bought" = bought_software,
+		"not_bought" = not_bought_software,
+		"available_ram" = ram,
+		"current_emotion" = card ? card.current_emotion : null,
+	)
 
-	// Emotions
-	var/emotions[0]
-	for(var/name in pai_emotions)
-		var/emote[0]
-		emote["name"] = name
-		emote["id"] = pai_emotions[name]
-		emotions[LIST_PRE_INC(emotions)] = emote
+/mob/living/silicon/pai/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
 
-	data["emotions"] = emotions
-	data["current_emotion"] = card.current_emotion
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "pai_interface.tmpl", "pAI Software Interface", 450, 600)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	switch(action)
+		if("software")
+			var/soft = params["id"]
+			if(!istext(soft) || !(soft in software))
+				return FALSE
+			var/datum/pai_software/S = software[soft]
+			if(!S)
+				return FALSE
+			if(S.toggle)
+				S.toggle(src)
+			else
+				S.on_ui_interact(src, null, TRUE)
+			return TRUE
+		if("purchase")
+			var/soft = params["id"]
+			if(!istext(soft) || (soft in software))
+				return FALSE
+			var/datum/pai_software/S = pai_software_by_key[soft]
+			if(!S || ram < S.ram_cost)
+				return FALSE
+			ram -= S.ram_cost
+			software[S.id] = S
+			S.on_purchase(src)
+			return TRUE
+		if("image")
+			var/img = params["id"]
+			if(!isnum(img))
+				return FALSE
+			img = round(img)
+			if(img < 1 || img > length(pai_emotions) || !card)
+				return FALSE
+			card.setEmotion(img)
+			return TRUE
+// [/SIERRA-ADD]
 
 /mob/living/silicon/pai/OnSelfTopic(href_list, topic_status)
 	if (topic_status == STATUS_INTERACTIVE)

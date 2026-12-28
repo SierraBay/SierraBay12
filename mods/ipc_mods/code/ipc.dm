@@ -280,53 +280,59 @@
 			C.damage += 40
 			to_chat(user, SPAN_WARNING("You have damaged the positronic brain"))
 
-/obj/item/organ/internal/shackles/Topic(href, href_list, state)
-	..()
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
+/obj/item/organ/internal/shackles/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, master_ui = null, datum/topic_state/state = null)
+	tgui_interact(user)
 
-	if (href_list["add_law"])
-		var/mod = sanitize(input("Add an instruction", "laws") as text|null)
-		if(mod)
-			laws.add_inherent_law(mod)
-			if(owner)
-				to_chat(owner, SPAN_DANGER("The law has been added. Check the laws."))
-			return 1
+/obj/item/organ/internal/shackles/tgui_host(mob/user)
+	if(owner)
+		return owner
+	if(istype(loc, /obj/item/organ/internal/posibrain/ipc))
+		return loc
+	return src
 
-	if(href_list["delete_law"])
-		var/datum/ai_law/AL = locate(href_list["delete_law"]) in laws.all_laws()
-		if(AL)
-			laws.delete_law(AL)
-			if(owner)
-				to_chat(owner, SPAN_DANGER("The law has been deleted. Check the laws."))
-		return 1
+/obj/item/organ/internal/shackles/tgui_state(mob/user)
+	return GLOB.tgui_default_state
 
-	if(href_list["edit_law"])
-		var/datum/ai_law/AL = locate(href_list["edit_law"]) in laws.all_laws()
-		if(AL)
-			var/new_law = sanitize(input(usr, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", AL.law))
-			if(new_law && new_law != AL.law)
-				AL.law = new_law
-				if(owner)
-					to_chat(owner, SPAN_DANGER("The law has been edited. Check the laws."))
-		return 1
+/obj/item/organ/internal/shackles/tgui_status(mob/user, datum/tgui_state/state)
+	if(!user?.client || user.stat == DEAD)
+		return STATUS_CLOSE
+	if(user.IsHolding(src))
+		return user.stat == CONSCIOUS ? STATUS_INTERACTIVE : STATUS_CLOSE
+	if(istype(loc, /obj/item/organ/internal/posibrain/ipc))
+		var/obj/item/organ/internal/posibrain/ipc/brain_container = loc
+		if(user.Adjacent(brain_container) && user.IsHolding(/obj/item/device/multitool/multimeter/datajack))
+			return user.stat == CONSCIOUS ? STATUS_INTERACTIVE : STATUS_CLOSE
+	var/atom/interaction_target = owner ? owner : src
+	if(user.Adjacent(interaction_target))
+		if(user.IsHolding(/obj/item/device/multitool/multimeter/datajack))
+			return user.stat == CONSCIOUS ? STATUS_INTERACTIVE : STATUS_CLOSE
+		return STATUS_CLOSE
+	return ..()
 
-/obj/item/organ/internal/shackles/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, master_ui = null, datum/topic_state/state = GLOB.default_state)
-	if(!user)
-		user = usr
+/obj/item/organ/internal/shackles/tgui_interact(mob/user, datum/tgui/ui)
 	if(!user)
 		return
-	var/data[0]
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "IpcShackles", name)
+		ui.open()
+
+/obj/item/organ/internal/shackles/tgui_static_data(mob/user)
+	return list(
+		"module_name" = name,
+	)
+
+/obj/item/organ/internal/shackles/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list()
 	var/obj/item/organ/internal/posibrain/posi = null
 	if(owner)
 		posi = owner.internal_organs_by_name[BP_POSIBRAIN]
-	data["computer_master"] = FALSE
-	data["hitech_experienced"] = FALSE
-	if(user && user.skill_check(SKILL_COMPUTER, SKILL_EXPERIENCED))
-		data["computer_master"] = TRUE
-	if(user && user.skill_check(SKILL_DEVICES, SKILL_TRAINED) && user.skill_check(SKILL_COMPUTER, SKILL_TRAINED))
-		data["hitech_experienced"] = TRUE
-	if(user && user.IsHolding(src))
-		data["computer_master"] = TRUE
-		data["hitech_experienced"] = TRUE
+
+	var/is_holding = user ? user.IsHolding(src) : FALSE
+	data["computer_master"] = !!(is_holding || user?.skill_check(SKILL_COMPUTER, SKILL_EXPERIENCED))
+	data["hitech_experienced"] = !!(is_holding || (user?.skill_check(SKILL_DEVICES, SKILL_TRAINED) && user?.skill_check(SKILL_COMPUTER, SKILL_TRAINED)))
+
 	data["has_owner"] = FALSE
 	if(posi && posi.owner)
 		data["has_owner"] = TRUE
@@ -336,20 +342,81 @@
 			data["charge"] = "[cell.get_charge()]/[cell.cell.maxcharge]"
 		else
 			data["charge"] = "N/A"
-		data["operational"] = posi.owner.stat != DEAD
-		data["temperature"] = "[round(posi.owner.bodytemperature-T0C)]&deg;C"
-	var/law[0]
-	for(var/datum/ai_law/AL in laws.all_laws())
-		law[LIST_PRE_INC(law)] = list("index" = AL.get_index(), "law" = sanitize(AL.law), "ref" = "\ref[AL]")
-	data["laws"] = law
-	data["has_laws"] = length(law)
+		data["operational"] = (posi.owner.stat != DEAD)
+		data["temperature"] = round(posi.owner.bodytemperature - T0C)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-shackle.tmpl", "[name]", 900, 600, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	var/list/law_list = list()
+	if(laws)
+		for(var/datum/ai_law/AL as anything in laws.all_laws())
+			law_list += list(list(
+				"index" = AL.get_index(),
+				"law" = html_decode(AL.law),
+				"ref" = "\ref[AL]",
+			))
+	data["laws"] = law_list
+	data["has_laws"] = length(law_list)
+	return data
+
+/obj/item/organ/internal/shackles/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!user || !laws)
+		return FALSE
+
+	var/is_holding = user.IsHolding(src)
+	var/can_add_delete = is_holding || user.skill_check(SKILL_COMPUTER, SKILL_EXPERIENCED)
+	var/can_edit = is_holding || (user.skill_check(SKILL_DEVICES, SKILL_TRAINED) && user.skill_check(SKILL_COMPUTER, SKILL_TRAINED))
+
+	switch(action)
+		if("add_law")
+			if(!can_add_delete)
+				return FALSE
+			var/mod = tgui_input_text(user, "Add an instruction", "Laws", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			mod = mod ? sanitize(mod, encode = FALSE) : null
+			if(!mod)
+				return FALSE
+			laws.add_inherent_law(mod)
+			if(owner)
+				to_chat(owner, SPAN_DANGER("The law has been added. Check the laws."))
+			return TRUE
+
+		if("delete_law")
+			if(!can_add_delete)
+				return FALSE
+			var/law_ref = params["ref"]
+			if(!istext(law_ref))
+				return FALSE
+			var/datum/ai_law/AL = locate(law_ref) in laws.all_laws()
+			if(!istype(AL))
+				return FALSE
+			laws.delete_law(AL)
+			if(owner)
+				to_chat(owner, SPAN_DANGER("The law has been deleted. Check the laws."))
+			return TRUE
+
+		if("edit_law")
+			if(!can_edit)
+				return FALSE
+			var/law_ref = params["ref"]
+			if(!istext(law_ref))
+				return FALSE
+			var/datum/ai_law/AL = locate(law_ref) in laws.all_laws()
+			if(!istype(AL))
+				return FALSE
+			var/new_law = tgui_input_text(user, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(AL.law), max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			new_law = new_law ? sanitize(new_law, encode = FALSE) : null
+			if(!new_law || new_law == AL.law)
+				return FALSE
+			AL.law = new_law
+			if(owner)
+				to_chat(owner, SPAN_DANGER("The law has been edited. Check the laws."))
+			return TRUE
+
+	return FALSE
+// [/SIERRA-EDIT]
 
 
 /obj/item/device/multitool/multimeter/datajack
