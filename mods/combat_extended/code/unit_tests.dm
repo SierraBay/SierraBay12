@@ -10301,8 +10301,8 @@
 /datum/unit_test/combat_extended/handheld_spread/proc/check_profiles()
 	var/obj/item/gun/projectile/automatic/mr735/rifle = new(shooter.loc)
 	spawned += rifle
-	var/list/semi_hits = list(46, 79, 93, 93, 93)
-	var/list/auto_hits = list(10, 22, 33, 42, 51)
+	var/list/semi_hits = list(28, 46, 93, 93, 93)
+	var/list/auto_hits = list(6, 10, 26, 42, 51)
 	for(var/level = SKILL_MIN to SKILL_MAX)
 		set_skills(shooter, list(SKILL_WEAPONS = level, SKILL_HAULING = SKILL_TRAINED))
 		rifle.ce_auto_history = null
@@ -10405,7 +10405,7 @@
 	spawned += rifle
 	rifle.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
 	var/base_arc = shot.ce_get_spread_arc()
-	if(abs(hit_rate(5) - 45) > 1 || abs(hit_rate(4) - 63) > 1)
+	if(abs(hit_rate(5) - 28) > 1 || abs(hit_rate(4) - 39) > 1)
 		failures += "STS-35 semi hit [hit_rate(4)]% and [hit_rate(5)]% at four and five tiles"
 	rifle.process_accuracy(shot, shooter, shooter.loc, 1, FALSE)
 	if(abs(shot.ce_get_spread_arc() - 2 * base_arc) > 0.01 || shot.hitchance_mod >= -rifle.accuracy_power)
@@ -10416,7 +10416,7 @@
 	rifle.process_accuracy(shot, shooter, shooter, 2, TRUE)
 	shooter.jitteriness = 0
 	rifle.aim_targets = null
-	if(shot.hitchance_mod != -3 * rifle.accuracy_power || abs(shot.ce_get_spread_arc() - 26.425) > 0.01)
+	if(shot.hitchance_mod != -3 * rifle.accuracy_power || abs(shot.ce_get_spread_arc() - 41) > 0.01)
 		failures += "STS-35 burst lost aim, jitter or round modifiers, or applied dispersion twice"
 	shot.ce_point_blank = TRUE
 	if(shot.ce_get_spread_arc())
@@ -10451,7 +10451,7 @@
 		gun.process_accuracy(shot, shooter, shooter.loc, 1, TRUE)
 		if(isnull(shot.ce_handheld_arc) || !shot.ce_get_spread_arc())
 			failures += "[path] has no handheld cone"
-		if(istype(gun, /obj/item/gun/projectile/pistol/sec) && (abs(hit_rate(5) - 39) > 1 || abs(hit_rate(4) - 55) > 1))
+		if(istype(gun, /obj/item/gun/projectile/pistol/sec) && (abs(hit_rate(5) - 24) > 1 || abs(hit_rate(4) - 34) > 1))
 			failures += "Mk58 hit [hit_rate(4)]% and [hit_rate(5)]% at four and five tiles"
 		if(istype(gun, /obj/item/gun/projectile/automatic/l6_saw) && shot.hitchance_mod >= -gun.accuracy_power)
 			failures += "L6 received the rifle handling floor"

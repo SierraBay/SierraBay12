@@ -1081,8 +1081,8 @@ var/global/ce_ricochet_max_penetrating = 3
 // "Попиксельная стрельба и физические промахи".
 
 // Handheld spread half-angles in degrees, indexed by SKILL_WEAPONS from Unskilled to Master.
-var/global/list/ce_semi_half_angles = list(6.125, 3.15, 2.8, 2.45, 2.1)
-var/global/list/ce_auto_half_angles = list(29.75, 13, 10, 8, 6.5)
+var/global/list/ce_semi_half_angles = list(10, 6.125, 3.15, 2.45, 2.1)
+var/global/list/ce_auto_half_angles = list(45, 29.75, 13, 8, 6.5)
 var/global/ce_compact_spread_mult = 1.15
 var/global/ce_precision_spread_mult = 0.75
 var/global/ce_spread_grip_divisor = 8
