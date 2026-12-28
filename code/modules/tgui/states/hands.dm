@@ -23,5 +23,4 @@ GLOBAL_TYPED_NEW(tgui_hands_state, /datum/tgui_state/hands_state)
 	for(var/obj/item/gripper/active_gripper as anything in GetAllHeld(/obj/item/gripper))
 		if(active_gripper.contains(src_object))
 			return STATUS_INTERACTIVE
-		return STATUS_INTERACTIVE
 	return STATUS_CLOSE

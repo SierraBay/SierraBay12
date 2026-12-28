@@ -21,7 +21,7 @@
 
 	if(isobserver(user))
 		// Admins can always interact.
-		if(check_rights(R_ADMIN, 0, src))
+		if(user.can_admin_interact())
 			. = max(., STATUS_INTERACTIVE)
 
 		// Regular ghosts can always at least view if in range.
