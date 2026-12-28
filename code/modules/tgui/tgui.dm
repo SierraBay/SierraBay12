@@ -122,16 +122,22 @@
 
 /datum/tgui/proc/send_assets()
 	PRIVATE_PROC(TRUE)
-	var/flushqueue = window.send_asset(
-		get_asset_datum(/datum/asset/simple/namespaced/fontawesome)
+	// [SIERRA-EDIT] - TGUI - Batch asset sending with one local browse_queue_flush and guard against close/disconnect.
+	if(closing || !user?.client || QDELETED(src_object) || QDELETED(window))
+		return
+	var/list/assets = list(
+		get_asset_datum(/datum/asset/simple/namespaced/fontawesome),
+		get_asset_datum(/datum/asset/simple/namespaced/tgfont),
 	)
-	flushqueue |= window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
+	var/list/extra_assets = src_object.ui_assets(user)
+	if(islist(extra_assets))
+		assets += extra_assets
 
-	for(var/datum/asset/asset in src_object.ui_assets(user))
-		flushqueue |= window.send_asset(asset)
+	var/flushqueue = window.send_assets(assets)
 
-	if(flushqueue)
+	if(flushqueue && !closing && user?.client && user.client.asset_delivery_mode != ASSET_DELIVERY_LOCAL)
 		user.client.browse_queue_flush()
+	// [/SIERRA-EDIT]
 
 /**
  * public

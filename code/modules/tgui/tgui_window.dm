@@ -16,7 +16,9 @@
 	var/subscriber_delegate
 	var/fatally_errored = FALSE
 	var/message_queue
-	var/sent_assets = list()
+	// [SIERRA-EDIT] - TGUI - Statically type sent_assets for Copy().
+	var/list/sent_assets = list()
+	// [/SIERRA-EDIT]
 	/// Incoming chunks are scoped to the UI that owns this window lock.
 	var/list/oversized_payloads = list()
 	// Vars passed to initialize proc (and saved for later)
@@ -92,9 +94,11 @@
 	html = replacetextEx(html, "\[tgui:windowId]", id)
 	html = replacetextEx(html, "\[tgui:strictMode]", strict_mode)
 	// Inject assets
+	// [SIERRA-EDIT] - TGUI - Resolve asset URLs per client and flush local browse_rsc queue before loading page.
 	var/inline_assets_str = ""
+	var/flush_queue = FALSE
 	for(var/datum/asset/asset in assets)
-		var/mappings = asset.get_url_mappings()
+		var/mappings = asset.get_url_mappings(client)
 		for(var/name in mappings)
 			var/url = mappings[name]
 			// Not encoding since asset strings are considered safe
@@ -102,7 +106,13 @@
 				inline_assets_str += "Byond.loadCss('[url]', true);\n"
 			else if(copytext(name, -3) == ".js")
 				inline_assets_str += "Byond.loadJs('[url]', true);\n"
-		asset.send(client)
+		if(asset.send(client))
+			flush_queue = TRUE
+	if(flush_queue && client.asset_delivery_mode == ASSET_DELIVERY_LOCAL)
+		client.browse_queue_flush()
+		if(!client || status == TGUI_WINDOW_CLOSED)
+			return
+	// [/SIERRA-EDIT]
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
 	html = replacetextEx(html, "<!-- tgui:assets -->\n", inline_assets_str)
@@ -130,7 +140,8 @@
  *
  * Reinitializes the panel with previous data used for initialization.
  */
-/datum/tgui_window/proc/reinitialize()
+// [SIERRA-EDIT] - TGUI - Split saved initialize() and batch resend of sent_assets with close/disconnect guards.
+/datum/tgui_window/proc/initialize_saved()
 	initialize(
 		strict_mode = initial_strict_mode,
 		fancy = initial_fancy,
@@ -138,9 +149,14 @@
 		inline_html = initial_inline_html,
 		inline_js = initial_inline_js,
 		inline_css = initial_inline_css)
+
+/datum/tgui_window/proc/reinitialize()
+	initialize_saved()
 	// Resend assets
-	for(var/datum/asset/asset in sent_assets)
-		send_asset(asset)
+	if(!client || status == TGUI_WINDOW_CLOSED || !length(sent_assets))
+		return
+	send_assets(sent_assets.Copy())
+// [/SIERRA-EDIT]
 
 /// Idle pooled windows must not be opened or locked by manual recovery.
 /datum/tgui_window/proc/refresh_ui()
@@ -148,6 +164,22 @@
 		return FALSE
 	reinitialize()
 	return TRUE
+
+// [SIERRA-ADD] - TGUI - Reset loading state and queue a full update before reinitializing for a delivery mode change.
+/datum/tgui_window/proc/prepare_fallback_reinit(allow_fatally_errored = FALSE)
+	if(!locked || QDELETED(locked_by) || locked_by.closing || (!allow_fatally_errored && fatally_errored))
+		return FALSE
+	locked_by.pending_full_update = TRUE
+	locked_by.opened_at = world.time
+	message_queue = null
+	return TRUE
+
+/datum/tgui_window/proc/reinitialize_for_fallback()
+	if(!prepare_fallback_reinit())
+		return FALSE
+	reinitialize()
+	return TRUE
+// [/SIERRA-ADD]
 
 /**
  * public
@@ -302,16 +334,35 @@
  *
  * return bool - TRUE if any assets had to be sent to the client
  */
-/datum/tgui_window/proc/send_asset(datum/asset/asset)
-	if(!client || !asset)
-		return
+// [SIERRA-EDIT] - TGUI - Batch local asset sending with a single browse_queue_flush and closed-window guards.
+/datum/tgui_window/proc/send_assets(list/assets)
+	if(!client || status == TGUI_WINDOW_CLOSED || !length(assets))
+		return FALSE
+	var/list/to_map = list()
+	var/flush_queue = FALSE
+	for(var/datum/asset/asset as anything in assets)
+		if(!istype(asset))
+			continue
+		sent_assets |= list(asset)
+		to_map += asset
+		if(asset.send(client))
+			flush_queue = TRUE
+	if(flush_queue && client.asset_delivery_mode == ASSET_DELIVERY_LOCAL)
+		client.browse_queue_flush()
+		if(!client || status == TGUI_WINDOW_CLOSED)
+			return flush_queue
+	for(var/datum/asset/asset as anything in to_map)
+		if(istype(asset, /datum/asset/spritesheet))
+			var/datum/asset/spritesheet/spritesheet = asset
+			send_message("asset/stylesheet", spritesheet.css_filename(client))
+		send_message("asset/mappings", asset.get_url_mappings(client))
+	return flush_queue
 
-	sent_assets |= list(asset)
-	. = asset.send(client)
-	if(istype(asset, /datum/asset/spritesheet))
-		var/datum/asset/spritesheet/spritesheet = asset
-		send_message("asset/stylesheet", spritesheet.css_filename())
-	send_message("asset/mappings", asset.get_url_mappings())
+/datum/tgui_window/proc/send_asset(datum/asset/asset)
+	if(!asset)
+		return FALSE
+	return send_assets(list(asset))
+// [/SIERRA-EDIT]
 
 /**
  * private
@@ -347,11 +398,19 @@
 /datum/tgui_window/proc/on_message(type, payload, href_list)
 	if(type == "oversizedPayloadRequest" || type == "payloadChunk")
 		return on_payload_message(type, payload)
+	// [SIERRA-ADD] - TGUI - Handle CDN fallback before marking READY or flushing queued messages.
+	if(type == "cdnFallback")
+		return on_cdn_fallback(payload)
+	// [/SIERRA-ADD]
 	// Status can be READY if user has refreshed the window.
 	if(type == "ready" && status == TGUI_WINDOW_READY)
 		// Resend the assets
-		for(var/asset in sent_assets)
-			send_asset(asset)
+		// [SIERRA-EDIT] - TGUI - Batch resend and abort if the window closed during local flush.
+		if(length(sent_assets))
+			send_assets(sent_assets.Copy())
+			if(!client || status == TGUI_WINDOW_CLOSED)
+				return
+		// [/SIERRA-EDIT]
 	// Mark this window as fatally errored which prevents it from
 	// being suspended.
 	if(type == "log" && href_list["fatal"])
@@ -387,17 +446,58 @@
 				if(copytext(lower_url, 1, 8) == "http://" || copytext(lower_url, 1, 9) == "https://")
 					to_target(client, link(url))
 		if("cacheReloaded")
-			// Reinitialize
-			initialize(
-				strict_mode = initial_strict_mode,
-				fancy = initial_fancy,
-				assets = initial_assets,
-				inline_html = initial_inline_html,
-				inline_js = initial_inline_js,
-				inline_css = initial_inline_css)
-			// Resend the assets
-			for(var/asset in sent_assets)
-				send_asset(asset)
+			// [SIERRA-EDIT] - TGUI - Reuse yield-safe reinitialize() on dev-server cache reload.
+			reinitialize()
+			// [/SIERRA-EDIT]
+
+// [SIERRA-ADD] - TGUI - Reload active windows in two passes and close idle pooled windows on delivery mode change.
+/client/proc/reload_tgui_windows_for_delivery_mode(allow_fatally_errored = FALSE)
+	if(!tgui_windows)
+		return
+	var/list/to_reload = list()
+	for(var/window_id in tgui_windows.Copy())
+		var/datum/tgui_window/win = tgui_windows[window_id]
+		if(QDELETED(win))
+			continue
+		if(!win.locked)
+			if(win.status != TGUI_WINDOW_CLOSED)
+				win.close(can_be_suspended = FALSE)
+			continue
+		if(win.prepare_fallback_reinit(allow_fatally_errored))
+			to_reload += win
+	// Pass 1: replace page HTML on all active windows before flushing per-window extra assets.
+	for(var/datum/tgui_window/win as anything in to_reload)
+		if(!src || !tgui_windows)
+			return
+		if(QDELETED(win) || !win.client || !win.locked || QDELETED(win.locked_by) || win.locked_by.closing)
+			continue
+		win.initialize_saved()
+	// Pass 2: resend per-window extra assets in one batched flush per window.
+	for(var/datum/tgui_window/win as anything in to_reload)
+		if(!src || !tgui_windows)
+			return
+		if(QDELETED(win) || !win.client || win.status == TGUI_WINDOW_CLOSED || !win.locked)
+			continue
+		if(length(win.sent_assets))
+			win.send_assets(win.sent_assets.Copy())
+
+// Validate and apply monotone per-client CDN fallback.
+/datum/tgui_window/proc/on_cdn_fallback(list/payload)
+	if(!client || usr?.client != client || !locked || QDELETED(locked_by) || locked_by.closing || fatally_errored || !islist(payload))
+		return FALSE
+	if(client.asset_delivery_mode == ASSET_DELIVERY_LOCAL || !istype(SSassets.transport, /datum/asset_transport/webroot))
+		return FALSE
+	var/datum/asset_transport/webroot/webroot = SSassets.transport
+	var/prev_mode = client.asset_delivery_mode
+	var/next_mode = webroot.next_delivery_mode(prev_mode, payload["url"])
+	if(isnull(next_mode))
+		return FALSE
+	var/client/C = client
+	C.asset_delivery_mode = next_mode
+	log_tgui(C, "Asset delivery fallback: mode [prev_mode] -> [next_mode]")
+	C.reload_tgui_windows_for_delivery_mode(allow_fatally_errored = FALSE)
+	return TRUE
+// [/SIERRA-ADD]
 
 /// Adapted from tgstation #90295; never assemble across owners or pool reuse.
 /datum/tgui_window/proc/on_payload_message(type, list/payload)

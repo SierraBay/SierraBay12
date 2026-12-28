@@ -201,6 +201,9 @@
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
 	fps = prefs.clientfps
+	// [SIERRA-ADD] - TGUI - Apply saved asset delivery mode on connect and reconnect.
+	apply_asset_delivery_preference(get_preference_value(/datum/client_preference/tgui_assets), is_startup = TRUE)
+	// [/SIERRA-ADD]
 
 	// [SIERRA-ADD] - CELADON DISCORD INTEGRATION
 	load_player_discord(src)

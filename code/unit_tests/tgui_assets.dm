@@ -53,6 +53,7 @@
 			fail("CDN asset [filename] is missing or still sent via browse_rsc.")
 	if(cdn.get_asset_suffex(first) != "asset.[first.hash].txt")
 		fail("CDN URLs do not use the registered content hash.")
+	check_per_client_cdn_fallback(cdn)
 	qdel(cdn)
 	SSassets.cache -= "tgui_unit_test.txt"
 	qdel(first)
@@ -91,3 +92,100 @@
 			fail("Modular NanoUI template [filename] is missing or has incorrect content.")
 		if(!item?.legacy || !item.keep_local_name)
 			fail("Modular NanoUI template [filename] lost its mods- browser filename or CDN fallback.")
+
+// [SIERRA-ADD] - TGUI - Verify URL validation, primary/mirror/local routing, lobby exclusion, and monotone fallback.
+/datum/unit_test/tgui_assets/proc/check_per_client_cdn_fallback(datum/asset_transport/webroot/cdn)
+	var/orig_primary = config.asset_cdn_url
+	var/orig_fallback = config.asset_cdn_fallback_url
+
+	if(normalize_asset_cdn_url("") != "" \
+		|| normalize_asset_cdn_url(TRUE) != "" \
+		|| normalize_asset_cdn_url("ftp://mirror.example/assets") != "" \
+		|| normalize_asset_cdn_url("/assets/") != "" \
+		|| normalize_asset_cdn_url("https://") != "" \
+		|| normalize_asset_cdn_url("http:///bad") != "" \
+		|| normalize_asset_cdn_url("https://mirror.example/a b") != "" \
+		|| normalize_asset_cdn_url("https://mirror.example/a?x=1") != "" \
+		|| normalize_asset_cdn_url("  https://mirror.example/assets  ") != "https://mirror.example/assets/" \
+		|| normalize_asset_cdn_url("http://mirror.example/assets/") != "http://mirror.example/assets/")
+		fail("normalize_asset_cdn_url() accepted an invalid URL or failed normalization.")
+
+	config.asset_cdn_url = "https://primary.example/assets/"
+	config.asset_cdn_fallback_url = "https://mirror.example/assets/"
+
+	var/datum/asset_cache_item/js_item = SSassets.cache["tgui.bundle.js"]
+	var/datum/asset_cache_item/css_item = SSassets.cache["tgui.bundle.css"]
+	var/suffix = cdn.get_asset_suffex(js_item)
+	var/primary_url = cdn.get_asset_url_for_mode("tgui.bundle.js", js_item, ASSET_DELIVERY_PRIMARY)
+	var/mirror_url = cdn.get_asset_url_for_mode("tgui.bundle.js", js_item, ASSET_DELIVERY_MIRROR)
+	var/local_js = cdn.get_asset_url_for_mode("tgui.bundle.js", js_item, ASSET_DELIVERY_LOCAL)
+	var/local_css = cdn.get_asset_url_for_mode("tgui.bundle.css", css_item, ASSET_DELIVERY_LOCAL)
+
+	if(primary_url != "https://primary.example/assets/[suffix]")
+		fail("Primary mode did not return the primary CDN URL: [primary_url]")
+	if(mirror_url != "https://mirror.example/assets/[suffix]")
+		fail("Mirror mode did not swap only the CDN base URL: [mirror_url]")
+	if(local_js != "tgui.bundle.js" || local_css != "tgui.bundle.css")
+		fail("Local mode did not return local browse_rsc names for TGUI bundles.")
+
+	var/list/non_legacy = list("tgui.bundle.js", "tgui.bundle.css", "buttons.mp4", "loop.mp4")
+	if(length(cdn.filter_assets_for_mode(non_legacy, ASSET_DELIVERY_PRIMARY)))
+		fail("Primary mode leaked non-legacy assets to browse_rsc.")
+	if(length(cdn.filter_assets_for_mode(non_legacy, ASSET_DELIVERY_MIRROR)))
+		fail("Mirror mode leaked non-legacy assets to browse_rsc.")
+
+	var/list/local_filtered = cdn.filter_assets_for_mode(non_legacy, ASSET_DELIVERY_LOCAL)
+	if(!local_filtered["tgui.bundle.js"] || !local_filtered["tgui.bundle.css"] || local_filtered["buttons.mp4"] || local_filtered["loop.mp4"])
+		fail("Local mode did not keep TGUI bundles while excluding lobby videos.")
+
+	var/mirror_base = "https://mirror.example/assets/"
+	for(var/video in list("buttons.mp4", "loop.mp4"))
+		var/video_url = cdn.get_asset_url_for_mode(video, null, ASSET_DELIVERY_LOCAL)
+		if(copytext(video_url, 1, length(mirror_base) + 1) != mirror_base)
+			fail("Local mode did not route excluded lobby video [video] to mirror URL: [video_url]")
+
+	var/datum/asset/simple/ntos/ntos_asset = get_asset_datum(/datum/asset/simple/ntos)
+	if(length(ntos_asset.assets))
+		var/list/ntos_filtered = cdn.filter_assets_for_mode(ntos_asset.assets, ASSET_DELIVERY_LOCAL)
+		if(length(ntos_filtered) != length(ntos_asset.assets))
+			fail("Local mode dropped NTOS assets.")
+	var/datum/asset/simple/nanomaps/maps_asset = get_asset_datum(/datum/asset/simple/nanomaps)
+	if(length(maps_asset.assets))
+		var/list/maps_filtered = cdn.filter_assets_for_mode(maps_asset.assets, ASSET_DELIVERY_LOCAL)
+		if(length(maps_filtered) != length(maps_asset.assets))
+			fail("Local mode dropped nanomaps assets.")
+
+	if(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, primary_url) != ASSET_DELIVERY_MIRROR)
+		fail("Primary failure did not advance to mirror when fallback URL is configured.")
+	if(!isnull(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, mirror_url)))
+		fail("Primary mode accepted a mirror URL.")
+	if(!isnull(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, "tgui.bundle.js")))
+		fail("Primary mode accepted a local URL.")
+	if(!isnull(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, "https://primary.example.evil/assets/[suffix]")))
+		fail("Primary mode accepted a spoofed prefix URL.")
+	if(!isnull(cdn.next_delivery_mode(ASSET_DELIVERY_MIRROR, primary_url)))
+		fail("Mirror mode accepted a stale primary URL.")
+	if(cdn.next_delivery_mode(ASSET_DELIVERY_MIRROR, mirror_url) != ASSET_DELIVERY_LOCAL)
+		fail("Mirror failure did not advance to local.")
+	if(!isnull(cdn.next_delivery_mode(ASSET_DELIVERY_LOCAL, mirror_url)) || !isnull(cdn.next_delivery_mode(ASSET_DELIVERY_LOCAL, primary_url)))
+		fail("Local mode did not ignore subsequent fallback requests.")
+
+	config.asset_cdn_fallback_url = ""
+	if(cdn.get_asset_url_for_mode("tgui.bundle.js", js_item, ASSET_DELIVERY_MIRROR) != primary_url)
+		fail("Mirror mode with empty fallback URL did not fall back to primary URL.")
+	var/primary_base = "https://primary.example/assets/"
+	var/buttons_fallback_url = cdn.get_asset_url_for_mode("buttons.mp4", null, ASSET_DELIVERY_LOCAL)
+	if(copytext(buttons_fallback_url, 1, length(primary_base) + 1) != primary_base)
+		fail("Local mode without mirror did not route excluded lobby video to primary URL: [buttons_fallback_url]")
+	if(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, primary_url) != ASSET_DELIVERY_LOCAL)
+		fail("Primary failure did not skip straight to local when fallback URL is empty.")
+
+	config.asset_cdn_fallback_url = "https://primary.example/assets/"
+	if(length(config.get_asset_cdn_fallback_url()))
+		fail("Identical fallback URL was not treated as disabled.")
+	if(cdn.next_delivery_mode(ASSET_DELIVERY_PRIMARY, primary_url) != ASSET_DELIVERY_LOCAL)
+		fail("Primary failure did not skip straight to local when fallback matches primary.")
+
+	config.asset_cdn_url = orig_primary
+	config.asset_cdn_fallback_url = orig_fallback
+// [/SIERRA-ADD]

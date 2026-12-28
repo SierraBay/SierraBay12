@@ -32,6 +32,11 @@ GLOBAL_CONST(PREF_HIGH, "High")
 GLOBAL_CONST(PREF_CLIENT_VIEW_SMALL, "15x15")
 GLOBAL_CONST(PREF_CLIENT_VIEW_MEDIUM, "17x15")
 GLOBAL_CONST(PREF_CLIENT_VIEW_LARGE, "19x15")
+// [SIERRA-ADD] - TGUI - Per-client asset delivery preference options.
+GLOBAL_CONST(PREF_ASSET_AUTO, "Auto")
+GLOBAL_CONST(PREF_ASSET_MIRROR, "Mirror")
+GLOBAL_CONST(PREF_ASSET_LOCAL, "Local")
+// [/SIERRA-ADD]
 
 var/global/list/_client_preferences
 var/global/list/_client_preferences_by_key
@@ -476,6 +481,24 @@ var/global/list/_client_preferences_by_type
 	key = "TGUI_LOCK"
 	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
 	default_value = GLOB.PREF_NO
+
+// [SIERRA-ADD] - TGUI - Allow players behind blocked CDNs to skip initial timeout.
+/datum/client_preference/tgui_assets
+	description = "TGUI Asset Delivery"
+	key = "TGUI_ASSETS"
+	options = list(GLOB.PREF_ASSET_AUTO, GLOB.PREF_ASSET_MIRROR, GLOB.PREF_ASSET_LOCAL)
+	default_value = GLOB.PREF_ASSET_AUTO
+
+/datum/client_preference/tgui_assets/started(mob/user, value)
+	user?.client?.apply_asset_delivery_preference(value, is_startup = TRUE)
+
+/datum/client_preference/tgui_assets/changed(mob/user, new_value)
+	var/client/C = user?.client
+	if(!C)
+		return
+	C.apply_asset_delivery_preference(new_value)
+	C.reload_tgui_windows_for_delivery_mode(allow_fatally_errored = TRUE)
+// [/SIERRA-ADD]
 
 /datum/client_preference/ui_scale
 	description = "Scale interface with display DPI"

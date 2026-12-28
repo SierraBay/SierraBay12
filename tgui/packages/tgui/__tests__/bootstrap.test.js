@@ -26,10 +26,23 @@ const loadPage = ({
   search = '',
   document = {},
 }) => {
+  let nextTimerId = 1;
+  const timers = new Map();
   const context = {
     window,
     navigator: { userAgent },
     location: { hostname, search, href: 'initial' },
+    setTimeout: jest.fn((fn, delay) => {
+      const id = nextTimerId++;
+      timers.set(id, { id, fn, delay, cleared: false });
+      return id;
+    }),
+    clearTimeout: jest.fn((id) => {
+      const entry = timers.get(id);
+      if (entry) {
+        entry.cleared = true;
+      }
+    }),
     document: {
       getElementById: (id) => ({
         getAttribute: () => (id === 'tgui:windowId' ? 'tgui-window-1' : '1'),
@@ -37,6 +50,7 @@ const loadPage = ({
       ...document,
     },
   };
+  context.__timers = timers;
   vm.createContext(context);
   vm.runInContext(bootstrap, context);
   context.Byond = window.Byond;
@@ -91,30 +105,60 @@ test.each([
   expect(browser.location.href).toBe('initial');
 });
 
-const loadStylesheet = (styleSheet, useDocumentStyleSheets = false) => {
-  const node = {};
+const loadAssetNode = (
+  type,
+  url,
+  { styleSheet = null, useDocumentStyleSheets = false } = {},
+) => {
+  const nodes = [];
+  let currentNode;
   const parent = {
-    insertBefore: jest.fn(() => {
-      node.parentNode = parent;
+    insertBefore: jest.fn((el) => {
+      el.parentNode = parent;
+      nodes.push(el);
+      currentNode = el;
     }),
     removeChild: jest.fn(),
   };
-  const url = 'https://assets.example.org/asset.css';
   const browser = loadPage({
-    userAgent: 'Chrome/130.0.0.0',
+    userAgent: 'Mozilla/5.0 Chrome/130.0.0.0 Edg/130.0.0.0',
+    window: { chrome: { webview: {} } },
     document: {
-      createElement: () => node,
+      createElement: () => {
+        const el = { sheet: useDocumentStyleSheets ? undefined : styleSheet };
+        currentNode = el;
+        return el;
+      },
       body: { childNodes: [{ parentNode: parent }] },
       styleSheets: useDocumentStyleSheets ? [styleSheet] : [],
     },
   });
-  browser.setTimeout = jest.fn();
-  if (!useDocumentStyleSheets) {
-    node.sheet = styleSheet;
+  browser.Byond.sendMessage = jest.fn();
+  browser.setTimeout.mockClear();
+  browser.clearTimeout.mockClear();
+  browser.__timers.clear();
+  if (type === 'css') {
+    browser.Byond.loadCss(url);
+  } else {
+    browser.Byond.loadJs(url);
   }
-  browser.Byond.loadCss(url);
-  return { browser, node, parent };
+  return {
+    browser,
+    node: currentNode,
+    nodes,
+    parent,
+    getLatestNode: () => nodes[nodes.length - 1],
+  };
 };
+
+const loadStylesheet = (styleSheet, useDocumentStyleSheets = false) =>
+  loadAssetNode('css', 'https://assets.example.org/asset.css', {
+    styleSheet,
+    useDocumentStyleSheets,
+  });
+
+const getTimersByDelay = (browser, delay) =>
+  Array.from(browser.__timers.values()).filter((t) => t.delay === delay);
 
 test.each([
   ['cssRules', false],
@@ -139,7 +183,12 @@ test.each([
     expect(() => node.onload()).not.toThrow();
     expect(node.media).toBe('all');
     expect(parent.removeChild).not.toHaveBeenCalled();
-    expect(browser.setTimeout).not.toHaveBeenCalled();
+    expect(getTimersByDelay(browser, 500)).toHaveLength(0);
+    const fallbackTimers = getTimersByDelay(browser, 5000);
+    expect(fallbackTimers).toHaveLength(1);
+    expect(fallbackTimers[0].cleared).toBe(true);
+    fallbackTimers[0].fn();
+    expect(browser.Byond.sendMessage).not.toHaveBeenCalled();
   },
 );
 
@@ -181,3 +230,75 @@ test('unrelated stylesheet errors are not swallowed', () => {
   const { node } = loadStylesheet(styleSheet);
   expect(() => node.onload()).toThrow(error);
 });
+
+test.each([
+  ['js', 'https://assets.example.org/tgui.bundle.js'],
+  ['css', 'https://assets.example.org/tgui.bundle.css'],
+])('external %s sends cdnFallback once after one fast retry', (type, url) => {
+  const { browser, node, getLatestNode } = loadAssetNode(type, url);
+  node.onerror();
+  expect(browser.Byond.sendMessage).not.toHaveBeenCalled();
+  expect(getTimersByDelay(browser, 5000)[0].cleared).toBe(true);
+
+  // Run attempt 1 after the first 500ms retry.
+  const retry0 = getTimersByDelay(browser, 500)[0];
+  retry0.fn();
+  getLatestNode().onerror();
+  expect(browser.Byond.sendMessage).toHaveBeenCalledTimes(1);
+  expect(browser.Byond.sendMessage).toHaveBeenCalledWith('cdnFallback', {
+    url,
+  });
+
+  // Subsequent failure for the same URL must not duplicate cdnFallback.
+  const retry1 = getTimersByDelay(browser, 1000)[0];
+  retry1.fn();
+  getLatestNode().onerror();
+  expect(browser.Byond.sendMessage).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['js', 'https://assets.example.org/tgui.bundle.js'],
+  ['css', 'https://assets.example.org/tgui.bundle.css'],
+])(
+  'external %s sends cdnFallback once on silent timeout and cancels on onload',
+  (type, url) => {
+    const timedOut = loadAssetNode(type, url);
+    const timeoutTimers = getTimersByDelay(timedOut.browser, 5000);
+    expect(timeoutTimers).toHaveLength(1);
+    timeoutTimers[0].fn();
+    timeoutTimers[0].fn();
+    expect(timedOut.browser.Byond.sendMessage).toHaveBeenCalledTimes(1);
+    expect(timedOut.browser.Byond.sendMessage).toHaveBeenCalledWith(
+      'cdnFallback',
+      { url },
+    );
+
+    const loaded = loadAssetNode(type, url, { styleSheet: { cssRules: [{}] } });
+    const loadedTimeout = getTimersByDelay(loaded.browser, 5000)[0];
+    loaded.node.onload();
+    expect(loadedTimeout.cleared).toBe(true);
+    loadedTimeout.fn();
+    expect(loaded.browser.Byond.sendMessage).not.toHaveBeenCalled();
+  },
+);
+
+test.each([
+  ['js', 'tgui.bundle.js'],
+  ['css', 'tgui.bundle.css'],
+])(
+  'local %s URL keeps legacy retries and never sends cdnFallback',
+  (type, url) => {
+    const { browser, getLatestNode } = loadAssetNode(type, url);
+    expect(getTimersByDelay(browser, 5000)).toHaveLength(0);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      getLatestNode().onerror();
+      expect(browser.Byond.sendMessage).not.toHaveBeenCalled();
+      const retryTimer = getTimersByDelay(browser, 500 + attempt * 500)[0];
+      retryTimer.fn();
+    }
+    expect(() => getLatestNode().onerror()).toThrow(
+      `Failed to load the asset '${url}'`,
+    );
+    expect(browser.Byond.sendMessage).not.toHaveBeenCalled();
+  },
+);

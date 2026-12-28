@@ -186,11 +186,16 @@
 	if(alert(src, "Reload your open TGUI interfaces? Use this if an interface is blank or unresponsive.", "Refresh TGUI", "Refresh", "Cancel") != "Refresh")
 		return
 	var/refreshed_count = 0
+	// [SIERRA-EDIT] - TGUI - Guard against client disconnect while local refresh_ui() flushes browse_rsc.
 	for(var/window_id in tgui_windows.Copy())
+		if(!tgui_windows)
+			return
 		var/datum/tgui_window/window = tgui_windows[window_id]
 		if(!QDELETED(window) && window.refresh_ui())
 			refreshed_count++
-	to_chat(src, SPAN_NOTICE("TGUI windows refreshed: [refreshed_count]."))
+	if(src)
+		to_chat(src, SPAN_NOTICE("TGUI windows refreshed: [refreshed_count]."))
+	// [/SIERRA-EDIT]
 
 /**
  * verb

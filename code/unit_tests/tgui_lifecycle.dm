@@ -4,6 +4,10 @@
 /datum/tgui_test_host
 	var/closed = 0
 	var/access_status = STATUS_INTERACTIVE
+	var/list/test_static_data
+
+/datum/tgui_test_host/tgui_static_data(mob/user)
+	return test_static_data || list()
 
 /datum/tgui_test_host/tgui_status(mob/user, datum/tgui_state/state)
 	return access_status
@@ -49,9 +53,11 @@
 
 /datum/tgui_window/tgui_test
 	var/update_count = 0
+	var/last_message
 
 /datum/tgui_window/tgui_test/send_raw_message(message, force)
 	update_count++
+	last_message = message
 
 /datum/unit_test/tgui_lifecycle/proc/check_updates()
 	var/datum/tgui_test_host/host = new
@@ -81,9 +87,69 @@
 	qdel(window)
 	qdel(host)
 
+/datum/unit_test/tgui_lifecycle/proc/check_cdn_fallback_recovery()
+	var/datum/tgui_test_host/host = new
+	host.test_static_data = list("static_ok" = TRUE)
+	var/datum/tgui/ui = new(null, host, "AlertModal")
+	var/datum/tgui_window/tgui_refresh_test/window = new
+	ui.window = window
+
+	if(window.reinitialize_for_fallback() || window.refresh_count)
+		fail("CDN fallback reinitialized an unlocked window.")
+	window.acquire_lock(ui)
+	window.fatally_errored = TRUE
+	if(window.reinitialize_for_fallback() || window.refresh_count)
+		fail("CDN fallback reinitialized a fatally errored window.")
+	if(!window.prepare_fallback_reinit(allow_fatally_errored = TRUE))
+		fail("Manual delivery mode switch did not allow recovering a fatally errored window.")
+
+	window.fatally_errored = FALSE
+	window.status = TGUI_WINDOW_CLOSED
+	window.message_queue = null
+	if(window.send_assets(list(get_asset_datum(/datum/asset/simple/tgui))) || !isnull(window.message_queue))
+		fail("send_assets() queued messages on a closed window.")
+
+	window.status = TGUI_WINDOW_LOADING
+	window.message_queue = list("stale")
+	ui.initialized = FALSE
+	ui.pending_full_update = FALSE
+	ui.opened_at = world.time - 10 SECONDS
+	if(!window.reinitialize_for_fallback() || window.refresh_count != 1 || !ui.pending_full_update || !isnull(window.message_queue) || ui.opened_at != world.time)
+		fail("CDN fallback did not reset loading state and queue a full update.")
+	if(window.on_cdn_fallback(list("url" = "https://primary.example/assets/tgui.bundle.js")))
+		fail("CDN fallback accepted a message without a client.")
+
+	// Mirror the ready handshake branch after fallback reinitialization and confirm full payload includes static_data + data.
+	var/refresh = ui.pending_full_update || ui.initialized
+	ui.initialized = TRUE
+	ui.pending_full_update = FALSE
+	if(!refresh)
+		fail("Fallback recovery did not trigger a full update on ready.")
+	ui.send_payload(list("config" = list("status" = STATUS_INTERACTIVE), "data" = list("ok" = 1)), full = TRUE)
+	var/list/decoded = json_decode(url_decode(window.last_message))
+	if(!decoded["payload"]["static_data"]["static_ok"] || decoded["payload"]["data"]["ok"] != 1)
+		fail("Full update after fallback did not include both static_data and data.")
+
+	ui.closing = TRUE
+	if(window.reinitialize_for_fallback() || window.refresh_count != 1)
+		fail("CDN fallback reinitialized a closing UI.")
+	qdel(ui)
+	if(window.reinitialize_for_fallback() || window.refresh_count != 1)
+		fail("CDN fallback reinitialized a deleted UI.")
+	window.release_lock()
+	window.status = TGUI_WINDOW_READY
+	window.close(can_be_suspended = FALSE)
+	if(window.status != TGUI_WINDOW_CLOSED)
+		fail("Closing an unlocked pooled window did not mark it closed.")
+	if(window.send_asset(get_asset_datum(/datum/asset/simple/tgui)) || !isnull(window.message_queue))
+		fail("send_asset() queued messages on a closed window.")
+	qdel(window)
+	qdel(host)
+
 /datum/unit_test/tgui_lifecycle/start_test()
 	check_updates()
 	check_manual_refresh()
+	check_cdn_fallback_recovery()
 	var/initial_count = length(SStgui.open_uis)
 	var/old_stage = SSatoms.atom_init_stage
 	SSatoms.atom_init_stage = INITIALIZATION_INNEW_REGULAR

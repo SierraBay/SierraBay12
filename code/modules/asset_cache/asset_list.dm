@@ -16,7 +16,8 @@ GLOBAL_LIST_EMPTY(asset_datums)
 	GLOB.asset_datums[type] = src
 	register()
 
-/datum/asset/proc/get_url_mappings()
+// [SIERRA-EDIT] - TGUI - Thread optional client argument for per-client URL mappings and local send bypass.
+/datum/asset/proc/get_url_mappings(client/client)
 	return list()
 
 /datum/asset/proc/register()
@@ -50,17 +51,18 @@ GLOBAL_LIST_EMPTY(asset_datums)
 
 /datum/asset/simple/send(client)
 	// A shared cache entry may also be registered by a legacy NanoUI consumer.
-	if(!legacy && istype(SSassets.transport, /datum/asset_transport/webroot))
+	if(!legacy && istype(SSassets.transport, /datum/asset_transport/webroot) && SSassets.transport.get_client_delivery_mode(client) != ASSET_DELIVERY_LOCAL)
 		return FALSE
 	. = SSassets.transport.send_assets(client, assets)
 
-/datum/asset/simple/get_url_mappings()
+/datum/asset/simple/get_url_mappings(client/client)
 	. = list()
 	for(var/asset_name in assets)
 		var/datum/asset_cache_item/ACI = assets[asset_name]
 		if(!ACI)
 			continue
-		.[asset_name] = SSassets.transport.get_asset_url(asset_name, assets[asset_name])
+		.[asset_name] = SSassets.transport.get_asset_url(asset_name, assets[asset_name], client)
+// [/SIERRA-EDIT]
 
 
 // For registering or sending multiple others at once
@@ -77,11 +79,13 @@ GLOBAL_LIST_EMPTY(asset_datums)
 		var/datum/asset/A = get_asset_datum(type)
 		. = A.send(C) || .
 
-/datum/asset/group/get_url_mappings()
+// [SIERRA-EDIT] - TGUI - Forward optional client through group asset mappings.
+/datum/asset/group/get_url_mappings(client/client)
 	. = list()
 	for(var/type in children)
 		var/datum/asset/A = get_asset_datum(type)
-		. += A.get_url_mappings()
+		. += A.get_url_mappings(client)
+// [/SIERRA-EDIT]
 
 // spritesheet implementation - coalesces various icons into a single .png file
 // and uses CSS to select icons out of that file - saves on transferring some
@@ -127,13 +131,15 @@ GLOBAL_LIST_EMPTY(asset_datums)
 		all += "[name]_[size_id].png"
 	. = SSassets.transport.send_assets(client, all)
 
-/datum/asset/spritesheet/get_url_mappings()
+// [SIERRA-EDIT] - TGUI - Forward optional client through spritesheet mappings.
+/datum/asset/spritesheet/get_url_mappings(client/client)
 	if(!name)
 		return
 
-	. = list("spritesheet_[name].css" = SSassets.transport.get_asset_url("spritesheet_[name].css"))
+	. = list("spritesheet_[name].css" = SSassets.transport.get_asset_url("spritesheet_[name].css", null, client))
 	for(var/size_id in sizes)
-		.["[name]_[size_id].png"] = SSassets.transport.get_asset_url("[name]_[size_id].png")
+		.["[name]_[size_id].png"] = SSassets.transport.get_asset_url("[name]_[size_id].png", null, client)
+// [/SIERRA-EDIT]
 
 /datum/asset/spritesheet/proc/ensure_stripped(sizes_to_strip = sizes)
 	for(var/size_id in sizes_to_strip)
@@ -236,8 +242,10 @@ GLOBAL_LIST_EMPTY(asset_datums)
 /datum/asset/spritesheet/proc/css_tag()
 	return {"<link rel="stylesheet" href="[css_filename()]" />"}
 
-/datum/asset/spritesheet/proc/css_filename()
-	return SSassets.transport.get_asset_url("spritesheet_[name].css")
+// [SIERRA-EDIT] - TGUI - Forward optional client for spritesheet CSS filename.
+/datum/asset/spritesheet/proc/css_filename(client/client)
+	return SSassets.transport.get_asset_url("spritesheet_[name].css", null, client)
+// [/SIERRA-EDIT]
 
 /datum/asset/spritesheet/proc/icon_tag(sprite_name)
 	var/sprite = sprites[sprite_name]

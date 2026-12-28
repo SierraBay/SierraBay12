@@ -53,12 +53,20 @@
 	return ACI
 
 
-/// Returns a url for a given asset.
-/// asset_name - Name of the asset.
-/// asset_cache_item - asset cache item datum for the asset, optional, overrides asset_name
-/datum/asset_transport/proc/get_asset_url(asset_name, datum/asset_cache_item/asset_cache_item)
+// [SIERRA-ADD] - TGUI - Resolve per-client asset delivery mode (mob or client).
+/datum/asset_transport/proc/get_client_delivery_mode(client/client)
+	if(ismob(client))
+		var/mob/M = client
+		client = M.client
+	if(isclient(client))
+		return client.asset_delivery_mode
+	return ASSET_DELIVERY_PRIMARY
+
+/datum/asset_transport/proc/get_local_asset_url(asset_name, datum/asset_cache_item/asset_cache_item)
 	if(!istype(asset_cache_item))
 		asset_cache_item = SSassets.cache[asset_name]
+	if(!istype(asset_cache_item))
+		return null
 	// To ensure code that breaks on cdns breaks in local testing, we only
 	// use the normal filename on legacy assets and name space assets.
 	var/keep_local_name = dont_mutate_filenames \
@@ -68,6 +76,16 @@
 	if(keep_local_name)
 		return url_encode(asset_cache_item.name)
 	return url_encode("asset.[asset_cache_item.hash][asset_cache_item.ext]")
+// [/SIERRA-ADD]
+
+/// Returns a url for a given asset.
+/// asset_name - Name of the asset.
+/// asset_cache_item - asset cache item datum for the asset, optional, overrides asset_name
+/// client - optional client or mob for per-client transport modes
+// [SIERRA-EDIT] - TGUI - Accept optional client argument with backward compatibility.
+/datum/asset_transport/proc/get_asset_url(asset_name, datum/asset_cache_item/asset_cache_item, client/client)
+	return get_local_asset_url(asset_name, asset_cache_item)
+// [/SIERRA-EDIT]
 
 
 /// Sends a list of browser assets to a client

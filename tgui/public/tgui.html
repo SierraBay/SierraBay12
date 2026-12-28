@@ -213,8 +213,22 @@
   var RETRY_ATTEMPTS = 5;
   var RETRY_WAIT_INITIAL = 500;
   var RETRY_WAIT_INCREMENT = 500;
+  var CDN_FALLBACK_TIMEOUT = 5000;
 
   var loadedAssetByUrl = {};
+  var cdnFallbackSentByUrl = {};
+
+  var isExternalAssetUrl = function (url) {
+    return typeof url === 'string' && /^https?:\/\//i.test(url);
+  };
+
+  var sendCdnFallback = function (url) {
+    if (!isExternalAssetUrl(url) || cdnFallbackSentByUrl[url]) {
+      return;
+    }
+    cdnFallbackSentByUrl[url] = true;
+    Byond.sendMessage('cdnFallback', { url: url });
+  };
 
   var hasStyleSheetRules = function (styleSheet) {
     try {
@@ -272,8 +286,32 @@
       return;
     }
     loadedAssetByUrl[url] = options;
+    var isExternal = isExternalAssetUrl(url);
+    var isSettled = false;
+    var fallbackTimer = null;
+    var clearFallbackTimer = function () {
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+    var markSettled = function () {
+      isSettled = true;
+      clearFallbackTimer();
+    };
+    if (isExternal && !cdnFallbackSentByUrl[url]) {
+      fallbackTimer = setTimeout(function () {
+        fallbackTimer = null;
+        if (!isSettled) {
+          sendCdnFallback(url);
+        }
+      }, CDN_FALLBACK_TIMEOUT);
+    }
     // Generic retry function
     var retry = function () {
+      if (isExternal && attempt >= 1) {
+        sendCdnFallback(url);
+      }
       if (attempt >= RETRY_ATTEMPTS) {
         var errorMessage = "Error: Failed to load the asset "
           + "'" + url + "' after several attempts.";
@@ -301,9 +339,18 @@
       else {
         node.async = true;
       }
-      node.onerror = function () {
+      node.onload = function () {
+        node.onload = null;
         node.onerror = null;
-        node.parentNode.removeChild(node);
+        markSettled();
+      };
+      node.onerror = function () {
+        node.onload = null;
+        node.onerror = null;
+        markSettled();
+        if (node.parentNode) {
+          node.parentNode.removeChild(node);
+        }
         node = null;
         retry();
       };
@@ -324,6 +371,7 @@
       var removeNodeAndRetry = function () {
         node.onload = null;
         node.onerror = null;
+        markSettled();
         if (node.parentNode) {
           node.parentNode.removeChild(node);
         }
@@ -334,7 +382,9 @@
       node.onerror = removeNodeAndRetry;
       node.onload = function () {
         node.onload = null;
+        clearFallbackTimer();
         if (isStyleSheetLoaded(node, url)) {
+          markSettled();
           // Render the stylesheet
           node.media = 'all';
           return;

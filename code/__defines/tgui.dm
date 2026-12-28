@@ -53,6 +53,12 @@
 #define UI_ACT_CHECK_NO_ACTION \
 	if(..(null, null)) {return TRUE}
 
+// [SIERRA-ADD] - TGUI - Per-client asset delivery modes (monotone fallback order).
+#define ASSET_DELIVERY_PRIMARY 0
+#define ASSET_DELIVERY_MIRROR 1
+#define ASSET_DELIVERY_LOCAL 2
+// [/SIERRA-ADD]
+
 // Sierra subsystem ordering and reference spelling.
 #define TGUI_REF(D) "\ref[D]"
 #define SS_INIT_ASSETS SS_INIT_EARLY

@@ -8,6 +8,27 @@
 	/// Last asset send job id.
 	var/last_asset_job = 0
 	var/last_completed_asset_job = 0
+	// [SIERRA-ADD] - TGUI - Per-client runtime asset delivery mode (never overwrites saved prefs).
+	var/asset_delivery_mode = ASSET_DELIVERY_PRIMARY
+	var/asset_delivery_initialized = FALSE
+	// [/SIERRA-ADD]
+
+// [SIERRA-ADD] - TGUI - Apply saved or updated TGUI asset delivery preference.
+/client/proc/apply_asset_delivery_preference(pref_value, is_startup = FALSE)
+	if(isnull(pref_value))
+		return
+	// Prevent repeated sanitize_preferences() calls (slot switch/reload) from resetting an active auto-fallback.
+	if(is_startup && asset_delivery_initialized)
+		return
+	asset_delivery_initialized = TRUE
+	switch(pref_value)
+		if(GLOB.PREF_ASSET_LOCAL)
+			asset_delivery_mode = ASSET_DELIVERY_LOCAL
+		if(GLOB.PREF_ASSET_MIRROR)
+			asset_delivery_mode = length(config.get_asset_cdn_fallback_url()) ? ASSET_DELIVERY_MIRROR : ASSET_DELIVERY_PRIMARY
+		else
+			asset_delivery_mode = ASSET_DELIVERY_PRIMARY
+// [/SIERRA-ADD]
 
 /// Process asset cache client topic calls for "asset_cache_confirm_arrival=[INT]"
 /client/proc/asset_cache_confirm_arrival(job_id)
@@ -37,8 +58,10 @@
 	// Accept only cache entries known to this server; executable resources reload.
 	for(var/asset_name in SSassets.cache)
 		var/datum/asset_cache_item/item = SSassets.cache[asset_name]
-		if(istype(SSassets.transport, /datum/asset_transport/webroot) && !item.legacy)
+		// [SIERRA-EDIT] - TGUI - Allow cached non-legacy asset reuse for clients starting in local delivery mode.
+		if(istype(SSassets.transport, /datum/asset_transport/webroot) && asset_delivery_mode != ASSET_DELIVERY_LOCAL && !item.legacy)
 			continue
+		// [/SIERRA-EDIT]
 		if(lowertext(item.ext) in list(".js", ".jsm", ".htm", ".html"))
 			continue
 		var/local_name = (item.legacy || item.keep_local_name || (item.namespace && !item.namespace_parent) || SSassets.transport.dont_mutate_filenames) ? item.name : "asset.[item.hash][item.ext]"

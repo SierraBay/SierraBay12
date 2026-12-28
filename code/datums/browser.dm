@@ -85,10 +85,12 @@
 
 /datum/browser/proc/get_asset_head()
 	var/list/tags = list()
+	// [SIERRA-EDIT] - TGUI - Resolve browser asset URLs per client delivery mode.
 	for(var/asset_name as anything in stylesheets)
-		tags += "<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url(asset_name, stylesheets[asset_name])]'>"
+		tags += "<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url(asset_name, stylesheets[asset_name], user)]'>"
 	for(var/asset_name as anything in scripts)
-		tags += "<script type='text/javascript' src='[SSassets.transport.get_asset_url(asset_name, scripts[asset_name])]'></script>"
+		tags += "<script type='text/javascript' src='[SSassets.transport.get_asset_url(asset_name, scripts[asset_name], user)]'></script>"
+	// [/SIERRA-EDIT]
 	if(user?.client)
 		SSassets.transport.send_assets(user.client, stylesheets)
 		SSassets.transport.send_assets(user.client, scripts)
