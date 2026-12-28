@@ -1,0 +1,92 @@
+.Layout__content.BridgeConsole {
+  --bridge-panel: color-mix(in srgb, var(--color-base) 95%, var(--color-text));
+  --bridge-control: color-mix(
+    in srgb,
+    var(--color-base) 88%,
+    var(--color-text)
+  );
+  --bridge-hover: color-mix(in srgb, var(--color-base) 80%, var(--color-text));
+  --bridge-line: color-mix(in srgb, var(--color-text) 14%, transparent);
+  --bridge-muted: color-mix(in srgb, var(--color-text) 72%, var(--color-base));
+  --bridge-accent: color-mix(
+    in srgb,
+    var(--color-text) 72%,
+    var(--color-primary)
+  );
+
+  padding: 8px;
+  background: var(--color-base);
+  font-variant-numeric: tabular-nums;
+
+  .Section {
+    background: var(--bridge-panel);
+    border: 1px solid var(--bridge-line);
+    border-radius: 8px;
+  }
+
+  .Section__title {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--bridge-line);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .Section__titleText {
+    font-weight: inherit;
+  }
+
+  .Section__content {
+    padding: 8px 12px 12px;
+  }
+
+  .Button {
+    min-height: 28px;
+    margin: 0;
+    border-radius: 4px;
+    line-height: 28px;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  .Button--color--default:not(.Button--selected) {
+    background-color: var(--bridge-control);
+    color: var(--color-text);
+
+    &:hover:not(.Button--disabled),
+    &:active:not(.Button--disabled) {
+      background-color: var(--bridge-hover);
+    }
+  }
+
+  .Button:focus-visible,
+  .Input:focus-within,
+  .NumberInput:focus-within {
+    outline: 2px solid var(--bridge-accent);
+    outline-offset: 2px;
+  }
+
+  .Input,
+  .NumberInput {
+    border-radius: 4px;
+    font-variant-numeric: inherit;
+  }
+
+  .Input {
+    min-height: 28px;
+  }
+
+  .Input__input::placeholder {
+    font-style: normal;
+  }
+
+  .LabeledList__label {
+    color: var(--bridge-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Layout__content.BridgeConsole .Button {
+    transition: none;
+  }
+}

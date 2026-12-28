@@ -1,0 +1,165 @@
+.SlotMachine {
+  --slot-bg: #1e160d;
+  --slot-panel: #2b1f10;
+  --slot-border: #8c6a24;
+  --slot-accent: #d4af37;
+  --slot-reel-bg: #261b0e;
+  --slot-reel-text: #f6e7c1;
+  --slot-muted: #c9b183;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-m);
+  border: 1px solid var(--slot-border);
+  border-radius: var(--border-radius-small);
+  background: var(--slot-bg);
+}
+
+.SlotMachine--pharaoh {
+  --slot-bg: #1d150b;
+  --slot-panel: #2b1e0f;
+  --slot-border: #9a7428;
+  --slot-accent: #e0b84c;
+  --slot-reel-bg: #21170a;
+  --slot-reel-text: #f7ead0;
+  --slot-muted: #c7b084;
+}
+
+.SlotMachine--jade {
+  --slot-bg: #0c1d16;
+  --slot-panel: #132b21;
+  --slot-border: #337a58;
+  --slot-accent: #68c996;
+  --slot-reel-bg: #0f241c;
+  --slot-reel-text: #e3f7ec;
+  --slot-muted: #93c4aa;
+}
+
+.SlotMachine--casino {
+  --slot-bg: #1c0b0b;
+  --slot-panel: #2c1212;
+  --slot-border: #8e2a2a;
+  --slot-accent: #e35d5b;
+  --slot-reel-bg: #1f0d0d;
+  --slot-reel-text: #f9e4e4;
+  --slot-muted: #cc9c9c;
+}
+
+.SlotMachine__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--slot-border);
+  border-left: 3px solid var(--slot-accent);
+  border-radius: var(--border-radius-small);
+  background: var(--slot-panel);
+  color: var(--slot-reel-text);
+}
+
+.SlotMachine__title {
+  font-size: 1.15em;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.SlotMachine__tag {
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slot-accent);
+  white-space: nowrap;
+}
+
+.SlotMachine__reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-m);
+  padding: var(--space-l);
+  border: 1px solid var(--slot-border);
+  border-radius: var(--border-radius-small);
+  background: var(--slot-panel);
+}
+
+.SlotMachine__reel {
+  position: relative;
+  height: 108px;
+  border: 2px solid var(--slot-border);
+  border-radius: var(--border-radius-small);
+  background: var(--slot-reel-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55);
+}
+
+.SlotMachine__reel-static {
+  font-size: 46px;
+  line-height: 1;
+  color: var(--slot-reel-text);
+}
+
+.SlotMachine__strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  animation: slot-strip-scroll var(--slot-duration, 0.45s) linear infinite;
+}
+
+.SlotMachine__strip-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 108px;
+  font-size: 46px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.SlotMachine__payouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs) var(--space-l);
+}
+
+.SlotMachine__payout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-family-mono);
+}
+
+.SlotMachine__payout-symbols {
+  font-size: 1.05em;
+  white-space: nowrap;
+}
+
+.SlotMachine__payout-value {
+  color: var(--slot-accent);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+@keyframes slot-strip-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SlotMachine__strip {
+    animation: none;
+  }
+}
