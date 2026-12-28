@@ -14,6 +14,8 @@
 	fancy_jackets += /obj/item/clothing/suit/storage/leon_jacket
 	fancy_jackets += /obj/item/clothing/suit/storage/toggle/longjacket
 	fancy_jackets += /obj/item/clothing/suit/storage/tgbomber
+	fancy_jackets += /obj/item/clothing/suit/storage/tequila_blazer
+	fancy_jackets += /obj/item/clothing/suit/storage/kinema_bomber
 	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(fancy_jackets)
 
 /datum/gear/suit/old_pullover
@@ -34,6 +36,11 @@
 	fancy_coats += /obj/item/clothing/suit/storage/furcoat/brown
 	fancy_coats += /obj/item/clothing/suit/storage/piratecoat
 	fancy_coats += /obj/item/clothing/suit/storage/jensencoat
+	fancy_coats += /obj/item/clothing/suit/storage/toggle/blackcoat
+	fancy_coats += /obj/item/clothing/suit/storage/belted_trenchcoat
+	fancy_coats += /obj/item/clothing/suit/storage/belted_trenchcoat/brown
+	fancy_coats += /obj/item/clothing/suit/storage/victorian_coat
+	fancy_coats += /obj/item/clothing/suit/storage/victorian_coat/red
 	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(fancy_coats)
 
 /datum/gear/suit/kimono
@@ -47,6 +54,7 @@
 	kim += /obj/item/clothing/suit/storage/kimono/blue
 	kim += /obj/item/clothing/suit/storage/kimono/red_short
 	kim += /obj/item/clothing/suit/storage/kimono/black
+	kim += /obj/item/clothing/suit/storage/kimono/pink
 	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(kim)
 
 /datum/gear/suit/sierra_medcoat
@@ -152,3 +160,8 @@
 	display_name = "coat, big, colorable"
 	path = /obj/item/clothing/suit/storage/piratecoat/padless
 	flags = GEAR_HAS_COLOR_SELECTION
+
+/datum/gear/suit/varsity_jacket
+	display_name = "varsity jacket selection"
+	path = /obj/item/clothing/suit/storage/varsity_jacket
+	flags = GEAR_HAS_TYPE_SELECTION

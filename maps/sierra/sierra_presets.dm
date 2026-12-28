@@ -74,6 +74,7 @@ var/global/const/NETWORK_ENGINEERING_OUTPOST = "Engineering Outpost"
 	secure_areas = list(
 		"Second Deck - Engine - Supermatter",
 		"Second Deck - Engineering - Technical Storage",
+		"First Deck - Teleporter",
 		"Second Deck - Teleporter",
 		"First Deck - Telecoms - Storage",
 		"First Deck - Telecoms - Monitoring",

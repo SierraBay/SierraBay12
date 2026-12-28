@@ -520,7 +520,7 @@
 	var/list/areas = area_repository.get_areas_by_z_level()
 	for(var/i in areas)
 		var/area/A = areas[i]
-		if(is_station_area(A))
+		if(is_station_area(A) && initial(A.has_gravity)) // Solar arrays and the outer hull never have gravity
 			connected_areas += A
 
 #undef GRAV_NEEDS_SCREWDRIVER

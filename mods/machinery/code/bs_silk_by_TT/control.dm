@@ -36,15 +36,61 @@ GLOBAL_LIST_EMPTY(hubs_id)
 		if(length(U?.accessories))
 			for(var/obj/item/clothing/accessory/bs_silk/snare in U.accessories)
 				if(snare?.id_tag == snare_id)
-					. += M
+					. |= M
 
 /obj/machinery/bs_snare_hub/proc/teleport_mobs()
-	if(!(stat & (is_powered())))
+	if(operable())
 		var/list/mobs = get_snaring()
+		var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
 		for(var/mob/living/carbon/human/M in mobs)
+			// уже летит
+			if(istype(M.loc, /obj/temporary))
+				continue
+			var/list/bags = emagged ? rules.get_bluespace_bags(M) : null
+			if(length(bags) && !length(M.search_contents_for(/obj/item/disk/nuclear)))
+				drag_with_bags(M, bags)
+				continue
+			// с БОХом или ядерным диском силок не тянет
+			if(rules.carries_forbidden(M))
+				mobs -= M
+				M.visible_message(
+					SPAN_WARNING("Space around \the [M] ripples, but nothing happens."),
+					SPAN_WARNING("Your bluespace snare jerks, but something you carry keeps it from pulling you through.")
+				)
+				audible_message(SPAN_WARNING("\The [src] buzzes, \"Unstable or restricted cargo detected. Snare released.\""))
+				continue
 			spawn
 				animated_teleportation(M, get_turf(src))
 		return mobs
+
+/// каждый БОХ с шансом 50% остаётся на месте отправки, иначе вытряхивается уже у хаба
+/obj/machinery/bs_snare_hub/proc/drag_with_bags(mob/living/carbon/human/M, list/bags)
+	var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
+	var/turf/origin = get_turf(M)
+	var/list/left = list()
+	for(var/obj/item/storage/bag as anything in bags)
+		if(prob(50))
+			left |= rules.get_bluespace_bags(bag) // и то, что внутри
+	M.visible_message(
+		SPAN_DANGER("Space around \the [M] buckles and tears!"),
+		SPAN_DANGER("Your bluespace snare drags you through, and the bluespace pocket you carry fights back!")
+	)
+	visible_message(SPAN_DANGER("\The [src] shrieks and shakes violently!"))
+	if(length(left))
+		rules.burst_effects(origin)
+		rules.scatter(rules.spill_bags(left, origin) - M, origin)
+	animated_teleportation(M, get_turf(src), new Callback(rules, TYPE_PROC_REF(/singleton/teleport, bluespace_burst), list(M), bags - left, pick(GLOB.alldirs), TRUE))
+
+/obj/machinery/bs_snare_hub/emag_act(remaining_charges, mob/user)
+	if(emagged)
+		return NO_EMAG_ACT
+	emagged = TRUE
+	to_chat(user, SPAN_WARNING("You short out the cargo safety of \the [src]."))
+	return 1
+
+/obj/machinery/bs_snare_hub/get_antag_interactions_info()
+	. = ..()
+	.[CODEX_INTERACTION_EMAG] += "<p>Disables the cargo safety. The hub will pull people carrying a bag of holding, badly hurting them. The bag spills its contents either where they were taken from or at the hub.</p>"
 
 /obj/machinery/computer/bs_snare_control
 	name = "bluespace snare control"

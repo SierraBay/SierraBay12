@@ -70,7 +70,7 @@
 	landmark_tag = "nav_verne_mule"
 
 /obj/shuttle_landmark/nav_verne/sierra
-	name = "Dock PRSD-3"
+	name = "Dock PORT-3"
 	landmark_tag = "nav_deck3_catfish"
 	docking_controller = "rescue_shuttle_dock_airlock"
 

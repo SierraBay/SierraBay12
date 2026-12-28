@@ -16,10 +16,7 @@
 	  (оверрайд `/client/MouseEntered()`) и когда её ведут с зажатой кнопкой: автоматический огонь
 	  (`/client/MouseDrag()`). Само кольцо стоит на курсоре всегда, а его радиус меняется с
 	  опозданием на пинг.
-	- Дуга та, что получит следующий выстрел: разброс оружия и навыка считает сам
-	  `process_accuracy()` на снаряде-образце (`ce_get_next_spread_arcs()`), отдачу дают стаки стрелка.
-v	  Пока стаки сходят, кольцо сужается, когда сходит стак (`on_recoil_tick()`). Считает дугу
-	  `refresh()`, а мышь и шаг берут посчитанную: так на движение мыши уходят микросекунды.
+	- The cursor predicts the next shot and refreshes at each recovery step.
 	- Курсор BYOND не растёт вместе с картой, и радиус переводится в экранные пиксели: масштаб это
 	  размер карты на экране (`view-size`) на число клеток вида (`ce_get_screen_scale()`). Его
 	  читают с клиента, когда кольцо появилось, когда сменился вид и когда карта сменила размер
@@ -70,14 +67,14 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 // Дуга следующего выстрела
 // ============================================================================================
 
-/**
- * Дуги разброса следующего выстрела стрелка `user` из этого оружия, `list(сейчас, без отдачи)`,
- * градусы. Их считает тот же `process_accuracy()`, что и у выстрела: разброс режима огня, хват
- * одной рукой: на снаряде-образце, который никуда не летит. Навык и отдачу добавляет
- * `ce_get_spread_arc()` снаряда.
- */
+/// Current and recovered full arcs. Previewing a handheld gun never changes its firing state.
 /obj/item/gun/proc/ce_get_next_spread_arcs(mob/living/user)
 	RETURN_TYPE(/list)
+	if(ce_uses_handheld_spread(user))
+		var/braced = ce_is_braced(user)
+		var/settled = ce_get_handheld_arc(user, braced, 0)
+		var/prior = can_autofire ? ce_get_auto_shots(user) : 0
+		return list(prior ? ce_get_handheld_arc(user, braced, prior) : settled, settled)
 	var/static/obj/item/projectile/probe
 	if(QDELETED(probe))
 		probe = new
@@ -200,9 +197,8 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 	var/weakref/hovered
 	var/hover_icon_x
 	var/hover_icon_y
-	/// Когда сработает таймер, который сузит кольцо, пока со стрелка сходит отдача. Не позже
-	/// Pending refresh for the next recoil stack to decay.
-	var/datum/timer/recoil_timer
+	/// Owned by this ring so switching weapons can reschedule recovery immediately.
+	var/datum/timer/recovery_timer
 	/// Чтение масштаба с клиента назначено и ещё не прошло.
 	var/scale_read_pending = FALSE
 
@@ -220,8 +216,9 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 /datum/extension/ce_spread_ring/Destroy()
 	UnregisterSignal(holder, COMSIG_MOVABLE_MOVED)
 	GLOB.logged_out_event.unregister(holder, src, PROC_REF(on_shooter_logged_out))
-	deltimer(recoil_timer)
-	recoil_timer = null
+	if(recovery_timer)
+		deltimer(recovery_timer)
+		recovery_timer = null
 	hovered = null
 	return ..()
 
@@ -273,35 +270,20 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 	return min(round(world_radius * screen_scale), CE_SPREAD_RING_MAX_RADIUS)
 
 
-/**
- * Пересчитывает дугу следующего выстрела из `gun` и по ней радиус кольца. Сменился у клиента вид:
- * просит масштаб заново. На стрелке ещё есть отдача: ставит таймер, который сузит кольцо, когда
- * сойдёт следующий стак. Возвращает, изменился ли радиус.
- *
- * Дугу считает `process_accuracy()` со всеми проверками навыков (это почти вся цена пересчёта),
- * и поэтому только здесь: на выстреле, сходе стака и всём, на чём кор зовёт
- * `update_mouse_pointer()`. Мышь и шаг дугу не меняют, им хватает `update_radius()`.
- *
- * Keep one timer and replace it if a shot moves the next decay time.
- */
+/// Recompute the cone on a shot, grip/mode change or recovery. Hover only changes its radius.
 /datum/extension/ce_spread_ring/proc/refresh(obj/item/gun/gun)
 	var/mob/living/carbon/shooter = holder
 	if(shooter.client && scale_view != shooter.client.view)
 		request_screen_scale()
 	var/list/arcs = gun.ce_get_next_spread_arcs(shooter)
 	arc = arcs[1]
-	update_recoil_timer(shooter)
+	var/next_change = gun.ce_next_spread_change(shooter)
+	if(recovery_timer && recovery_timer.fire_time != next_change)
+		deltimer(recovery_timer)
+		recovery_timer = null
+	if(next_change && !recovery_timer)
+		recovery_timer = addtimer(new Callback(src, PROC_REF(on_recoil_tick)), next_change - world.time, return_handle = TRUE)
 	return update_radius()
-
-
-/datum/extension/ce_spread_ring/proc/update_recoil_timer(mob/living/carbon/shooter)
-	var/next_shed_time = shooter.ce_get_recoil_stacks() ? shooter.ce_get_next_recoil_shed_time() : null
-	if(recoil_timer?.fire_time == next_shed_time)
-		return
-	deltimer(recoil_timer)
-	recoil_timer = null
-	if(!isnull(next_shed_time))
-		recoil_timer = addtimer(new Callback(src, PROC_REF(on_recoil_tick)), next_shed_time - world.time, return_handle = TRUE)
 
 
 /// Пересчитывает радиус кольца с дугой прошлого `refresh()`: мышь и шаг меняют расстояние до точки
@@ -359,7 +341,7 @@ v	  Пока стаки сходят, кольцо сужается, когда 
 
 /// Срок стака вышел: отдача сошла на стак, кольцо сужается.
 /datum/extension/ce_spread_ring/proc/on_recoil_tick()
-	recoil_timer = null
+	recovery_timer = null
 	var/mob/living/carbon/shooter = holder
 	shooter.ce_refresh_spread_ring()
 
