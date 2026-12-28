@@ -295,6 +295,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 /datum/category_item/player_setup_item/physical/body/proc/HasAppearanceFlag(singleton/species/mob_species, flag)
 	return mob_species && (mob_species.appearance_flags & flag)
 
+// Donor TGUI dialogs, retaining Sierra character and loadout mechanics.
 /datum/category_item/player_setup_item/physical/body/OnTopic(href,list/href_list, mob/user)
 	var/singleton/species/mob_species = GLOB.species_by_name[pref.species]
 	// [SIERRA-ADD] CHARACTER_PERSIST
@@ -309,7 +310,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 
 	else if(href_list["gender"])
 		mob_species = GLOB.species_by_name[pref.species]
-		var/new_gender = input(user, "Choose your character's bodytype:", CHARACTER_PREFERENCE_INPUT_TITLE, pref.gender) as null|anything in mob_species.genders
+		var/new_gender = tgui_input_list(user, "Choose your character's bodytype:", CHARACTER_PREFERENCE_INPUT_TITLE, mob_species.genders, pref.gender)
 		if(new_gender && CanUseTopic(user) && (new_gender in mob_species.genders))
 			pref.gender = new_gender
 			if(!(pref.facial_hair_style in mob_species.get_facial_hair_styles(pref.gender)))
@@ -317,7 +318,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["age"])
-		var/new_age = input(user, "Choose your character's age:\n([mob_species.min_age]-[mob_species.max_age])", CHARACTER_PREFERENCE_INPUT_TITLE, pref.age) as num|null
+		var/new_age = tgui_input_number(user, "Choose your character's age:\n([mob_species.min_age]-[mob_species.max_age])", CHARACTER_PREFERENCE_INPUT_TITLE, pref.age, max_value = INFINITY, min_value = -INFINITY, round_value = FALSE)
 		if(new_age && CanUseTopic(user))
 			pref.age = max(min(round(text2num(new_age)), mob_species.max_age), mob_species.min_age)
 			for(var/datum/preferences_slot/slot in pref.slot_priority_list)
@@ -332,7 +333,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["pronouns"])
-		var/new_pronouns = input(user, "Choose your character's pronouns:", CHARACTER_PREFERENCE_INPUT_TITLE, pref.pronouns) as null|anything in mob_species.pronouns
+		var/new_pronouns = tgui_input_list(user, "Choose your character's pronouns:", CHARACTER_PREFERENCE_INPUT_TITLE, mob_species.pronouns, pref.pronouns)
 		mob_species = GLOB.species_by_name[pref.species]
 		if(new_pronouns && CanUseTopic(user) && (new_pronouns in mob_species.pronouns))
 			pref.pronouns = new_pronouns
@@ -344,7 +345,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			if(pref.body_descriptors[desc_id])
 				var/datum/mob_descriptor/descriptor = mob_species.descriptors[desc_id]
 	//[SIERRA-EDIT] HEIGHT
-				var/choice = input("Please select a descriptor.", "Descriptor") as null|anything in descriptor.chargen_value_descriptors
+				var/choice = tgui_input_list(user, "Please select a descriptor.", "Descriptor", descriptor.chargen_value_descriptors, null)
 				if(choice && mob_species.descriptors[desc_id])
 					pref.body_descriptors[desc_id] = descriptor.chargen_value_descriptors[choice]
 				if(desc_id == "height")
@@ -355,13 +356,13 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 	//[/SIERRA-EDIT] HEIGHT
 
 	else if(href_list["blood_type"])
-		var/new_b_type = input(user, "Choose your character's blood-type:", CHARACTER_PREFERENCE_INPUT_TITLE) as null|anything in valid_bloodtypes
+		var/new_b_type = tgui_input_list(user, "Choose your character's blood-type:", CHARACTER_PREFERENCE_INPUT_TITLE, valid_bloodtypes, null)
 		if(new_b_type && CanUseTopic(user))
 			pref.b_type = new_b_type
 			return TOPIC_REFRESH
 
 	else if(href_list["show_species"])
-		var/choice = input("Which species would you like to look at?") as null|anything in GLOB.playable_species
+		var/choice = tgui_input_list(user, "Which species would you like to look at?", null, GLOB.playable_species, null)
 		if(choice)
 			var/singleton/species/current_species = GLOB.species_by_name[choice]
 			show_browser(user, current_species.get_description(), "window=species;size=700x400")
@@ -379,7 +380,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 					continue
 			species_to_pick += species
 
-		var/choice = input("Select a species to play as.") as null|anything in species_to_pick
+		var/choice = tgui_input_list(user, "Select a species to play as.", null, species_to_pick, null)
 		if(!choice || !(choice in GLOB.species_by_name))
 			return
 
@@ -435,7 +436,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			if (hair_index > 1 && valid_hairstyles[hair_index - 1])
 				new_h_style = valid_hairstyles[hair_index - 1]
 		else
-			new_h_style = input(user, "Choose your character's hair style:", CHARACTER_PREFERENCE_INPUT_TITLE, pref.head_hair_style)  as null|anything in valid_hairstyles
+			new_h_style = tgui_input_list(user, "Choose your character's hair style:", CHARACTER_PREFERENCE_INPUT_TITLE, valid_hairstyles, pref.head_hair_style)
 
 		mob_species = GLOB.species_by_name[pref.species]
 		if(new_h_style && CanUseTopic(user) && (new_h_style in mob_species.get_hair_styles()))
@@ -461,7 +462,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 	else if(href_list["base_skin"])
 		if(!HasAppearanceFlag(mob_species, SPECIES_APPEARANCE_HAS_BASE_SKIN_COLOURS))
 			return TOPIC_NOACTION
-		var/new_s_base = input(user, "Choose your character's base colour:", CHARACTER_PREFERENCE_INPUT_TITLE) as null|anything in mob_species.base_skin_colours
+		var/new_s_base = tgui_input_list(user, "Choose your character's base colour:", CHARACTER_PREFERENCE_INPUT_TITLE, mob_species.base_skin_colours, null)
 		if(new_s_base && CanUseTopic(user))
 			pref.base_skin = new_s_base
 			return TOPIC_REFRESH_UPDATE_PREVIEW
@@ -469,7 +470,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 	else if(href_list["skin_tone"])
 		if(!HasAppearanceFlag(mob_species, SPECIES_APPEARANCE_HAS_A_SKIN_TONE))
 			return TOPIC_NOACTION
-		var/new_s_tone = input(user, "Choose your character's skin-tone. Lower numbers are lighter, higher are darker. Range: 1 to [mob_species.max_skin_tone()]", CHARACTER_PREFERENCE_INPUT_TITLE, (-pref.skin_tone) + 35) as num|null
+		var/new_s_tone = tgui_input_number(user, "Choose your character's skin-tone. Lower numbers are lighter, higher are darker. Range: 1 to [mob_species.max_skin_tone()]", CHARACTER_PREFERENCE_INPUT_TITLE, (-pref.skin_tone) + 35, max_value = INFINITY, min_value = -INFINITY, round_value = FALSE)
 		mob_species = GLOB.species_by_name[pref.species]
 		if(new_s_tone && HasAppearanceFlag(mob_species, SPECIES_APPEARANCE_HAS_A_SKIN_TONE) && CanUseTopic(user))
 			pref.skin_tone = 35 - max(min(round(new_s_tone), mob_species.max_skin_tone()), 1)
@@ -495,7 +496,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			if (hair_index > 1 && valid_facialhairstyles[hair_index - 1])
 				new_f_style = valid_facialhairstyles[hair_index - 1]
 		else
-			new_f_style = input(user, "Choose your character's facial-hair style:", CHARACTER_PREFERENCE_INPUT_TITLE, pref.facial_hair_style)  as null|anything in valid_facialhairstyles
+			new_f_style = tgui_input_list(user, "Choose your character's facial-hair style:", CHARACTER_PREFERENCE_INPUT_TITLE, valid_facialhairstyles, pref.facial_hair_style)
 
 		mob_species = GLOB.species_by_name[pref.species]
 		if(new_f_style && CanUseTopic(user) && (new_f_style in mob_species.get_facial_hair_styles(pref.gender)))
@@ -525,12 +526,12 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			var/option = alert("Select which type of bodymarks?", "select", "Flesh", "Robotic")
 			switch(option)
 				if("Flesh")
-					var/new_marking = input(user, "Choose a body marking:", CHARACTER_PREFERENCE_INPUT_TITLE)  as null|anything in usable_markings
+					var/new_marking = tgui_input_list(user, "Choose a body marking:", CHARACTER_PREFERENCE_INPUT_TITLE, usable_markings, null)
 					if(new_marking && CanUseTopic(user))
 						pref.body_markings[new_marking] = "#000000" //New markings start black
 				if("Robotic")
 					if(LAZYLEN(robo_limbs))
-						var/bodypart = input(user, "Body Part for marking:", CHARACTER_PREFERENCE_INPUT_TITLE)  as null|anything in robo_limbs
+						var/bodypart = tgui_input_list(user, "Body Part for marking:", CHARACTER_PREFERENCE_INPUT_TITLE, robo_limbs, null)
 						var/sorted
 						if(bodypart && CanUseTopic(user))
 							for(var/M in GLOB.body_marking_styles_list)
@@ -538,11 +539,11 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 								if(mark_style.robo_paints == TRUE && !(M in prosthetic_temp))
 									if(bodypart in mark_style.body_parts)
 										LAZYADD(sorted, M)
-						var/new_robo_marking = input(user, "Choose marking:", CHARACTER_PREFERENCE_INPUT_TITLE)  as null|anything in sorted
+						var/new_robo_marking = tgui_input_list(user, "Choose marking:", CHARACTER_PREFERENCE_INPUT_TITLE, sorted, null)
 						if(new_robo_marking && CanUseTopic(user))
 							pref.body_markings[new_robo_marking] = "#000000"
 		else
-			var/new_marking = input(user, "Choose a body marking:", CHARACTER_PREFERENCE_INPUT_TITLE)  as null|anything in usable_markings
+			var/new_marking = tgui_input_list(user, "Choose a body marking:", CHARACTER_PREFERENCE_INPUT_TITLE, usable_markings, null)
 			if(new_marking && CanUseTopic(user))
 				pref.body_markings[new_marking] = "#000000" //New markings start black
 
@@ -577,7 +578,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		else if(pref.organ_data[BP_CHEST] == "cyborg")
 			limb_selection_list |= "Head"
 
-		var/organ_tag = input(user, "Which limb do you want to change?") as null|anything in limb_selection_list
+		var/organ_tag = tgui_input_list(user, "Which limb do you want to change?", null, limb_selection_list, null)
 
 		if(!organ_tag || !CanUseTopic(user)) return TOPIC_NOACTION
 
@@ -630,7 +631,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 					choice_options -= "Prosthesis"
 				//[/SIERRA-ADD]
 
-		var/new_state = input(user, "What state do you wish the limb to be in?") as null|anything in choice_options
+		var/new_state = tgui_input_list(user, "What state do you wish the limb to be in?", null, choice_options, null)
 		if(!new_state || !CanUseTopic(user)) return TOPIC_NOACTION
 
 		switch(new_state)
@@ -672,7 +673,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 					usable_manufacturers[company] = M
 				if(!length(usable_manufacturers))
 					return
-				var/choice = input(user, "Which manufacturer do you wish to use for this limb?") as null|anything in usable_manufacturers
+				var/choice = tgui_input_list(user, "Which manufacturer do you wish to use for this limb?", null, usable_manufacturers, null)
 				if(!choice)
 					return
 				pref.rlimb_data[limb] = choice
@@ -695,7 +696,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["organs"])
-		var/organ_name = input(user, "Which internal function do you want to change?") as null|anything in list("Heart", "Eyes", "Lungs", "Liver", "Kidneys", "Stomach")
+		var/organ_name = tgui_input_list(user, "Which internal function do you want to change?", null, list("Heart", "Eyes", "Lungs", "Liver", "Kidneys", "Stomach"), null)
 		if(!organ_name) return
 
 		var/organ = null
@@ -724,7 +725,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			organ_choices -= "Assisted"
 			organ_choices += "Synthetic"
 
-		var/new_state = input(user, "What state do you wish the organ to be in?") as null|anything in organ_choices
+		var/new_state = tgui_input_list(user, "What state do you wish the organ to be in?", null, organ_choices, null)
 		if(!new_state) return
 
 		switch(new_state)
@@ -753,7 +754,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		if (!mob_species)
 			return
 		var/list/possible_traits = mob_species.get_selectable_traits()
-		var/picked = input(user, "Select a trait to apply.", "Add Trait") as null | anything in possible_traits
+		var/picked = tgui_input_list(user, "Select a trait to apply.", "Add Trait", possible_traits, null)
 		var/singleton/trait/selected = possible_traits[picked]
 		if (!selected || !istype(selected))
 			return
@@ -789,7 +790,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 			var/list/letterized_levels
 			for (var/severity in possible_levels)
 				LAZYSET(letterized_levels, LetterizeSeverity(severity), severity)
-			var/letterized_input = input(user, "Select the trait's level to apply.", "Select Level") as null | anything in letterized_levels
+			var/letterized_input = tgui_input_list(user, "Select the trait's level to apply.", "Select Level", letterized_levels, null)
 			if (!letterized_input)
 				return
 			selected_level = letterized_levels[letterized_input]
@@ -805,7 +806,7 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 				var/named_option = initial(option.name) + " ([cost])"
 				LAZYSET(sanitized_metaoptions, named_option, option)
 
-			var/additional_input = input(user, "[selected.addprompt]", "Select Option") as null | anything in sortAssoc(sanitized_metaoptions)
+			var/additional_input = tgui_input_list(user, "[selected.addprompt]", "Select Option", sortAssoc(sanitized_metaoptions), null)
 			if (!additional_input)
 				return
 			additional_data = sanitized_metaoptions[additional_input]
@@ -827,8 +828,10 @@ var/global/list/valid_bloodtypes = list("A+", "A-", "B+", "B-", "AB+", "AB-", "O
 		else
 			LAZYSET(pref.picked_traits, selected.type, selected_level)
 		return TOPIC_REFRESH
+	else
+		return ..()
 
-	return ..()
+	return TOPIC_NOACTION
 
 
 /datum/category_item/player_setup_item/physical/body/proc/reset_limbs()

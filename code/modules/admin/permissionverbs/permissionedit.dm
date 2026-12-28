@@ -8,12 +8,13 @@
 /datum/admins/proc/edit_admin_permissions()
 	if(!check_rights(R_PERMISSIONS))	return
 
+	get_asset_datum(/datum/asset/simple/permissions_panel).send(usr)
 	var/output = {"<!DOCTYPE html>
 <html>
 <head>
 <title>Permissions Panel</title>
-<script type='text/javascript' src='search.js'></script>
-<link rel='stylesheet' type='text/css' href='panels.css'>
+<script type='text/javascript' src='[SSassets.transport.get_asset_url("search.js")]'></script>
+<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url("panels.css")]'>
 </head>
 <body onload='selectTextField();updateSearch();'>
 <div id='main'><table id='searchable' cellspacing='0'>

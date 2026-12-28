@@ -93,7 +93,7 @@
 
 
 /datum/pai_software/radio_config/on_ui_interact(mob/living/silicon/pai/user, datum/nanoui/ui, force_open = TRUE)
-	user.silicon_radio.ui_interact(user)
+	user.silicon_radio.tgui_interact(user)
 
 /datum/pai_software/crew_manifest
 	name = "Crew Manifest"
