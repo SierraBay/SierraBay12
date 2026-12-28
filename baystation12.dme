@@ -3652,6 +3652,7 @@
 #include "mods\_master_files\code\modules\projectiles\gun.dm"
 #include "mods\_master_files\code\modules\projectiles\projectile.dm"
 #include "mods\_master_files\code\modules\projectiles\guns\projectile\automatic.dm"
+#include "mods\_master_files\code\modules\projectiles\guns\firemodes.dm"
 #include "mods\_master_files\code\modules\projectiles\projectile\bullets.dm"
 #include "mods\_master_files\code\modules\psionics\events\mini_spasm.dm"
 #include "mods\_master_files\code\modules\psionics\psi.dm"
