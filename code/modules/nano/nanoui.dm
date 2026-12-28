@@ -99,8 +99,6 @@ nanoui is used to open and update nano browser uis
 		ref = nsrc_object
 
 	add_common_assets()
-	var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
-	assets.send(user, ntemplate_filename)
 
 //Do not qdel nanouis. Use close() instead.
 /datum/nanoui/Destroy()
@@ -452,6 +450,22 @@ nanoui is used to open and update nano browser uis
 	if(update_status(0))
 		return // Will be closed by update_status().
 
+	add_template("layout", "layout_[layout_key].tmpl")
+	if(layout_header_key)
+		add_template("layoutHeader", "layout_[layout_header_key].tmpl")
+	var/list/needed_assets = list()
+	for(var/tkey in templates)
+		var/tfile = templates[tkey]
+		if(tfile)
+			needed_assets |= tfile
+	if(show_map)
+		for(var/z in GLOB.using_map.map_levels)
+			var/map_file = map_image_file_name(z)
+			if(map_file)
+				needed_assets |= map_file
+	var/datum/asset/assets = get_asset_datum(/datum/asset/nanoui)
+	assets.send(user, needed_assets)
+
 	show_browser(user, get_html(), "window=[window_id];[window_size][window_options]")
 	winset(user, "mapwindow.map", "focus=true") // return keyboard focus to map
 	on_close_winset()
@@ -535,6 +549,14 @@ nanoui is used to open and update nano browser uis
 	var/map_update = 0
 	if(href_list["showMap"])
 		set_show_map(text2num(href_list["showMap"]))
+		if(show_map)
+			var/list/map_assets = list()
+			for(var/z in GLOB.using_map.map_levels)
+				var/map_file = map_image_file_name(z)
+				if(map_file)
+					map_assets |= map_file
+			if(length(map_assets) && SSassets.transport.send_assets(user, map_assets))
+				user.client?.browse_queue_flush()
 		map_update = 1
 
 	if(href_list["mapZLevel"])

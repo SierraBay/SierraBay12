@@ -1,4 +1,10 @@
 /datum/configuration
+	var/tgui_max_chunk_count = 32
+	var/asset_transport = "simple"
+	var/asset_simple_preload = FALSE
+	var/asset_cdn_webroot = "data/asset-store/"
+	var/asset_cdn_url = ""
+
 	/// server name (for world name / status)
 	var/static/server_name = "Space Station 13"
 
@@ -537,6 +543,22 @@
 		if (!islist(result[name]))
 			result[name] = list(result[name])
 		result[name] += value
+	if(filename == "config/config.txt")
+		if(istext(result["tgui_max_chunk_count"]))
+			tgui_max_chunk_count = clamp(round(text2num(result["tgui_max_chunk_count"])), 1, 128)
+		if(result["asset_transport"])
+			asset_transport = result["asset_transport"]
+		asset_simple_preload = asset_transport == "simple" && !!result["asset_simple_preload"]
+		if(result["asset_cdn_webroot"])
+			asset_cdn_webroot = result["asset_cdn_webroot"]
+		if(result["asset_cdn_url"])
+			asset_cdn_url = result["asset_cdn_url"]
+		if(length(asset_cdn_url) && copytext(asset_cdn_url, -1) != "/")
+			asset_cdn_url += "/"
+		if(length(asset_cdn_webroot) && copytext(asset_cdn_webroot, -1) != "/")
+			asset_cdn_webroot += "/"
+		// These entries are handled here rather than by the core configuration switch.
+		result -= list("tgui_max_chunk_count", "asset_transport", "asset_simple_preload", "asset_cdn_webroot", "asset_cdn_url")
 	return result
 
 

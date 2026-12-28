@@ -39,6 +39,8 @@
 	SHOULD_CALL_PARENT(TRUE)
 	SHOULD_NOT_SLEEP(TRUE)
 	tag = null
+	SStgui?.close_uis(src)
+	tgui_shared_states = null
 	SSnano && SSnano.close_uis(src)
 	if (extensions)
 		for (var/expansion_key in extensions)
