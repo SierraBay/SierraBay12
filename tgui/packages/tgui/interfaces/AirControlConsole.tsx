@@ -253,7 +253,7 @@ const MonitorView = () => {
         )}
       </Section>
 
-      {has_control && (
+      {Boolean(has_control) && (
         <Section
           title="Chamber Controls"
           buttons={
@@ -542,7 +542,7 @@ const SettingsView = () => {
           value={sensor_name}
           action="set_sensor_name"
         />
-        {is_fuel_injection && (
+        {Boolean(is_fuel_injection) && (
           <TagSettingRow
             label="Device Tag"
             value={device_tag}
