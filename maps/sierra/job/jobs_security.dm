@@ -19,6 +19,7 @@
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_HAULING	  = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
+	                    SKILL_WEAPONS     = SKILL_BASIC,
 	                    SKILL_FORENSICS   = SKILL_BASIC)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
@@ -164,6 +165,7 @@
 						SKILL_MECH        = SKILL_TRAINED,
 						SKILL_PILOT       = SKILL_TRAINED,
 						SKILL_COMBAT      = SKILL_BASIC,
+						SKILL_WEAPONS     = SKILL_BASIC,
 						SKILL_HAULING     = SKILL_BASIC,
 						SKILL_FORENSICS   = SKILL_BASIC)
 
