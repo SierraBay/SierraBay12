@@ -187,13 +187,8 @@
 	ce_click_icon_y = icon_y
 
 
-/**
- * Дуга разброса выстрела, градусы: снаряд отклоняется не дальше половины дуги в каждую сторону.
- * Разброс оружия, а с физическими попаданиями (`projectile_hits.dm`) ещё и навык стрелка: неумелый
- * дугу расширяет, умелый сужает, но меньше нуля она не бывает. Выстрел в упор тогда летит без
- * разброса: ствол упёрт в цель. Дуга от отдачи стрелка (`recoil_spread.dm`) прибавляется после
- * навыка: умелый стрелок гасит разброс оружия, но не отдачу.
- */
+/// Full angle in degrees. A handheld shot carries its own cone, including skill and grip.
+/// Other projectiles retain the original dispersion, skill and recoil calculation.
 /obj/item/projectile/proc/ce_get_spread_arc()
 	if(ce_no_spread || istype(src, /obj/item/projectile/beam/emitter))
 		return 0
@@ -201,6 +196,8 @@
 	if(ce_physical_hits_active())
 		if(ce_point_blank)
 			return 0
+		if(!isnull(ce_handheld_arc))
+			return ce_handheld_arc
 		arc += ce_get_skill_arc()
 	return max(arc, 0) + ce_recoil_arc
 
