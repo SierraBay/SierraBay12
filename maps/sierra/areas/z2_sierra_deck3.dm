@@ -14,7 +14,12 @@
 	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
 
 /area/hallway/primary/thirddeck/aft_stairwell
-	name = "Third Deck - Stairwell - Fore "
+	name = "Third Deck - Stairwell - Aft"
+	icon_state = "hallA"
+	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
+
+/area/hallway/primary/thirddeck/aft
+	name = "Third Deck - Hallway - Aft"
 	icon_state = "hallA"
 	holomap_color = HOLOMAP_AREACOLOR_HALLWAYS
 

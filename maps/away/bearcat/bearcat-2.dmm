@@ -1375,7 +1375,7 @@
 /obj/machinery/door/window/westleft{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Reception Window";
 	opacity = 1
 	},
@@ -1391,7 +1391,7 @@
 /obj/machinery/door/window/westleft{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Reception Window";
 	opacity = 1
 	},

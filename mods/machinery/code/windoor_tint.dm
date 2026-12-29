@@ -380,7 +380,7 @@
 	polarized = TRUE
 
 /obj/machinery/door/window/polarized/right
-	icon_state = "right"
+	icon_state = "rightclosed"
 	base_state = "right"
 
 /obj/machinery/door/window/brigdoor/polarized
@@ -388,7 +388,7 @@
 	polarized = TRUE
 
 /obj/machinery/door/window/brigdoor/polarized/right
-	icon_state = "rightsecure"
+	icon_state = "rightsecureclosed"
 	base_state = "rightsecure"
 
 #undef WINDOOR_COLOR_TINTED

@@ -6181,7 +6181,7 @@
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
 	dir = 1;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Witness Box"
 	},
 /obj/structure/bed/chair/holochair,
@@ -6446,7 +6446,7 @@
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right"
+	icon_state = "rightclosed"
 	},
 /turf/simulated/floor/holofloor/tiled,
 /area/holodeck/source_courtroom)
@@ -6466,7 +6466,7 @@
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Green Team"
 	},
 /turf/simulated/floor/holofloor/tiled/dark,
@@ -6964,7 +6964,7 @@
 "beB" = (
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Red Corner"
 	},
 /turf/simulated/floor/holofloor/tiled/dark,
@@ -7371,7 +7371,7 @@
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Green Team"
 	},
 /turf/simulated/floor/holofloor/tiled/dark,
@@ -7395,7 +7395,7 @@
 /obj/machinery/door/window/holowindoor{
 	base_state = "right";
 	dir = 4;
-	icon_state = "right";
+	icon_state = "rightclosed";
 	name = "Green Team"
 	},
 /turf/simulated/floor/holofloor/tiled/dark,

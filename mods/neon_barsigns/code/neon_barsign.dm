@@ -13,7 +13,7 @@
 	use_power = POWER_USE_OFF
 	idle_power_usage = 10
 	power_channel = EQUIP
-	req_access = list("ACCESS_BAR")
+	req_access = list("ACCESS_HYDROPONICS")
 	/// The chosen display survives a power outage, including a manual "Off".
 	var/selected_sign
 	var/obj/abstract/neon_barsign_light/right_light
