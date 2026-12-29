@@ -40,7 +40,7 @@
 	/// броска успевает вычесть из своего навык стрелка, а в броске Авроры навыка нет.
 	var/ce_special_miss_modifier = 0
 	/// Моб, по которому снаряд промахнулся последним: пролетел мимо тела или бросок ушёл мимо. Облако
-	/// дроби зовёт `attack_mob()` на каждую дробину, а сообщение о пролёте нужно одно. И того, кто
+	/// дроби зовёт `attack_mob()` на каждую дробину, а свист пролёта нужен один. И того, кто
 	/// прикрылся этим мобом как живым щитом, снаряд уже не задевает (`ce_passes_shield_holder()`).
 	var/mob/living/ce_last_missed
 	/// Столкновение этого шага полёта уже разобрано: клетка, не пустившая снаряд, позвала `Bump()`
@@ -173,7 +173,7 @@
 /**
  * Снаряд проходит мимо тела `body`: его линия полёта лежит дальше радиуса тела. TRUE:
  * `attack_mob()` делать нечего: броска нет, урон с расстоянием не снимается, а кор `Bump()`
- * пропускает снаряд дальше и запоминает моба. Близкий пролёт слышен и виден, как промах Бэй.
+ * пропускает снаряд дальше и запоминает моба. При близком пролёте слышен свист.
  *
  * Выстрел в упор по тому, в кого целились, мимо не проходит: ствол упёрт в тело. Живой щит держат
  * на пути всего, что летит в держащего: мимо щита проходит только снаряд, чья линия не задела ни
@@ -205,19 +205,18 @@
 	return !isnull(pass_distance) && pass_distance <= body.ce_get_hit_radius()
 
 
-/// Пролёт мимо тела слышен и виден: снаряд не бесшумный и прошёл ближе `ce_near_miss_margin_px` от
+/// Пролёт мимо тела слышен: снаряд не бесшумный и прошёл ближе `ce_near_miss_margin_px` от
 /// тела радиуса `radius`.
 /obj/item/projectile/proc/ce_is_near_miss(pass_distance, radius)
 	return !silenced && pass_distance - radius < ce_near_miss_margin_px
 
 
-/// Пролёт мимо тела: отладка стрелку, а близкий пролёт даёт сообщение и свист, как у промаха Бэй.
+/// Пролёт мимо тела: отладка стрелку, а близкий пролёт сопровождается свистом.
 /obj/item/projectile/proc/ce_show_flyby(mob/living/body, pass_distance, radius)
 	if(ce_aim_debug)
 		ce_tell_gunners("Pass: \the [src] passes \the [body] at [round(pass_distance, 0.1)] px, body radius [round(radius, 0.1)].")
 	if(!ce_is_near_miss(pass_distance, radius))
 		return
-	body.visible_message(SPAN_NOTICE("\The [src] misses [body] narrowly!"))
 	if(LAZYLEN(miss_sounds))
 		playsound(body.loc, pick(miss_sounds), 60, 1)
 

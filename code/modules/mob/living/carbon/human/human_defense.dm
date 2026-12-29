@@ -371,12 +371,16 @@ meteor_act
 				return
 
 		if(!zone)
-			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			// [SIERRA-REMOVE] - COMBAT_EXTENDED
+			// visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			// [/SIERRA-REMOVE]
 			return
 
 		var/obj/item/organ/external/affecting = get_organ(zone)
 		if (!affecting)
-			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			// [SIERRA-REMOVE] - COMBAT_EXTENDED
+			// visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			// [/SIERRA-REMOVE]
 			return
 
 		var/hit_area = affecting.name

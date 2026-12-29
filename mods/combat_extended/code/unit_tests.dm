@@ -8812,18 +8812,18 @@
 	mark.l_move_time = 0
 	set_skills(H, list())
 
-/// Пролёт мимо тела: урон с расстоянием не снимается, моб запоминается, а сообщение только у
+/// Пролёт мимо тела: урон с расстоянием не снимается, моб запоминается, сообщений нет. Свист только у
 /// близкого пролёта небесшумного снаряда.
 /datum/unit_test/combat_extended/pixel_aim/physical_hits/proc/check_flyby(list/failures, mob/living/carbon/human/ce_test_target/mark)
 	var/turf/start = spot(-2, 0)
 	var/turf/beyond = spot(2, 0)
 	mark.forceMove(spot(0, 0))
 	var/obj/ce_test_listener/listener = put(0, 2, /obj/ce_test_listener)
-	// list(подпись, сдвиг тела от линии, бесшумный снаряд, сообщений о пролёте)
+	// list(подпись, сдвиг тела от линии, бесшумный снаряд, должен свистеть)
 	var/list/cases = list(
-		list("близкий", 14, FALSE, 1),
-		list("близкий бесшумный", 14, TRUE, 0),
-		list("дальний", 18, FALSE, 0)
+		list("близкий", 14, FALSE, TRUE),
+		list("близкий бесшумный", 14, TRUE, FALSE),
+		list("дальний", 18, FALSE, FALSE)
 	)
 	for(var/list/entry as anything in cases)
 		mark.pixel_y = mark.default_pixel_y + entry[2]
@@ -8831,6 +8831,8 @@
 		var/hits_before = mark.ce_hits
 		var/obj/item/projectile/shot = shoot(beyond, start)
 		shot.silenced = entry[3]
+		if(shot.ce_is_near_miss(entry[2], mark.ce_get_hit_radius()) != entry[4])
+			failures += "пролёт, [entry[1]]: неверное условие свиста"
 		// Урон с расстоянием снял бы половину уже с первой клетки.
 		shot.damage_falloff = TRUE
 		shot.damage_falloff_list = list(list(1, 0.5))
@@ -8839,8 +8841,8 @@
 		var/heard_misses = listener.count_misses()
 		if(QDELETED(shot) || mark.ce_hits != hits_before || shot.damage != damage || !(mark in shot.permutated) || shot.ce_last_missed != mark)
 			failures += "пролёт, [entry[1]]: пуля цела [!QDELETED(shot)], попаданий [mark.ce_hits - hits_before], урон пули [shot.damage] из [damage], моб запомнен [mark in shot.permutated], промах записан [shot.ce_last_missed == mark]"
-		if(heard_misses != entry[4])
-			failures += "пролёт, [entry[1]]: сообщений о пролёте [heard_misses], ожидалось [entry[4]]"
+		if(heard_misses)
+			failures += "пролёт, [entry[1]]: сообщений о пролёте [heard_misses], ожидалось 0"
 
 	// Окно на северном краю клетки моба, вдоль полёта: пуля, прошедшая мимо тела, его не задевает.
 	// Столкновение с мобом повторяет BYOND: уже с любым плотным предметом в клетке.
@@ -8975,7 +8977,7 @@
 	if(!mixed || hit_total < rolled / 3 || hit_total > rolled * 2 / 3)
 		failures += "дробь: с шансом пополам из [rolled] дробин попало [hit_total], облаков с частью попаданий [mixed] из [CE_AIM_TRIALS]"
 
-	// Мимо тела: круг проверяет каждая дробина, а пролёт один, дробины целы, сообщение одно.
+	// Мимо тела: круг проверяет каждая дробина, а пролёт один, дробины целы, сообщений нет.
 	ce_zone_miss_chances = flat_zone_chances(0)
 	mark.pixel_y = mark.default_pixel_y + 14
 	listener.heard.Cut()
@@ -8983,8 +8985,8 @@
 	hits_before = mark.ce_hits
 	fly_steps(cloud, 3)
 	var/heard_misses = listener.count_misses()
-	if(mark.ce_hits != hits_before || QDELETED(cloud) || cloud.pellets != initial(cloud.pellets) || cloud.ce_last_missed != mark || heard_misses != 1)
-		failures += "дробь мимо тела: попало [mark.ce_hits - hits_before], облако цело [!QDELETED(cloud)], дробин осталось [cloud.pellets], промах записан [cloud.ce_last_missed == mark], сообщений о пролёте [heard_misses], ожидалось одно"
+	if(mark.ce_hits != hits_before || QDELETED(cloud) || cloud.pellets != initial(cloud.pellets) || cloud.ce_last_missed != mark || heard_misses)
+		failures += "дробь мимо тела: попало [mark.ce_hits - hits_before], облако цело [!QDELETED(cloud)], дробин осталось [cloud.pellets], промах записан [cloud.ce_last_missed == mark], сообщений о пролёте [heard_misses], ожидалось 0"
 	mark.pixel_y = mark.default_pixel_y
 
 	ce_zone_miss_chances = staged_zone_chances
@@ -10007,8 +10009,22 @@
 	var/obj/item/gun/energy/laser/ce_view_kick_probe/probe = new(shooter.loc)
 	spawned += probe
 	probe.screen_shake = 1
+	probe.one_hand_penalty = 8
+	probe.silenced = FALSE
+	var/obj/ce_test_listener/listener = new(get_turf(shooter))
+	spawned += listener
+	shooter.ce_next_gunfire_message = 0
+	shooter.ce_next_grip_warning = 0
 	probe.handle_post_fire(shooter, get_turf(shooter))
 	probe.handle_post_fire(shooter, get_turf(shooter))
+	var/announcements = 0
+	for(var/message in listener.heard)
+		if(findtext(message, " fires "))
+			announcements++
+	if(announcements != 1)
+		failures += "за два выстрела подряд получено сообщений: [announcements], ожидалось одно"
+	if(shooter.ce_next_grip_warning <= world.time || shooter.ce_announce_gunfire())
+		failures += "после выстрела не действуют интервалы сообщений о стрельбе и хвате"
 	if(probe.kicks != 2)
 		failures += "кор `handle_post_fire()` позвал толчок [probe.kicks] раз за два выстрела"
 	probe.kicks = 0

@@ -358,15 +358,24 @@
 		flick(fire_anim, src)
 
 	if (user)
-		var/user_message = SPAN_DANGER("You fire \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!")
-		if (silenced)
-			to_chat(user, user_message)
-		else
+		// [SIERRA-EDIT] - COMBAT_EXTENDED
+// 		var/user_message = SPAN_DANGER("You fire \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!")
+// 		if (silenced)
+// 			to_chat(user, user_message)
+// 		else
+// 			user.visible_message(
+// 				SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"),
+// 				user_message,
+// 				SPAN_DANGER("You hear a [fire_sound_text]!")
+// 			)
+		if (!silenced && (pointblank || reflex || user.ce_announce_gunfire()))
 			user.visible_message(
 				SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"),
-				user_message,
-				SPAN_DANGER("You hear a [fire_sound_text]!")
+				null,
+				SPAN_DANGER("You hear a [fire_sound_text]!"),
+				exclude_mobs = list(user)
 			)
+		// [/SIERRA-EDIT]
 
 		if (pointblank)
 			admin_attack_log(user, target,
@@ -375,6 +384,8 @@
 				"shot point blank (\a [type])"
 			)
 
+		// [SIERRA-EDIT] - COMBAT_EXTENDED - code/combat_chat.dm
+/*
 		if(one_hand_penalty)
 			if(!src.is_held_twohanded(user))
 				switch(one_hand_penalty)
@@ -394,6 +405,9 @@
 						to_chat(user, SPAN_WARNING("You have trouble holding \the [src] steady."))
 					if(8 to INFINITY)
 						to_chat(user, SPAN_WARNING("You struggle to hold \the [src] steady!"))
+*/
+		ce_warn_grip(user)
+		// [/SIERRA-EDIT]
 
 		// [SIERRA-EDIT] - COMBAT_EXTENDED - (Толчок вида на пиксели вместо тряски камеры на клетки: /mods/combat_extended/code/view_kick.dm)
 		// if(screen_shake) // SIERRA-EDIT - ORIGINAL

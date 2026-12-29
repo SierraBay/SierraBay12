@@ -27,6 +27,7 @@
 #include "code/projectile_hits.dm"
 #include "code/projectile_landing.dm"
 #include "code/view_kick.dm"
+#include "code/combat_chat.dm"
 #include "code/recoil_spread.dm"
 #include "code/spread_ring.dm"
 #include "code/scopes.dm"

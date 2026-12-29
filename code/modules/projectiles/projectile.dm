@@ -278,7 +278,9 @@
 	//[SIERRA-ADD] - Mechs-by-Shegar - В меха нельзя просто так промахнуться!
 	if(result == PROJECTILE_FORCE_MISS && istype(target_mob, /mob/living/exosuit) )
 		if(prob(20))
-			target_mob.visible_message(SPAN_NOTICE("\The [src] rebounds from  [target_mob]!"))
+			// [SIERRA-REMOVE] - COMBAT_EXTENDED
+			// target_mob.visible_message(SPAN_NOTICE("\The [src] rebounds from  [target_mob]!"))
+			// [/SIERRA-REMOVE]
 			return
 		else
 			result = null
@@ -286,7 +288,9 @@
 
 	if(result == PROJECTILE_FORCE_MISS)
 		if(!silenced)
-			target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"))
+			// [SIERRA-REMOVE] - COMBAT_EXTENDED
+			// target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"))
+			// [/SIERRA-REMOVE]
 			if(LAZYLEN(miss_sounds))
 				playsound(target_mob.loc, pick(miss_sounds), 60, 1)
 		return 0
@@ -294,8 +298,10 @@
 	//hit messages
 	if(silenced)
 		to_chat(target_mob, SPAN_DANGER("You've been hit in the [parse_zone(def_zone)] by \the [src]!"))
-	else
-		target_mob.visible_message(SPAN_DANGER("\The [target_mob] is hit by \the [src] in the [parse_zone(def_zone)]!"))//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
+	// [SIERRA-REMOVE] - COMBAT_EXTENDED
+// 	else
+// 		target_mob.visible_message(SPAN_DANGER("\The [target_mob] is hit by \the [src] in the [parse_zone(def_zone)]!"))//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
+	// [/SIERRA-REMOVE]
 
 	//admin logs
 	if(!no_attack_log)

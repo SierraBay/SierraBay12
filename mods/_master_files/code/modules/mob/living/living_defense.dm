@@ -13,6 +13,8 @@
 	вычитанием и греется, остальные слои он отдаёт кор коду.
 */
 /mob/living/modify_damage_by_armor(def_zone, damage, damage_type, damage_flags, mob/living/victim, armor_pen, silent = FALSE)
+	// При попадании снаряда не выводим сообщение о каждом слое брони.
+	var/silent_layers = silent || ce_get_hit_projectile(damage, damage_type)
 	if(damage <= 0 || !ce_uses_kinetic_path(damage_type, damage_flags))
 		if(!def_zone)
 			def_zone = ran_zone()
@@ -31,7 +33,7 @@
 			damage = 0
 			. = args.Copy(2)
 		else if(damage > 0 && ce_is_laser_heat_attack(damage_type, damage_flags))
-			var/list/result = ce_walk_laser_layers(def_zone, damage, damage_type, damage_flags, core_armor_pen, TRUE, victim, silent, projectile)
+			var/list/result = ce_walk_laser_layers(def_zone, damage, damage_type, damage_flags, core_armor_pen, TRUE, victim, silent_layers, projectile)
 			damage = result[1]
 			damage_flags = result[2]
 			armor_pen = core_armor_pen
@@ -42,7 +44,7 @@
 		ce_resolve_shield_hit(def_zone, shield_stopped, 0)
 		return
 
-	var/list/result = ce_walk_armor_layers(def_zone, damage, damage_type, damage_flags, armor_pen, TRUE, victim, silent)
+	var/list/result = ce_walk_armor_layers(def_zone, damage, damage_type, damage_flags, armor_pen, TRUE, victim, silent_layers)
 	ce_resolve_shield_hit(def_zone, result[6], result[7])
 	// Остаточный удар: вторичная атака, снаряду он не принадлежит.
 	if(!istype(armor_pen, /datum/ce_explicit_pen))
