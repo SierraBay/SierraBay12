@@ -542,6 +542,7 @@
 	allowed_ranks = list(/datum/mil_rank/civ/nt, /datum/mil_rank/civ/probation_employee)
 	min_skill = list(
 		SKILL_BUREAUCRACY	=	SKILL_BASIC,
+		SKILL_WEAPONS		=	SKILL_BASIC,
 		SKILL_PILOT			=	SKILL_TRAINED
 	)
 	max_skill = list(SKILL_PILOT = SKILL_MAX)
