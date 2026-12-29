@@ -535,3 +535,31 @@ ranks - ec
 		icon_state = rised_icon_state
 		overlay_state = rised_icon_state
 		to_chat(user, SPAN_NOTICE("You rised your scarf. Feeling tacticool!"))
+
+/obj/item/clothing/accessory/toggleable/corpjacket/gilthari
+	name = "\improper Gilthari Exports suit jacket"
+	desc = "A deep teal jacket with cream trim that Gilthari Exports has their representatives wear."
+	icon = 'mods/loadout_items/icons/obj_accessory.dmi'
+	accessory_icons = list(slot_w_uniform_str = 'mods/loadout_items/icons/onmob_accessory.dmi', slot_wear_suit_str = 'mods/loadout_items/icons/onmob_accessory.dmi')
+	icon_state = "jacket_gilthari"
+
+/obj/item/clothing/accessory/corptie/gilthari
+	name = "\improper Gilthari Exports tie"
+	desc = "A golden neosilk clip-on tie. This one has a clip on it that proudly bears the Gilthari Exports logo."
+	icon = 'mods/loadout_items/icons/obj_accessory.dmi'
+	accessory_icons = list(slot_w_uniform_str = 'mods/loadout_items/icons/onmob_accessory.dmi', slot_wear_suit_str = 'mods/loadout_items/icons/onmob_accessory.dmi')
+	icon_state = "cliptie_gilthari"
+
+/obj/item/clothing/accessory/toggleable/corpjacket/sibi
+	name = "\improper SIBI suit jacket"
+	desc = "A navy jacket with dark red trim that the Solar Investigation Bureau has their agents wear."
+	icon = 'mods/loadout_items/icons/obj_accessory.dmi'
+	accessory_icons = list(slot_w_uniform_str = 'mods/loadout_items/icons/onmob_accessory.dmi', slot_wear_suit_str = 'mods/loadout_items/icons/onmob_accessory.dmi')
+	icon_state = "jacket_sibi"
+
+/obj/item/clothing/accessory/corptie/sibi
+	name = "\improper SIBI tie"
+	desc = "A dark red neosilk clip-on tie. This one has a clip on it that proudly bears the Solar Investigation Bureau logo."
+	icon = 'mods/loadout_items/icons/obj_accessory.dmi'
+	accessory_icons = list(slot_w_uniform_str = 'mods/loadout_items/icons/onmob_accessory.dmi', slot_wear_suit_str = 'mods/loadout_items/icons/onmob_accessory.dmi')
+	icon_state = "cliptie_sibi"

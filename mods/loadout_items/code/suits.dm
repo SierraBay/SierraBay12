@@ -127,6 +127,37 @@
 	icon_state = "jensencoat"
 	item_state = "jensencoat"
 
+/obj/item/clothing/suit/storage/toggle/blackcoat
+	name = "black coat"
+	desc = "A long leather raincoat. It makes you feel like a human being."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	item_state_slots = list(
+		slot_l_hand_str = "blackcoat",
+		slot_r_hand_str = "blackcoat",
+	)
+	icon_state = "blackcoat"
+	blood_overlay_type = "coatblood"
+
+/obj/item/clothing/suit/storage/belted_trenchcoat
+	name = "belted black trenchcoat"
+	desc = "That shade of black just makes you look a bit more evil. Good for those mafia types."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	icon_state = "trenchcoat_black"
+	item_state = "trenchcoat_black"
+	blood_overlay_type = "coatblood"
+
+/obj/item/clothing/suit/storage/belted_trenchcoat/brown
+	name = "belted brown trenchcoat"
+	desc = "It makes you stand out. Just the opposite of why it's typically worn."
+	icon_state = "trenchcoat_brown"
+	item_state = "trenchcoat_brown"
+
 // Kimonio
 
 /obj/item/clothing/suit/storage/kimono
@@ -161,6 +192,18 @@
 	item_icons = list(slot_wear_suit_str = 'maps/sierra/icons/mob/onmob/onmob_suit.dmi')
 	icon_state = "black_kimono"
 	item_state = "black_kimono"
+
+/obj/item/clothing/suit/storage/kimono/pink
+	name = "pink kimono"
+	desc = "Traditional Japanese garb with a floral pattern and a wide dark sash, purposed for wearing by women."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "kimono_pink"
+	item_state = "kimono_pink"
 
 // First responder jacket
 
@@ -348,3 +391,124 @@
 	desc = "Embroidered with colorful patches, insignias, spikes and chains. It also reeks sharply of sweat."
 	icon_state = "punk_jacket_edgy"
 	item_state = "punk_jacket_edgy"
+
+/obj/item/clothing/suit/storage/varsity_jacket
+	name = "red varsity jacket"
+	desc = "A classic varsity jacket. You don't have to be on the team, but people will ask."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "varsity_red"
+	item_state = "varsity_red"
+	body_parts_covered = UPPER_TORSO|ARMS
+
+/obj/item/clothing/suit/storage/varsity_jacket/nanotrasen
+	name = "blue NanoTrasen varsity jacket"
+	desc = "A classic varsity jacket in corporate blue. The NanoTrasen logo is proudly displayed on the back."
+	icon_state = "varsity_nt"
+	item_state = "varsity_nt"
+
+/obj/item/clothing/suit/storage/varsity_jacket/brown
+	name = "brown varsity jacket"
+	icon_state = "varsity_brown"
+	item_state = "varsity_brown"
+
+/obj/item/clothing/suit/storage/varsity_jacket/gcc
+	name = "black GCC varsity jacket"
+	desc = "A classic varsity jacket styled after the flag of the Gilgamesh Colonial Confederation, with a blue stripe and a red diamond on the back."
+	icon_state = "varsity_gcc"
+	item_state = "varsity_gcc"
+
+/obj/item/clothing/suit/storage/varsity_jacket/scg
+	name = "sky blue SCG varsity jacket"
+	desc = "A classic varsity jacket styled after the flag of the Sol Central Government, with a golden sun and a white laurel on the back."
+	icon_state = "varsity_scg"
+	item_state = "varsity_scg"
+
+/obj/item/clothing/suit/storage/varsity_jacket/lordania
+	name = "red and yellow Lordanian varsity jacket"
+	desc = "A classic varsity jacket in the colors of the Second Lordanian Republic. One half is red, the other is yellow."
+	icon_state = "varsity_slr"
+	item_state = "varsity_slr"
+
+/obj/item/clothing/suit/storage/tequila_blazer
+	name = "patched green blazer"
+	desc = "A green blazer with a patched shoulder. The faded tag reads 'Tequila & Sunset'. Whoever wore it first knew how to dance."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "tequila_blazer"
+	item_state = "tequila_blazer"
+	body_parts_covered = UPPER_TORSO|ARMS
+
+/obj/item/clothing/suit/storage/kinema_bomber
+	name = "orange bomber jacket"
+	desc = "A sturdy orange bomber jacket by 'Kinema Motorwear'. Made for long rides and careful paperwork."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "kinema_bomber"
+	item_state = "kinema_bomber"
+	body_parts_covered = UPPER_TORSO|ARMS
+
+/obj/item/clothing/suit/storage/victorian_coat
+	name = "black victorian coat"
+	desc = "A victorian style tailcoat with golden clasps, fancy!"
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(
+		slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi',
+	)
+	icon_state = "victorian_coat_black"
+	item_state = "victorian_coat_black"
+	blood_overlay_type = "coatblood"
+
+/obj/item/clothing/suit/storage/victorian_coat/red
+	name = "red victorian coat"
+	desc = "A victorian style tailcoat with golden buttons, fancy!"
+	icon_state = "victorian_coat_red"
+	item_state = "victorian_coat_red"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/veymed
+	name = "\improper Vey-Med labcoat"
+	desc = "A suit that protects against minor chemical spills. It has blue stripes on the sleeves and the company logo on the chest, denoting it as a Vey-Med labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_veymed"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/xion
+	name = "\improper Xion Industrial labcoat"
+	desc = "A suit that protects against minor chemical spills. It has an orange collar, cuffs and hem, denoting it as a Xion Industrial labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_xion"
+
+/obj/item/clothing/suit/storage/toggle/labcoat/science/wardt
+	name = "\improper Ward-Takahashi labcoat"
+	desc = "A suit that protects against minor chemical spills. It has orange stripes on the sleeves, dark cuffs and an orange badge on the chest, denoting it as a Ward-Takahashi labcoat."
+	icon = 'mods/loadout_items/icons/obj_suit.dmi'
+	item_icons = list(slot_wear_suit_str = 'mods/loadout_items/icons/onmob_suit.dmi')
+	sprite_sheets = list(SPECIES_UNATHI = 'mods/loadout_items/icons/unathi/onmob_suit_unathi.dmi')
+	item_state_slots = list(
+		slot_l_hand_str = "labcoat",
+		slot_r_hand_str = "labcoat",
+	)
+	icon_state = "labcoat_wardt"

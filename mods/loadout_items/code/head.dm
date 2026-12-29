@@ -146,3 +146,19 @@
 	item_icons = list(
 		slot_head_str = 'mods/loadout_items/icons/onmob_head.dmi'
 	)
+
+/obj/item/clothing/head/fedora/classic
+	name = "black fedora"
+	icon = 'mods/loadout_items/icons/obj_head.dmi'
+	item_icons = list(
+		slot_head_str = 'mods/loadout_items/icons/onmob_head.dmi'
+	)
+	icon_state = "fedora_black"
+
+/obj/item/clothing/head/fedora/classic/white
+	name = "white fedora"
+	icon_state = "fedora_white"
+
+/obj/item/clothing/head/fedora/classic/brown
+	name = "brown fedora"
+	icon_state = "fedora_brown"

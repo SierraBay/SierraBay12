@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Machine frames can no longer be rotated from a distance
+delete-after: true
