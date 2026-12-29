@@ -156,15 +156,11 @@
 		canvas.DrawBox(CE_SPREAD_RING_COLOR, center, center, center + 1, center + 1)
 	ce_draw_spread_ring(canvas, center, radius + 1, CE_SPREAD_RING_OUTLINE_COLOR)
 	ce_draw_spread_ring(canvas, center, radius, CE_SPREAD_RING_COLOR)
-	// Курсор берёт состояние "", а у вырезанной из файла картинки оно может зваться по-своему.
+	// Use the same image even when camera recoil moves the map under a held mouse button.
+	var/icon/pointer = icon()
 	var/list/states = icon_states(canvas)
-	if(states[1] != "")
-		canvas.Insert(icon(canvas, states[1]), "")
-	// Keep the aiming cursor when BYOND switches to its drag or drop state.
-	var/icon/pointer = icon(canvas, "")
-	canvas.Insert(pointer, "drag")
-	canvas.Insert(pointer, "drop")
-	var/cursor = fcopy_rsc(canvas)
+	pointer.Insert(icon(canvas, states[1]), "all")
+	var/cursor = fcopy_rsc(pointer)
 	cursors[key] = cursor
 	return cursor
 
@@ -304,8 +300,12 @@
  */
 /datum/extension/ce_spread_ring/proc/show()
 	var/mob/living/carbon/shooter = holder
-	if(shooter.client)
-		shooter.client.mouse_pointer_icon = shooter.get_mouse_pointer()
+	var/client/viewer = shooter.client
+	if(!viewer)
+		return
+	var/pointer = shooter.get_mouse_pointer()
+	if(viewer.mouse_pointer_icon != pointer)
+		viewer.mouse_pointer_icon = pointer
 
 
 /// Читает масштаб с клиента не раньше чем через `delay`. Запросы, пришедшие до чтения, сливаются в
@@ -384,12 +384,14 @@
 /// Заводит, пересчитывает или убирает кольцо разброса. Курсор по нему ставит кор
 /// `update_mouse_pointer()`, который это и зовёт.
 /mob/living/carbon/proc/ce_sync_spread_ring()
+	RETURN_TYPE(/datum/extension/ce_spread_ring)
 	var/obj/item/gun/gun = ce_get_spread_ring_gun()
 	if(!gun)
 		remove_extension(src, /datum/extension/ce_spread_ring)
-		return
+		return null
 	var/datum/extension/ce_spread_ring/ring = get_or_create_extension(src, /datum/extension/ce_spread_ring)
 	ring.refresh(gun)
+	return ring
 
 
 /// Пересчитывает кольцо с дугой, если оно есть, и меняет курсор, только если радиус изменился.

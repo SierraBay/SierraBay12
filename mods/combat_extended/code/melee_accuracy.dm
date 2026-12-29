@@ -15,6 +15,7 @@
 	var/zone_miss = clamp(base_miss_chance[target_zone] + accuracy_penalty, 0, 100)
 	var/precision_hit = (100 - zone_miss) ** 2 / (100 - contact_miss)
 	if(!prob(precision_hit))
-		to_chat(attacker, SPAN_WARNING("Your strike misses the [parse_zone(target_zone)] and veers toward the chest."))
-		return BP_CHEST
+		var/hit_zone = ran_zone(target_zone, 0)
+		to_chat(attacker, SPAN_WARNING("Your strike misses the [parse_zone(target_zone)] and veers toward the [parse_zone(hit_zone)]."))
+		return hit_zone
 	return target_zone

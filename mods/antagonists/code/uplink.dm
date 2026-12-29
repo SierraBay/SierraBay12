@@ -100,3 +100,8 @@
 	desc = "Silencer fittable with barrel-threaded guns chambered in 10mm Auto, such MP6 or MSI-220."
 	item_cost = 8
 	path = /obj/item/silencer/medium
+
+// Heavy armor
+
+/datum/uplink_item/item/tools/heavy_armor
+	item_cost = 32
