@@ -5,7 +5,10 @@
 	моба, а мод зовёт, когда кольцо сменило радиус.
 */
 /mob/living/carbon/update_mouse_pointer()
-	ce_sync_spread_ring()
+	var/datum/extension/ce_spread_ring/ring = ce_sync_spread_ring()
+	if(ring)
+		ring.show()
+		return
 	..()
 
 

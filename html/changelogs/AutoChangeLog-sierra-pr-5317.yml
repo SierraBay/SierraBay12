@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: Quicksand no longer appears inside buildings
+delete-after: true
