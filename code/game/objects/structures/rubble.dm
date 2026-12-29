@@ -3,7 +3,10 @@
 	desc = "One man's garbage is another man's treasure."
 	icon = 'icons/obj/structures/rubble.dmi'
 	icon_state = "base"
-	appearance_flags = DEFAULT_APPEARANCE_FLAGS | PIXEL_SCALE
+	// [SIERRA-EDIT] - TILE_BOUND hides the pile when its own turf is out of view
+	// appearance_flags = DEFAULT_APPEARANCE_FLAGS | PIXEL_SCALE // SIERRA-EDIT - ORIGINAL
+	appearance_flags = DEFAULT_APPEARANCE_FLAGS | PIXEL_SCALE | TILE_BOUND
+	// [/SIERRA-EDIT]
 	opacity = 1
 	density = TRUE
 	anchored = TRUE

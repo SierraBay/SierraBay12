@@ -124,10 +124,16 @@
 	req_access = list(access_engine_equip)
 	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
 
+/*
 /area/engineering/engine_eva
 	name = "Third Deck - Engineering - EVA"
 	icon_state = "engine_eva"
 	req_access = list(list(access_eva, access_external_airlocks), access_engine)
+	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+*/
+/area/engineering/engine_aux_storage
+	name = "Third Deck - Engineering - Auxiliary Storage"
+	icon_state = "engineering_storage"
 	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
 
 /area/engineering/engine_monitoring
@@ -208,12 +214,14 @@
 	req_access = list(access_atmospherics)
 	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
 
+/*
 /area/engineering/atmos/burnout
 	name = "Third Deck - Engineering - Gas Heating"
 	icon_state = "atmos_storage"
 	sound_env = SMALL_ENCLOSED
 	req_access = list(access_atmospherics)
 	holomap_color = HOLOMAP_AREACOLOR_ENGINEERING
+*/
 
 /area/shield/thirddeck
 	name = "Third Deck - Shield Generator"
@@ -312,6 +320,10 @@
 
 /area/quartermaster/hangar_stairs/upper
 	name = "Third Deck - Hangar - Stairs"
+
+/area/quartermaster/hangar/upper/maintenance
+	name = "Third Deck - Engineering - Maintenance"
+	req_access = list(access_maint_tunnels)
 
 // Compactor
 /area/maintenance/compactor
