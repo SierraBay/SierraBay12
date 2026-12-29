@@ -1,0 +1,4 @@
+author: GarryFlint
+changes:
+  - bugfix: The d100 now lands on tens (10, 20, 30...) instead of 1-10
+delete-after: true
