@@ -46,6 +46,7 @@
 	add_field(/datum/report_field/simple_text, "Запрашиваемый доступ", required = 1)
 	add_field(/datum/report_field/pencode_text, "Причина расширения доступа", required = 1)
 	add_field(/datum/report_field/simple_text, "Срок расширения доступа", required = 1)
+	add_field(/datum/report_field/text_label, "")
 	add_field(/datum/report_field/text_label/instruction, "Документ является недействительным в случае отсутствия подписи или печати.")
 	add_field(/datum/report_field/signature, "Подпись Заявителя", required = 1)
 	hop_fields += add_field(/datum/report_field/signature, "Подпись Исполнителя (Глава Персонала/Капитан)", required = 1)
@@ -91,6 +92,7 @@
 	add_field(/datum/report_field/pencode_text, "Причина распоряжения", required = 1)
 	add_field(/datum/report_field/date, "Дата заполнения")
 	add_field(/datum/report_field/time, "Время заполнения")
+	add_field(/datum/report_field/text_label, "")
 	add_field(/datum/report_field/text_label/instruction, "Документ является недействительным в случае отсутствия подписи или печати.")
 	add_field(/datum/report_field/signature, "Подпись", required = 1)
 
@@ -108,6 +110,7 @@
 	add_field(/datum/report_field/pencode_text, "Причина запроса", required = 1)
 	add_field(/datum/report_field/date, "Дата заполнения")
 	add_field(/datum/report_field/time, "Время заполнения")
+	add_field(/datum/report_field/text_label, "")
 	add_field(/datum/report_field/text_label/instruction, "Документ является недействительным в случае отсутствия подписи или печати.")
 	add_field(/datum/report_field/signature, "Подпись", required = 1)
 	set_access(list(list(access_qm, access_el)), list(list(access_qm, access_el)), override = 0)

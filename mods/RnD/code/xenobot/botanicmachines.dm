@@ -17,17 +17,22 @@
 	var/open = 0
 
 /obj/machinery/botany/attack_hand(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
+
+/obj/machinery/botany/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/botany/attack_ghost(mob/user)
+	tgui_interact(user)
 
 /obj/machinery/botany/proc/start_task()
-	// UI is updated by "return TRUE" in Topic()
 	use_power = POWER_USE_ACTIVE
 
 	addtimer(new Callback(src, .proc/finish_task), action_time)
 
 /obj/machinery/botany/proc/finish_task()
 	use_power = POWER_USE_IDLE
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 	if(failed_task)
 		failed_task = FALSE
 		visible_message("[src] pings unhappily, flashing a red warning light.")
@@ -45,7 +50,7 @@
 		else if(user.unEquip(W, src))
 			seed = W
 			to_chat(user, "You load [W] into [src].")
-			ui_interact(user)
+			tgui_interact(user)
 		return TRUE
 
 	if(isScrewdriver(W))
@@ -64,13 +69,13 @@
 			user.drop_from_inventory(W)
 			W.forceMove(src)
 			disk = W
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 			to_chat(user, SPAN_NOTICE("You load [W] into [src]."))
-			ui_interact(user)
+			tgui_interact(user)
 		return
 	..()
 
-/obj/machinery/botany/ui_data()
+/obj/machinery/botany/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 	data["active"] = (use_power == POWER_USE_ACTIVE)
 
@@ -96,69 +101,80 @@
 
 	return data
 
-/obj/machinery/botany/Topic(href, href_list)
-	if(..())
+/obj/machinery/botany/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
 		return TRUE
 
-	if(href_list["eject_seed"])
-		if(!seed)
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
+
+	var/mob/user = ui.user
+
+	switch(action)
+		if("eject_seed")
+			if(!seed)
+				return FALSE
+
+			if(seed.seed.name == "new line" || isnull(SSplants.seeds[seed.seed.name]))
+				seed.seed.uid = LAZYLEN(SSplants.seeds) + 1
+				seed.seed.name = "[seed.seed.uid]"
+				SSplants.seeds[seed.seed.name] = seed.seed
+
+			seed.update_seed()
+
+			to_chat(user, SPAN_NOTICE("You remove \the [seed] from \the [src]."))
+
+			seed.dropInto(loc)
+			if(Adjacent(user))
+				user.put_in_active_hand(seed)
+
+			seed = null
 			return TRUE
 
-		if(seed.seed.name == "new line" || isnull(SSplants.seeds[seed.seed.name]))
-			seed.seed.uid = LAZYLEN(SSplants.seeds) + 1
-			seed.seed.name = "[seed.seed.uid]"
-			SSplants.seeds[seed.seed.name] = seed.seed
+		if("eject_disk")
+			if(!disk)
+				return FALSE
 
-		seed.update_seed()
+			to_chat(user, SPAN_NOTICE("You remove \the [disk] from \the [src]."))
 
-		to_chat(usr, SPAN_NOTICE("You remove \the [seed] from \the [src]."))
+			disk.dropInto(loc)
+			if(Adjacent(user))
+				user.put_in_active_hand(disk)
 
-		seed.dropInto(loc)
-		if(Adjacent(usr))
-			usr.put_in_active_hand(seed)
-
-		seed = null
-		return TRUE
-
-	if(href_list["eject_disk"])
-		if(!disk)
+			disk = null
 			return TRUE
 
-		to_chat(usr, SPAN_NOTICE("You remove \the [disk] from \the [src]."))
-
-		disk.dropInto(loc)
-		if(Adjacent(usr))
-			usr.put_in_active_hand(disk)
-
-		disk = null
-		return TRUE
-
-	if(href_list["clear_gene"])
-		loaded_gene = null
-		return TRUE
-
-	if(href_list["load_gene"])
-		if(!disk)
+		if("clear_gene")
+			loaded_gene = null
 			return TRUE
 
-		var/datum/computer_file/binary/plantgene/gene = disk.find_file_by_name(href_list["load_gene"])
-		if(istype(gene))
-			loaded_gene = gene.clone()
-		return TRUE
+		if("load_gene")
+			if(!disk || !istext(params["filename"]))
+				return FALSE
 
-	if(href_list["delete_gene"])
-		if(!disk)
+			var/datum/computer_file/binary/plantgene/gene = disk.find_file_by_name(params["filename"])
+			if(istype(gene))
+				loaded_gene = gene.clone()
 			return TRUE
 
-		disk.remove_file(disk.find_file_by_name(href_list["delete_gene"]))
-		return TRUE
+		if("delete_gene")
+			if(!disk || !istext(params["filename"]))
+				return FALSE
 
-	if(href_list["save_gene"])
-		if(!loaded_gene || !disk)
+			var/target_file = disk.find_file_by_name(params["filename"])
+			if(target_file)
+				disk.remove_file(target_file)
 			return TRUE
 
-		disk.save_file(loaded_gene.clone())
-		return TRUE
+		if("save_gene")
+			if(!loaded_gene || !disk)
+				return FALSE
+
+			disk.save_file(loaded_gene.clone())
+			return TRUE
+
+	return FALSE
 
 
 
@@ -169,7 +185,7 @@
 	icon_state = "centrifuge"
 	var/genes_processed = FALSE
 
-/obj/machinery/botany/extractor/ui_data()
+/obj/machinery/botany/extractor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = ..()
 
 	var/list/geneMasks = list()
@@ -188,57 +204,64 @@
 	return data
 
 /obj/machinery/botany/extractor/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = TRUE)
-	var/list/data = ui_data(user)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-botany_isolator.tmpl", "Lysis-isolation Centrifuge", 800, 750)
-		ui.set_initial_data(data)
+/obj/machinery/botany/extractor/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BotanyIsolator", "Lysis-isolation Centrifuge")
 		ui.open()
 
-/obj/machinery/botany/extractor/Topic(href, href_list)
-	var/mob/user = usr
-	if(..())
+/obj/machinery/botany/extractor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(action == "eject_seed" && genes_processed)
+		return FALSE
+
+	. = ..()
+	if(.)
 		return TRUE
 
-	if(href_list["scan_genome"])
-		if(!seed || genes_processed)
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
+
+	var/mob/user = ui.user
+
+	switch(action)
+		if("scan_genome")
+			if(!seed || genes_processed)
+				return FALSE
+
+			genes_processed = TRUE
+			start_task()
 			return TRUE
 
-		genes_processed = TRUE
+		if("get_gene")
+			if(!seed || !genes_processed || !istext(params["tag"]))
+				return FALSE
 
-		start_task()
-		return TRUE
+			var/datum/computer_file/binary/plantgene/P = seed.seed.get_gene(params["tag"])
+			if(!P)
+				return FALSE
+			loaded_gene = P
 
-	if(href_list["get_gene"])
-		if(!seed || !genes_processed)
+			if(user)
+				seed.modified += rand(20, 60) + user.skill_fail_chance(SKILL_BOTANY, 100, SKILL_TRAINED)
+				var/expertise = max(0, user.get_skill_value(SKILL_BOTANY) - SKILL_TRAINED)
+				seed.modified = max(0, seed.modified - 10 * expertise)
+
+			if(seed.modified >= 100)
+				failed_task = TRUE
+				QDEL_NULL(seed)
+				genes_processed = FALSE
+
+			start_task()
 			return TRUE
 
-		var/datum/computer_file/binary/plantgene/P = seed.seed.get_gene(href_list["get_gene"])
-		if(!P)
-			return TRUE
-		loaded_gene = P
-
-		if(user)
-			seed.modified += rand(20,60) + user.skill_fail_chance(SKILL_BOTANY, 100, SKILL_TRAINED)
-			var/expertise = max(0, user.get_skill_value(SKILL_BOTANY) - SKILL_TRAINED)
-			seed.modified = max(0, seed.modified - 10*expertise)
-
-		if(seed.modified >= 100)
-			failed_task = TRUE
+		if("clear_buffer")
 			QDEL_NULL(seed)
 			genes_processed = FALSE
+			return TRUE
 
-		start_task()
-		return 1
-
-	if(href_list["clear_buffer"])
-		QDEL_NULL(seed)
-		genes_processed = FALSE
-		return TRUE
-
-	if(href_list["eject_seed"] && genes_processed)
-		return TRUE
+	return FALSE
 
 
 // Fires an extracted trait into another packet of seeds.
@@ -248,23 +271,27 @@
 	icon_state = "incubator"
 
 /obj/machinery/botany/editor/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = TRUE)
-	var/list/data = ui_data(user)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-botany_editor.tmpl", "Bioballistic Delivery System", 600, 650)
-		ui.set_initial_data(data)
+/obj/machinery/botany/editor/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BotanyEditor", "Bioballistic Delivery System")
 		ui.open()
 
-/obj/machinery/botany/editor/Topic(href, href_list)
-	if(..())
+/obj/machinery/botany/editor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
 		return TRUE
 
-	var/mob/user = usr
+	if(use_power == POWER_USE_ACTIVE)
+		return FALSE
 
-	if(href_list["apply_gene"])
+	var/mob/user = ui.user
+
+	if(action == "apply_gene")
 		if(!loaded_gene || !seed)
-			return TRUE
+			return FALSE
 
 
 		var/expertise = 0

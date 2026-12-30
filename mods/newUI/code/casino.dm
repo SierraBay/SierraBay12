@@ -26,23 +26,10 @@
 	update_icon()
 
 /obj/structure/casino/oh_bandit/attack_hand(mob/user)
-	return(ui_interact(user))
+	tgui_interact(user)
 
 /obj/structure/casino/oh_bandit/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data(user)
-
-	var/template_name = "mods-slot_interface.tmpl"
-	switch(theme)
-		if("jade")
-			template_name = "mods-slot_interface_jade.tmpl"
-		if("casino")
-			template_name = "mods-slot_interface_casino.tmpl"
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, template_name, capitalize(name), 600, 700)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/structure/casino/oh_bandit/ui_data(mob/user)
 	var/list/data = list()
@@ -57,6 +44,8 @@
 	return data
 
 /obj/structure/casino/oh_bandit/proc/perform_spin(mob/user)
+	if(spinning)
+		return
 	var/actual_cost = coins_required * multiplier
 	if(money_loaded < actual_cost)
 		to_chat(user, "Please insert money")
@@ -69,37 +58,35 @@
 	playsound(src, 'mods/newUI/sound/spin.ogg', 40)
 
 	spinning = TRUE
-	var/list/data = ui_data(user)
-	SSnano.update_uis(src, data)
+	SStgui.update_uis(src)
 
 	start_spin_animation(user)
 
 /obj/structure/casino/oh_bandit/proc/start_spin_animation(mob/user)
-	var/list/symbols = get_symbols()
-
-	for(var/spin_frame = 1 to 20)
-		addtimer(new Callback(src, PROC_REF(animate_spin_frame), user, symbols), spin_frame * 0.2 SECONDS)
-
-	addtimer(new Callback(src, PROC_REF(finish_spin), user), 4 SECONDS)
+	// Client-side CSS animates the reels while spinning to avoid spamming 20 UI payloads.
+	var/weakref/user_ref = istype(user) ? weakref(user) : null
+	addtimer(new Callback(src, PROC_REF(finish_spin), user_ref), 4 SECONDS)
 
 /obj/structure/casino/oh_bandit/proc/animate_spin_frame(mob/user, list/symbols)
+	return
+
+/obj/structure/casino/oh_bandit/proc/finish_spin(user_ref)
 	if(!spinning)
 		return
 
-	reels = list(pick(symbols), pick(symbols), pick(symbols))
-	var/list/data = ui_data(user)
-	SSnano.update_uis(src, data)
-
-/obj/structure/casino/oh_bandit/proc/finish_spin(mob/user)
-	if(!spinning)
-		return
+	var/mob/user = null
+	if(istype(user_ref, /weakref))
+		var/weakref/W = user_ref
+		user = W.resolve()
+	else if(istype(user_ref, /mob))
+		user = user_ref
 
 	var/list/result = generate_result()
 	reels = result
 	var/winnings = calculate_winnings(result)
 
 	if(winnings > 0)
-		winning_money(winnings)
+		winning_money(winnings, user)
 
 	spinning = FALSE
 	icon_state = "slot_machine"
@@ -107,8 +94,7 @@
 	AddOverlays("[theme]_idle")
 	update_icon()
 
-	var/list/data = ui_data(user)
-	SSnano.update_uis(src, data)
+	SStgui.update_uis(src)
 
 /obj/structure/casino/oh_bandit/OnTopic(user, href_list)
 	if(href_list["spin"])
@@ -212,34 +198,127 @@
 
 /obj/structure/casino/oh_bandit/use_tool(obj/item/tool, mob/user, list/click_params)
 	SHOULD_CALL_PARENT(FALSE)
-	if (isMultitool(tool))
-		var/choices = list("jade", "casino", "pharaoh")
-		var/choice = input(user, "Choose a theme:", "Theme Selection") in choices
+	if(isMultitool(tool))
+		var/list/choices = list("jade", "casino", "pharaoh")
+		var/choice = input(user, "Choose a theme:", "Theme Selection") as null|anything in choices
 		if(choice)
+			CutOverlays("[theme]_idle")
+			CutOverlays("[theme]_spin")
 			theme = choice
-			var/list/data = ui_data(user)
 			var/list/symbols = get_symbols()
 			reels = list(pick(symbols), pick(symbols), pick(symbols))
-			SSnano.update_uis(src, data)
-			SSnano.close_uis(src)
-			AddOverlays("[theme]_idle")
+			AddOverlays(spinning ? "[theme]_spin" : "[theme]_idle")
 			update_icon()
+			SStgui.update_uis(src)
 		return TRUE
 
-	if (istype(tool, /obj/item/spacecash))
+	if(istype(tool, /obj/item/spacecash))
 		var/obj/item/spacecash/insertedmoney = tool
 		money_loaded += insertedmoney.worth
-		to_chat(user, "You loaded [insertedmoney.name] intro [src].")
+		to_chat(user, "You loaded [insertedmoney.name] into [src].")
 		qdel(tool)
+		SStgui.update_uis(src)
 		return TRUE
 
-	if (isWrench(tool))
+	if(isWrench(tool))
 		playsound(loc, 'sound/items/Ratchet.ogg', 50, 1)
-		if (!do_after(user, (tool.toolspeed * 4) SECONDS, src, DO_REPAIR_CONSTRUCT))
+		if(!do_after(user, (tool.toolspeed * 4) SECONDS, src, DO_REPAIR_CONSTRUCT))
 			return TRUE
 		anchored = !anchored
 		to_chat(user, "You [anchored ? "wrench" : "unwrench"] \the [src].")
 		return TRUE
 
-/obj/structure/casino/oh_bandit/proc/winning_money(amount)
-	spawn_money(amount, src.loc,usr)
+/obj/structure/casino/oh_bandit/proc/winning_money(amount, mob/user = null)
+	var/mob/payout_user = (istype(user) && !QDELETED(user) && user.z == z && get_dist(src, user) <= 1) ? user : null
+	spawn_money(amount, src.loc, payout_user)
+
+/obj/structure/casino/oh_bandit/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
+
+/obj/structure/casino/oh_bandit/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "SlotMachine", capitalize(name))
+		ui.open()
+
+/obj/structure/casino/oh_bandit/proc/get_theme_key()
+	if(theme == "jade" || theme == "casino")
+		return theme
+	return "pharaoh"
+
+/obj/structure/casino/oh_bandit/proc/get_theme_title()
+	switch(get_theme_key())
+		if("jade")
+			return "Jade Dragon"
+		if("casino")
+			return "Lady Luck"
+		else
+			return "Pharaoh's Treasure"
+
+/obj/structure/casino/oh_bandit/proc/get_payouts()
+	switch(get_theme_key())
+		if("jade")
+			return list(
+				list("symbol" = "🐉", "payout" = 100),
+				list("symbol" = "🐲", "payout" = 75),
+				list("symbol" = "🦎", "payout" = 50),
+				list("symbol" = "✨", "payout" = 25),
+				list("symbol" = "🍀", "payout" = 15),
+				list("symbol" = "💎", "payout" = 10),
+			)
+		if("casino")
+			return list(
+				list("symbol" = "🎰", "payout" = 100),
+				list("symbol" = "🎲", "payout" = 75),
+				list("symbol" = "♦️", "payout" = 50),
+				list("symbol" = "♥️", "payout" = 25),
+				list("symbol" = "♠️", "payout" = 15),
+				list("symbol" = "♣️", "payout" = 10),
+			)
+		else
+			return list(
+				list("symbol" = "👑", "payout" = 100),
+				list("symbol" = "🦂", "payout" = 75),
+				list("symbol" = "🐍", "payout" = 50),
+				list("symbol" = "🐫", "payout" = 25),
+				list("symbol" = "🏺", "payout" = 15),
+				list("symbol" = "⚱️", "payout" = 10),
+			)
+
+/obj/structure/casino/oh_bandit/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
+		"theme" = get_theme_key(),
+		"title" = get_theme_title(),
+		"reels" = islist(reels) ? reels.Copy() : list(),
+		"spinning" = !!spinning,
+		"coins" = money_loaded,
+		"cost" = coins_required * multiplier,
+		"multiplier" = multiplier,
+		"payouts" = get_payouts(),
+	)
+
+/obj/structure/casino/oh_bandit/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(spinning)
+		return FALSE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("spin")
+			var/actual_cost = coins_required * multiplier
+			if(money_loaded < actual_cost)
+				to_chat(user, "Please insert money")
+				return FALSE
+			perform_spin(user)
+			return TRUE
+		if("multiplier")
+			var/new_mult = isnum(params["multiplier"]) ? params["multiplier"] : text2num(params["multiplier"])
+			if(!isnum(new_mult) || !(new_mult in list(1, 3, 10)))
+				return FALSE
+			multiplier = new_mult
+			SStgui.update_uis(src)
+			return TRUE
+
+	return FALSE

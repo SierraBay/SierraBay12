@@ -172,4 +172,6 @@
 
 /datum/skillset/proc/refresh_uis()
 	for(var/nano_module in nm_viewing)
-		SSnano.update_uis(nano_module)
+// [SIERRA-EDIT] - Update TGUI skill windows instead of NanoUI
+		SStgui.update_uis(nano_module)
+// [/SIERRA-EDIT]

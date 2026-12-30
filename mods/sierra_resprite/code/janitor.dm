@@ -10,6 +10,10 @@
 	icon = 'mods/sierra_resprite/icons/janitor.dmi'
 	icon_state = "caution"
 
+// В респрайте нет конуса
+/obj/item/caution/cone
+	icon = 'icons/obj/janitor_tools.dmi'
+
 /obj/item/reagent_containers/spray
 	icon = 'mods/sierra_resprite/icons/janitor.dmi'
 	icon_state = "cleaner"

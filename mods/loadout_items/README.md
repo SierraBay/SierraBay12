@@ -48,6 +48,8 @@ ID мода: LOADOUT_ITEMS
 
 - `mods/_master_files/code/modules/clothing/spacesuits/spacesuits.dm`:
   - `/obj/item/clothing/suit/space/var/valid_accessory_slots`
+- `mods/loadout_items/code/head.dm`:
+  - `/obj/item/clothing/head/iccgn/service/item_icons` - фикс смещения спрайта
 <!--
   Если ты добавлял новый модульный оверрайд, его нужно указать здесь.
   Здесь указываются оверрайды в твоём моде и папке `_master_files`
@@ -94,6 +96,16 @@ ID мода: LOADOUT_ITEMS
 - BrunoSamoyed (новый спрайт плаща)
 - Часть предметов портирована с билда Aurora
 - chichmuch (парик)
+- Userbaza (порт с [SS220 Paradise](https://github.com/ss220-space/Paradise): федоры, чёрное пальто, тренчи с поясом, штаны с завышенной талией)
+- Порт с [Sector Frontier 14](https://github.com/Lua-Frontier/sector-frontier-14-ds), спрайты CC-BY-SA 3.0:
+  - Evgenimation, BrennNight (свитер-платье)
+  - Hyenh (розовое кимоно, хакама, белое ги)
+  - [tgstation](https://github.com/tgstation/tgstation) (бомберы varsity, из них NT, ГКК, ЦПСС и ВЛР перерисованы; одежда Tequila & Sunset и Kinema Motorwear)
+  - [The World Server](https://github.com/GeneriedJenelle/The-World-Server-Redux) (викторианские пальто)
+- Корпоративная форма, спрайты CC-BY-SA 3.0:
+  - [VOREStation](https://github.com/VOREStation/VOREStation) (Vey-Med, Xion; Xynergy, Free Trade Union и Slate Sisters перекрашены)
+  - [Aurora](https://github.com/Aurorastation/Aurora.3) (Einstein Engines)
+  - Baystation12 (костюмы Gilthari и SIBI, халаты Vey-Med, Xion и Ward-Takahashi, перекрашены)
 <!--
   Здесь находится твой никнейм
   Если работал совместно - никнеймы тех, кто помогал.

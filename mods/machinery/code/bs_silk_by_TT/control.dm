@@ -36,15 +36,61 @@ GLOBAL_LIST_EMPTY(hubs_id)
 		if(length(U?.accessories))
 			for(var/obj/item/clothing/accessory/bs_silk/snare in U.accessories)
 				if(snare?.id_tag == snare_id)
-					. += M
+					. |= M
 
 /obj/machinery/bs_snare_hub/proc/teleport_mobs()
-	if(!(stat & (is_powered())))
+	if(operable())
 		var/list/mobs = get_snaring()
+		var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
 		for(var/mob/living/carbon/human/M in mobs)
+			// уже летит
+			if(istype(M.loc, /obj/temporary))
+				continue
+			var/list/bags = emagged ? rules.get_bluespace_bags(M) : null
+			if(length(bags) && !length(M.search_contents_for(/obj/item/disk/nuclear)))
+				drag_with_bags(M, bags)
+				continue
+			// с БОХом или ядерным диском силок не тянет
+			if(rules.carries_forbidden(M))
+				mobs -= M
+				M.visible_message(
+					SPAN_WARNING("Space around \the [M] ripples, but nothing happens."),
+					SPAN_WARNING("Your bluespace snare jerks, but something you carry keeps it from pulling you through.")
+				)
+				audible_message(SPAN_WARNING("\The [src] buzzes, \"Unstable or restricted cargo detected. Snare released.\""))
+				continue
 			spawn
 				animated_teleportation(M, get_turf(src))
 		return mobs
+
+/// каждый БОХ с шансом 50% остаётся на месте отправки, иначе вытряхивается уже у хаба
+/obj/machinery/bs_snare_hub/proc/drag_with_bags(mob/living/carbon/human/M, list/bags)
+	var/singleton/teleport/rules = GET_SINGLETON(/singleton/teleport)
+	var/turf/origin = get_turf(M)
+	var/list/left = list()
+	for(var/obj/item/storage/bag as anything in bags)
+		if(prob(50))
+			left |= rules.get_bluespace_bags(bag) // и то, что внутри
+	M.visible_message(
+		SPAN_DANGER("Space around \the [M] buckles and tears!"),
+		SPAN_DANGER("Your bluespace snare drags you through, and the bluespace pocket you carry fights back!")
+	)
+	visible_message(SPAN_DANGER("\The [src] shrieks and shakes violently!"))
+	if(length(left))
+		rules.burst_effects(origin)
+		rules.scatter(rules.spill_bags(left, origin) - M, origin)
+	animated_teleportation(M, get_turf(src), new Callback(rules, TYPE_PROC_REF(/singleton/teleport, bluespace_burst), list(M), bags - left, pick(GLOB.alldirs), TRUE))
+
+/obj/machinery/bs_snare_hub/emag_act(remaining_charges, mob/user)
+	if(emagged)
+		return NO_EMAG_ACT
+	emagged = TRUE
+	to_chat(user, SPAN_WARNING("You short out the cargo safety of \the [src]."))
+	return 1
+
+/obj/machinery/bs_snare_hub/get_antag_interactions_info()
+	. = ..()
+	.[CODEX_INTERACTION_EMAG] += "<p>Disables the cargo safety. The hub will pull people carrying a bag of holding, badly hurting them. The bag spills its contents either where they were taken from or at the hub.</p>"
 
 /obj/machinery/computer/bs_snare_control
 	name = "bluespace snare control"
@@ -57,29 +103,38 @@ GLOBAL_LIST_EMPTY(hubs_id)
 	var/list/hubs = list()
 
 /obj/machinery/computer/bs_snare_control/physical_attack_hand(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
+
+/obj/machinery/computer/bs_snare_control/attack_ghost(mob/user)
+	tgui_interact(user)
 
 /obj/machinery/computer/bs_snare_control/proc/ui_data4hubs()
-	var/list/L = hubs
-	var/list/dot [LAZYLEN(L)]
-	if(LAZYLEN(L)) for(var/i = 1; i <= LAZYLEN(L); i++)
-		dot[i] = list("myId" = L[i], "sId" = "")
-		var/obj/machinery/bs_snare_hub/h = find_hub_by_ID(L[i])
-		if(istype(h)) dot[i]["sId"] = h.snare_id
+	var/list/dot = list()
+	for(var/id in hubs)
+		var/obj/machinery/bs_snare_hub/h = find_hub_by_ID(id)
+		dot += list(list(
+			"myId" = id,
+			"sId" = istype(h) ? h.snare_id : "",
+			"found" = istype(h),
+			"powered" = istype(h) ? !!h.is_powered() : FALSE,
+		))
 	return dot
 
 /obj/machinery/computer/bs_snare_control/proc/find_hub_by_ID(id)
 	for(var/obj/machinery/bs_snare_hub/h in SSmachines.machinery) if(id == h.id_tag)
 		return h
 
-/obj/machinery/computer/bs_snare_control/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+/obj/machinery/computer/bs_snare_control/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BsSnareControl", "BS Snare Control")
+		ui.open()
+
+/obj/machinery/computer/bs_snare_control/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 	data["hubs"] = ui_data4hubs()
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "_inf.bs_snare_controller.tmpl", "BS Snare Control", 440, 600)
-		ui.set_initial_data(data)
-		ui.open()
+	return data
+
 /*
 /obj/machinery/computer/bs_snare_control/proc/find_hubs_ID()
 	. = list()
@@ -90,27 +145,58 @@ GLOBAL_LIST_EMPTY(hubs_id)
 	. = list()
 	for(var/id in hubs)
 		. += find_hub_by_ID(id)
-/obj/machinery/computer/bs_snare_control/OnTopic(mob/user, list/href_list, state)
+
+/obj/machinery/computer/bs_snare_control/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	. = ..()
-	if(href_list["catch_snaring"])
-		var/obj/machinery/bs_snare_hub/hub = find_hub_by_ID(href_list["catch_snaring"])
-		if(!hub || !length(hub.teleport_mobs()))
-			playsound(loc, 'sound/machines/buzz-sigh.ogg', 50, 1, -1)
-			audible_message(SPAN_WARNING("The [src.name] buzzes and state \"SNARE EITHER DISABLED OR NOT AVAILABLE, TRY TO PROBE IT AGAIN, IF YOU ARE SURE THAT THE SNARE IN A GOOD CONDITION OR CONNECTED TO USER.\""),
-							SPAN_WARNING("The [src.name] buzzes and state something."),
-							hearing_distance = 5
-						)
+	if(.)
+		return TRUE
 
-	if(href_list["add_id"])
-		var/new_id = input(user, "Enter HUB id.", "HUB ID")
-		if(length(new_id)) Adjacent(user) ? (hubs += new_id) : to_chat(user, "You are too far from [src].")
+	var/mob/user = ui.user
 
-	if(href_list["remove_id"])
-		hubs.Remove(href_list["remove_id"])
+	switch(action)
+		if("catch_snaring")
+			var/hub_id = params["hub_id"]
+			if(!istext(hub_id))
+				return FALSE
+			var/obj/machinery/bs_snare_hub/hub = find_hub_by_ID(hub_id)
+			if(!hub || !length(hub.teleport_mobs()))
+				playsound(loc, 'sound/machines/buzz-sigh.ogg', 50, 1, -1)
+				audible_message(SPAN_WARNING("The [src.name] buzzes and state \"SNARE EITHER DISABLED OR NOT AVAILABLE, TRY TO PROBE IT AGAIN, IF YOU ARE SURE THAT THE SNARE IN A GOOD CONDITION OR CONNECTED TO USER.\""),
+								SPAN_WARNING("The [src.name] buzzes and state something."),
+								hearing_distance = 5
+							)
+			return TRUE
 
-	if(href_list["set_id"])
-		var/obj/machinery/bs_snare_hub/h = find_hub_by_ID(href_list["set_id"])
-		if(h)
-			var/i = input(user, "Enter new BS Snare ID", "Snare ID", h.snare_id)
-			Adjacent(user) ? (h.snare_id = i) : to_chat(user, "You are too far from [src].")
-	return TOPIC_REFRESH
+		if("add_id")
+			var/new_id = params["hub_id"]
+			if(isnull(new_id) || !istext(new_id) || !length(trimtext(new_id)))
+				new_id = tgui_input_text(user, "Enter HUB id.", "HUB ID", max_length = MAX_NAME_LEN, encode = FALSE)
+			else
+				new_id = sanitize(new_id, MAX_NAME_LEN, encode = 0)
+			if(QDELETED(src) || !istext(new_id) || !length(new_id) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return TRUE
+			if(!(new_id in hubs))
+				hubs += new_id
+			return TRUE
+
+		if("remove_id")
+			var/hub_id = params["hub_id"]
+			if(!istext(hub_id))
+				return FALSE
+			hubs.Remove(hub_id)
+			return TRUE
+
+		if("set_id")
+			var/hub_id = params["hub_id"]
+			if(!istext(hub_id))
+				return FALSE
+			var/obj/machinery/bs_snare_hub/h = find_hub_by_ID(hub_id)
+			if(!h)
+				return TRUE
+			var/new_snare = tgui_input_text(user, "Enter new BS Snare ID", "Snare ID", h.snare_id, max_length = MAX_NAME_LEN, encode = FALSE)
+			if(QDELETED(src) || QDELETED(h) || isnull(new_snare) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return TRUE
+			h.snare_id = new_snare
+			return TRUE
+
+	return FALSE

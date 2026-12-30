@@ -188,42 +188,42 @@ export const AutowikiTarget = new Juke.Target({
 export const YarnTarget = new Juke.Target({
   parameters: [CiParameter],
   inputs: [
-    "mods/tgui/frontend/.yarn/+(cache|releases|plugins|sdks)/**/*",
-    "mods/tgui/frontend/**/package.json",
-    "mods/tgui/frontend/yarn.lock",
+    "tgui/.yarn/+(cache|releases|plugins|patches|sdks)/**/*",
+    "tgui/**/package.json",
+    "tgui/yarn.lock",
   ],
-  outputs: ["mods/tgui/frontend/.yarn/install-target"],
+  outputs: ["tgui/.yarn/install-target"],
   executes: () => yarn("install", "--immutable"),
 });
 
 export const TgFontTarget = new Juke.Target({
   dependsOn: [YarnTarget],
   inputs: [
-    "mods/tgui/frontend/.yarn/install-target",
-    "mods/tgui/frontend/packages/tgfont/**/*.+(js|cjs|svg)",
-    "mods/tgui/frontend/packages/tgfont/package.json",
+    "tgui/.yarn/install-target",
+    "tgui/packages/tgfont/**/*.+(js|cjs|svg)",
+    "tgui/packages/tgfont/package.json",
   ],
   outputs: [
-    "mods/tgui/frontend/packages/tgfont/dist/tgfont.css",
-    "mods/tgui/frontend/packages/tgfont/dist/tgfont.eot",
-    "mods/tgui/frontend/packages/tgfont/dist/tgfont.woff2",
-    "mods/tgui/frontend/packages/tgfont/static/tgfont.css",
-    "mods/tgui/frontend/packages/tgfont/static/tgfont.eot",
-    "mods/tgui/frontend/packages/tgfont/static/tgfont.woff2",
+    "tgui/packages/tgfont/dist/tgfont.css",
+    "tgui/packages/tgfont/dist/tgfont.eot",
+    "tgui/packages/tgfont/dist/tgfont.woff2",
+    "tgui/packages/tgfont/static/tgfont.css",
+    "tgui/packages/tgfont/static/tgfont.eot",
+    "tgui/packages/tgfont/static/tgfont.woff2",
   ],
   executes: async () => {
     await yarn("workspace", "tgfont", "tgfont:build");
     fs.copyFileSync(
-      "mods/tgui/frontend/packages/tgfont/dist/tgfont.css",
-      "mods/tgui/frontend/packages/tgfont/static/tgfont.css",
+      "tgui/packages/tgfont/dist/tgfont.css",
+      "tgui/packages/tgfont/static/tgfont.css",
     );
     fs.copyFileSync(
-      "mods/tgui/frontend/packages/tgfont/dist/tgfont.eot",
-      "mods/tgui/frontend/packages/tgfont/static/tgfont.eot",
+      "tgui/packages/tgfont/dist/tgfont.eot",
+      "tgui/packages/tgfont/static/tgfont.eot",
     );
     fs.copyFileSync(
-      "mods/tgui/frontend/packages/tgfont/dist/tgfont.woff2",
-      "mods/tgui/frontend/packages/tgfont/static/tgfont.woff2",
+      "tgui/packages/tgfont/dist/tgfont.woff2",
+      "tgui/packages/tgfont/static/tgfont.woff2",
     );
     await yarn("exec", "prettier", "--write", "packages/tgfont/static/tgfont.css");
   },
@@ -232,15 +232,16 @@ export const TgFontTarget = new Juke.Target({
 export const TguiTarget = new Juke.Target({
   dependsOn: [YarnTarget],
   inputs: [
-    "mods/tgui/frontend/.yarn/install-target",
-    "mods/tgui/frontend/webpack.config.js",
-    "mods/tgui/frontend/**/package.json",
-    "mods/tgui/frontend/packages/**/*.+(js|cjs|ts|tsx|scss)",
-    "mods/tgui/frontend/packages/tgfont/static/**",
+    "tgui/.yarn/install-target",
+    "tgui/.swcrc",
+    "tgui/webpack.config.js",
+    "tgui/**/package.json",
+    "tgui/packages/**/*.+(js|jsx|cjs|ts|tsx|scss|svg|png|jpg)",
+    "tgui/packages/tgfont/static/**",
   ],
   outputs: [
-    "mods/tgui/frontend/public/tgui.bundle.css",
-    "mods/tgui/frontend/public/tgui.bundle.js",
+    "tgui/public/tgui.bundle.css",
+    "tgui/public/tgui.bundle.js",
   ],
   executes: () => yarn("tgui:build"),
 });
@@ -323,15 +324,15 @@ export const AllTarget = new Juke.Target({
 
 export const TguiCleanTarget = new Juke.Target({
   executes: async () => {
-    Juke.rm("mods/tgui/frontend/public/.tmp", { recursive: true });
-    Juke.rm("mods/tgui/frontend/public/*.map");
-    Juke.rm("mods/tgui/frontend/public/*.{chunk,bundle,hot-update}.*");
-    Juke.rm("mods/tgui/frontend/packages/tgfont/dist", { recursive: true });
-    Juke.rm("mods/tgui/frontend/.yarn/{cache,unplugged,webpack}", { recursive: true });
-    Juke.rm("mods/tgui/frontend/.yarn/build-state.yml");
-    Juke.rm("mods/tgui/frontend/.yarn/install-state.gz");
-    Juke.rm("mods/tgui/frontend/.yarn/install-target");
-    Juke.rm("mods/tgui/frontend/.pnp.*");
+    Juke.rm("tgui/public/.tmp", { recursive: true });
+    Juke.rm("tgui/public/*.map");
+    Juke.rm("tgui/public/*.{chunk,bundle,hot-update}.*");
+    Juke.rm("tgui/packages/tgfont/dist", { recursive: true });
+    Juke.rm("tgui/.yarn/{cache,unplugged,webpack}", { recursive: true });
+    Juke.rm("tgui/.yarn/build-state.yml");
+    Juke.rm("tgui/.yarn/install-state.gz");
+    Juke.rm("tgui/.yarn/install-target");
+    Juke.rm("tgui/.pnp.*");
   },
 });
 
@@ -349,7 +350,7 @@ export const CleanTarget = new Juke.Target({
 export const CleanAllTarget = new Juke.Target({
   dependsOn: [CleanTarget],
   executes: async () => {
-    Juke.rm("mods/tgui/frontend/.yarn/global", { recursive: true });
+    Juke.rm("tgui/.yarn/global", { recursive: true });
   },
 });
 

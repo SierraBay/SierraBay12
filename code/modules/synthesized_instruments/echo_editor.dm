@@ -1,63 +1,100 @@
+// [SIERRA-EDIT] - Migrate Echo Editor from NanoUI to TGUI 6
 /datum/nano_module/echo_editor
 	name = "Echo Editor"
 	available_to_ai = 0
 	var/datum/sound_player/player
 	var/atom/source
 
-
 /datum/nano_module/echo_editor/New(datum/sound_player/player)
 	src.host = player.actual_instrument
 	src.player = player
 
+/datum/nano_module/echo_editor/Destroy()
+	player = null
+	source = null
+	return ..()
+
+/datum/nano_module/echo_editor/tgui_host(mob/user)
+	return host ? host : src
+
+/datum/nano_module/echo_editor/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
 
 /datum/nano_module/echo_editor/ui_interact(mob/user, ui_key = "echo_editor", datum/nanoui/ui = null, force_open = 0)
-	var/list/list/data = list()
-	data["echo_params"] = list()
-	for (var/i=1 to 18)
-		var/list/echo_data = list()
-		echo_data["index"] = i
-		echo_data["name"] = GLOB.musical_config.echo_param_names[i]
-		echo_data["value"] = src.player.echo[i]
-		echo_data["real"] = GLOB.musical_config.echo_params_bounds[i][3]
-		data["echo_params"] += list(echo_data)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new (user, src, ui_key, "echo_editor.tmpl", "Echo Editor", 300, 600)
-		ui.set_initial_data(data)
+/datum/nano_module/echo_editor/tgui_interact(mob/user, datum/tgui/ui = null, datum/tgui/parent_ui = null, custom_state = null)
+	if(!player)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "EchoEditor", name, parent_ui)
 		ui.open()
 
+/datum/nano_module/echo_editor/tgui_static_data(mob/user)
+	var/list/params_list = list()
+	for(var/i in 1 to 18)
+		var/list/bounds = GLOB.musical_config.echo_params_bounds[i]
+		params_list += list(list(
+			"index" = i,
+			"name" = GLOB.musical_config.echo_param_names[i],
+			"desc" = GLOB.musical_config.echo_param_desc[i],
+			"min" = bounds[1],
+			"max" = bounds[2],
+			"default" = GLOB.musical_config.echo_default[i],
+			"real" = bounds[3] ? TRUE : FALSE,
+		))
+	return list("params" = params_list)
 
-/datum/nano_module/echo_editor/Topic(href, href_list)
-	if (..())
-		return 1
+/datum/nano_module/echo_editor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/values = list()
+	if(player && islist(player.echo))
+		for(var/i in 1 to 18)
+			values += player.echo[i]
+	return list("values" = values)
 
-	var/target = href_list["target"]
-	var/index = text2num(href_list["index"])
-	if (href_list["index"] && !(index in 1 to 18))
-		to_chat(usr, "Wrong index was provided: [index]")
-		return 0
+/datum/nano_module/echo_editor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!player || !islist(player.echo))
+		return FALSE
 
-	var/name = GLOB.musical_config.echo_param_names[index]
-	var/desc = GLOB.musical_config.echo_param_desc[index]
-	var/default = GLOB.musical_config.echo_default[index]
-	var/list/bounds = GLOB.musical_config.echo_params_bounds[index]
-	var/bound_min = bounds[1]
-	var/bound_max = bounds[2]
-	var/reals_allowed = bounds[3]
-
-	switch (target)
-		if ("set")
-			var/new_value = min(max(input(usr, "[name]: [bound_min] - [bound_max]") as num, bound_min), bound_max)
-			if (!isnum(new_value))
-				return
-			new_value = reals_allowed ? new_value : round(new_value)
-			src.player.echo[index] = new_value
-		if ("reset")
-			src.player.echo[index] = default
-		if ("reset_all")
-			src.player.echo = GLOB.musical_config.echo_default.Copy()
-		if ("desc")
-			to_chat(usr, "[name]: from [bound_min] to [bound_max] (default: [default])<br>[desc]")
-
-	return 1
+	switch(action)
+		if("reset_all")
+			player.echo = GLOB.musical_config.echo_default.Copy()
+			return TRUE
+		if("set", "reset", "desc")
+			var/index = text2num(params["index"])
+			if(!isnum(index) || isnan(index) || isinf(index))
+				return FALSE
+			index = round(index)
+			if(!(index in 1 to 18))
+				return FALSE
+			var/param_name = GLOB.musical_config.echo_param_names[index]
+			var/param_desc = GLOB.musical_config.echo_param_desc[index]
+			var/default_val = GLOB.musical_config.echo_default[index]
+			var/list/bounds = GLOB.musical_config.echo_params_bounds[index]
+			var/bound_min = bounds[1]
+			var/bound_max = bounds[2]
+			var/reals_allowed = bounds[3]
+			switch(action)
+				if("set")
+					var/new_value
+					if(!isnull(params["value"]))
+						new_value = text2num(params["value"])
+					else
+						new_value = tgui_input_number(ui.user, "[param_name]: [bound_min] - [bound_max]", param_name, player.echo[index], bound_max, bound_min, round_value = !reals_allowed, tgui_state = state)
+					if(!isnum(new_value) || isnan(new_value) || isinf(new_value))
+						return FALSE
+					new_value = clamp(new_value, bound_min, bound_max)
+					player.echo[index] = reals_allowed ? round(new_value, 0.001) : round(new_value)
+					return TRUE
+				if("reset")
+					player.echo[index] = default_val
+					return TRUE
+				if("desc")
+					to_chat(ui.user, "[param_name]: from [bound_min] to [bound_max] (default: [default_val])<br>[param_desc]")
+					return FALSE
+	return FALSE
+// [/SIERRA-EDIT]

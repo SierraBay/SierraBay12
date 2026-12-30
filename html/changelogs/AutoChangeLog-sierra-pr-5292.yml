@@ -1,0 +1,4 @@
+author: Aigamuxa
+changes:
+  - bugfix: Пофиксил пропадающий прицел оружия при зажиме по хуману
+delete-after: true

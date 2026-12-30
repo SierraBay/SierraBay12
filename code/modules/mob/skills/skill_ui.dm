@@ -4,6 +4,9 @@
 	available_to_ai = FALSE
 	var/datum/skillset/skillset
 	var/template = "skill_ui.tmpl"
+// [SIERRA-ADD] - TGUI interface component name
+	var/tgui_interface = "SkillUi"
+// [/SIERRA-ADD]
 	var/hide_unskilled = FALSE
 
 /datum/nano_module/skill_ui/New(datum/host, topic_manager, datum/skillset/override)
@@ -21,17 +24,48 @@
 	skillset = null
 	. = ..()
 
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /datum/nano_module/skill_ui/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.self_state)
-	if(!skillset)
+	tgui_interact(user)
+
+/datum/nano_module/skill_ui/tgui_host(mob/user)
+	return host ? host : src
+
+/datum/nano_module/skill_ui/tgui_state(mob/user)
+	return GLOB.tgui_self_state
+
+/datum/nano_module/skill_ui/tgui_status(mob/user, datum/tgui_state/state)
+	if(QDELETED(skillset) || QDELETED(skillset.owner) || !user?.client)
+		return STATUS_CLOSE
+	return ..()
+
+/datum/nano_module/skill_ui/tgui_interact(mob/user, datum/tgui/ui)
+	if(!skillset || !skillset.owner)
 		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, tgui_interface, "Skills")
+		ui.open()
+
+/datum/nano_module/skill_ui/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(!skillset || !skillset.owner)
+		return list()
 	var/list/data = skillset.get_nano_data(hide_unskilled)
 	data += get_data(data)
+	return data
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, template, "Skills", 600, 900, src, state = state)
-		ui.set_initial_data(data)
-		ui.open()
+/datum/nano_module/skill_ui/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!skillset || !skillset.owner)
+		return FALSE
+
+	if(action == "toggle_hide_unskilled")
+		hide_unskilled = !hide_unskilled
+		return TRUE
+	return FALSE
+// [/SIERRA-EDIT]
 
 /datum/nano_module/skill_ui/Topic(href, href_list)
 	if(..())
@@ -113,6 +147,9 @@ The generic antag version.
 	var/list/currently_selected
 	var/buff_type = /datum/skill_buff/antag
 	template = "skill_ui_antag.tmpl"
+// [SIERRA-ADD] - TGUI interface component name for antag skill picker
+	tgui_interface = "SkillUiAntag"
+// [/SIERRA-ADD]
 
 /datum/nano_module/skill_ui/antag/get_data(data)
 	. = ..()
@@ -144,6 +181,52 @@ The generic antag version.
 		selection_data += list(level_data)
 	.["selection_data"] = selection_data
 	.["can_choose"] = can_choose()
+
+// [SIERRA-ADD] - TGUI action handler for antag skill selection
+/datum/nano_module/skill_ui/antag/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!skillset || !skillset.owner)
+		return FALSE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("add_skill")
+			var/ref = params["skill"]
+			var/level = params["level"]
+			var/skill_type = istext(ref) ? locate(ref) : null
+			if(!ispath(skill_type, /singleton/hierarchy/skill) || !isnum(level))
+				return FALSE
+			level = round(level)
+			if(!can_choose() || !can_select(skill_type, level))
+				return FALSE
+			select(skill_type, level)
+			skillset.refresh_uis()
+			return TRUE
+		if("remove_skill")
+			var/ref = params["skill"]
+			var/skill_type = istext(ref) ? locate(ref) : null
+			if(!ispath(skill_type, /singleton/hierarchy/skill))
+				return FALSE
+			deselect(skill_type)
+			skillset.refresh_uis()
+			return TRUE
+		if("submit")
+			if(!can_choose())
+				return FALSE
+			if(tgui_alert(user, "Are you sure you want to commit this selection? You won't be able to change it again.", "Warning", list("Yes", "No"), tgui_state = state) != "Yes")
+				return FALSE
+			if(!can_choose() || QDELETED(skillset) || QDELETED(skillset.owner))
+				return FALSE
+			commit()
+			return TRUE
+		if("admin_reset")
+			if(user.client)
+				user.client.adminhelp("I am requesting an antag skill selection reset.")
+			return TRUE
+	return FALSE
+// [/SIERRA-ADD]
 
 /datum/nano_module/skill_ui/antag/Topic(href, href_list)
 	if(..())
@@ -250,6 +333,88 @@ Admin version, with debugging options.
 */
 /datum/nano_module/skill_ui/admin
 	template = "skill_ui_admin.tmpl"
+// [SIERRA-ADD] - TGUI backend for admin skill editor
+	tgui_interface = "SkillUiAdmin"
+
+/datum/nano_module/skill_ui/admin/tgui_state(mob/user)
+	return GLOB.tgui_admin_state
+
+/datum/nano_module/skill_ui/admin/tgui_close(mob/user)
+	qdel(src)
+
+/datum/nano_module/skill_ui/admin/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!skillset || !skillset.owner || !isadmin(ui.user))
+		return FALSE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("reset_antag")
+			for(var/datum/skill_buff/buff in skillset.owner.fetch_buffs_of_type(/datum/skill_buff/antag))
+				buff.remove()
+			log_and_message_admins("SKILLS: [key_name_admin(skillset.owner)] has been granted a reset of antag skills.")
+			return TRUE
+		if("reset_buffs")
+			for(var/datum/skill_buff/buff in skillset.owner.fetch_buffs_of_type(/datum/skill_buff))
+				buff.remove()
+			log_and_message_admins("SKILLS: All skill buffs have been removed from [key_name_admin(skillset.owner)].")
+			return TRUE
+		if("reset_hard")
+			log_and_message_admins("SKILLS: The skillset of [key_name_admin(skillset.owner)] has been reset.")
+			skillset.owner.reset_skillset()
+			return TRUE
+		if("prefs")
+			var/my_client = skillset.owner.client
+			if(!my_client)
+				to_chat(user, "Mob client not found.")
+				return FALSE
+			var/datum/job/job = skillset.owner.mind && SSjobs.get_by_title(skillset.owner.mind.assigned_role)
+			if(!job)
+				to_chat(user, "Valid job not found.")
+				return FALSE
+			skillset.obtain_from_client(job, my_client)
+			log_and_message_admins("SKILLS: The job skills for [key_name_admin(skillset.owner)] have been imported.")
+			return TRUE
+		if("antag")
+			var/datum/antagonist/antag = skillset.owner.mind && player_is_antag(skillset.owner.mind)
+			if(!antag)
+				to_chat(user, "Mob lacks valid antag status.")
+				return FALSE
+			if(!istype(antag.skill_setter))
+				to_chat(user, "Antag has no skill setter assigned.")
+				return FALSE
+			antag.skill_setter.initialize_skills(skillset)
+			log_and_message_admins("SKILLS: The antag skills for [key_name_admin(skillset.owner)] have been re-initialized.")
+			return TRUE
+		if("refresh")
+			skillset.refresh_uis()
+			return TRUE
+		if("value_hit")
+			var/ref = params["skill"]
+			var/skill_type = istext(ref) ? locate(ref) : null
+			var/raw_val = params["value"]
+			if(!ispath(skill_type, /singleton/hierarchy/skill) || !isnum(raw_val))
+				return FALSE
+			var/new_val = sanitize_integer(raw_val, SKILL_MIN, SKILL_MAX, SKILL_MIN)
+			var/old_val = skillset.get_value(skill_type)
+			if(new_val == old_val)
+				return FALSE
+			var/datum/skill_buff/admin/buff
+			var/buffs = skillset.owner.fetch_buffs_of_type(/datum/skill_buff/admin, 0)
+			if(length(buffs))
+				buff = buffs[1]
+			if(buff)
+				buff.change_value(skill_type, new_val)
+			else
+				var/buff_list = list()
+				buff_list[skill_type] = new_val - old_val
+				skillset.owner.buff_skill(buff_list, buff_type = /datum/skill_buff/admin)
+			log_and_message_admins("SKILLS: The skill values of [key_name_admin(skillset.owner)] have been altered.")
+			return TRUE
+	return FALSE
+// [/SIERRA-ADD]
 
 /datum/nano_module/skill_ui/admin/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.admin_state)
 	..() //Uses different default state.

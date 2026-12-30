@@ -271,7 +271,6 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
-/obj/structure/catwalk,
 /turf/simulated/floor/plating/vox,
 /area/voxship/entrance)
 "aP" = (
@@ -283,7 +282,6 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/structure/catwalk,
 /turf/simulated/floor/plating/vox,
 /area/voxship/entrance)
 "aQ" = (
@@ -510,7 +508,6 @@
 	dir = 1;
 	start_pressure = 4000
 	},
-/obj/structure/catwalk,
 /turf/simulated/floor/plating/vox,
 /area/voxship/entrance)
 "bq" = (
@@ -714,7 +711,6 @@
 /obj/machinery/atmospherics/unary/tank/nitrogen{
 	dir = 8
 	},
-/obj/structure/catwalk,
 /turf/simulated/floor/plating/vox,
 /area/voxship/entrance)
 "bR" = (
@@ -2596,9 +2592,7 @@
 /turf/space,
 /area/space)
 "fT" = (
-/obj/machinery/atmospherics/unary/engine{
-	dir = 1
-	},
+/obj/structure/shuttle/engine/propulsion,
 /turf/space,
 /area/space)
 "fU" = (

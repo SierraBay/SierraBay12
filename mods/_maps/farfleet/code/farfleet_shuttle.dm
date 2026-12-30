@@ -24,7 +24,7 @@
 	shuttle = "SNZ Baydarka"
 	fore_dir = WEST
 	color = "#ff7300"
-	vessel_mass = 1280
+	vessel_mass = 1100
 	vessel_size = SHIP_SIZE_TINY
 
 
@@ -47,7 +47,7 @@
 	landmark_tag = "nav_hangar_snzalt"
 
 /obj/shuttle_landmark/snz/dock
-	name = "Dock PRSD-3"
+	name = "Dock PORT-3"
 	landmark_tag = "nav_snz_dock"
 	docking_controller = "rescue_shuttle_dock_airlock"
 

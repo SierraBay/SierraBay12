@@ -4,7 +4,9 @@
 /turf/simulated/floor/exoplanet/titan_water/minimal,
 /area/template_noop)
 "bn" = (
-/obj/paint/nt_white/playable_yacht,
+/obj/paint{
+	color = "#eeeeee"
+	},
 /obj/anomaly_blocker,
 /turf/simulated/wall/r_wall/hull,
 /area/template_noop)
@@ -29,7 +31,9 @@
 /turf/simulated/floor/exoplanet/titan_water/minimal,
 /area/template_noop)
 "eQ" = (
-/obj/paint/nt_white/playable_yacht,
+/obj/paint{
+	color = "#eeeeee"
+	},
 /turf/simulated/wall/r_wall/hull,
 /area/template_noop)
 "gq" = (
@@ -51,7 +55,9 @@
 /turf/simulated/floor/exoplanet/titan_water/minimal,
 /area/template_noop)
 "lP" = (
-/obj/paint/nt_white/playable_yacht,
+/obj/paint{
+	color = "#eeeeee"
+	},
 /turf/simulated/wall/r_wall/hull/titan_no_opacity,
 /area/template_noop)
 "mb" = (
@@ -99,7 +105,9 @@
 /obj/machinery/atmospherics/unary/engine{
 	dir = 1
 	},
-/obj/paint/nt_white/playable_yacht,
+/obj/paint{
+	color = "#eeeeee"
+	},
 /turf/simulated/wall/r_wall/hull,
 /area/template_noop)
 "CS" = (
@@ -107,7 +115,9 @@
 /turf/simulated/floor/exoplanet/titan_water/minimal,
 /area/template_noop)
 "CW" = (
-/obj/paint/nt_white/playable_yacht,
+/obj/paint{
+	color = "#eeeeee"
+	},
 /obj/anomaly_blocker,
 /turf/simulated/wall/r_wall/hull/titan_no_opacity,
 /area/template_noop)
@@ -129,7 +139,8 @@
 /turf/simulated/floor/exoplanet/titan_water/minimal,
 /area/template_noop)
 "NR" = (
-/obj/paint/nt_white/playable_yacht{
+/obj/paint{
+	color = "#eeeeee";
 	opacity = 1
 	},
 /turf/simulated/wall/r_wall/hull/titan_no_opacity,

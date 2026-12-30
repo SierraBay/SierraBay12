@@ -22,100 +22,148 @@
 	..()
 	var/datum/nano_module/program/vr_control/VRC = NM
 	if(istype(VRC))
-		VRC.emagged = computer.emagged()
+// [SIERRA-EDIT] - Push TGUI updates and refresh static templates when emag state changes
+		var/new_emagged = !!computer?.emagged()
+		if(VRC.emagged != new_emagged)
+			VRC.emagged = new_emagged
+			VRC.update_tgui_static_data_for_all_viewers()
+		SStgui.update_uis(VRC)
+// [/SIERRA-EDIT]
 
 /datum/nano_module/program/vr_control
 	name = "VR Control"
 	var/prog_state = VRCONTROL_HOME
-	var/emagged
+	var/emagged = FALSE
 	var/area_cooldown = 0
 	var/list/simulated_objects = list()
 	var/selected_zone
 
-/datum/nano_module/program/vr_control/Topic(href, href_list)
-	if(..())
-		return TRUE
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
+/datum/nano_module/program/vr_control/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, state = null)
+	tgui_interact(user)
 
-	if (href_list["msg_all_occupants"])
-		var/our_msg = sanitize(input(usr, "Enter a message to send to all connected users.", "Message All") as null|text)
-		if (!our_msg)
-			return TRUE
-		for (var/mob/living/L in SSvirtual_reality.virtual_mobs_to_occupants)
-			to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>You hear a voice coming through speakers all around:</i></b> \"[our_msg]\"")))
-		to_chat(usr, SPAN_NOTICE("Message sent to all VR users: \"[our_msg]\""))
-		return TRUE
+/datum/nano_module/program/vr_control/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "VrControl", name)
+		ui.open()
 
-	if (href_list["msg_occupant"])
-		var/mob/living/L = locate(href_list["msg_occupant"]) in SSvirtual_reality.virtual_mobs_to_occupants
-		if (!L)
-			to_chat(usr, SPAN_WARNING("The system could not find the specified user: [href_list["msg_occupant"]]"))
-			return TRUE
-		var/our_msg = sanitize(input(usr, "Enter a message to send to [L].", "Message User") as null|text)
-		if (!our_msg)
-			return TRUE
-		to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>A holographic message appears in front of you:</i></b> \"[our_msg]\"")))
-		to_chat(usr, SPAN_NOTICE("Message sent to [L]: \"[our_msg]\""))
-		return TRUE
+/datum/nano_module/program/vr_control/tgui_static_data(mob/user)
+	var/list/templates = list()
+	for(var/template_name in GLOB.vr_areas)
+		templates += list(list("name" = template_name))
 
-	if (href_list["load_template"])
-		spawn(0)
-			SSvirtual_reality.load_template(src, usr, selected_zone, href_list["load_template"])
-	if (href_list["select_zone"])
-		selected_zone = href_list["select_zone"]
-		if (!selected_zone || !GLOB.active_vr_areas[selected_zone])
-			selected_zone = null
-			to_chat(usr, SPAN_WARNING("The system could not find the specified VR zone: [href_list["select_zone"]]"))
-			return TRUE
-		to_chat(usr, SPAN_NOTICE("Selected VR zone: [selected_zone]"))
-		return TRUE
+	var/list/emag_templates = null
+	if(emagged)
+		emag_templates = list()
+		for(var/template_name in GLOB.emagged_vr_areas)
+			emag_templates += list(list("name" = template_name))
 
-/datum/nano_module/program/vr_control/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, state = GLOB.default_state)
-	var/list/data = host.initial_data()
+	return list(
+		"templates" = templates,
+		"emag_templates" = emag_templates,
+	)
 
-	data["on_cooldown"] = area_cooldown > world.time
-	data["occupants"] = list()
-	for (var/mob/living/L in SSvirtual_reality.virtual_occupants_to_mobs)
+/datum/nano_module/program/vr_control/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_ntos_header_data(user)
+	data["on_cooldown"] = (area_cooldown > world.time)
+	data["cooldown_remaining"] = max(0, round((area_cooldown - world.time) / 10))
+	data["selected_zone"] = selected_zone
+
+	var/list/occupants = list()
+	for(var/mob/living/L as anything in SSvirtual_reality.virtual_occupants_to_mobs)
 		var/mob/living/virtual = SSvirtual_reality.get_surrogate_for(L)
-		var/list/occupant_info = list()
-		occupant_info["name"] = "[L.real_name] - [virtual.mind.assigned_role]"
-		occupant_info["mob_ref"] = "\ref[virtual]"
+		if(!istype(virtual))
+			continue
+		var/role = virtual.mind?.assigned_role || "Unknown"
+		occupants += list(list(
+			"name" = "[L.real_name] - [role]",
+			"mob_ref" = "\ref[virtual]",
+		))
+	data["occupants"] = occupants
 
-		data["occupants"] += list(occupant_info)
-
-	data["active_templates"] = list()
-	for (var/zone in GLOB.active_vr_areas)
+	var/list/active_templates = list()
+	for(var/zone in GLOB.active_vr_areas)
 		if(zone in SSvirtual_reality.special_zones)
 			continue
-
-		var/list/template_data = list()
-		template_data["name"] = zone
 		var/area/active_area = GLOB.active_vr_areas[zone]
-		template_data["template"] = active_area.name
-		template_data["selected"] = selected_zone
-		template_data["zone"] = zone
-		data["active_templates"] += list(template_data)
-	data["templates"] = list()
-	for (var/V in GLOB.vr_areas)
-		var/list/template_data = list()
-		template_data["name"] = V
+		if(!istype(active_area))
+			continue
+		active_templates += list(list(
+			"name" = zone,
+			"zone" = zone,
+			"template" = active_area.name,
+			"selected" = (selected_zone == zone),
+		))
+	data["active_templates"] = active_templates
+	return data
 
-		data["templates"] += list(template_data)
+/datum/nano_module/program/vr_control/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
 
-	if (emagged)
-		data["emag_templates"] = list()
-		for (var/V in GLOB.emagged_vr_areas)
-			var/list/template_data = list()
-			template_data["name"] = V
+	var/mob/user = ui.user
+	if(!user)
+		return FALSE
 
-			data["emag_templates"] += list(template_data)
+	switch(action)
+		if("msg_all_occupants")
+			var/our_msg = tgui_input_text(user, "Enter a message to send to all connected users.", "Message All", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			our_msg = our_msg ? sanitize(our_msg) : null
+			if(!our_msg)
+				return FALSE
+			for(var/mob/living/L as anything in SSvirtual_reality.virtual_mobs_to_occupants)
+				to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>You hear a voice coming through speakers all around:</i></b> \"[our_msg]\"")))
+			to_chat(user, SPAN_NOTICE("Message sent to all VR users: \"[our_msg]\""))
+			return TRUE
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "vr_control.tmpl", name, 450, 600, state = state)
-		ui.auto_update_layout = TRUE
-		ui.set_auto_update(1)
-		ui.set_initial_data(data)
-		ui.open()
+		if("msg_occupant")
+			var/mob_ref = params["mob_ref"]
+			if(!istext(mob_ref))
+				return FALSE
+			var/mob/living/L = locate(mob_ref) in SSvirtual_reality.virtual_mobs_to_occupants
+			if(!istype(L))
+				to_chat(user, SPAN_WARNING("The system could not find the specified user."))
+				return FALSE
+			var/our_msg = tgui_input_text(user, "Enter a message to send to [L].", "Message User", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			our_msg = our_msg ? sanitize(our_msg) : null
+			if(!our_msg)
+				return FALSE
+			to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>A holographic message appears in front of you:</i></b> \"[our_msg]\"")))
+			to_chat(user, SPAN_NOTICE("Message sent to [L]: \"[our_msg]\""))
+			return TRUE
+
+		if("select_zone")
+			var/zone = params["zone"]
+			if(!istext(zone) || !GLOB.active_vr_areas[zone] || (zone in SSvirtual_reality.special_zones))
+				selected_zone = null
+				to_chat(user, SPAN_WARNING("The system could not find the specified VR zone."))
+				return TRUE
+			selected_zone = zone
+			to_chat(user, SPAN_NOTICE("Selected VR zone: [selected_zone]"))
+			return TRUE
+
+		if("load_template")
+			var/template_name = params["template"]
+			if(!istext(template_name))
+				return FALSE
+			var/is_standard = (template_name in GLOB.vr_areas)
+			var/is_emagged_tpl = emagged && (template_name in GLOB.emagged_vr_areas)
+			if(!is_standard && !is_emagged_tpl)
+				to_chat(user, SPAN_WARNING("The system could not find the specified template."))
+				return FALSE
+			if(!selected_zone || !GLOB.active_vr_areas[selected_zone] || (selected_zone in SSvirtual_reality.special_zones))
+				to_chat(user, SPAN_WARNING("No VR zone selected. Cannot load template."))
+				return FALSE
+			if(area_cooldown > world.time)
+				to_chat(user, SPAN_WARNING("VR program is recalibrating, try again later."))
+				return FALSE
+			addtimer(new Callback(SSvirtual_reality, TYPE_PROC_REF(/datum/controller/subsystem/virtual_reality, load_template), src, user, selected_zone, template_name), 0)
+			return TRUE
+
+	return FALSE
+// [/SIERRA-EDIT]
 
 /datum/extension/interactive/ntos/get_ntnet_status()
 	if(on)

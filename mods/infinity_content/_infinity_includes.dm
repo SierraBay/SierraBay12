@@ -6,7 +6,6 @@
 #include "code\items\cash.dm"
 #include "code\items\fruit_jar.dm"
 #include "code\items\seva.dm"
-#include "code\machines\disposal.dm"
 #include "code\machines\floor_light.dm"
 #include "code\machines\machinery.dm"
 #include "code\machines\recharger.dm"

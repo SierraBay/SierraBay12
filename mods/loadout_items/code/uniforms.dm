@@ -752,6 +752,13 @@
 	sprite_sheets = list(
 		SPECIES_UNATHI = 'maps/torch/icons/mob/unathi/onmob_under_solgov_unathi.dmi'
 		)
+
+/obj/item/clothing/under/solgov/utility/expeditionary
+	icon = 'maps/torch/icons/obj/obj_under_solgov.dmi'
+	item_icons = list(slot_w_uniform_str = 'maps/torch/icons/mob/onmob_under_solgov.dmi')
+	sprite_sheets = list(
+		SPECIES_UNATHI = 'maps/torch/icons/mob/unathi/onmob_under_solgov_unathi.dmi'
+		)
 // Override end
 
 /obj/item/clothing/under/barc
@@ -778,3 +785,194 @@
 	icon_state = "edgy"
 	item_state = "edgy"
 	worn_state = "edgy"
+
+/obj/item/clothing/under/highwaistpants
+	name = "high waist pants"
+	desc = "A pair of brown high-waisted pants. Comes with a black shirt!"
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "high_waist_pants"
+	worn_state = "high_waist_pants"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/sweaterdress
+	name = "open-back sweater dress"
+	desc = "Sweaters are for when it's cold. This one barely covers your hips and leaves your back and shoulders bare, yet guards the neckline like a state secret. Make up your mind already."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "sweaterdress"
+	worn_state = "sweaterdress"
+	gender_icons = 1
+	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/martial
+	name = "hakama"
+	desc = "A dark blue kimono jacket and wide pleated black hakama pants. Swordsmanship not included."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "hakama"
+	worn_state = "hakama"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/martial/gi
+	name = "white gi"
+	desc = "A plain white martial arts uniform. The belt has to be earned."
+	icon_state = "gi_white"
+	worn_state = "gi_white"
+
+/obj/item/clothing/under/tequila
+	name = "rumpled shirt and flared trousers"
+	desc = "A rumpled white shirt tucked into mustard flared trousers. The faded tag reads 'Tequila & Sunset'. It has clearly survived a very long night."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "tequila_shirt"
+	worn_state = "tequila_shirt"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/kinema
+	name = "white shirt and brown slacks"
+	desc = "A neat short-sleeved shirt and brown slacks by 'Kinema Motorwear'. The pocket is exactly the size of a notebook."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "kinema_shirt"
+	worn_state = "kinema_shirt"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX) // нет спрайтов под их тела
+
+/obj/item/clothing/under/veymed
+	name = "\improper Vey-Med uniform"
+	desc = "A clean white uniform belonging to Vey-Med, a medical corporation known for its scanners, prosthetics and replicants."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "veymed"
+	worn_state = "veymed"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/xion
+	name = "\improper Xion Industrial jumpsuit"
+	desc = "A bright orange jumpsuit belonging to Xion Industrial, a manufacturer of industrial equipment and robotics."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "xion"
+	worn_state = "xion"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/einstein
+	name = "\improper Einstein Engines jumpsuit"
+	desc = "A reflective work jumpsuit belonging to Einstein Engines, a corporation that builds ship engines and reactors."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "einstein"
+	worn_state = "einstein"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/xynergy
+	name = "\improper Xynergy field jumpsuit"
+	desc = "A white field jumpsuit with knee guards and blue and purple stripes belonging to Xynergy, a corporation that captures space fauna and builds xenobiology equipment."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "xynergy"
+	worn_state = "xynergy"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/freetrade
+	name = "\improper Free Trade Union flight suit"
+	desc = "A green flight suit with golden stripes, popular among merchants of the Free Trade Union."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "freetrade"
+	worn_state = "freetrade"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/gilthari
+	name = "\improper Gilthari Exports suit"
+	desc = "A set of suit pants and a cream shirt belonging to Gilthari Exports, a Martian producer of luxury goods and alcohol."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "suit_gilthari"
+	worn_state = "suit_gilthari"
+	accessories = list(/obj/item/clothing/accessory/toggleable/corpjacket/gilthari, /obj/item/clothing/accessory/corptie/gilthari)
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+/obj/item/clothing/under/sibi
+	name = "\improper SIBI suit"
+	desc = "A set of suit pants and a white shirt belonging to the Solar Investigation Bureau Inc, a private detective agency."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "suit_sibi"
+	worn_state = "suit_sibi"
+	accessories = list(/obj/item/clothing/accessory/toggleable/corpjacket/sibi, /obj/item/clothing/accessory/corptie/sibi)
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)
+
+// Форма из ядра почти не отличалась от DAIS, перекрашена под логотип
+/obj/item/clothing/under/slate
+	desc = "Charcoal work clothes with crimson and orange shoulders belonging to Slate Sisters Engineering, a shipbuilding and asteroid excavation firm."
+	icon = 'mods/loadout_items/icons/obj_under.dmi'
+	item_icons = list(
+		slot_w_uniform_str = 'mods/loadout_items/icons/onmob_under.dmi',
+		slot_l_hand_str = 'mods/loadout_items/icons/inhand_l.dmi',
+		slot_r_hand_str = 'mods/loadout_items/icons/inhand_r.dmi',
+	)
+	icon_state = "slate"
+	worn_state = "slate"
+	gender_icons = 1
+	species_restricted = list("exclude", SPECIES_NABBER, SPECIES_UNATHI, SPECIES_VOX)

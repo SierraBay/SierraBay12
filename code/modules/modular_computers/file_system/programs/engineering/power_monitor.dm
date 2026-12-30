@@ -56,33 +56,7 @@
 // If PC is not null header template is loaded. Use PC.get_header_data() to get relevant nanoui data from it. All data entries begin with "PC_...."
 // In future it may be expanded to other modular computer devices.
 /datum/nano_module/program/power_monitor/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
-	var/list/data = host.initial_data(program)
-
-	var/list/sensors = list()
-	// Focus: If it remains null if no sensor is selected and UI will display sensor list, otherwise it will display sensor reading.
-	var/obj/machinery/power/sensor/focus = null
-
-	// Build list of data from sensor readings.
-	for(var/obj/machinery/power/sensor/S in grid_sensors)
-		sensors.Add(list(list(
-		"name" = S.name_tag,
-		"alarm" = S.check_grid_warning()
-		)))
-		if(S.name_tag == active_sensor)
-			focus = S
-
-	data["all_sensors"] = sensors
-	if(focus)
-		data["focus"] = focus.return_reading_data()
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "power_monitor.tmpl", "Power Monitoring Console", 800, 500, state = state)
-		if(host && host.update_layout()) // This is necessary to ensure the status bar remains updated along with rest of the UI.
-			ui.auto_update_layout = 1
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 // Refreshes list of active sensors kept on this computer.
 /datum/nano_module/program/power_monitor/proc/refresh_sensors()
@@ -117,3 +91,66 @@
 	else if( href_list["setsensor"] )
 		active_sensor = href_list["setsensor"]
 		. = 1
+
+/datum/nano_module/program/power_monitor/tgui_host(mob/user)
+	return nano_host()
+
+/datum/nano_module/program/power_monitor/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/datum/nano_module/program/power_monitor/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user?.client)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "NtosPowerMonitor", "Power Monitoring Console")
+		ui.open()
+
+/datum/nano_module/program/power_monitor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_ntos_header_data(user)
+	if(!islist(grid_sensors))
+		refresh_sensors()
+
+	var/list/sensors = list()
+	var/obj/machinery/power/sensor/focus = null
+
+	for(var/obj/machinery/power/sensor/S as anything in grid_sensors)
+		if(QDELETED(S))
+			continue
+		sensors += list(list(
+			"name" = S.name_tag,
+			"alarm" = !!S.check_grid_warning(),
+		))
+		if(!isnull(active_sensor) && S.name_tag == active_sensor)
+			focus = S
+
+	if(!focus && !isnull(active_sensor))
+		active_sensor = null
+
+	data["all_sensors"] = sensors
+	data["focus"] = focus ? focus.return_reading_data() : null
+	return data
+
+/datum/nano_module/program/power_monitor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("clear")
+			active_sensor = null
+			return TRUE
+		if("refresh")
+			refresh_sensors()
+			return TRUE
+		if("setsensor")
+			var/target_name = params["setsensor"]
+			if(!istext(target_name) || !length(target_name))
+				return FALSE
+			for(var/obj/machinery/power/sensor/S as anything in grid_sensors)
+				if(!QDELETED(S) && S.name_tag == target_name)
+					active_sensor = target_name
+					return TRUE
+			return FALSE
+
+	return FALSE

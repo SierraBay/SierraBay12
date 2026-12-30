@@ -122,7 +122,7 @@ VAR_FINAL/global/datum/globals/GLOB
 #define GLOBAL_LIST_EMPTY(NAME) GLOBAL_LIST_AS_STEP(NAME, 0, list())
 
 
-#if DM_VERSION > 515
+#if DM_VERSION > 515 || defined(SPACEMAN_DMM) // [SIERRA-EDIT] - SpacemanDMM (MapDiffBot) reports DM_VERSION 515 but supports alist. Was: #if DM_VERSION > 515
 
 /// Defines GLOB.NAME as an empty variable with hint /alist
 #define GLOBAL_ALIST(NAME) GLOBAL_TYPED(NAME, /alist)

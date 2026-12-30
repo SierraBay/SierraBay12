@@ -123,27 +123,7 @@ var/global/list/escape_pods_by_name = list()
 	frequency = EXTERNAL_AIR_FREQ	 ///[SIERRA-ADD]
 
 /obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/data[0]
-	var/datum/computer/file/embedded_program/docking/simple/docking_program = program
-
-	data = list(
-		"docking_status" = docking_program.get_docking_status(),
-		"override_enabled" = docking_program.override_enabled,
-		"door_state" = 	docking_program.memory["door_status"]["state"],
-		"door_lock" = 	docking_program.memory["door_status"]["lock"],
-		//[SIERRA-EDIT]
-		"can_force" = pod.can_force() || pod.can_launch(),	// inf, was "can_force" = pod.can_force() || (evacuation_controller.has_evacuated() && pod.can_launch()),	//allow players to manually launch ahead of time if the shuttle leaves
-		//[/SIERRA-EDIT]
-		"is_armed" = pod.arming_controller.armed,
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-
-	if (!ui)
-		ui = new(user, src, ui_key, "escape_pod_console.tmpl", name, 470, 290)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod/OnTopic(user, href_list)
 /* [BAY]	thx for broken shit
@@ -181,27 +161,7 @@ var/global/list/escape_pods_by_name = list()
 	frequency = EXTERNAL_AIR_FREQ	 //INF
 
 /obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod_berth/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/data[0]
-	var/datum/computer/file/embedded_program/docking/simple/docking_program = program
-
-	var/armed = null
-	if (istype(docking_program, /datum/computer/file/embedded_program/docking/simple/escape_pod_berth))
-		var/datum/computer/file/embedded_program/docking/simple/escape_pod_berth/P = docking_program
-		armed = P.armed
-
-	data = list(
-		"docking_status" = docking_program.get_docking_status(),
-		"override_enabled" = docking_program.override_enabled,
-		"armed" = armed,
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-
-	if (!ui)
-		ui = new(user, src, ui_key, "escape_pod_berth_console.tmpl", name, 470, 290)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 //  [SIERRA-ADD]
 /obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod_berth/use_tool(obj/item/T, mob/living/carbon/human/user)
@@ -350,3 +310,76 @@ var/global/list/escape_pods_by_name = list()
 #undef evac_chair
 #undef ISEVAC_STARSHIP_FAST_CONTROLER
 //[/SIERRA-ADD]
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "EscapePodConsole", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/computer/file/embedded_program/docking/simple/docking_program = program
+	if(!istype(docking_program))
+		return list("offline" = TRUE)
+	var/list/door_status = docking_program.memory["door_status"]
+	var/can_force = FALSE
+	var/is_armed = FALSE
+	if(istype(pod))
+		if(istype(pod.arming_controller))
+			is_armed = !!pod.arming_controller.armed
+			can_force = !!(pod.can_force() || pod.can_launch())
+	return list(
+		"docking_status" = docking_program.get_docking_status(),
+		"override_enabled" = !!docking_program.override_enabled,
+		"door_state" = islist(door_status) ? door_status["state"] : "unknown",
+		"door_lock" = islist(door_status) ? door_status["lock"] : "unknown",
+		"can_force" = can_force,
+		"is_armed" = is_armed,
+		"pod_linked" = !!istype(pod),
+	)
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	switch(action)
+		if("manual_arm")
+			if(!istype(pod) || !istype(pod.arming_controller))
+				return FALSE
+			pod.arming_controller.arm()
+			add_fingerprint(ui.user)
+			return TRUE
+		if("force_launch")
+			if(!istype(pod) || !istype(pod.arming_controller))
+				return FALSE
+			if(pod.can_launch())
+				pod.toggle_bds()
+				pod.launch(src)
+				add_fingerprint(ui.user)
+				return TRUE
+			else if(pod.can_force())
+				pod.toggle_bds()
+				GLOB.global_announcer.autosay("Несанкционированный запуск капсулы <b>[pod]</b>! Возможна разгерметизация!", "Эвакуационный Контроллер",, z)
+				pod.force_launch(src)
+				add_fingerprint(ui.user)
+				return TRUE
+			return FALSE
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod_berth/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "EscapePodBerthConsole", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/escape_pod_berth/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/computer/file/embedded_program/docking/simple/escape_pod_berth/docking_program = program
+	if(!istype(docking_program))
+		return list("offline" = TRUE)
+	var/list/door_status = docking_program.memory["door_status"]
+	return list(
+		"docking_status" = docking_program.get_docking_status(),
+		"override_enabled" = !!docking_program.override_enabled,
+		"armed" = !!docking_program.armed,
+		"door_state" = islist(door_status) ? door_status["state"] : "unknown",
+		"door_lock" = islist(door_status) ? door_status["lock"] : "unknown",
+	)

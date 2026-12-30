@@ -154,7 +154,10 @@
 		var/icon/HI
 		var/datum/sprite_accessory/hair/H = GLOB.hair_styles_list[owner.head_hair_style]
 		if ((owner.head?.flags_inv & BLOCKHEADHAIR) && !(H.flags & VERY_SHORT))
-			H = GLOB.hair_styles_list["Short Hair"]
+			// [SIERRA-EDIT] - TAJARA - уши под головными уборами
+			// H = GLOB.hair_styles_list["Short Hair"]
+			H = H.get_covered_style(owner)
+			// [/SIERRA-EDIT]
 		if (H)
 			if (!length(H.species_allowed) || (species.get_bodytype(owner) in H.species_allowed))
 				if (!length(H.subspecies_allowed) || (species.name in H.subspecies_allowed))

@@ -1,0 +1,16 @@
+.theme-hephaestus:root {
+  --color-base: #192616;
+  --color-primary: #db6700;
+  --color-red: #991100;
+  --base-gradient-spread: 6;
+  --input-border-color: #db6700;
+  --notice-box-background: #8c470d;
+  --number-input-border-color: #c09524;
+  --progress-bar-background: rgba(0, 0, 0, 0.5);
+  --tooltip-background: #c09524;
+  --titlebar-background: #263e23;
+
+  .Layout__content {
+    background-image: url('../../assets/bg-heph.svg');
+  }
+}

@@ -139,6 +139,7 @@
 	temp_field.required = TRUE
 	temp_field = add_field(/datum/report_field/simple_text, "Дактилоскопический слепок")
 	temp_field.required = TRUE
+	add_field(/datum/report_field/text_label, "")
 	add_field(/datum/report_field/text_label/instruction, "Место для подписей")
 	add_field(/datum/report_field/signature, "Подпись заявителя")
 	temp_field = add_field(/datum/report_field/signature, "Подпись ревизора")

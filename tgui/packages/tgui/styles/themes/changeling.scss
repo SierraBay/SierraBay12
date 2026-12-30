@@ -1,0 +1,13 @@
+.theme-changeling:root {
+  --color-base: #2e2633;
+  --color-primary: #563d6b;
+  --base-gradient-spread: 6;
+  --border-radius-tiny: 2px;
+  --button-background-selected: #188552;
+  --tab-background-selected: #563d6b;
+  --titlebar-background: #352d3b;
+
+  .Layout__content {
+    background-image: none;
+  }
+}

@@ -45,7 +45,7 @@
 //
 
 /datum/uplink_item/item/tools/plastique_bag
-	name = "Box of holobombs"
+	name = "Dufflebag of C-4"
 	item_cost = 48
 	path =/obj/item/storage/backpack/dufflebag/syndie_kit/plastique
 	desc = "Contains 6 C-4 charges at 50% discount."
@@ -100,3 +100,8 @@
 	desc = "Silencer fittable with barrel-threaded guns chambered in 10mm Auto, such MP6 or MSI-220."
 	item_cost = 8
 	path = /obj/item/silencer/medium
+
+// Heavy armor
+
+/datum/uplink_item/item/tools/heavy_armor
+	item_cost = 32

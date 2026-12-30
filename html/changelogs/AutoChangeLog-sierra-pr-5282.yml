@@ -1,0 +1,4 @@
+author: Aigamuxa
+changes:
+  - bugfix: У плазма каттера больше нет разброса
+delete-after: true

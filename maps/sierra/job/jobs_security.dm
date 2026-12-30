@@ -19,13 +19,13 @@
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_HAULING	  = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
-	                    SKILL_WEAPONS     = SKILL_TRAINED,
+	                    SKILL_WEAPONS     = SKILL_BASIC,
 	                    SKILL_FORENSICS   = SKILL_BASIC)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
 	                    SKILL_WEAPONS     = SKILL_MAX,
 	                    SKILL_FORENSICS   = SKILL_MAX)
-	skill_points = 25
+	skill_points = 29
 
 	access = list(access_seceva, access_mech_security, access_guard, access_security, access_brig, access_armory, access_forensics_lockers,
 			            access_maint_tunnels, access_external_airlocks, access_emergency_storage,
@@ -65,17 +65,17 @@
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/security/detective
 	allowed_branches = list(/datum/mil_branch/employee, /datum/mil_branch/civilian, /datum/mil_branch/contractor)
 	allowed_ranks = list(/datum/mil_rank/civ/nt, /datum/mil_rank/civ/contractor, /datum/mil_rank/civ/civ, /datum/mil_rank/civ/probation_employee, /datum/mil_rank/civ/probation_contractor)
-	min_skill = list(   SKILL_BUREAUCRACY = SKILL_BASIC,
+	min_skill = list(   SKILL_BUREAUCRACY = SKILL_TRAINED,
 	                    SKILL_COMPUTER    = SKILL_BASIC,
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
 	                    SKILL_WEAPONS     = SKILL_BASIC,
-	                    SKILL_FORENSICS   = SKILL_TRAINED)
+	                    SKILL_FORENSICS   = SKILL_EXPERIENCED)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
 	                    SKILL_WEAPONS     = SKILL_MAX,
 	                    SKILL_FORENSICS   = SKILL_MAX)
-	skill_points = 22
+	skill_points = 18
 
 	access = list(access_seceva, access_security, access_brig, access_forensics_lockers,
 			            access_maint_tunnels, access_emergency_storage, access_eva,
@@ -104,7 +104,7 @@
 	alt_titles = list("Junior Guard", "Cadet")
 
 
-	skill_points = 20
+	skill_points = 24
 
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/security/officer
 	allowed_branches = list(/datum/mil_branch/employee, /datum/mil_branch/contractor)
@@ -112,8 +112,8 @@
 	min_skill = list(   SKILL_BUREAUCRACY = SKILL_BASIC,
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
+	                    SKILL_WEAPONS     = SKILL_BASIC,
 	                    SKILL_HAULING     = SKILL_BASIC,
-	                    SKILL_WEAPONS     = SKILL_TRAINED,
 	                    SKILL_FORENSICS   = SKILL_BASIC)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
@@ -157,7 +157,7 @@
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/security/mech_pilot
 
 
-	skill_points = 10 //Почему 10 поинтов? 6 поинта за мехводство, 4 за пилотирование. 20 - 6 - 4
+	skill_points = 14
 
 	allowed_branches = list(/datum/mil_branch/employee, /datum/mil_branch/contractor)
 	min_skill = list(   SKILL_BUREAUCRACY = SKILL_BASIC,
@@ -165,8 +165,8 @@
 						SKILL_MECH        = SKILL_TRAINED,
 						SKILL_PILOT       = SKILL_TRAINED,
 						SKILL_COMBAT      = SKILL_BASIC,
+						SKILL_WEAPONS     = SKILL_BASIC,
 						SKILL_HAULING     = SKILL_BASIC,
-						SKILL_WEAPONS     = SKILL_TRAINED,
 						SKILL_FORENSICS   = SKILL_BASIC)
 
 	max_skill = list(   SKILL_COMBAT       = SKILL_MAX,
@@ -186,7 +186,7 @@
 
 
 
-	software_on_spawn = list(/datum/computer_file/program/digitalwarrant,
+	software_on_spawn = list(/datum/computer_file/program/secmate,
 							 /datum/computer_file/program/camera_monitor)
 
 /datum/job/security_mech_pilot/get_description_blurb()

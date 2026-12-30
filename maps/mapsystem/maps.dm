@@ -35,6 +35,7 @@ var/global/const/MAP_HAS_RANK = 2		//Rank system, also togglable
 	var/list/escape_levels = list()  // Z-levels that when a player is in, are considered to have 'escaped' after evacuations.
 
 	var/list/map_levels              // Z-levels available to various consoles, such as the crew monitor. Defaults to station_levels if unset.
+	var/list/deck_numbers_by_z       // Optional displayed deck numbers, keyed by Z-level as text. // [SIERRA-ADD]
 
 	var/list/base_turf_by_z = list() // Custom base turf by Z-level. Defaults to world.turf for unlisted Z-levels
 	var/list/usable_email_tlds = list("freemail.net")

@@ -1,0 +1,4 @@
+author: Holor
+changes:
+  - bugfix: Fixed musical instrument sustain sometimes cutting off prematurely.
+delete-after: true

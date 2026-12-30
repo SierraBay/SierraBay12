@@ -8,12 +8,14 @@
 /datum/admins/proc/edit_admin_permissions()
 	if(!check_rights(R_PERMISSIONS))	return
 
+	get_asset_datum(/datum/asset/simple/permissions_panel).send(usr)
+	// [SIERRA-EDIT] - TGUI - Resolve admin panel asset URLs per client delivery mode.
 	var/output = {"<!DOCTYPE html>
 <html>
 <head>
 <title>Permissions Panel</title>
-<script type='text/javascript' src='search.js'></script>
-<link rel='stylesheet' type='text/css' href='panels.css'>
+<script type='text/javascript' src='[SSassets.transport.get_asset_url("search.js", null, usr)]'></script>
+<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url("panels.css", null, usr)]'>
 </head>
 <body onload='selectTextField();updateSearch();'>
 <div id='main'><table id='searchable' cellspacing='0'>
@@ -22,6 +24,7 @@
 <th style='width:125px;'>RANK</th><th style='width:100%;'>PERMISSIONS</th>
 </tr>
 "}
+	// [/SIERRA-EDIT]
 
 	for(var/adm_ckey in admin_datums)
 		var/datum/admins/D = admin_datums[adm_ckey]

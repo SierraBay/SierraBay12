@@ -83,7 +83,11 @@ somewhere on that shuttle. Subtypes of these can be then used to perform ship ov
 		LAZYREMOVE(linked.navigation_viewers, weakref(user))
 
 /obj/machinery/computer/ship/proc/viewing_overmap(mob/user)
-	return (weakref(user) in viewers) || (linked && (weakref(user) in linked.navigation_viewers))
+	//[SIERRA-EDIT] - ORIGINAL
+	//return (weakref(user) in viewers) || (linked && (weakref(user) in linked.navigation_viewers))
+	//[SIERRA-EDIT] - HELM_TGUI_VIEW_STATE
+	return linked && user && (weakref(user) in linked.navigation_viewers)
+	//[/SIERRA-EDIT]
 
 /obj/machinery/computer/ship/CouldNotUseTopic(mob/user)
 	. = ..()

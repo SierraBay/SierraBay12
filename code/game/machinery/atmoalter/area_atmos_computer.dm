@@ -25,52 +25,29 @@
 
 
 /obj/machinery/computer/area_atmos/attack_ai(mob/user)
-	return attack_hand(user)
+	tgui_interact(user)
 
 
 /obj/machinery/computer/area_atmos/attack_hand(mob/user)
-	if(..(user))
-		return
-	var/dat = {"
-	<html>
-		<head>
-			<style type="text/css">
-				a.green:link { color:#00cc00; }
-				a.green:visited { color:#00cc00; }
-				a.green:hover { color:#00cc00; }
-				a.green:active { color:#00cc00; }
-				a.red:link { color:#ff0000; }
-				a.red:visited { color:#ff0000; }
-				a.red:hover { color:#ff0000; }
-				a.red:active { color:#ff0000; }
-			</style>
-		</head>
-		<body>
-			<center><h1>Area Air Control</h1></center>
-			<span style="color: red">[status]</span><br>
-			<a href="?src=\ref[src];scan=1">Scan</a>
-			<table border="1" width="90%">"}
-	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in connectedscrubbers)
-		dat += {"
-				<tr>
-					<td>
-						[scrubber.name]<br>
-						Pressure: [round(scrubber.air_contents.return_pressure(), 0.01)] kPa<br>
-						Flow Rate: [round(scrubber.last_flow_rate,0.1)] L/s<br>
-					</td>
-					<td width="150">
-						<a class="green" href="?src=\ref[src];scrub=\ref[scrubber];toggle=1">Turn On</a>
-						<a class="red" href="?src=\ref[src];scrub=\ref[scrubber];toggle=0">Turn Off</a><br>
-						Load: [round(scrubber.last_power_draw)] W
-					</td>
-				</tr>"}
-	dat += {"
-			</table><br>
-			<i>[zone]</i>
-		</body>
-	</html>"}
-	show_browser(user, "[dat]", "window=miningshuttle;size=400x400")
-	status = ""
+	// Bypass the legacy HTML fallback in code/game/machinery/atmoalter/area_atmos_computer.dm.
+	if(!CanPhysicallyInteract(user))
+		return FALSE
+	if(!user.IsAdvancedToolUser())
+		return TRUE
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		if(H.getBrainLoss() >= 80)
+			visible_message(SPAN_WARNING("\The [H] stares cluelessly at \the [src]."))
+			return TRUE
+	if((. = component_attack_hand(user)))
+		return TRUE
+	if(wires && (. = wires.Interact(user)))
+		return TRUE
+	if((. = physical_attack_hand(user)))
+		return TRUE
+	if(CanUseTopic(user, DefaultTopicState()) > STATUS_CLOSE)
+		return interface_interact(user)
+	return FALSE
 
 
 /obj/machinery/computer/area_atmos/Topic(href, href_list)
@@ -102,11 +79,11 @@
 
 /obj/machinery/computer/area_atmos/proc/scanscrubbers()
 	connectedscrubbers.Cut()
-	for (var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in orange(range, src))
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in orange(range, src))
 		connectedscrubbers += scrubber
-	if (!length(connectedscrubbers))
+	if(!length(connectedscrubbers))
 		status = "ERROR: No scrubber found!"
-	updateUsrDialog()
+	SStgui.update_uis(src)
 
 
 /obj/machinery/computer/area_atmos/area
@@ -130,10 +107,71 @@
 /obj/machinery/computer/area_atmos/area/scanscrubbers()
 	connectedscrubbers.Cut()
 	var/area/A = get_area(src)
-	if (!A)
+	if(!A)
 		return
-	for (var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in A)
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in A)
 		connectedscrubbers += scrubber
-	if (!length(connectedscrubbers))
+	if(!length(connectedscrubbers))
 		status = "ERROR: No scrubber found!"
-	updateUsrDialog()
+	SStgui.update_uis(src)
+
+/obj/machinery/computer/area_atmos/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/area_atmos/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/computer/area_atmos/interact(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/computer/area_atmos/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AreaAtmosComputer", name)
+		ui.open()
+
+/obj/machinery/computer/area_atmos/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/scrubbers_data = list()
+	for(var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber in connectedscrubbers)
+		if(QDELETED(scrubber))
+			continue
+		scrubbers_data += list(list(
+			"ref" = "\ref[scrubber]",
+			"name" = scrubber.name,
+			"on" = (scrubber.use_power == POWER_USE_ACTIVE),
+			"pressure" = round(scrubber.air_contents ? scrubber.air_contents.return_pressure() : 0, 0.01),
+			"flow_rate" = round(scrubber.last_flow_rate, 0.1),
+			"load" = round(scrubber.last_power_draw),
+		))
+
+	return list(
+		"zone" = zone,
+		"status" = status,
+		"scrubbers" = scrubbers_data,
+	)
+
+/obj/machinery/computer/area_atmos/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	switch(action)
+		if("scan")
+			status = ""
+			scanscrubbers()
+			return TRUE
+
+		if("toggle")
+			var/obj/machinery/portable_atmospherics/powered/scrubber/huge/scrubber = locate(params["ref"])
+			if(!validscrubber(scrubber))
+				status = "ERROR: Couldn't connect to scrubber!"
+				connectedscrubbers -= scrubber
+				return TRUE
+			var/enable = istext(params["on"]) ? text2num(params["on"]) : params["on"]
+			scrubber.update_use_power(enable ? POWER_USE_ACTIVE : POWER_USE_IDLE)
+			scrubber.update_icon()
+			status = ""
+			return TRUE
+
+	return FALSE

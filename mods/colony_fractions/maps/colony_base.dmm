@@ -328,9 +328,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	level = 2
-	},
 /obj/item/device/scanner/xenobio{
 	pixel_x = -6;
 	pixel_y = 12
@@ -4210,9 +4207,6 @@
 /turf/simulated/floor/plating,
 /area/map_template/colony/atmospherics)
 "hT" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
-	},
 /obj/random/drinkbottle,
 /obj/random/drinkbottle,
 /obj/random/drinkbottle,
@@ -7675,20 +7669,15 @@
 	},
 /obj/decal/cleanable/dirt,
 /obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
 	d1 = 2;
 	d2 = 4;
 	icon_state = "2-4"
 	},
 /obj/structure/cable{
-	d1 = 2;
+	d1 = 4;
 	d2 = 8;
-	desc = "A flexible superconducting cable for heavy-duty power transfer. It's been labeled 'chaos reigns'.";
-	icon_state = "2-8"
+	icon_state = "4-8";
+	pixel_x = 0
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/map_template/colony/airlock)
@@ -8140,6 +8129,13 @@
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/map_template/colony/hydroponics)
+"pf" = (
+/obj/structure/cable{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/turf/simulated/floor/plating,
+/area/map_template/colony/science)
 "pq" = (
 /obj/structure/table/steel_reinforced,
 /obj/item/storage/box/botanydisk,
@@ -8911,8 +8907,8 @@
 "HM" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/portable_atmospherics/hydroponics,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/map_template/colony/hydroponics)
@@ -9457,20 +9453,6 @@
 /obj/submap_landmark/spawnpoint/colonist_medic_spawn,
 /turf/simulated/floor/wood/walnut,
 /area/map_template/colony/dorms)
-"Vk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/machinery/stasis_cage{
-	req_access = list()
-	},
-/obj/floor_decal/industrial/outline/yellow,
-/turf/simulated/floor/tiled/dark,
-/area/map_template/colony/warehouse)
 "VI" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -9732,7 +9714,7 @@ aa
 aa
 al
 bD
-NY
+pf
 NY
 NY
 bW
@@ -9804,7 +9786,7 @@ lG
 nd
 gu
 gv
-Vk
+gv
 nH
 nM
 jd

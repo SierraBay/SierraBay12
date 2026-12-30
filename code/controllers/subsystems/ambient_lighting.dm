@@ -324,6 +324,7 @@ SUBSYSTEM_DEF(ambient_lighting)
 /datum/ambient_group/proc/set_color(color, multiplier)
 	if (!color)
 		return
+	multiplier = max(multiplier, 0)
 	var/list/new_parts = rgb2num(color)
 	var/new_cr = round(((new_parts[1] / 255) * multiplier) / 4, LIGHTING_ROUND_VALUE)
 	var/new_cg = round(((new_parts[2] / 255) * multiplier) / 4, LIGHTING_ROUND_VALUE)

@@ -35,3 +35,11 @@
 	)
 
 	skill_points = 21
+
+/datum/shuttle/autodock/overmap/salvage_shuttle
+	logging_home_tag = null
+
+/obj/shuttle_landmark/nav_salvage_shuttle/sierra_fore
+	name = "Dock FORE-0"
+	landmark_tag = "nav_salvage_shuttle_sierra_fore"
+	docking_controller = "nuke_shuttle_dock_airlock"

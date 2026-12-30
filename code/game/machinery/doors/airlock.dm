@@ -109,6 +109,8 @@
 	var/welded_file = 'icons/obj/doors/station/welded.dmi'
 	var/emag_file = 'icons/obj/doors/station/emag.dmi'
 
+	var/animate_panel = TRUE
+
 	uncreated_component_parts = list(
 		/obj/item/stock_parts/radio/receiver,
 		/obj/item/stock_parts/power/apc
@@ -119,6 +121,8 @@
 		/singleton/public_access/public_method/airlock_toggle_bolts
 	)
 	stock_part_presets = list(/singleton/stock_part_preset/radio/receiver/airlock = 1)
+
+	var/base_state = ""
 
 /obj/machinery/door/airlock/get_material()
 	return SSmaterials.get_material_by_name(mineral ? mineral : MATERIAL_STEEL)
@@ -635,28 +639,21 @@ About the new airlock wires panel:
 	else
 		return 0
 
-
 /obj/machinery/door/airlock/on_update_icon(state = 0, should_update_overlays = TRUE)
-	if(connections in list(NORTH, SOUTH, NORTH|SOUTH))
-		if(connections in list(WEST, EAST, EAST|WEST))
-			set_dir(SOUTH)
-		else
-			set_dir(EAST)
-	else
-		set_dir(SOUTH)
+	update_dir()
 
 	switch(state)
 		if(0)
 			if(density)
-				icon_state = "closed"
+				icon_state = "[base_state]closed"
 				state = AIRLOCK_CLOSED
 			else
-				icon_state = "open"
+				icon_state = "[base_state]open"
 				state = AIRLOCK_OPEN
 		if(AIRLOCK_OPEN)
-			icon_state = "open"
+			icon_state = "[base_state]open"
 		if(AIRLOCK_CLOSED)
-			icon_state = "closed"
+			icon_state = "[base_state]closed"
 		if(AIRLOCK_OPENING, AIRLOCK_CLOSING, AIRLOCK_EMAG, AIRLOCK_DENY)
 			icon_state = "blank"
 
@@ -685,7 +682,6 @@ About the new airlock wires panel:
 	broken_door.icon = icon
 	broken_door.dir = dir
 	qdel_self()
-
 
 /// Sets an airlock's overlays _and_ lighting, per the airlock state.set_airlock_overlays(state)
 /// Note that this is the only use of the state variable.
@@ -782,7 +778,10 @@ About the new airlock wires panel:
 	if(welded)
 		new_overlays += welded_file
 	if(p_open)
-		new_overlays += panel_file
+		if (animate_panel)
+			new_overlays += panel_file
+		else
+			new_overlays += overlay_image(panel_file, base_state)
 	if(brace)
 		brace.update_icon()
 		new_overlays += image(brace.icon, brace.icon_state)
@@ -800,16 +799,16 @@ About the new airlock wires panel:
 	switch(animation)
 		if("opening")
 			set_airlock_overlays(AIRLOCK_OPENING)
-			flick("opening", src)//[stat ? "_stat":]
+			flick("[base_state]opening", src)//[stat ? "_stat":]
 			update_icon(AIRLOCK_OPEN, FALSE)
 		if("closing")
 			set_airlock_overlays(AIRLOCK_CLOSING)
-			flick("closing", src)
+			flick("[base_state]closing", src)
 			update_icon(AIRLOCK_CLOSED, FALSE)
 		if("deny")
 			set_airlock_overlays(AIRLOCK_DENY)
 			if(density && arePowerSystemsOn())
-				flick("deny", src)
+				flick("[base_state]deny", src)
 				if(world.time > next_clicksound)
 					next_clicksound = world.time + CLICKSOUND_INTERVAL
 					playsound(src, open_failure_access_denied, 40)
@@ -817,7 +816,7 @@ About the new airlock wires panel:
 		if("emag")
 			set_airlock_overlays(AIRLOCK_EMAG)
 			if(density && arePowerSystemsOn())
-				flick("deny", src)
+				flick("[base_state]deny", src)
 		else
 			update_icon()
 
@@ -832,33 +831,7 @@ About the new airlock wires panel:
 	ui_interact(user)
 
 /obj/machinery/door/airlock/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-
-	data["main_power_loss"]		= round(main_power_lost_until 	> 0 ? max(main_power_lost_until - world.time,	0) / 10 : main_power_lost_until,	1)
-	data["backup_power_loss"]	= round(backup_power_lost_until	> 0 ? max(backup_power_lost_until - world.time,	0) / 10 : backup_power_lost_until,	1)
-	data["electrified"] 		= round(electrified_until		> 0 ? max(electrified_until - world.time, 	0) / 10 	: electrified_until,		1)
-	data["open"] = !density
-
-	// [SIERRA-ADD] - NTNet gimmics
-	data["airlock_ntnet_id"]	= NTNet_id
-	// [/SIERRA-ADD]
-
-	var/commands[0]
-	commands[LIST_PRE_INC(commands)] = list("name" = "IdScan",					"command"= "idscan",				"active" = !aiDisabledIdScanner,	"enabled" = "Enabled",	"disabled" = "Disable",		"danger" = 0, "act" = 1)
-	commands[LIST_PRE_INC(commands)] = list("name" = "Bolts",					"command"= "bolts",					"active" = !locked,					"enabled" = "Raised ",	"disabled" = "Dropped",		"danger" = 0, "act" = 0)
-	commands[LIST_PRE_INC(commands)] = list("name" = "Lights",					"command"= "lights",				"active" = lights,					"enabled" = "Enabled",	"disabled" = "Disable",		"danger" = 0, "act" = 1)
-	commands[LIST_PRE_INC(commands)] = list("name" = "Safeties",				"command"= "safeties",				"active" = safe,					"enabled" = "Nominal",	"disabled" = "Overridden",	"danger" = 1, "act" = 0)
-	commands[LIST_PRE_INC(commands)] = list("name" = "Timing",					"command"= "timing",				"active" = normalspeed,				"enabled" = "Nominal",	"disabled" = "Overridden",	"danger" = 1, "act" = 0)
-	commands[LIST_PRE_INC(commands)] = list("name" = "Door State",				"command"= "open",					"active" = density,					"enabled" = "Closed",	"disabled" = "Opened", 		"danger" = 0, "act" = 0)
-
-	data["commands"] = commands
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "door_control.tmpl", "Door Controls", 450, 350, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/door/airlock/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
 	if (src.isElectrified())
@@ -1166,7 +1139,7 @@ About the new airlock wires panel:
 	return ..()
 
 /obj/machinery/door/airlock/deconstruct(mob/user, moved = FALSE)
-	var/obj/structure/door_assembly/da = new assembly_type(src.loc)
+	var/obj/structure/door_assembly/da = new assembly_type(src.loc, src)
 	if (istype(da, /obj/structure/door_assembly/multi_tile))
 		da.set_dir(src.dir)
 	if(mineral)
@@ -1258,23 +1231,23 @@ About the new airlock wires panel:
 	if(!can_close(forced))
 		return 0
 
-	if(safe)
+	if (!(atom_flags & ATOM_FLAG_CHECKS_BORDER))
+		if(safe)
+			for(var/turf/turf in locs)
+				for(var/atom/movable/AM in turf)
+					if(AM.blocks_airlock())
+						close_door_at = world.time + 6
+						return
+
+		var/crushed = FALSE
 		for(var/turf/turf in locs)
 			for(var/atom/movable/AM in turf)
-				if(AM.blocks_airlock())
-					close_door_at = world.time + 6
-					START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
-					return
-
-	var/crushed = FALSE
-	for(var/turf/turf in locs)
-		for(var/atom/movable/AM in turf)
-			if (AM != src && AM.airlock_can_crush())
-				AM.airlock_crush(door_crush_damage)
-				crushed = TRUE
-	if (crushed)
-		damage_health(door_crush_damage, DAMAGE_BRUTE)
-		use_power_oneoff(door_crush_damage * 100)		// Uses bunch extra power for crushing the target.
+				if (AM != src && AM.airlock_can_crush())
+					AM.airlock_crush(door_crush_damage)
+					crushed = TRUE
+		if (crushed)
+			damage_health(door_crush_damage, DAMAGE_BRUTE)
+			use_power_oneoff(door_crush_damage * 100)		// Uses bunch extra power for crushing the target.
 
 	use_power_oneoff(360)	//360 W seems much more appropriate for an actuator moving an industrial door capable of crushing people
 	if(arePowerSystemsOn())
@@ -1471,3 +1444,118 @@ About the new airlock wires panel:
 		"toggle_door" = /singleton/public_access/public_method/toggle_door,
 		"toggle_bolts" = /singleton/public_access/public_method/airlock_toggle_bolts
 	)
+
+/obj/machinery/door/airlock/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/door/airlock/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "DoorControl", name)
+		ui.open()
+
+/obj/machinery/door/airlock/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/commands = list(
+		list("name" = "ID Scan", "command" = "idscan", "active" = !aiDisabledIdScanner, "enabled" = "Enabled", "disabled" = "Disabled", "danger" = FALSE, "act" = 1),
+		list("name" = "Bolts", "command" = "bolts", "active" = !locked, "enabled" = "Raised", "disabled" = "Dropped", "danger" = FALSE, "act" = 0),
+		list("name" = "Lights", "command" = "lights", "active" = !!lights, "enabled" = "Enabled", "disabled" = "Disabled", "danger" = FALSE, "act" = 1),
+		list("name" = "Safeties", "command" = "safeties", "active" = !!safe, "enabled" = "Nominal", "disabled" = "Overridden", "danger" = TRUE, "act" = 0),
+		list("name" = "Timing", "command" = "timing", "active" = !!normalspeed, "enabled" = "Nominal", "disabled" = "Overridden", "danger" = TRUE, "act" = 0),
+		list("name" = "Door State", "command" = "open", "active" = !!density, "enabled" = "Closed", "disabled" = "Open", "danger" = FALSE, "act" = 0),
+	)
+	var/list/wires_data = list(
+		"main_1" = !isWireCut(AIRLOCK_WIRE_MAIN_POWER1),
+		"main_2" = !isWireCut(AIRLOCK_WIRE_MAIN_POWER2),
+		"backup_1" = !isWireCut(AIRLOCK_WIRE_BACKUP_POWER1),
+		"backup_2" = !isWireCut(AIRLOCK_WIRE_BACKUP_POWER2),
+		"id_scan" = !isWireCut(AIRLOCK_WIRE_IDSCAN),
+		"bolts" = !isWireCut(AIRLOCK_WIRE_DOOR_BOLTS),
+		"electrify" = !isWireCut(AIRLOCK_WIRE_ELECTRIFY),
+		"safety" = !isWireCut(AIRLOCK_WIRE_SAFETY),
+		"speed" = !isWireCut(AIRLOCK_WIRE_SPEED),
+		"light" = !isWireCut(AIRLOCK_WIRE_LIGHT),
+		"open" = !isWireCut(AIRLOCK_WIRE_OPEN_DOOR),
+	)
+	return list(
+		"name" = name,
+		"main_power_loss" = round(main_power_lost_until > 0 ? max(main_power_lost_until - world.time, 0) / 10 : main_power_lost_until, 1),
+		"backup_power_loss" = round(backup_power_lost_until > 0 ? max(backup_power_lost_until - world.time, 0) / 10 : backup_power_lost_until, 1),
+		"electrified" = round(electrified_until > 0 ? max(electrified_until - world.time, 0) / 10 : electrified_until, 1),
+		"open" = !density,
+		"welded" = !!welded,
+		"locked" = !!locked,
+		"id_scanner" = !aiDisabledIdScanner,
+		"lights" = !!lights,
+		"safeties" = !!safe,
+		"normalspeed" = !!normalspeed,
+		"wires" = wires_data,
+		"airlock_ntnet_id" = NTNet_id,
+		"commands" = commands,
+	)
+
+/obj/machinery/door/airlock/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(action != "command")
+		return FALSE
+
+	var/command = params["command"]
+	var/activate = text2num(params["activate"])
+	if(!istext(command) || isnull(activate))
+		return FALSE
+	activate = !!activate
+
+	var/mob/user = ui.user
+	switch(command)
+		if("idscan")
+			set_idscan(activate, 1)
+		if("main_power")
+			if(!main_power_lost_until)
+				loseMainPower()
+		if("backup_power")
+			if(!backup_power_lost_until)
+				loseBackupPower()
+		if("bolts")
+			if(isWireCut(AIRLOCK_WIRE_DOOR_BOLTS))
+				to_chat(user, "The door bolt control wire is cut - Door bolts permanently dropped.")
+			else if(activate && lock())
+				to_chat(user, "The door bolts have been dropped.")
+			else if(!activate && unlock())
+				to_chat(user, "The door bolts have been raised.")
+		if("electrify_temporary")
+			electrify(30 * activate, 1)
+		if("electrify_permanently")
+			electrify(-1 * activate, 1)
+		if("open")
+			if(welded)
+				to_chat(user, "The airlock has been welded shut!")
+			else if(locked)
+				to_chat(user, "The door bolts are down!")
+			else if(activate && density)
+				open()
+			else if(!activate && !density)
+				close()
+		if("safeties")
+			set_safeties(!activate, 1)
+		if("timing")
+			if(isWireCut(AIRLOCK_WIRE_SPEED))
+				to_chat(user, "The timing wire is cut - Cannot alter timing.")
+			else if(activate && normalspeed)
+				normalspeed = FALSE
+			else if(!activate && !normalspeed)
+				normalspeed = TRUE
+		if("lights")
+			if(isWireCut(AIRLOCK_WIRE_LIGHT))
+				to_chat(user, "The lights wire is cut - The door lights are permanently disabled.")
+			else if(!activate && lights)
+				lights = FALSE
+				to_chat(user, "The door lights have been disabled.")
+			else if(activate && !lights)
+				lights = TRUE
+				to_chat(user, "The door lights have been enabled.")
+		else
+			return FALSE
+
+	update_icon()
+	return TRUE

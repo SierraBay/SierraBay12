@@ -5,6 +5,14 @@
 	icon = 'icons/obj/structures/stairs.dmi'
 	icon_state = "above"
 
+/obj/floor_decal/stairs/short
+	icon = 'mods/utility_items/icons/stairs_decals.dmi'
+	icon_state = "short"
+
+/obj/floor_decal/stairs/medium
+	icon = 'mods/utility_items/icons/stairs_decals.dmi'
+	icon_state = "medium"
+
 /obj/structure/bed/chair/pew/sierra/middle
 	icon = 'mods/utility_items/icons/furniture.dmi'
 	icon_state = "pew_middle"

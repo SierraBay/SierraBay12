@@ -1,4 +1,6 @@
 /mob/Destroy()
+	SStgui?.close_user_uis(src)
+	SSnano?.close_user_uis(src)
 	// [SIERRA-ADD] - Spatial Grid
 	clear_important_client_contents()
 	lose_hearing_sensitivity("ALL")

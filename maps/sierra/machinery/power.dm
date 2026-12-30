@@ -53,8 +53,19 @@
 
 // Charon's smes - Coltrane97@inf-dev
 /obj/machinery/power/smes/buildable/preset/sierra/shuttle/charon
-	uncreated_component_parts = list(/obj/item/stock_parts/smes_coil/super_io = 1,
-									/obj/item/stock_parts/smes_coil/super_capacity = 1)
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 2
+	)
+	_input_maxed = TRUE
+	_output_maxed = TRUE
+	_input_on = TRUE
+	_output_on = TRUE
+	_fully_charged = TRUE
+
+/obj/machinery/power/smes/buildable/preset/sierra/shuttle/petrov
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/smes_coil = 1
+	)
 	_input_maxed = TRUE
 	_output_maxed = TRUE
 	_input_on = TRUE

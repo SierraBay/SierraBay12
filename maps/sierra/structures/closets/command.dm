@@ -33,6 +33,7 @@
 
 /obj/structure/closet/secure_closet/captains/sierra/wardrobe/WillContain()
 	return list(
+		/obj/item/clothing/head/caphat,
 		/obj/item/clothing/head/caphat/formal,
 		/obj/item/clothing/head/caphat/cap,
 		/obj/item/clothing/head/beret/infinity/captain,

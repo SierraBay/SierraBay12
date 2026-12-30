@@ -14,17 +14,19 @@
 	minimum_character_age = list(SPECIES_HUMAN = 26)
 	ideal_character_age = 29
 	economic_power = 9
-	skill_points = 22
+	skill_points = 20
 
 	outfit_type = /singleton/hierarchy/outfit/job/sierra/crew/exploration/el
 	allowed_branches = list(/datum/mil_branch/employee)
 	allowed_ranks = list(/datum/mil_rank/civ/nt, /datum/mil_rank/civ/acting, /datum/mil_rank/civ/probation_employee)
 	min_skill = list(
-		SKILL_BUREAUCRACY = SKILL_BASIC,
+		SKILL_BUREAUCRACY = SKILL_TRAINED,
 		SKILL_EVA         = SKILL_TRAINED,
 		SKILL_SCIENCE     = SKILL_TRAINED,
 		SKILL_PILOT       = SKILL_BASIC,
-		SKILL_MEDICAL     = SKILL_BASIC
+		SKILL_MEDICAL     = SKILL_BASIC,
+		SKILL_HAULING     = SKILL_BASIC,
+		SKILL_WEAPONS     = SKILL_BASIC
 	)
 	max_skill = list(
 		SKILL_PILOT   = SKILL_MAX,
@@ -150,7 +152,8 @@
 		SKILL_EVA     = SKILL_BASIC,
 		SKILL_SCIENCE = SKILL_BASIC,
 		SKILL_PILOT   = SKILL_TRAINED,
-		SKILL_MEDICAL = SKILL_BASIC
+		SKILL_MEDICAL = SKILL_BASIC,
+		SKILL_BUREAUCRACY = SKILL_BASIC
 	)
 	max_skill = list(
 		SKILL_SCIENCE = SKILL_MAX,

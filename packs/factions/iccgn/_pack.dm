@@ -1,3 +1,5 @@
+#define CONTENT_PACK_ICCGN
+
 #include "badges.dm"
 #include "clothing.dm"
 #include "coins.dm"

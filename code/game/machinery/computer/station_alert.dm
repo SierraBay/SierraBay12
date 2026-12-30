@@ -44,13 +44,12 @@
 		qdel(alarm_monitor)
 		alarm_monitor = null
 
-/obj/machinery/computer/station_alert/interface_interact(user)
-	ui_interact(user)
+/obj/machinery/computer/station_alert/interface_interact(mob/user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/station_alert/ui_interact(mob/user)
-	if(alarm_monitor)
-		alarm_monitor.ui_interact(user)
+	tgui_interact(user)
 
 /obj/machinery/computer/station_alert/nano_container()
 	return alarm_monitor
@@ -62,3 +61,7 @@
 			if(alarm_monitor.has_major_alarms(get_z(src)))
 				icon_screen = "alert:2"
 	..()
+
+/obj/machinery/computer/station_alert/tgui_interact(mob/user, datum/tgui/ui)
+	if(alarm_monitor)
+		alarm_monitor.tgui_interact(user, ui)

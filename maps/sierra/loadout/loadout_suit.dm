@@ -70,21 +70,28 @@
 	allowed_roles = list(/datum/job/engineer, /datum/job/scientist, /datum/job/scientist_assistant, /datum/job/roboticist, /datum/job/infsys)
 	allowed_branches = list(/datum/mil_branch/contractor)
 
-/datum/gear/suit/labcoat
-	allowed_roles = STERILE_ROLES
+/datum/gear/suit/labcoat/New()
+	allowed_roles = STERILE_ROLES + /datum/job/biomech
+	..()
 
 /datum/gear/suit/labcoat_corp_si
 	display_name = "Corporate labcoat"
 	path = /obj/item/clothing/suit/storage/toggle/labcoat/science
-	allowed_roles = RESEARCH_ROLES
 	allowed_branches = list(/datum/mil_branch/employee, /datum/mil_branch/contractor)
 
 /datum/gear/suit/labcoat_corp_si/New()
+	allowed_roles = RESEARCH_ROLES | (MEDICAL_ROLES + /datum/job/biomech)
 	..()
 	var/labcoatsi = list()
 	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/nanotrasen
 	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/heph
 	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/xynergy
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/zeng
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/morpheus
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/bishop
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/veymed
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/xion
+	labcoatsi += /obj/item/clothing/suit/storage/toggle/labcoat/science/wardt
 	gear_tweaks += new/datum/gear_tweak/path/specified_types_list(labcoatsi)
 
 /datum/gear/suit/labcoat_dais
@@ -210,14 +217,13 @@
 	options["female"] = /obj/item/clothing/suit/color/storage/neo_blaser/female
 	gear_tweaks += new/datum/gear_tweak/path(options)
 
-//У одежды ниже ломается выбор цвета, описания и прочий кал. Почему? Если бы я знал
-//TODO: починить джакеты ниже
 /datum/gear/suit/neo_jacket
 	display_name = "neo jacket"
 	path = /obj/item/clothing/suit/color/storage/neo_jacket
 	flags = GEAR_HAS_COLOR_SELECTION
 
 /datum/gear/suit/neo_jacket/New()
+	. = ..()
 	var/list/options = list()
 	options["man"] = /obj/item/clothing/suit/color/storage/neo_jacket
 	options["female"] = /obj/item/clothing/suit/color/storage/neo_jacket/female

@@ -1,0 +1,5 @@
+author: Spookerton
+changes:
+  - bugfix: Serpentid blood refill freezers no longer pretend they're for 
+      Unathi.
+delete-after: true

@@ -52,7 +52,7 @@
 	landmark_tag = "nav_ert_start"
 
 /obj/shuttle_landmark/ert/dock
-	name = "Dock PRSD-3"
+	name = "Dock PORT-3"
 	landmark_tag = "nav_ert_dock"
 	docking_controller = "rescue_shuttle_dock_airlock"
 
