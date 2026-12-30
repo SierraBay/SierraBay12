@@ -167,10 +167,11 @@
 
 	if(user.direct_machine_interface(src))
 		var/mob/living/silicon/silicon = user
-		if (silicon_restriction && ismachinerestricted(silicon))
+		if (!isnull(silicon_restriction) && ismachinerestricted(silicon))
 			if (silicon_restriction == STATUS_CLOSE)
 				to_chat(user, SPAN_WARNING("Remote AI systems detected. Firewall protections forbid remote AI access."))
-			return silicon_restriction
+				return STATUS_CLOSE
+			return min(silicon_restriction, ..())
 
 		return ..()
 
@@ -526,3 +527,22 @@
 
 /obj/machinery/proc/set_id_tag(new_id_tag)
 	id_tag = new_id_tag
+
+// TGUI
+/obj/machinery/tgui_status(mob/user, datum/tgui_state/state)
+	if(!user?.client)
+		return STATUS_CLOSE
+	// Sierra's machine state retains its physical, camera and wired AI rules.
+	if(state == GLOB.tgui_default_state)
+		return CanUseTopic(user)
+	return min(..(), CanUseTopic(user))
+
+/obj/machinery/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(!.)
+		CouldUseTopic(ui?.user || usr)
+
+/obj/machinery/tgui_close(mob/user)
+	if(user?.machine == src)
+		user.unset_machine()
+	return ..()

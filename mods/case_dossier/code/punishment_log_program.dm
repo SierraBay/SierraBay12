@@ -76,8 +76,9 @@
 
 /datum/nano_module/program/punishment_log/proc/find_offender_mob(offender_name)
 	RETURN_TYPE(/mob/living/carbon/human)
+	var/decoded_name = html_decode(offender_name)
 	for(var/mob/living/carbon/human/H in GLOB.human_mobs)
-		if(H.real_name == offender_name)
+		if(H.real_name == offender_name || H.real_name == decoded_name)
 			return H
 	return null
 
@@ -188,7 +189,7 @@
 		var/list/namelist = list()
 		for(var/datum/computer_file/report/crew_record/CR in GLOB.all_crew_records)
 			namelist += "[CR.get_name()] \[[CR.get_job()]\]"
-		var/new_person = sanitize(input(user, "Please select the offender.", "Offender") as null|anything in namelist)
+		var/new_person = input(user, "Please select the offender.", "Offender") as null|anything in namelist
 		if(!new_person)
 			return
 		var/entry_components = splittext(new_person, " \[")
@@ -264,9 +265,10 @@
 		if(!(access_brig in I.access))
 			to_chat(user, "Authentication error: Unable to locate ID with appropriate access to allow this operation.")
 			return
-		var/datum/computer_file/report/crew_record/CR = get_crewmember_record(active_punishment.fields["offender_name"])
+		var/offender_name = active_punishment.fields["offender_name"]
+		var/datum/computer_file/report/crew_record/CR = get_crewmember_record(offender_name) || get_crewmember_record(html_decode(offender_name))
 		if(!CR)
-			to_chat(user, SPAN_NOTICE("No matching crew record found for [active_punishment.fields["offender_name"]]."))
+			to_chat(user, SPAN_NOTICE("No matching crew record found for [html_decode(offender_name)]."))
 			return
 		CR.set_criminalStatus(active_punishment.fields["criminal_status"])
 		var/mob/living/carbon/human/H = find_offender_mob(active_punishment.fields["offender_name"])

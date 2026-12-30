@@ -55,7 +55,7 @@
 /obj/item/mech_equipment/sleeper/attack_self(mob/user)
 	. = ..()
 	if(.)
-		sleeper.ui_interact(user)
+		sleeper.tgui_interact(user)
 
 /obj/item/mech_equipment/sleeper/use_tool(obj/item/I, mob/living/user, list/click_params)
 	if(istype(I, /obj/item/reagent_containers/glass))
@@ -150,10 +150,12 @@
 
 
 
-/obj/machinery/sleeper/mounted/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.mech_state)
-	. = ..()
+/obj/machinery/sleeper/mounted/tgui_status(mob/user, datum/tgui_state/state)
+	if(user == occupant)
+		return STATUS_CLOSE
+	return GLOB.mech_state.can_use_topic(tgui_host(user), user)
 
-/obj/machinery/sleeper/mounted/nano_host()
+/obj/machinery/sleeper/mounted/tgui_host(mob/user)
 	var/obj/item/mech_equipment/sleeper/S = loc
 	if(istype(S))
 		return S.owner

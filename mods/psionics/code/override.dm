@@ -204,7 +204,7 @@
 			use_rating = "Нет"
 
 	disorder = ""
-	if(human.psi.disorders)
+	if(human.psi?.disorders)
 		for(var/id in human.psi.disorders)
 			var/singleton/psi_disorder/D = get_psi_disorder(id)
 			if(!D)

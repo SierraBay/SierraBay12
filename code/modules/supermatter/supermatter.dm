@@ -24,13 +24,6 @@
 
 #define WARNING_DELAY 20			//seconds between warnings.
 
-///SM Shutdown off. This is the phase during normal operation.
-#define SHUTDOWN_PHASE_OFF 0
-///Active SM shutdown, the SM is depowering rapidly and shedding lots of heat.
-#define SHUTDOWN_PHASE_ONE 1
-/// Final SM shutdown phase, it is holding in a non-reactive state where the setup can be safely modified.
-#define SHUTDOWN_PHASE_TWO 2
-
 /obj/machinery/power/supermatter
 	name = "supermatter core"
 	desc = "A strangely translucent and iridescent crystal. <span class='danger'>You get headaches just from looking at it.</span>"

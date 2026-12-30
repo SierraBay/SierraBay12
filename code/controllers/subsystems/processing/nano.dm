@@ -65,6 +65,7 @@ PROCESSING_SUBSYSTEM_DEF(nano)
 				.++
 			else
 				ui.close()
+	. += SStgui.update_uis(src_object)
 
  /**
   * Close all /nanoui uis attached to src_object
@@ -73,20 +74,16 @@ PROCESSING_SUBSYSTEM_DEF(nano)
   *
   * @return int The number of uis close
   */
-/datum/controller/subsystem/processing/nano/proc/close_uis(src_object)
+/datum/controller/subsystem/processing/nano/proc/close_uis(datum/src_object)
+	var/src_key = "\ref[src_object]"
+	var/list/source_uis = open_uis[src_key]
 	. = 0
-
-	if (!length(open_uis))
-		return
-
-	var/src_object_key = "\ref[src_object]"
-	if (!open_uis[src_object_key])
-		return
-
-	for (var/ui_key in open_uis[src_object_key])
-		for (var/datum/nanoui/ui in open_uis[src_object_key][ui_key])
-			ui.close() // If it's missing src_object or user, we want to close it even more.
+	for(var/ui_key in source_uis?.Copy())
+		var/list/key_uis = source_uis[ui_key]
+		for(var/datum/nanoui/ui in key_uis?.Copy())
+			ui.close()
 			.++
+	. += SStgui.close_uis(src_object)
 
  /**
   * Update /nanoui uis belonging to user
@@ -116,15 +113,13 @@ PROCESSING_SUBSYSTEM_DEF(nano)
   *
   * @return int The number of uis closed
   */
-/datum/controller/subsystem/processing/nano/proc/close_user_uis(mob/user, src_object, ui_key)
+/datum/controller/subsystem/processing/nano/proc/close_user_uis(mob/user, datum/src_object, ui_key)
 	. = 0
-	if (!length(user.open_uis))
-		return // has no open uis
-
-	for (var/datum/nanoui/ui in user.open_uis)
-		if ((isnull(src_object) || ui.src_object == src_object) && (isnull(ui_key) || ui.ui_key == ui_key))
+	for(var/datum/nanoui/ui in user?.open_uis?.Copy())
+		if((isnull(src_object) || ui.src_object == src_object) && (isnull(ui_key) || ui.ui_key == ui_key))
 			ui.close()
 			.++
+	. += SStgui.close_user_uis(user, src_object)
 
  /**
   * Add a /nanoui ui to the list of open uis

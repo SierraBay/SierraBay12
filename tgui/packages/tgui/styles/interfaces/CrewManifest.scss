@@ -1,0 +1,27 @@
+.CrewManifest__Section {
+  .Section__title {
+    border-color: var(--department-color);
+  }
+
+  .Section__titleText {
+    color: var(--department-color);
+  }
+}
+
+.CrewManifest__Cell {
+  padding: 2px 4px;
+
+  &--Rank {
+    color: var(--color-label);
+  }
+}
+
+.CrewManifest__Icons {
+  padding: 2px 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.CrewManifest__Icon--Command {
+  color: var(--color-yellow);
+}

@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { Box, Section, Stack, TextArea } from 'tgui-core/components';
+import { KEY_ENTER, KEY_ESCAPE } from 'tgui-core/keycodes';
+
+import { useBackend } from '../backend';
+import { Window } from '../layouts';
+import { InputButtons } from './common/InputButtons';
+import { Loader } from './common/Loader';
+
+type TextInputData = {
+  large_buttons: boolean;
+  max_length: number;
+  message: string;
+  multiline: boolean;
+  placeholder: string;
+  timeout: number;
+  title: string;
+};
+
+export const sanitizeMultiline = (toSanitize: string) => {
+  return toSanitize.replace(/(?:\r?\n){3,}/g, '\n\n');
+};
+
+export const removeAllSkiplines = (toSanitize: string) => {
+  return toSanitize.replace(/[\r\n]+/g, '');
+};
+
+export const TextInputModal = () => {
+  const { act, data } = useBackend<TextInputData>();
+  const {
+    max_length,
+    message = '',
+    multiline,
+    placeholder,
+    timeout,
+    title,
+  } = data;
+  const [input, setInput] = useState<string>(placeholder || '');
+  const onType = (value: string) => {
+    if (value === input) {
+      return;
+    }
+    const sanitizedInput = multiline
+      ? sanitizeMultiline(value)
+      : removeAllSkiplines(value);
+    setInput(sanitizedInput);
+  };
+
+  const visualMultiline = multiline || input.length >= 40;
+  // Dynamically changes the window height based on the message.
+  const windowHeight = Math.min(
+    600,
+    130 +
+      (message.length > 40 ? Math.ceil(message.length / 4) : 0) +
+      (visualMultiline ? 80 : 0),
+  );
+
+  return (
+    <Window title={title} width={325} height={windowHeight}>
+      {!!timeout && <Loader value={timeout} />}
+      <Window.Content
+        onKeyDown={(event) => {
+          const keyCode = event.keyCode;
+          if (event.defaultPrevented && keyCode === KEY_ENTER) {
+            return;
+          }
+          if (keyCode === KEY_ENTER && (!visualMultiline || !event.shiftKey)) {
+            event.preventDefault();
+            act('submit', { entry: input });
+          }
+          if (keyCode === KEY_ESCAPE) {
+            act('cancel');
+          }
+        }}
+      >
+        <Section fill>
+          <Stack fill vertical>
+            <Stack.Item maxHeight={8} overflowY="auto">
+              <Box
+                color="label"
+                preserveWhitespace
+                style={{ overflowWrap: 'break-word' }}
+              >
+                {message}
+              </Box>
+            </Stack.Item>
+            <Stack.Item grow>
+              <InputArea input={input} onType={onType} />
+            </Stack.Item>
+            <Stack.Item>
+              <InputButtons
+                input={input}
+                message={`${input.length}/${max_length}`}
+              />
+            </Stack.Item>
+          </Stack>
+        </Section>
+      </Window.Content>
+    </Window>
+  );
+};
+
+/** Gets the user input and invalidates if there's a constraint. */
+const InputArea = (props) => {
+  const { act, data } = useBackend<TextInputData>();
+  const { max_length, multiline } = data;
+  const { input, onType } = props;
+
+  const visualMultiline = multiline || input.length >= 40;
+
+  return (
+    <TextArea
+      autoFocus
+      autoSelect
+      height={multiline || input.length >= 40 ? '100%' : '1.8rem'}
+      maxLength={max_length}
+      scrollbar={visualMultiline}
+      onEscape={(event) => {
+        event.stopPropagation();
+        act('cancel');
+      }}
+      onEnter={(event) => {
+        event.stopPropagation();
+        if (visualMultiline && 'shiftKey' in event && event.shiftKey) {
+          return;
+        }
+        event.preventDefault();
+        act('submit', { entry: input });
+      }}
+      onInput={(_, value) => onType(value)}
+      placeholder="Type something..."
+      value={input}
+    />
+  );
+};

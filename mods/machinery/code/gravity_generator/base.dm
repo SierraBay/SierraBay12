@@ -281,13 +281,13 @@
 	return ..()
 
 /obj/machinery/gravity_generator/part/attack_ghost(mob/user)
-	ui_interact(user)
+	main_part?.tgui_interact(user)
 
 /obj/machinery/gravity_generator/main/attack_ai(mob/user)
 	if(stat & (MACHINE_BROKEN_GENERIC|MACHINE_STAT_NOPOWER))
 		return
 
-	ui_interact(user)
+	tgui_interact(user)
 
 /obj/machinery/gravity_generator/main/attack_hand(mob/user)
 	if(stat & MACHINE_BROKEN_GENERIC)
@@ -298,7 +298,7 @@
 	if(stat & MACHINE_STAT_NOPOWER)
 		return
 
-	ui_interact(user)
+	tgui_interact(user)
 
 /obj/machinery/gravity_generator/main/CanUseTopic(mob/user)
 	if(!power_supply)
@@ -307,43 +307,59 @@
 		return STATUS_CLOSE
 	return ..()
 
+/obj/machinery/gravity_generator/main/tgui_status(mob/user, datum/tgui_state/state)
+	return min(..(), CanUseTopic(user))
+
 // Interaction
-/obj/machinery/gravity_generator/main/ui_interact(mob/user, ui_key, datum/nanoui/ui, force_open, datum/nanoui/master_ui, datum/topic_state/state)
-	var/data = list()
-
-	data["enabled"] = enabled
-	data["charging_state"] = charging_state
-	data["charger_count"] = charge_count
-	data["breaker"] = breaker
-	data["emergency_shutoff_button"] = emergency_shutoff_button
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+/obj/machinery/gravity_generator/main/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "mods-gravgen.tmpl", "Gravitational Generator Panel", 500, 300, state = state)
-		ui.set_initial_data(data)
+		ui = new(user, src, "GravityGenerator", "Gravitational Generator Panel")
 		ui.open()
-		ui.set_auto_update(1)
 
-/obj/machinery/gravity_generator/main/OnTopic(mob/user, href_list, datum/topic_state/state)
-	if(href_list["gentoggle"])
-		if(!can_toggle_breaker || !power_supply || stat & MACHINE_STAT_NOPOWER)
-			to_chat(user, SPAN_WARNING("You pressed a button, but it doesn’t seem to respond."))
-			return
-		set_state(breaker ? FALSE : TRUE)
+/obj/machinery/gravity_generator/main/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list()
 
-	else if(href_list["eshutoff"])
-		if(!emergency_shutoff_button)
-			return
-		if(!charge_count)
-			to_chat(user, SPAN_WARNING("\The [middle] discharged!"))
-			return
+	data["breaker"] = !!breaker
+	data["breaker_locked"] = !can_toggle_breaker
+	data["charge_count"] = charge_count
+	data["charging_state"] = charging_state
+	data["on"] = !!enabled
+	data["operational"] = !!(power_supply && !(stat & (MACHINE_BROKEN_GENERIC|MACHINE_STAT_NOPOWER|MACHINE_STAT_EMPED)))
+	data["power_usage"] = (use_power == POWER_USE_ACTIVE) ? active_power_usage : idle_power_usage
+	data["emergency_shutoff_button"] = !!emergency_shutoff_button
 
-		user.visible_message(
-			SPAN_WARNING("[user] starts to press a lot of buttons on \the [src]!"),
-			SPAN_NOTICE("You start to press many buttons on \the [src], as if you know what you are doing.")
-		)
-		if(do_after(user, 15 SECONDS, src))
-			emergency_shutoff()
+	return data
+
+/obj/machinery/gravity_generator/main/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("gentoggle")
+			if(!can_toggle_breaker || !power_supply || (stat & MACHINE_STAT_NOPOWER))
+				to_chat(ui.user, SPAN_WARNING("You pressed a button, but it doesn’t seem to respond."))
+				return FALSE
+			set_state(!breaker)
+			return TRUE
+
+		if("eshutoff")
+			if(!emergency_shutoff_button)
+				return FALSE
+			if(!charge_count)
+				to_chat(ui.user, SPAN_WARNING("\The [middle] discharged!"))
+				return FALSE
+
+			ui.user.visible_message(
+				SPAN_WARNING("[ui.user] starts to press a lot of buttons on \the [src]!"),
+				SPAN_NOTICE("You start to press many buttons on \the [src], as if you know what you are doing.")
+			)
+			if(do_after(ui.user, 15 SECONDS, src))
+				emergency_shutoff()
+			return TRUE
+
+	return FALSE
 
 /obj/machinery/gravity_generator/main/proc/emergency_shutoff()
 	if(!charge_count)

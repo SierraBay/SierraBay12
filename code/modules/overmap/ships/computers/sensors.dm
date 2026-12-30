@@ -99,24 +99,39 @@
 			break
 
 
+// [SIERRA-EDIT] - Switch ship sensors console UI from NanoUI to TGUI (ShipSensors)
 /obj/machinery/computer/modular/preset/sensors/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
+
+/obj/machinery/computer/modular/preset/sensors/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
+
+/obj/machinery/computer/modular/preset/sensors/tgui_interact(mob/user, datum/tgui/ui)
 	if (!linked)
 		display_reconnect_dialog(user, "sensors")
 		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if (!ui)
+		ui = new(user, src, "ShipSensors", "[linked.name] Sensors Control")
+		ui.open()
 
-	var/data[0]
+/obj/machinery/computer/modular/preset/sensors/tgui_close(mob/user)
+	unlook(user)
+	return ..()
 
+/obj/machinery/computer/modular/preset/sensors/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list()
 	var/obj/machinery/shipsensors/sensors = get_sensors()
+	var/mob/living/silicon/silicon = user
+	var/restricted = ismachinerestricted(silicon)
+	data["allowchange"] = !restricted
 	data["viewing"] = viewing_overmap(user)
 	data["muted"] = muted
 	data["sound_off"] = sound_off
-	var/mob/living/silicon/silicon = user
-	data["viewing_silicon"] = ismachinerestricted(silicon)
-	if (sensors)
+	data["max_range"] = world.view
+	if (sensors && linked)
 		data["on"] = sensors.use_power
 		data["range"] = sensors.range
-		data["health"] = sensors.get_current_health()
-		data["max_health"] = sensors.get_max_health()
 		data["heat"] = sensors.heat
 		data["critical_heat"] = sensors.critical_heat
 		if (sensors.health_dead())
@@ -127,28 +142,28 @@
 			data["status"] = "VACUUM SEAL BROKEN"
 		else
 			data["status"] = "OK"
+
 		var/list/known_contacts = list()
 		var/list/unknown_contacts = list()
-
 		var/list/potential_contacts = list()
 
-		if (sensors?.use_power)
-			for (var/obj/overmap/nearby in view(round(sensors.range,1), linked))
+		if (sensors.use_power)
+			for (var/obj/overmap/nearby in view(round(sensors.range, 1), linked))
 				if (nearby.requires_contact) // Some ships require.
 					continue
 				potential_contacts |= nearby
 
 		for (var/obj/overmap/visitable/contact in sensors.objects_in_view)
-			if(contact.scannable)
+			if (contact.scannable)
 				if (contact in sensors.contact_datums)
 					potential_contacts |= contact
 				else
-					var/bearing_variability = round(300/sensors.sensor_strength, 5)
+					var/bearing_variability = round(300 / sensors.sensor_strength, 5)
 					unknown_contacts.Add(list(list(
 						"name" = contact.unknown_id,
 						"bearing" = inaccurate_bearing(get_bearing(linked, contact), bearing_variability),
 						"variability" = bearing_variability,
-						"progress" = sensors.objects_in_view[contact]
+						"progress" = sensors.objects_in_view[contact],
 					)))
 
 		for (var/obj/overmap/contact in potential_contacts)
@@ -158,27 +173,86 @@
 				"name" = contact.name,
 				"color" = contact.get_color(),
 				"ref" = "\ref[contact]",
-				"bearing" = get_bearing(linked, contact)
+				"bearing" = get_bearing(linked, contact),
 			)))
 
 		if (length(unknown_contacts))
 			data["unknown_contacts"] = unknown_contacts
-
 		if (length(known_contacts))
 			data["known_contacts"] = known_contacts
-
 		data["last_scan"] = last_scan
 	else
 		data["status"] = "MISSING"
 		data["range"] = "N/A"
 		data["on"] = 0
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "shipsensors.tmpl", "[linked.name] Sensors Control", 420, 530, src)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
+
+/obj/machinery/computer/modular/preset/sensors/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if (.)
+		return
+
+	if (!linked)
+		return FALSE
+
+	var/mob/user = ui.user
+	var/mob/living/silicon/silicon = user
+	var/restricted = ismachinerestricted(silicon)
+	var/obj/machinery/shipsensors/sensors = get_sensors()
+	switch (action)
+		if ("viewing")
+			if (user)
+				viewing_overmap(user) ? unlook(user) : look(user)
+			return TRUE
+		if ("link")
+			find_sensors()
+			return TRUE
+		if ("mute")
+			muted = !muted
+			return TRUE
+		if ("sound_off")
+			if (restricted)
+				return FALSE
+			sound_off = !sound_off
+			return TRUE
+		if ("range")
+			if (restricted || !sensors)
+				return FALSE
+			var/nrange = params["range"]
+			if (!isnum(nrange))
+				nrange = tgui_input_number(user, "Set new sensors range", "Sensor range", sensors.range, world.view, 1, tgui_state = state)
+			if (isnum(nrange) && !QDELETED(sensors) && !QDELETED(src) && tgui_status(user, state) == STATUS_INTERACTIVE)
+				sensors.set_range(clamp(round(nrange), 1, world.view))
+			return TRUE
+		if ("toggle")
+			if (restricted || !sensors)
+				return FALSE
+			sensors.toggle()
+			return TRUE
+		if ("scan")
+			var/ref = params["ref"]
+			var/obj/overmap/O = istext(ref) ? locate(ref) : null
+			if (istype(O) && !QDELETED(O))
+				if ((O in view(7, linked)) || (sensors && (O in sensors.contact_datums)))
+					playsound(loc, "sound/effects/ping.ogg", 50, 1)
+					LAZYSET(last_scan, "data", O.get_scan_data(user))
+					LAZYSET(last_scan, "location", "[O.x],[O.y]")
+					LAZYSET(last_scan, "name", "[O]")
+					state_visible("Successfully scanned \the [O].")
+					return TRUE
+			state_visible(SPAN_WARNING("Could not get a scan from \the [O]!"))
+			return TRUE
+		if ("print")
+			if (!LAZYLEN(last_scan))
+				return FALSE
+			playsound(loc, "sound/machines/dotprinter.ogg", 30, 1)
+			var/scan_data = ""
+			for (var/scan in last_scan["data"])
+				scan_data += scan + "\n\n"
+			new /obj/item/paper(get_turf(src), scan_data, "paper (Sensor Scan - [last_scan["name"]])", L = print_language)
+			return TRUE
+// [/SIERRA-EDIT]
 
 
 /obj/machinery/computer/modular/preset/sensors/OnTopic(mob/user, list/href_list, state)

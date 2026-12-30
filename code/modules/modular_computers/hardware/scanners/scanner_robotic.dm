@@ -13,4 +13,4 @@
 
 	if(scan_type && driver?.using_scanner)
 		driver.data_buffer = html2pencode(scan_type)
-		SSnano.update_uis(driver.NM)
+		SStgui.update_uis(driver.NM)

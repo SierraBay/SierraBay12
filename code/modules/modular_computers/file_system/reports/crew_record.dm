@@ -30,16 +30,16 @@ GLOBAL_VAR_AS(arrest_security_status, "Arrest")
 			H.height = HUMANHEIGHT_MEDIUM
 			H.update_icons()
 			H.ImmediateOverlayUpdate()
-		photo_front = getFlatIcon(H, SOUTH)
-		photo_side = getFlatIcon(H, WEST)
+		photo_front = getFlatIcon(H, SOUTH, no_anim = TRUE)
+		photo_side = getFlatIcon(H, WEST, no_anim = TRUE)
 		if(saved_height != HUMANHEIGHT_MEDIUM)
 			H.height = saved_height
 			H.update_icons()
 			H.ImmediateOverlayUpdate()
 	else
 		var/mob/living/carbon/human/dummy = new()
-		photo_front = getFlatIcon(dummy, SOUTH)
-		photo_side = getFlatIcon(dummy, WEST)
+		photo_front = getFlatIcon(dummy, SOUTH, no_anim = TRUE)
+		photo_side = getFlatIcon(dummy, WEST, no_anim = TRUE)
 //[/SIERRA-EDIT]
 		qdel(dummy)
 

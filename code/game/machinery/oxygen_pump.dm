@@ -78,7 +78,7 @@
 		return TRUE
 
 /obj/machinery/oxygen_pump/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/oxygen_pump/proc/attach_mask(mob/living/carbon/C)
@@ -200,42 +200,7 @@
 
 //GUI Tank Setup
 /obj/machinery/oxygen_pump/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/data[0]
-	if(!tank)
-		to_chat(usr, SPAN_WARNING("It is missing a tank!"))
-		data["tankPressure"] = 0
-		data["releasePressure"] = 0
-		data["defaultReleasePressure"] = 0
-		data["maxReleasePressure"] = 0
-		data["maskConnected"] = 0
-		data["tankInstalled"] = 0
-	// this is the data which will be sent to the ui
-	if(tank)
-		data["tankPressure"] = round(tank.air_contents.return_pressure() ? tank.air_contents.return_pressure() : 0)
-		data["releasePressure"] = round(tank.distribute_pressure ? tank.distribute_pressure : 0)
-		data["defaultReleasePressure"] = round(TANK_DEFAULT_RELEASE_PRESSURE)
-		data["maxReleasePressure"] = round(TANK_MAX_RELEASE_PRESSURE)
-		data["maskConnected"] = 0
-		data["tankInstalled"] = 1
-
-	if(!breather)
-		data["maskConnected"] = 0
-	if(breather)
-		data["maskConnected"] = 1
-
-
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "Oxygen_pump.tmpl", "Tank", 500, 300)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
-		ui.open()
-		// auto update every Master Controller tick
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/oxygen_pump/Topic(href, href_list)
 	if(..())
@@ -251,3 +216,62 @@
 			tank.distribute_pressure += cp
 		tank.distribute_pressure = min(max(round(tank.distribute_pressure), 0), TANK_MAX_RELEASE_PRESSURE)
 		return 1
+
+#define TGUI_OXYGEN_PUMP_DEFAULT_PRESSURE ONE_ATMOSPHERE
+
+#define TGUI_OXYGEN_PUMP_MAX_PRESSURE (3 * ONE_ATMOSPHERE)
+
+/obj/machinery/oxygen_pump/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
+
+/obj/machinery/oxygen_pump/tgui_status(mob/user, datum/tgui_state/state)
+	return min(..(), CanUseTopic(user))
+
+/obj/machinery/oxygen_pump/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "EmergencyOxygenPump", name)
+		ui.open()
+
+/obj/machinery/oxygen_pump/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(!tank)
+		return list(
+			"tank_installed" = FALSE,
+			"tank_pressure" = 0,
+			"release_pressure" = 0,
+			"default_release_pressure" = round(TGUI_OXYGEN_PUMP_DEFAULT_PRESSURE),
+			"max_release_pressure" = round(TGUI_OXYGEN_PUMP_MAX_PRESSURE),
+			"mask_connected" = !!breather,
+		)
+	return list(
+		"tank_installed" = TRUE,
+		"tank_pressure" = round(tank.air_contents?.return_pressure() || 0),
+		"release_pressure" = round(tank.distribute_pressure || 0),
+		"default_release_pressure" = round(TGUI_OXYGEN_PUMP_DEFAULT_PRESSURE),
+		"max_release_pressure" = round(TGUI_OXYGEN_PUMP_MAX_PRESSURE),
+		"mask_connected" = !!breather,
+	)
+
+/obj/machinery/oxygen_pump/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(action != "pressure" || !tank)
+		return FALSE
+	var/raw = params["value"]
+	if(raw == "reset")
+		tank.distribute_pressure = TGUI_OXYGEN_PUMP_DEFAULT_PRESSURE
+	else if(raw == "max")
+		tank.distribute_pressure = TGUI_OXYGEN_PUMP_MAX_PRESSURE
+	else
+		var/new_pressure = istext(raw) ? text2num(raw) : raw
+		if(!isnum(new_pressure))
+			return FALSE
+		tank.distribute_pressure = new_pressure
+	tank.distribute_pressure = clamp(round(tank.distribute_pressure), 0, TGUI_OXYGEN_PUMP_MAX_PRESSURE)
+	add_fingerprint(ui.user)
+	return TRUE
+
+#undef TGUI_OXYGEN_PUMP_DEFAULT_PRESSURE
+
+#undef TGUI_OXYGEN_PUMP_MAX_PRESSURE

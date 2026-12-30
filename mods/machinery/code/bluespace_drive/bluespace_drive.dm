@@ -714,27 +714,36 @@ var/global/list/bluespace_gas_power_factor = list(
  * ===========================
  */
 
+/obj/machinery/bluespace_drive/attack_ghost(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/bluespace_drive/attack_hand(mob/user)
 	if(..())
 		return TRUE
-	ui_interact(user)
+	tgui_interact(user)
 
-/obj/machinery/bluespace_drive/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+/obj/machinery/bluespace_drive/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BluespaceDrive", "Bluespace Drive Control")
+		ui.open()
+
+/obj/machinery/bluespace_drive/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list()
 
-	data["energized"] = energized
-	data["jumping"] = jumping
+	data["energized"] = !!energized
+	data["jumping"] = !!jumping
 	data["rotation"] = rotation
 	data["angle"] = angle
 	data["jump_power"] = round(power_from_gas / 1000, 0.1)
 	data["min_fuel"] = minimum_phoron_moles_per_jump
 	data["emergency_min_fuel"] = emergency_jump_min_moles
-	data["emergency_jump"] = emergency_jump
-	data["rift_open"] = rift_open
+	data["emergency_jump"] = !!emergency_jump
+	data["rift_open"] = !!rift_open
 	data["has_destination"] = !!get_jump_destination()
 	data["linked"] = !!linked
-	data["jump_locked"] = jump_locked
-	data["on_cooldown"] = on_cooldown
+	data["jump_locked"] = !!jump_locked
+	data["on_cooldown"] = !!on_cooldown
 	data["cooldown_remaining"] = on_cooldown ? max(0, round((cooldown_end_time - world.time) / 10, 1)) : 0
 	data["overcharged"] = (power_from_gas >= overcharge_threshold)
 	data["near_overcharge"] = (power_from_gas >= overcharge_threshold * 0.75 && power_from_gas < overcharge_threshold)
@@ -761,66 +770,69 @@ var/global/list/bluespace_gas_power_factor = list(
 		data["dest_x"] = dest.x
 		data["dest_y"] = dest.y
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "bluespace_drive.tmpl", "Bluespace Drive Control", 700, 800)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
 
-/obj/machinery/bluespace_drive/OnTopic(mob/user, list/href_list, state)
-	if(..())
-		return TOPIC_HANDLED
+/obj/machinery/bluespace_drive/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	return handle_tgui_action(action, params, ui.user)
 
-	if(href_list["toggle_energized"])
-		if(!powered())
-			to_chat(user, SPAN_WARNING("The drive has no power!"))
-			return TOPIC_HANDLED
-		toggle_energized()
-		return TOPIC_REFRESH
+/obj/machinery/bluespace_drive/proc/handle_tgui_action(action, list/params, mob/user)
+	switch(action)
+		if("toggle_energized")
+			if(!powered())
+				to_chat(user, SPAN_WARNING("The drive has no power!"))
+				return FALSE
+			toggle_energized()
+			return TRUE
 
-	if(href_list["purge"])
-		purge_charge(forced = TRUE)
-		return TOPIC_REFRESH
+		if("purge")
+			purge_charge(forced = TRUE)
+			return TRUE
 
-	if(href_list["set_rotation"])
-		var/new_rot = input(user, "Enter jump rotation (0-359 degrees):", "Set Rotation", rotation) as num|null
-		if(!isnull(new_rot))
-			set_rotation(new_rot)
-		return TOPIC_REFRESH
+		if("set_rotation")
+			var/new_rot = istext(params["value"]) ? text2num(params["value"]) : params["value"]
+			if(!isnum(new_rot))
+				return FALSE
+			set_rotation(clamp(round(new_rot), 0, 359))
+			return TRUE
 
-	if(href_list["set_angle"])
-		var/new_ang = input(user, "Enter jump angle (1-89 degrees):", "Set Angle", angle) as num|null
-		if(!isnull(new_ang))
-			set_angle(new_ang)
-		return TOPIC_REFRESH
+		if("set_angle")
+			var/new_ang = istext(params["value"]) ? text2num(params["value"]) : params["value"]
+			if(!isnum(new_ang))
+				return FALSE
+			set_angle(clamp(round(new_ang), 1, 89))
+			return TRUE
 
-	if(href_list["jump"])
-		if(!energized)
-			to_chat(user, SPAN_WARNING("The drive must be energized first!"))
-			return TOPIC_HANDLED
-		var/success = initiate_jump(user)
-		if(!success)
-			to_chat(user, SPAN_WARNING("Unable to initiate jump! Check fuel levels, destination, cooldown status, or if a jump is already in progress."))
-		return TOPIC_REFRESH
+		if("jump")
+			if(!energized)
+				to_chat(user, SPAN_WARNING("The drive must be energized first!"))
+				return FALSE
+			var/success = initiate_jump(user)
+			if(!success)
+				to_chat(user, SPAN_WARNING("Unable to initiate jump! Check fuel levels ([fuel_gas?.total_moles || 0]/[minimum_phoron_moles_per_jump] moles phoron required), destination validity, cooldown, or if a jump is already in progress."))
+				return FALSE
+			return TRUE
 
-	if(href_list["abort"])
-		if(jump_locked)
-			to_chat(user, SPAN_WARNING("The jump sequence is locked \u2014 too late to abort!"))
-			return TOPIC_HANDLED
-		abort_jump(user)
-		return TOPIC_REFRESH
+		if("abort")
+			if(jump_locked)
+				to_chat(user, SPAN_WARNING("The jump sequence is locked \u2014 too late to abort!"))
+				return FALSE
+			abort_jump(user)
+			return TRUE
 
-	if(href_list["set_intake"])
-		if(jumping || jump_locked)
-			to_chat(user, SPAN_WARNING("Cannot adjust intake during an active jump sequence."))
-			return TOPIC_HANDLED
-		var/new_rate = text2num(href_list["set_intake"])
-		if(new_rate && new_rate >= 1 && new_rate <= 3)
-			intake_rate = new_rate
-		return TOPIC_REFRESH
+		if("set_intake")
+			if(jumping || jump_locked)
+				to_chat(user, SPAN_WARNING("Cannot adjust intake during an active jump sequence."))
+				return FALSE
+			var/new_rate = istext(params["rate"]) ? text2num(params["rate"]) : params["rate"]
+			if(!isnum(new_rate) || new_rate < 1 || new_rate > 3)
+				return FALSE
+			intake_rate = round(new_rate)
+			return TRUE
 
-	return TOPIC_HANDLED
+	return FALSE
 
 /**
  * Creates a bluespace pulse on all connected z-levels. Used by the bsd_instability event.

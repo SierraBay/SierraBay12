@@ -167,61 +167,13 @@
 	return ..()
 
 /obj/machinery/power/generator/interface_interact(mob/user)
-	if(!circ1 || !circ2) //Just incase the middle part of the TEG was not wrenched last.
+	if(!circ1 || !circ2)
 		reconnect()
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/power/generator/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	// this is the data which will be sent to the ui
-	var/vertical = 0
-	if (dir == NORTH || dir == SOUTH)
-		vertical = 1
-
-	var/data[0]
-	data["totalOutput"] = effective_gen/1000
-	data["maxTotalOutput"] = max_power/1000
-	data["thermalOutput"] = last_thermal_gen/1000
-	data["circConnected"] = 0
-
-	if(circ1)
-		//The one on the left (or top)
-		data["primaryDir"] = vertical ? "top" : "left"
-		data["primaryOutput"] = last_circ1_gen/1000
-		data["primaryFlowCapacity"] = circ1.volume_capacity_used*100
-		data["primaryInletPressure"] = circ1.air1.return_pressure()
-		data["primaryInletTemperature"] = circ1.air1.temperature
-		data["primaryOutletPressure"] = circ1.air2.return_pressure()
-		data["primaryOutletTemperature"] = circ1.air2.temperature
-
-	if(circ2)
-		//Now for the one on the right (or bottom)
-		data["secondaryDir"] = vertical ? "bottom" : "right"
-		data["secondaryOutput"] = last_circ2_gen/1000
-		data["secondaryFlowCapacity"] = circ2.volume_capacity_used*100
-		data["secondaryInletPressure"] = circ2.air1.return_pressure()
-		data["secondaryInletTemperature"] = circ2.air1.temperature
-		data["secondaryOutletPressure"] = circ2.air2.return_pressure()
-		data["secondaryOutletTemperature"] = circ2.air2.temperature
-
-	if(circ1 && circ2)
-		data["circConnected"] = 1
-	else
-		data["circConnected"] = 0
-
-
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "generator.tmpl", "Thermoelectric Generator", 450, 500)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
-		ui.open()
-		// auto update every Master Controller tick
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/power/generator/verb/rotate_clock()
 	set category = "Object"
@@ -242,3 +194,53 @@
 		return
 
 	src.set_dir(turn(src.dir, -90))
+
+/obj/machinery/power/generator/attack_ai(mob/user)
+	interface_interact(user)
+
+/obj/machinery/power/generator/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/power/generator/tgui_status(mob/user, datum/tgui_state/state)
+	if(!anchored)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/machinery/power/generator/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ThermoelectricGenerator", "Thermoelectric Generator")
+		ui.open()
+
+/obj/machinery/power/generator/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/vertical = (dir == NORTH || dir == SOUTH)
+	var/list/data = list(
+		"totalOutput" = round(effective_gen / 1000, 0.1),
+		"maxTotalOutput" = round(max_power / 1000, 0.1),
+		"thermalOutput" = round(last_thermal_gen / 1000, 0.1),
+		"circConnected" = !!(circ1 && circ2),
+	)
+
+	if(circ1)
+		data["primary"] = list(
+			"dir" = vertical ? "top" : "left",
+			"output" = round(last_circ1_gen / 1000, 0.1),
+			"flowCapacity" = round(circ1.volume_capacity_used * 100, 0.1),
+			"inletPressure" = round(circ1.air1 ? circ1.air1.return_pressure() : 0, 0.1),
+			"inletTemperature" = round(circ1.air1 ? circ1.air1.temperature : 0, 0.1),
+			"outletPressure" = round(circ1.air2 ? circ1.air2.return_pressure() : 0, 0.1),
+			"outletTemperature" = round(circ1.air2 ? circ1.air2.temperature : 0, 0.1),
+		)
+
+	if(circ2)
+		data["secondary"] = list(
+			"dir" = vertical ? "bottom" : "right",
+			"output" = round(last_circ2_gen / 1000, 0.1),
+			"flowCapacity" = round(circ2.volume_capacity_used * 100, 0.1),
+			"inletPressure" = round(circ2.air1 ? circ2.air1.return_pressure() : 0, 0.1),
+			"inletTemperature" = round(circ2.air1 ? circ2.air1.temperature : 0, 0.1),
+			"outletPressure" = round(circ2.air2 ? circ2.air2.return_pressure() : 0, 0.1),
+			"outletTemperature" = round(circ2.air2 ? circ2.air2.temperature : 0, 0.1),
+		)
+
+	return data

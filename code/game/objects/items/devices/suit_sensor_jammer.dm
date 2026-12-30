@@ -39,7 +39,9 @@
 	disable()
 
 /obj/item/device/suit_sensor_jammer/attack_self(mob/user)
-	ui_interact(user)
+// [SIERRA-EDIT] - Switch suit sensor jammer UI from NanoUI to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
 /obj/item/device/suit_sensor_jammer/get_cell()
 	return bcell
@@ -134,50 +136,82 @@
 		return STATUS_CLOSE
 	return ..()
 
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /obj/item/device/suit_sensor_jammer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/methods = new
-	for(var/suit_sensor_jammer_method/ssjm in suit_sensor_jammer_methods)
-		methods[LIST_PRE_INC(methods)] = list("name" = ssjm.name, "cost" = ssjm.energy_cost, "ref" = "\ref[ssjm]")
+	tgui_interact(user)
 
-	var/list/data = list(
+/obj/item/device/suit_sensor_jammer/tgui_state(mob/user)
+	return GLOB.tgui_hands_state
+
+/obj/item/device/suit_sensor_jammer/tgui_status(mob/user, datum/tgui_state/state)
+	if(!bcell || bcell.charge <= 0)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/item/device/suit_sensor_jammer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "SuitSensorJammer", "Sensor Jammer")
+		ui.open()
+
+/obj/item/device/suit_sensor_jammer/tgui_static_data(mob/user)
+	var/list/methods = list()
+	for(var/suit_sensor_jammer_method/ssjm in suit_sensor_jammer_methods)
+		methods += list(list(
+			"name" = ssjm.name,
+			"cost" = ssjm.energy_cost,
+			"ref" = "\ref[ssjm]",
+		))
+	return list(
+		"max_range" = JAMMER_MAX_RANGE,
+		"methods" = methods,
+	)
+
+/obj/item/device/suit_sensor_jammer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return list(
 		"active" = active,
 		"current_charge" = bcell ? round(bcell.charge, 1) : 0,
 		"max_charge" = bcell ? bcell.maxcharge : 0,
 		"range" = range,
-		"max_range" = JAMMER_MAX_RANGE,
-		"methods" = methods,
 		"current_method" = "\ref[jammer_method]",
 		"current_cost" = jammer_method.energy_cost,
-		"total_cost" = "[ceil(JAMMER_POWER_CONSUMPTION(10))]"
+		"total_cost" = ceil(JAMMER_POWER_CONSUMPTION(10)),
 	)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "suit_sensor_jammer.tmpl", "Sensor Jammer", 300, 640)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+/obj/item/device/suit_sensor_jammer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
 
-/obj/item/device/suit_sensor_jammer/OnTopic(mob/user, list/href_list, state)
-	if (href_list["enable_jammer"])
-		enable()
-		return TOPIC_REFRESH
-	if (href_list["disable_jammer"])
-		disable()
-		return TOPIC_REFRESH
-
-	if (href_list["increase_range"])
-		set_range(range + 1)
-		return TOPIC_REFRESH
-	if (href_list["decrease_range"])
-		set_range(range - 1)
-		return TOPIC_REFRESH
-
-	if (href_list["select_method"])
-		var/method = locate(href_list["select_method"]) in suit_sensor_jammer_methods
-		if(method)
+	switch(action)
+		if("enable_jammer")
+			enable()
+			return TRUE
+		if("disable_jammer")
+			disable()
+			return TRUE
+		if("increase_range")
+			set_range(range + 1)
+			return TRUE
+		if("decrease_range")
+			set_range(range - 1)
+			return TRUE
+		if("set_range")
+			var/new_range = params["range"]
+			if(!isnum(new_range))
+				return FALSE
+			set_range(round(new_range))
+			return TRUE
+		if("select_method")
+			var/ref = params["ref"]
+			if(!istext(ref))
+				return FALSE
+			var/suit_sensor_jammer_method/method = locate(ref) in suit_sensor_jammer_methods
+			if(!method)
+				return FALSE
 			set_method(method)
-			return TOPIC_REFRESH
+			return TRUE
+// [/SIERRA-EDIT]
 
 /obj/item/device/suit_sensor_jammer/Process(wait)
 	if(bcell)
