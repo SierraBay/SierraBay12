@@ -92,9 +92,9 @@
 	update_icon()
 
 
-/obj/machinery/disk_cloner/ui_data()
+/obj/machinery/disk_cloner/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	var/list/data = list(
-		"copying" = copying,
+		"copying" = !!copying,
 	)
 
 	if(original)
@@ -109,75 +109,73 @@
 
 
 /obj/machinery/disk_cloner/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data()
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "mods-autolathe_disk_cloner.tmpl", "Disk cloner", 480, 555)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
+/obj/machinery/disk_cloner/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "DiskCloner", "Disk Cloner")
 		ui.open()
 
-/obj/machinery/disk_cloner/Topic(href, href_list)
-	if(..())
-		return 1
+/obj/machinery/disk_cloner/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
 
-	usr.set_machine(src)
+	var/mob/user = ui.user
+	user.set_machine(src)
 
-	if(href_list["start"])
-		if(copying)
-			copying = FALSE
-		else
-			copy()
-		return
+	switch(action)
+		if("start")
+			if(copying)
+				copying = FALSE
+			else if(!inoperable() && original && copy && !copy.used_capacity)
+				copy()
+			return TRUE
 
-	if(href_list["eject"])
-		var/mob/living/H = null
-		var/obj/item/stock_parts/computer/hard_drive/D = null
-		if(ishuman(usr))
-			H = usr
-			D = istype(H.get_active_hand(), /obj/item/stock_parts/computer/hard_drive) ? H.get_active_hand() : null
+		if("eject")
+			if(copying)
+				return FALSE
+			var/slot = params["slot"]
+			if(!(slot in list("f", "s")))
+				return FALSE
+			var/mob/living/H = isliving(user) ? user : null
+			var/obj/item/stock_parts/computer/hard_drive/D = (H && istype(H.get_active_hand(), /obj/item/stock_parts/computer/hard_drive)) ? H.get_active_hand() : null
 
-		if(href_list["eject"] == "f")
-			if(original)
-				original.forceMove(src.loc)
-				if(H)
-					H.put_in_active_hand(original)
-				original = null
-			else
-				if(D)
-					H.drop_item()
-					D.forceMove(src)
+			if(slot == "f")
+				if(original)
+					original.forceMove(src.loc)
+					if(H)
+						H.put_in_active_hand(original)
+					original = null
+				else if(D && H.unEquip(D, src))
 					original = D
-		else
-			if(copy)
-				copy.forceMove(src.loc)
-				if(H)
-					H.put_in_active_hand(copy)
-				copy = null
 			else
-				if(D)
-					H.drop_item()
-					D.forceMove(src)
+				if(copy)
+					copy.forceMove(src.loc)
+					if(H)
+						H.put_in_active_hand(copy)
+					copy = null
+				else if(D && H.unEquip(D, src))
 					copy = D
 
-	SSnano.update_uis(src)
-	update_icon()
+			SStgui.update_uis(src)
+			update_icon()
+			return TRUE
+
+	return FALSE
 
 
 /obj/machinery/disk_cloner/proc/copy()
 	copying = TRUE
 	update_use_power(POWER_USE_ACTIVE)
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 	update_icon()
 	if(original && copy)
 		copy.name = original.name
 
 		for(var/f in original.stored_files)
-			if(!(original && copy) || !copying || !f)
+			if(QDELETED(src) || !(original && copy) || !copying || !f)
 				break
 
 			var/datum/computer_file/original_file = f
@@ -187,13 +185,16 @@
 			if(!copy.create_file(copying_file))
 				break
 
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 			update_icon()
 			sleep(copying_delay)
 
+	if(QDELETED(src))
+		return
+
 	copying = FALSE
 	update_use_power(POWER_USE_IDLE)
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 	update_icon()
 
 
@@ -222,8 +223,15 @@
 		if(copying)
 			overlays.Add(image(icon, icon_state = "disk_cloner_cloning"))
 
+/obj/machinery/disk_cloner/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/disk_cloner/attack_ai(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
+
+/obj/machinery/disk_cloner/attack_ghost(mob/user)
+	tgui_interact(user)
 
 
 /obj/item/stock_parts/circuitboard/disk_cloner

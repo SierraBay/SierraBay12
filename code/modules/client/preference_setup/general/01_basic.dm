@@ -37,9 +37,10 @@
 	. = jointext(., null)
 
 
+// Donor TGUI dialogs, retaining Sierra character and loadout mechanics.
 /datum/category_item/player_setup_item/physical/basic/OnTopic(href,list/href_list, mob/user)
 	if(href_list["rename"])
-		var/raw_name = input(user, "Choose your character's name:", "Character Name")  as text|null
+		var/raw_name = tgui_input_text(user, "Choose your character's name:", "Character Name", null, multiline = FALSE, encode = FALSE)
 		if (!isnull(raw_name) && CanUseTopic(user))
 
 			var/singleton/cultural_info/check = SSculture.get_culture(pref.cultural_info[TAG_CULTURE])
@@ -59,9 +60,11 @@
 		var/list/spawnkeys = list()
 		for(var/spawntype in spawntypes())
 			spawnkeys += spawntype
-		var/choice = input(user, "Where would you like to spawn when late-joining?") as null|anything in spawnkeys
+		var/choice = tgui_input_list(user, "Where would you like to spawn when late-joining?", null, spawnkeys, null)
 		if(!choice || !spawntypes()[choice] || !CanUseTopic(user))	return TOPIC_NOACTION
 		pref.spawnpoint = choice
 		return TOPIC_REFRESH
+	else
+		return ..()
 
-	return ..()
+	return TOPIC_NOACTION

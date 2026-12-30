@@ -71,7 +71,9 @@
 
 		discount_item = new_discount_item
 		update_nano_data()
-		SSnano.update_uis(src)
+// [SIERRA-EDIT] - Update TGUI instead of NanoUI when discount changes
+		SStgui.update_uis(src)
+// [/SIERRA-EDIT]
 
 /obj/item/device/uplink/proc/is_improper_item(datum/uplink_item/new_discount_item, discount_amount)
 	if(!new_discount_item)
@@ -114,31 +116,48 @@
 /*
 	NANO UI FOR UPLINK WOOP WOOP
 */
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /obj/item/device/uplink/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, uistate = GLOB.inventory_state)
-	var/title = "Remote Uplink"
-	var/data[0]
+	tgui_interact(user)
 
-	data["welcome"] = welcome
-	data["crystals"] = uses
-	data["menu"] = nanoui_menu
-	data["discount_category"] = discount_item ? discount_item.category.name : ""
-	data["discount_name"] = discount_item ? discount_item.name : ""
-	data["discount_amount"] = (1-discount_amount)*100
-	data["offer_expiry"] = worldtime2stationtime(next_offer_time)
+/obj/item/device/uplink/tgui_host(mob/user)
+	return loc
 
-	data += nanoui_data
+/obj/item/device/uplink/tgui_state(mob/user)
+	return GLOB.tgui_inventory_state
 
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)	// No auto-refresh
-		ui = new(user, src, ui_key, "uplink.tmpl", title, 450, 600, state = uistate)
-		ui.set_initial_data(data)
+/obj/item/device/uplink/tgui_status(mob/user, datum/tgui_state/state)
+	if(!active)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/item/device/uplink/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "SyndicateUplink", "Remote Uplink")
 		ui.open()
 
+/obj/item/device/uplink/tgui_static_data(mob/user)
+	return list(
+		"welcome" = welcome,
+	)
 
-// Interaction code. Gathers a list of items purchasable from the paren't uplink and displays it. It also adds a lock button.
+/obj/item/device/uplink/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list(
+		"crystals" = uses,
+		"menu" = nanoui_menu,
+		"discount_category" = discount_item ? discount_item.category.name : "",
+		"discount_name" = discount_item ? discount_item.name : "",
+		"discount_amount" = (discount_item && isnum(discount_amount)) ? round((1 - discount_amount) * 100) : 0,
+		"offer_expiry" = next_offer_time ? worldtime2stationtime(next_offer_time) : "",
+	)
+	update_nano_data()
+	data += nanoui_data
+	return data
+
+// Interaction code. Gathers a list of items purchasable from the parent uplink and displays it. It also adds a lock button.
 /obj/item/device/uplink/interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 
 /obj/item/device/uplink/CanUseTopic()
 	if(!active)
@@ -146,31 +165,50 @@
 	return ..()
 
 // The purchasing code.
-/obj/item/device/uplink/OnTopic(user, href_list)
-	if(href_list["buy_item"])
-		var/datum/uplink_item/UI = (locate(href_list["buy_item"]) in uplink.items)
-		UI.buy(src, usr)
-		. = TOPIC_REFRESH
-	else if(href_list["lock"])
-		toggle()
-		SSnano.close_user_uis(user, src, "main")
-		if (program)
-			program.authenticated = FALSE
-			program.computer.kill_program(program)
-		. = TOPIC_HANDLED
-	else if(href_list["return"])
-		nanoui_menu = round(nanoui_menu/10)
-		. = TOPIC_REFRESH
-	else if(href_list["menu"])
-		nanoui_menu = text2num(href_list["menu"])
-		if(href_list["id"])
-			exploit_id = text2num(href_list["id"])
-		if(href_list["category"])
-			category = locate(href_list["category"]) in uplink.categories
-		. = TOPIC_REFRESH
+/obj/item/device/uplink/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
 
-	if(. == TOPIC_REFRESH)
-		update_nano_data()
+	var/mob/user = ui.user
+	switch(action)
+		if("buy_item")
+			var/ref = params["ref"]
+			if(!istext(ref))
+				return FALSE
+			var/datum/uplink_item/UI = locate(ref) in uplink.items
+			if(!UI || !UI.can_view(src))
+				return FALSE
+			UI.buy(src, user)
+			return TRUE
+		if("lock")
+			toggle()
+			SStgui.close_user_uis(user, src)
+			if(program)
+				program.authenticated = FALSE
+				program.computer.kill_program(program)
+			return TRUE
+		if("return")
+			nanoui_menu = round(nanoui_menu / 10)
+			return TRUE
+		if("menu")
+			var/target_menu = params["menu"]
+			if(!isnum(target_menu) || !(target_menu in list(0, 1, 2, 21)))
+				return FALSE
+			if(target_menu == 1)
+				var/cat_ref = params["category"]
+				var/datum/uplink_category/cat = istext(cat_ref) ? (locate(cat_ref) in uplink.categories) : null
+				if(!cat || !cat.can_view(src))
+					return FALSE
+				category = cat
+			else if(target_menu == 21)
+				var/rec_id = params["id"]
+				if(!isnum(rec_id))
+					return FALSE
+				exploit_id = rec_id
+			nanoui_menu = target_menu
+			return TRUE
+// [/SIERRA-EDIT]
 
 /obj/item/device/uplink/proc/update_nano_data()
 	if(nanoui_menu == 0)
@@ -181,11 +219,16 @@
 		nanoui_data["categories"] = categories
 	else if(nanoui_menu == 1)
 		var/items[0]
-		for(var/datum/uplink_item/item in category.items)
-			if(item.can_view(src))
-				var/cost = item.cost(uses, src)
-				if(!cost) cost = "???"
-				items[LIST_PRE_INC(items)] = list("name" = item.name(), "description" = replacetext(item.description(), "\n", "<br>"), "can_buy" = item.can_buy(src), "cost" = cost, "ref" = "\ref[item]")
+// [SIERRA-EDIT] - Guard missing category and pass plain decoded description text for TGUI
+		if(istype(category))
+			for(var/datum/uplink_item/item in category.items)
+				if(item.can_view(src))
+					var/cost = item.cost(uses, src)
+					if(!cost) cost = "???"
+					var/desc_text = item.description()
+					desc_text = desc_text ? html_decode(strip_html_properly(replacetext(desc_text, "<br>", "\n"))) : ""
+					items[LIST_PRE_INC(items)] = list("name" = html_decode(item.name()), "description" = desc_text, "can_buy" = item.can_buy(src), "cost" = cost, "ref" = "\ref[item]")
+// [/SIERRA-EDIT]
 		nanoui_data["items"] = items
 	else if(nanoui_menu == 2)
 		var/permanentData[0]
@@ -242,5 +285,10 @@
 	..()
 	hidden_uplink = new(src)
 
+// [SIERRA-EDIT] - Use TGUI contained state for contained uplinks
+/obj/item/device/uplink/contained/tgui_state(mob/user)
+	return GLOB.tgui_contained_state
+
 /obj/item/device/uplink/contained/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, uistate = GLOB.contained_state)
 	return ..()
+// [/SIERRA-EDIT]

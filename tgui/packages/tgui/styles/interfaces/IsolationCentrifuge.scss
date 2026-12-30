@@ -1,0 +1,87 @@
+.IsolationCentrifuge__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-l);
+  min-height: 150px;
+  --centrifuge-accent: var(--color-average);
+}
+
+.IsolationCentrifuge__stage--antibody {
+  --centrifuge-accent: var(--color-good);
+}
+
+.IsolationCentrifuge__svg {
+  width: 104px;
+  height: 104px;
+  display: block;
+}
+
+.IsolationCentrifuge__well {
+  fill: rgba(0, 0, 0, 0.45);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__crosshair {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__rotor {
+  transform-origin: 52px 52px;
+  animation: ic-spin 1.4s linear infinite;
+}
+
+.IsolationCentrifuge__arm {
+  fill: #3a3f45;
+  stroke: #636b73;
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__tube {
+  fill: #1b1e22;
+  stroke: #636b73;
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__sample {
+  fill: var(--centrifuge-accent);
+}
+
+.IsolationCentrifuge__cap {
+  fill: #636b73;
+}
+
+.IsolationCentrifuge__hub {
+  fill: #3a3f45;
+  stroke: #7a828a;
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__bolt {
+  fill: #1e2124;
+  stroke: #636b73;
+  stroke-width: 1;
+}
+
+.IsolationCentrifuge__bolt-slot {
+  stroke: #636b73;
+  stroke-width: 1;
+}
+
+@keyframes ic-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .IsolationCentrifuge__rotor {
+    animation: none;
+  }
+}

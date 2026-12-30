@@ -6,6 +6,12 @@
 		bearing_estimate += 360
 	return bearing_estimate
 
+// [SIERRA-ADD]
+/// A shuttle contained by another ship has no independent radar contact.
+/obj/overmap/proc/is_docked_shuttle()
+	return istype(src, /obj/overmap/visitable/ship/landable) && istype(loc, /obj/overmap/visitable/ship)
+// [/SIERRA-ADD]
+
 /obj/machinery/shipsensors
 	var/obj/overmap/visitable/ship/linked
 	var/list/linked_programs = list()
@@ -119,7 +125,7 @@
 	for (var/obj/item/ship_tracker/tracker in trackers)
 		if (tracker.enabled)
 			var/obj/overmap/visitable/tracked_effect = map_sectors["[get_z(tracker)]"]
-			if (tracked_effect && istype(tracked_effect) && tracked_effect != linked && tracked_effect.requires_contact)
+			if (tracked_effect && istype(tracked_effect) && tracked_effect != linked && tracked_effect.requires_contact && !tracked_effect.is_docked_shuttle()) // [SIERRA-EDIT]
 				objects_in_current_view.Add(tracked_effect)
 				objects_in_view[tracked_effect] = 100
 
@@ -135,7 +141,7 @@
 		sensors_view |= view(external_sources[external_source], external_source)
 
 	for (var/obj/overmap/contact in sensors_view)
-		if (contact == linked)
+		if (contact == linked || contact.is_docked_shuttle()) // [SIERRA-EDIT]
 			continue
 		if (!contact.requires_contact)	// Only some effects require contact for visibility.
 			continue
@@ -173,6 +179,14 @@
 	for (var/obj/overmap/contact in objects_in_view) //Update everything.
 		// Are we already aware of this object?
 		var/datum/overmap_contact/record = contact_datums[contact]
+
+		// [SIERRA-ADD]
+		if (contact.is_docked_shuttle())
+			if (record)
+				qdel(record)
+			objects_in_view -= contact
+			continue
+		// [/SIERRA-ADD]
 
 		// Fade out and remove anything that is out of range.
 		if (QDELETED(contact) || !(contact in objects_in_current_view)) // Object has exited sensor range.

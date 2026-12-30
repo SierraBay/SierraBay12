@@ -3,16 +3,19 @@
 	var/mob/user
 	var/datum/build_mode/buildmode
 	var/shown
-	var/size
+	var/size_x
+	var/size_y
 
 /datum/buildmode_overlay/New(mob/user, buildmode, icon_state)
 	src.user = user
 	src.buildmode = buildmode
-	size = user.client.view
+	var/list/view_size = getviewsize(user.client.view)
+	size_x = round((view_size[1] - 1) / 2)
+	size_y = round((view_size[2] - 1) / 2)
 	if (!icon_state)
 		icon_state = ""
-	for (var/x = -size to size step 1)
-		for (var/y = -size to size step 1)
+	for (var/x = -size_x to size_x step 1)
+		for (var/y = -size_y to size_y step 1)
 			var/atom/movable/M = new
 			M.mouse_opacity = 0
 			M.icon = 'icons/turf/overlays.dmi'
@@ -45,8 +48,8 @@
 	if (!shown || QDELETED(buildmode) || QDELETED(user?.client))
 		return
 	var/i = 1
-	for (var/x = -size to size step 1)
-		for (var/y = -size to size step 1)
+	for (var/x = -size_x to size_x step 1)
+		for (var/y = -size_y to size_y step 1)
 			var/atom/movable/M = display_atoms[i++]
 			var/turf/T = locate(user.x + x, user.y + y, user.z)
 			if (T)

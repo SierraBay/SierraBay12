@@ -53,41 +53,237 @@ GLOBAL_LIST_EMPTY(mob_spawners)
 	to_chat(user, SPAN_NOTICE(help_text))
 
 /datum/build_mode/mob_mode/ui_interact(mob/user, ui_key = "mob_spawner", datum/nanoui/ui = null, force_open = 1, master_ui = null, datum/topic_state/state = GLOB.default_state)
-	. = ..()
+// [SIERRA-EDIT] - Forward NanoUI entrypoint to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
-	if (!current_turf || !current_area)
+// [SIERRA-ADD] - TGUI backend for Buildmode Mob Spawner
+/datum/build_mode/mob_mode/var/mob_search_query = ""
+/datum/build_mode/mob_mode/var/list/mob_search_results = list()
+/datum/build_mode/mob_mode/var/static/list/valid_span_classes = list(
+	"italic",
+	"bold",
+	"notice",
+	"warn",
+	"danger",
+	"occult",
+	"mfauna",
+	"subtle",
+	"info",
+	"none",
+)
+
+/datum/build_mode/mob_mode/tgui_state(mob/user)
+	return GLOB.tgui_admin_state
+
+/datum/build_mode/mob_mode/tgui_status(mob/user, datum/tgui_state/state)
+	if(!user?.client || !isadmin(user) || !check_rights(R_BUILDMODE, FALSE, user))
+		return STATUS_CLOSE
+	if(!current_turf || !GLOB.mob_spawners[current_turf])
+		return STATUS_CLOSE
+	return ..()
+
+/datum/build_mode/mob_mode/tgui_interact(mob/user, datum/tgui/ui)
+	if(!current_turf || !current_area)
 		to_chat(user, SPAN_WARNING("Could not get an area and/or turf from the selected atom!"))
 		return
 
 	var/datum/mob_spawner/spawner = GLOB.mob_spawners[current_turf]
-
-	if (!spawner)
-		if (ui)
-			ui.close()
+	if(!spawner)
+		SStgui.close_uis(src)
 		return
 
-	var/data[0]
-	data["area"] = current_area
-	data["area_name"] = current_area.name
-	data["mobs"] = spawner.mobs
-	data["messages"] = spawner.messages
-	data["message_class"] = spawner.message_class
-	data["interval"] = spawner.interval
-	data["variation"] = spawner.variation
-	data["radius"] = spawner.radius
-	data["atmos_immune"] = spawner.atmos_immune
-	data["faction"] = spawner.faction
-	data["spawn_count"] = spawner.spawn_count
-	data["paused"] = spawner.paused
-
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "mob_mode.tmpl", src.name, 425, 600, master_ui = master_ui, state = state)
-		ui.set_initial_data(data)
+		ui = new(user, src, "MobModeEditor", name)
 		ui.open()
-		ui.set_auto_update(1)
 
+/datum/build_mode/mob_mode/tgui_static_data(mob/user)
+	return list(
+		"span_classes" = valid_span_classes.Copy(),
+	)
+
+/datum/build_mode/mob_mode/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/mob_spawner/spawner = current_turf ? GLOB.mob_spawners[current_turf] : null
+	if(!spawner)
+		return list()
+
+	var/list/mob_paths = list()
+	for(var/mob_type in spawner.mobs)
+		mob_paths += "[mob_type]"
+
+	return list(
+		"area_name" = current_area ? current_area.name : "Unknown",
+		"mobs" = mob_paths,
+		"messages" = spawner.messages.Copy(),
+		"message_class" = spawner.message_class,
+		"interval" = spawner.interval / 10,
+		"variation" = spawner.variation / 10,
+		"radius" = spawner.radius,
+		"atmos_immune" = !!spawner.atmos_immune,
+		"faction" = spawner.faction ? spawner.faction : "",
+		"spawn_count" = spawner.spawn_count,
+		"paused" = !!spawner.paused,
+		"search_query" = mob_search_query,
+		"search_results" = mob_search_results.Copy(),
+	)
+
+/datum/build_mode/mob_mode/proc/parse_finite_num(raw_value)
+	var/num_val = isnum(raw_value) ? raw_value : (istext(raw_value) ? text2num(raw_value) : null)
+	if(!isnum(num_val) || isnan(num_val) || isinf(num_val))
+		return null
+	return num_val
+
+/datum/build_mode/mob_mode/proc/run_mob_search(query)
+	var/list/matches = list()
+	var/static/list/all_simple_animals
+	if(!all_simple_animals)
+		all_simple_animals = typesof(/mob/living/simple_animal)
+
+	var/max_results = 50
+	for(var/mob_type in all_simple_animals)
+		var/path_text = "[mob_type]"
+		if(!length(query) || findtext(path_text, query))
+			matches += path_text
+			if(length(matches) >= max_results)
+				break
+	mob_search_query = query
+	mob_search_results = matches
+
+/datum/build_mode/mob_mode/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/datum/mob_spawner/spawner = current_turf ? GLOB.mob_spawners[current_turf] : null
+	if(!spawner)
+		SStgui.close_uis(src)
+		return FALSE
+
+	switch(action)
+		if("search_mobs")
+			var/query = params["query"]
+			if(!istext(query))
+				return FALSE
+			query = trimtext(copytext_char(query, 1, 128))
+			run_mob_search(query)
+			return TRUE
+
+		if("add_mob")
+			var/raw_path = params["mob"]
+			if(!istext(raw_path))
+				return FALSE
+			var/mob_type = text2path(raw_path)
+			if(!ispath(mob_type, /mob/living/simple_animal))
+				return FALSE
+			spawner.mobs |= mob_type
+			return TRUE
+
+		if("remove_mob")
+			var/raw_path = params["mob"]
+			if(!istext(raw_path))
+				return FALSE
+			var/mob_type = text2path(raw_path)
+			if(!ispath(mob_type, /mob/living/simple_animal) || !(mob_type in spawner.mobs))
+				return FALSE
+			spawner.mobs -= mob_type
+			return TRUE
+
+		if("set_spawn_count")
+			var/count = parse_finite_num(params["count"])
+			if(isnull(count))
+				return FALSE
+			spawner.spawn_count = clamp(round(count), 0, 10000)
+			return TRUE
+
+		if("set_spawn_interval")
+			var/interval_sec = parse_finite_num(params["interval"])
+			if(isnull(interval_sec))
+				return FALSE
+			interval_sec = clamp(interval_sec, 0, 36000)
+			spawner.interval = interval_sec SECONDS
+			spawner.next_spawn_time = 0
+			return TRUE
+
+		if("set_spawn_time_variation")
+			var/variation_sec = parse_finite_num(params["variation"])
+			if(isnull(variation_sec))
+				return FALSE
+			variation_sec = clamp(variation_sec, 0, 36000)
+			spawner.variation = variation_sec SECONDS
+			return TRUE
+
+		if("set_radius")
+			var/radius = parse_finite_num(params["radius"])
+			if(isnull(radius))
+				return FALSE
+			spawner.radius = clamp(round(radius), -1, 50)
+			return TRUE
+
+		if("atmos_immune")
+			spawner.atmos_immune = !spawner.atmos_immune
+			return TRUE
+
+		if("set_faction")
+			if(params["reset"])
+				spawner.faction = null
+				return TRUE
+			var/faction = params["faction"]
+			if(!istext(faction))
+				return FALSE
+			faction = sanitizeSafe(faction, MAX_NAME_LEN, encode = 0)
+			spawner.faction = length(faction) ? faction : null
+			return TRUE
+
+		if("add_message")
+			var/message = params["message"]
+			if(!istext(message))
+				return FALSE
+			message = sanitizeSafe(message, MAX_MESSAGE_LEN, encode = 0)
+			if(!length(message))
+				return FALSE
+			spawner.messages += message
+			return TRUE
+
+		if("remove_message")
+			var/idx = parse_finite_num(params["index"])
+			if(isnum(idx))
+				idx = round(idx)
+				if(idx >= 1 && idx <= length(spawner.messages))
+					spawner.messages.Cut(idx, idx + 1)
+					return TRUE
+				return FALSE
+			var/message = params["message"]
+			if(istext(message) && (message in spawner.messages))
+				spawner.messages -= message
+				return TRUE
+			return FALSE
+
+		if("set_span_class")
+			var/span_class = params["span_class"]
+			if(!istext(span_class) || !(span_class in valid_span_classes))
+				return FALSE
+			spawner.message_class = span_class
+			return TRUE
+
+		if("pause")
+			spawner.paused = !spawner.paused
+			if(spawner.paused)
+				STOP_PROCESSING(SSprocessing, spawner)
+			else
+				START_PROCESSING(SSprocessing, spawner)
+			return TRUE
+
+		if("delete")
+			SStgui.close_uis(src)
+			qdel(GLOB.mob_spawners[current_turf])
+			return TRUE
+
+	return FALSE
+// [/SIERRA-ADD]
+
+// [SIERRA-REMOVE] - Replaced NanoUI CanUseTopic and Topic with TGUI state/status/act
+/*
 /datum/build_mode/mob_mode/CanUseTopic(mob/user)
 	if (!isadmin(user))
 		return STATUS_CLOSE
@@ -233,6 +429,8 @@ GLOBAL_LIST_EMPTY(mob_spawners)
 		qdel(GLOB.mob_spawners[current_turf])
 
 		return TOPIC_HANDLED
+*/
+// [/SIERRA-REMOVE]
 
 /datum/build_mode/mob_mode/OnClick(atom/object, list/pa)
 	current_area = get_area(object)
@@ -267,12 +465,20 @@ GLOBAL_LIST_EMPTY(mob_spawners)
 				return
 
 			spawner.paste(copied_spawner)
+// [SIERRA-ADD] - Sync open TGUI window after pasting spawner settings
+			SStgui.update_uis(src)
+// [/SIERRA-ADD]
 			to_chat(user, "Spawner pasted in area [current_area].")
 
 	else if (pa[MOUSE_1])
-		ui_interact(user)
+// [SIERRA-EDIT] - Open TGUI MobModeEditor instead of NanoUI
+		tgui_interact(user)
+// [/SIERRA-EDIT]
 
 	else if (pa[MOUSE_2])
 		if (spawner)
+// [SIERRA-ADD] - Close open TGUI window when deleting the active spawner
+			SStgui.close_uis(src)
+// [/SIERRA-ADD]
 			QDEL_NULL(spawner)
 			to_chat(user, "Deleted spawner in [current_area].")

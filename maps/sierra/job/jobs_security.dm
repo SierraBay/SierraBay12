@@ -19,6 +19,7 @@
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_HAULING	  = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
+	                    SKILL_WEAPONS     = SKILL_BASIC,
 	                    SKILL_FORENSICS   = SKILL_BASIC)
 
 	max_skill = list(   SKILL_COMBAT      = SKILL_MAX,
@@ -111,6 +112,7 @@
 	min_skill = list(   SKILL_BUREAUCRACY = SKILL_BASIC,
 	                    SKILL_EVA         = SKILL_BASIC,
 	                    SKILL_COMBAT      = SKILL_BASIC,
+	                    SKILL_WEAPONS     = SKILL_BASIC,
 	                    SKILL_HAULING     = SKILL_BASIC,
 	                    SKILL_FORENSICS   = SKILL_BASIC)
 
@@ -163,6 +165,7 @@
 						SKILL_MECH        = SKILL_TRAINED,
 						SKILL_PILOT       = SKILL_TRAINED,
 						SKILL_COMBAT      = SKILL_BASIC,
+						SKILL_WEAPONS     = SKILL_BASIC,
 						SKILL_HAULING     = SKILL_BASIC,
 						SKILL_FORENSICS   = SKILL_BASIC)
 
@@ -183,7 +186,7 @@
 
 
 
-	software_on_spawn = list(/datum/computer_file/program/digitalwarrant,
+	software_on_spawn = list(/datum/computer_file/program/secmate,
 							 /datum/computer_file/program/camera_monitor)
 
 /datum/job/security_mech_pilot/get_description_blurb()

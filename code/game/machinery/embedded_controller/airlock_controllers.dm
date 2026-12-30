@@ -35,23 +35,7 @@
 	name = "advanced airlock controller"
 
 /obj/machinery/embedded_controller/radio/airlock/advanced_airlock_controller/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-
-	data = list(
-		"chamber_pressure" = round(program.memory["chamber_sensor_pressure"]),
-		"external_pressure" = round(program.memory["external_sensor_pressure"]),
-		"internal_pressure" = round(program.memory["internal_sensor_pressure"]),
-		"processing" = program.memory["processing"],
-		"purge" = program.memory["purge"],
-		"secure" = program.memory["secure"]
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "advanced_airlock_console.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 //Airlock controller for airlock control - most airlocks on the station use this
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller
@@ -59,21 +43,7 @@
 	tag_secure = 1
 
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-
-	data = list(
-		"chamber_pressure" = round(program.memory["chamber_sensor_pressure"]),
-		"exterior_status" = program.memory["exterior_status"],
-		"interior_status" = program.memory["interior_status"],
-		"processing" = program.memory["processing"],
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "simple_airlock_console.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 //Access controller for door control - used in virology and the like
 /obj/machinery/embedded_controller/radio/airlock/access_controller
@@ -82,17 +52,78 @@
 	tag_secure = 1
 
 /obj/machinery/embedded_controller/radio/airlock/access_controller/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
+	tgui_interact(user)
 
-	data = list(
+/obj/machinery/embedded_controller/radio/airlock/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/embedded_controller/radio/airlock/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AirlockController", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/airlock/proc/get_tgui_allowed_commands()
+	var/static/list/allowed_commands = list(
+		"cycle_ext",
+		"cycle_int",
+		"cycle_ext_door",
+		"cycle_int_door",
+		"force_ext",
+		"force_int",
+		"purge",
+		"secure",
+		"abort",
+	)
+	return allowed_commands
+
+/obj/machinery/embedded_controller/radio/airlock/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!istype(program))
+		return FALSE
+
+	if(!(action in get_tgui_allowed_commands()))
+		return FALSE
+
+	if(program.receive_user_command(action))
+		add_fingerprint(ui.user)
+		return TRUE
+	return FALSE
+
+/obj/machinery/embedded_controller/radio/airlock/advanced_airlock_controller/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(!istype(program))
+		return list("offline" = TRUE, "mode" = "advanced")
+	return list(
+		"mode" = "advanced",
+		"chamber_pressure" = round(program.memory["chamber_sensor_pressure"]),
+		"external_pressure" = round(program.memory["external_sensor_pressure"]),
+		"internal_pressure" = round(program.memory["internal_sensor_pressure"]),
 		"exterior_status" = program.memory["exterior_status"],
 		"interior_status" = program.memory["interior_status"],
-		"processing" = program.memory["processing"]
+		"processing" = !!program.memory["processing"],
+		"purge" = !!program.memory["purge"],
+		"secure" = !!program.memory["secure"],
 	)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "door_access_console.tmpl", name, 330, 220, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+/obj/machinery/embedded_controller/radio/airlock/airlock_controller/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(!istype(program))
+		return list("offline" = TRUE, "mode" = "simple")
+	return list(
+		"mode" = "simple",
+		"chamber_pressure" = round(program.memory["chamber_sensor_pressure"]),
+		"exterior_status" = program.memory["exterior_status"],
+		"interior_status" = program.memory["interior_status"],
+		"processing" = !!program.memory["processing"],
+	)
+
+/obj/machinery/embedded_controller/radio/airlock/access_controller/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(!istype(program))
+		return list("offline" = TRUE, "mode" = "access")
+	return list(
+		"mode" = "access",
+		"exterior_status" = program.memory["exterior_status"],
+		"interior_status" = program.memory["interior_status"],
+		"processing" = !!program.memory["processing"],
+	)

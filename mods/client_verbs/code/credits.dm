@@ -1,8 +1,8 @@
 /client/verb/credits()
 	set name = "Credits"
 	set category = "OOC"
-	getFiles(
-		'mods/client_verbs/html/credits.css',
-		'mods/client_verbs/html/credits.html'
-	)
-	show_browser(src, 'mods/client_verbs/html/credits.html', "window=credits;size=675x650")
+	if(!tgui_credits)
+		tgui_credits = new(src)
+	tgui_credits.tgui_interact(mob)
+
+/client/var/datum/tgui_module/credits/tgui_credits

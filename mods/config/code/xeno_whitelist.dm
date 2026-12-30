@@ -34,15 +34,19 @@ var/global/list/admin_verbs_xeno = list(
 	if(!NM)
 		NM = new /datum/nano_module/xenopanel(usr)
 		NM.tag = "xenoui_[usr.ckey]"
-	NM.ui_interact(usr)
+// [SIERRA-EDIT] - Open Xeno Whitelist Panel via TGUI instead of NanoUI
+	NM.tgui_interact(usr)
+// [/SIERRA-EDIT]
 
 /*
 	This state checks that the user is an ~~admin~~ XenoModerator, end of story
 */
-GLOBAL_TYPED_NEW(xeno_state, /datum/topic_state/admin_state/xeno)
+// [SIERRA-EDIT] - Port GLOB.xeno_state to TGUI state
+GLOBAL_TYPED_NEW(tgui_xeno_state, /datum/tgui_state/admin_state/xeno)
 
-/datum/topic_state/admin_state/xeno/can_use_topic(src_object, mob/user)
-	return check_rights(R_XENO|R_DEBUG, 0, user) ? STATUS_INTERACTIVE : STATUS_CLOSE
+/datum/tgui_state/admin_state/xeno/can_use_topic(src_object, mob/user)
+	return check_rights(R_XENO | R_DEBUG, 0, user) ? STATUS_INTERACTIVE : STATUS_CLOSE
+// [/SIERRA-EDIT]
 
 
 /datum/nano_module/xenopanel
@@ -51,7 +55,8 @@ GLOBAL_TYPED_NEW(xeno_state, /datum/topic_state/admin_state/xeno)
 	var/sortkey = "ckey"
 	var/selected_ckey = ""
 	var/ui_layout = "compact"
-	var/datum/nanoui/myui	// Shame on me
+// [SIERRA-REMOVE] - Remove obsolete NanoUI handle
+// [/SIERRA-REMOVE]
 
 /datum/nano_module/xenopanel/New()
 	.=..()
@@ -67,127 +72,176 @@ GLOBAL_TYPED_NEW(xeno_state, /datum/topic_state/admin_state/xeno)
 		var/list/first = used[1]
 		selected_ckey = first["ckey"]
 
-/datum/nano_module/xenopanel/CanUseTopic(mob/user, datum/topic_state/state = GLOB.xeno_state)
-	. = ..()
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
+/datum/nano_module/xenopanel/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = null)
+	tgui_interact(user)
 
-/datum/nano_module/xenopanel/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.xeno_state)
-	var/list/data = list()
-	data["searchbox"] = "<form action='byond://'><input type='hidden' name='src' value='\ref[src]'>New ckey <input type='text' size='40' name='input' autofocus><input type='submit' value='Search'></form>"
-	data["src_ref"] = "\ref[src]"
-	data["sorting"] = sortkey
-	data["debug"] = check_rights(R_DEBUG)
-	data["disabled"] = !config.usealienwhitelist
-	data["sql_whitelist_mode"] = config.usealienwhitelistSQL
-	data["ui_layout"] = ui_layout
-	data["currentlist"] = used
-	data["ckey_list"] = get_ckey_list(used)
-	data["selected_ckey"] = selected_ckey
-	data["selected_entry"] = get_selected_xeno_entry(used, selected_ckey)
-	data["lowerallxenos"] = lowerxenoname
+/datum/nano_module/xenopanel/tgui_host(mob/user)
+	return src
+
+/datum/nano_module/xenopanel/tgui_state(mob/user)
+	return GLOB.tgui_xeno_state
+
+/datum/nano_module/xenopanel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "XenoWhitelistPanel", "Xeno Whitelist Panel")
+		ui.open()
+
+/datum/nano_module/xenopanel/tgui_close(mob/user)
+	. = ..()
+	qdel(src)
+
+/datum/nano_module/xenopanel/tgui_static_data(mob/user)
+	return list(
+		"lowerallxenos" = lowerxenoname,
+		"sql_whitelist_mode" = !!config.usealienwhitelistSQL,
+		"disabled" = !config.usealienwhitelist,
+		"debug" = !!check_rights(R_DEBUG, 0, user),
+	)
+
+/datum/nano_module/xenopanel/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/pending_by_ckey = list()
+	var/pending_grants = 0
+	var/pending_revokes = 0
+	for(var/list/entry in used)
+		var/grants = length(entry["GRANT"])
+		var/revokes = length(entry["REVOKE"])
+		if(grants || revokes)
+			pending_grants += grants
+			pending_revokes += revokes
+			pending_by_ckey[entry["ckey"]] = list(
+				"grants" = grants,
+				"revokes" = revokes,
+			)
+
+	var/list/data = list(
+		"sorting" = sortkey,
+		"ui_layout" = ui_layout,
+		"ckey_list" = get_ckey_list(used),
+		"selected_ckey" = selected_ckey,
+		"selected_entry" = get_selected_xeno_entry(used, selected_ckey),
+		"currentlist" = (ui_layout == "classic") ? used : list(),
+		"pending_grants" = pending_grants,
+		"pending_revokes" = pending_revokes,
+		"pending_by_ckey" = pending_by_ckey,
+	)
 	if(config.usealienwhitelistSQL)
 		data["selected_meta"] = get_xeno_whitelist_sql_meta(selected_ckey)
+	return data
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-xeno_whitelist.tmpl", "XenoWhitelist Panel", 3000, 1000, src, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-	myui = ui
+/datum/nano_module/xenopanel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
 
-/datum/nano_module/xenopanel/Topic(href, href_list, state)
-	if(..())
-		return 1
-	if(href_list["close"]) // This is called when the window is closed; we've signed up to get notified of it.
-		qdel(src)
-		return 1
-	else if (href_list["ckey"] && href_list["race"])
-		var/list/l = used
-		var/list/ckey
-		for(ckey in l)
-			if(ckey["ckey"] == href_list["ckey"])
-				break
-		if(!ckey)
-			log_admin("Error: Alien Whitelist Panel - unknown ckey marker found. Ckey [href_list["ckey"]]; Race [href_list["race"]]")
-			message_staff("Error: Alien Whitelist Panel - unknown ckey marker found. Ckey [href_list["ckey"]]; Race [href_list["race"]]")
-			return TOPIC_NOACTION
-		if(href_list["race"] in ckey["YES"])
-			ckey["YES"] -= list(href_list["race"])
-			ckey["REVOKE"] += list(href_list["race"])
-		else if(href_list["race"] in ckey["REVOKE"])
-			ckey["REVOKE"] -= list(href_list["race"])
-			ckey["YES"] += list(href_list["race"])
-		else if(href_list["race"] in ckey["NO"])
-			ckey["NO"] -= list(href_list["race"])
-			ckey["GRANT"] += list(href_list["race"])
-		else if(href_list["race"] in ckey["GRANT"])
-			ckey["GRANT"] -= list(href_list["race"])
-			ckey["NO"] += list(href_list["race"])
-		else
-			log_admin("Error: Alien Whitelist Panel - unknown species found. Ckey [href_list["ckey"]]; Race [href_list["race"]]")
-			message_staff("Error: Alien Whitelist Panel - unknown species found. Ckey [href_list["ckey"]]; Race [href_list["race"]]")
-		. = TOPIC_REFRESH
+	var/mob/user = ui.user
+	if(!user)
+		return FALSE
 
-	else if (href_list["sorting"])
-		sortkey = href_list["sorting"]
-		used = SortByRace(used, sortkey)
-		. = TOPIC_REFRESH
+	switch(action)
+		if("toggle_race")
+			var/target_ckey = params["ckey"]
+			var/target_race = params["race"]
+			if(!istext(target_ckey) || !istext(target_race))
+				return FALSE
+			if(!(target_race in lowerxenoname))
+				log_admin("Error: Alien Whitelist Panel - unknown species found. Ckey [target_ckey]; Race [target_race]")
+				message_staff("Error: Alien Whitelist Panel - unknown species found. Ckey [target_ckey]; Race [target_race]")
+				return FALSE
+			var/list/entry = get_selected_xeno_entry(used, target_ckey)
+			if(!length(entry))
+				log_admin("Error: Alien Whitelist Panel - unknown ckey marker found. Ckey [target_ckey]; Race [target_race]")
+				message_staff("Error: Alien Whitelist Panel - unknown ckey marker found. Ckey [target_ckey]; Race [target_race]")
+				return FALSE
+			if(target_race in entry["YES"])
+				entry["YES"] -= list(target_race)
+				entry["REVOKE"] += list(target_race)
+			else if(target_race in entry["REVOKE"])
+				entry["REVOKE"] -= list(target_race)
+				entry["YES"] += list(target_race)
+			else if(target_race in entry["NO"])
+				entry["NO"] -= list(target_race)
+				entry["GRANT"] += list(target_race)
+			else if(target_race in entry["GRANT"])
+				entry["GRANT"] -= list(target_race)
+				entry["NO"] += list(target_race)
+			return TRUE
 
-	else if (href_list["pick_ckey"])
-		selected_ckey = lowertext(sanitize(href_list["pick_ckey"]))
-		. = TOPIC_REFRESH
+		if("sorting")
+			var/new_sort = params["sorting"]
+			if(!istext(new_sort) || (new_sort != "ckey" && !(new_sort in lowerxenoname)))
+				return FALSE
+			sortkey = new_sort
+			used = SortByRace(used, sortkey)
+			return TRUE
 
-	else if (href_list["send"])
-		var/list/grant = list()
-		var/list/revoke = list()
-		for(var/list/ckey in used)
-			var/list/local = ckey["GRANT"]
-			if(length(local))
-				grant["[ckey["ckey"]]"] += local
-			local = ckey["REVOKE"]
-			if(length(local))
-				revoke["[ckey["ckey"]]"] += local
-		var/success = upload_CONFIG(usr, grant, revoke)
-		if(!success)
-			log_admin("Error: Alien Whitelist Panel - Unable to save whitelist to config/database")
-			message_staff("Error: Alien Whitelist Panel - Unable to save whitelist to config/database")
-		used = SortByRace(ParseXenoWhitelist(GetXenoWhitelist(), lowerxenoname), sortkey)
-		if(!length(get_selected_xeno_entry(used, selected_ckey)) && length(used))
-			var/list/first = used[1]
-			selected_ckey = first["ckey"]
-		. = TOPIC_REFRESH
+		if("pick_ckey")
+			var/picked = params["ckey"]
+			if(!istext(picked))
+				return FALSE
+			var/normalized = lowertext(sanitize(picked, encode = FALSE))
+			if(!length(get_selected_xeno_entry(used, normalized)))
+				return FALSE
+			selected_ckey = normalized
+			return TRUE
 
-	else if (href_list["refresh"])
-		var/confirm_reload = "Вы уверены что хотите перезагрузить данные из config/alienwhitelist.txt?\nВсе несохранённые изменения ниже будут отменены!"
-		if(config.usealienwhitelistSQL)
-			confirm_reload = "Перезагрузить вайтлист из БД? Локальные несохранённые правки в панели будут сброшены."
-		if(alert(confirm_reload, "Refresh", "Да", "Отмена") == "Отмена")
-			return TOPIC_NOACTION
-		if(config.usealienwhitelistSQL)
-			if(!load_alienwhitelistSQL())
-				to_chat(usr, SPAN_WARNING("Не удалось перезагрузить вайтлист из БД (см. лог сервера)."))
-		else
-			load_alienwhitelist()
-		used = SortByRace(ParseXenoWhitelist(GetXenoWhitelist(), lowerxenoname), sortkey)
-		if(!length(get_selected_xeno_entry(used, selected_ckey)) && length(used))
-			var/list/first = used[1]
-			selected_ckey = first["ckey"]
-		. = TOPIC_REFRESH
-	else if (href_list["toggle_layout"])
-		ui_layout = (ui_layout == "compact") ? "classic" : "compact"
-		. = TOPIC_REFRESH
-	else if (href_list["input"])
-		var/input = lowertext(sanitize(href_list["input"]))
-		sortkey = input
-		if(!input)
-			return TOPIC_NOACTION
-		if(used)
-			used = inckeysearch(used, input)
-		if(!length(get_selected_xeno_entry(used, selected_ckey)) && length(used))
-			var/list/first = used[1]
-			selected_ckey = first["ckey"]
-		if(myui)
-			myui.update()
-		. = TOPIC_REFRESH
+		if("send")
+			var/list/grant = list()
+			var/list/revoke = list()
+			for(var/list/entry in used)
+				var/list/local = entry["GRANT"]
+				if(length(local))
+					grant["[entry["ckey"]]"] += local
+				local = entry["REVOKE"]
+				if(length(local))
+					revoke["[entry["ckey"]]"] += local
+			var/success = upload_CONFIG(user, grant, revoke)
+			if(!success)
+				log_admin("Error: Alien Whitelist Panel - Unable to save whitelist to config/database")
+				message_staff("Error: Alien Whitelist Panel - Unable to save whitelist to config/database")
+			used = SortByRace(ParseXenoWhitelist(GetXenoWhitelist(), lowerxenoname), sortkey)
+			if(!length(get_selected_xeno_entry(used, selected_ckey)) && length(used))
+				var/list/first = used[1]
+				selected_ckey = first["ckey"]
+			return TRUE
+
+		if("refresh")
+			var/confirm_reload = "Вы уверены что хотите перезагрузить данные из config/alienwhitelist.txt?\nВсе несохранённые изменения ниже будут отменены!"
+			if(config.usealienwhitelistSQL)
+				confirm_reload = "Перезагрузить вайтлист из БД? Локальные несохранённые правки в панели будут сброшены."
+			if(tgui_alert(user, confirm_reload, "Refresh", list("Да", "Отмена"), tgui_state = state) != "Да")
+				return FALSE
+			if(config.usealienwhitelistSQL)
+				if(!load_alienwhitelistSQL())
+					to_chat(user, SPAN_WARNING("Не удалось перезагрузить вайтлист из БД (см. лог сервера)."))
+			else
+				load_alienwhitelist()
+			used = SortByRace(ParseXenoWhitelist(GetXenoWhitelist(), lowerxenoname), sortkey)
+			if(!length(get_selected_xeno_entry(used, selected_ckey)) && length(used))
+				var/list/first = used[1]
+				selected_ckey = first["ckey"]
+			return TRUE
+
+		if("toggle_layout")
+			ui_layout = (ui_layout == "compact") ? "classic" : "compact"
+			return TRUE
+
+		if("search_ckey")
+			var/raw_input = params["input"]
+			if(!istext(raw_input))
+				return FALSE
+			var/clean_input = lowertext(sanitize(raw_input, encode = FALSE))
+			if(!clean_input)
+				return FALSE
+			sortkey = clean_input
+			if(used)
+				used = inckeysearch(used, clean_input)
+			selected_ckey = clean_input
+			return TRUE
+
+	return FALSE
+// [/SIERRA-EDIT]
 
 /datum/nano_module/xenopanel/proc/inckeysearch(list/l, ckey)
 	var/list/newckey = list()

@@ -1,4 +1,13 @@
 /datum/configuration
+	var/tgui_max_chunk_count = 32
+	var/asset_transport = "simple"
+	var/asset_simple_preload = FALSE
+	var/asset_cdn_webroot = "data/asset-store/"
+	var/asset_cdn_url = ""
+	// [SIERRA-ADD] - TGUI - Optional mirror CDN URL serving the same asset webroot.
+	var/asset_cdn_fallback_url = ""
+	// [/SIERRA-ADD]
+
 	/// server name (for world name / status)
 	var/static/server_name = "Space Station 13"
 
@@ -537,7 +546,60 @@
 		if (!islist(result[name]))
 			result[name] = list(result[name])
 		result[name] += value
+	if(filename == "config/config.txt")
+		if(istext(result["tgui_max_chunk_count"]))
+			tgui_max_chunk_count = clamp(round(text2num(result["tgui_max_chunk_count"])), 1, 128)
+		if(result["asset_transport"])
+			asset_transport = result["asset_transport"]
+		asset_simple_preload = asset_transport == "simple" && !!result["asset_simple_preload"]
+		if(result["asset_cdn_webroot"])
+			asset_cdn_webroot = result["asset_cdn_webroot"]
+		if(result["asset_cdn_url"])
+			asset_cdn_url = result["asset_cdn_url"]
+		if(length(asset_cdn_url) && copytext(asset_cdn_url, -1) != "/")
+			asset_cdn_url += "/"
+		// [SIERRA-ADD] - TGUI - Validate and normalize optional fallback CDN URL.
+		asset_cdn_fallback_url = normalize_asset_cdn_url(result["asset_cdn_fallback_url"])
+		// [/SIERRA-ADD]
+		if(length(asset_cdn_webroot) && copytext(asset_cdn_webroot, -1) != "/")
+			asset_cdn_webroot += "/"
+		// These entries are handled here rather than by the core configuration switch.
+		// [SIERRA-EDIT] - TGUI - Exclude asset_cdn_fallback_url from the legacy config switch.
+		result -= list("tgui_max_chunk_count", "asset_transport", "asset_simple_preload", "asset_cdn_webroot", "asset_cdn_url", "asset_cdn_fallback_url")
+		// [/SIERRA-EDIT]
 	return result
+
+
+// [SIERRA-ADD] - TGUI - Shared http(s) URL validator/normalizer for CDN fallback config and messages.
+/proc/normalize_asset_cdn_url(raw_url)
+	if(!istext(raw_url))
+		return ""
+	var/url = trimtext(raw_url)
+	var/lower_url = lowertext(url)
+	var/scheme_len = 0
+	if(copytext(lower_url, 1, 8) == "http://")
+		scheme_len = 7
+	else if(copytext(lower_url, 1, 9) == "https://")
+		scheme_len = 8
+	else
+		return ""
+	var/remainder = copytext(url, scheme_len + 1)
+	if(!length(remainder) || copytext(remainder, 1, 2) == "/")
+		return ""
+	if(findtext(url, " ") || findtext(url, "\t") || findtext(url, "'") || findtext(url, "\"") || findtext(url, "<") || findtext(url, ">") || findtext(url, "?") || findtext(url, "#"))
+		return ""
+	if(copytext(url, -1) != "/")
+		url += "/"
+	return url
+
+/datum/configuration/proc/get_asset_cdn_fallback_url()
+	var/fallback = normalize_asset_cdn_url(asset_cdn_fallback_url)
+	if(!length(fallback))
+		return ""
+	if(length(asset_cdn_url) && lowertext(fallback) == lowertext(asset_cdn_url))
+		return ""
+	return fallback
+// [/SIERRA-ADD]
 
 
 /datum/configuration/proc/load_config()

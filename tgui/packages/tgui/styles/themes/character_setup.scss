@@ -1,0 +1,32 @@
+.theme-character_setup {
+  --color-base: #0d1017;
+  --color-primary: #6a90b8;
+  --color-secondary: #0a0d14;
+  --color-text: #b8c2d0;
+  --color-label: #738296;
+  --titlebar-background: #0a0d14;
+  --titlebar-text: #8aaac8;
+  --titlebar-shadow-color: #1e2838;
+  --titlebar-shadow-core: #1e2838;
+
+  .Layout__content {
+    background-image: none;
+    background-color: #0d1017;
+  }
+
+  .TitleBar {
+    background: #0a0d14;
+    border-bottom: 1px solid #1e2838;
+    color: #8aaac8;
+    font-weight: bold;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .TitleBar__title::before {
+    content: '>_ ';
+    color: #6a90b8;
+    opacity: 0.65;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+}

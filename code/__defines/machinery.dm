@@ -115,6 +115,13 @@ var/global/const/NETWORK_HELMETS       = "Helmet Cameras"
 #define SUPERMATTER_DATA_PRESSURE    "Pressure"
 #define SUPERMATTER_DATA_EPR         "Chamber EPR"
 
+///SM Shutdown off. This is the phase during normal operation.
+#define SHUTDOWN_PHASE_OFF 0
+///Active SM shutdown, the SM is depowering rapidly and shedding lots of heat.
+#define SHUTDOWN_PHASE_ONE 1
+/// Final SM shutdown phase, it is holding in a non-reactive state where the setup can be safely modified.
+#define SHUTDOWN_PHASE_TWO 2
+
 // Emitter states
 #define EMITTER_LOOSE 0 // the goose is loose
 #define EMITTER_WRENCHED 1

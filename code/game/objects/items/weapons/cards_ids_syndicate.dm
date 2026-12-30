@@ -34,41 +34,207 @@
 	if(!registered_user && register_user(user))
 		to_chat(user, SPAN_NOTICE("The microscanner marks you as its owner, preventing others from accessing its internals."))
 	if(registered_user == user)
-		switch(alert("Would you like edit the ID, or show it?","Show or Edit?", "Edit","Show"))
+// [SIERRA-EDIT] - Use TGUI alert and TGUI interface for Syndicate ID card
+		switch(tgui_alert(user, "Would you like edit the ID, or show it?", "Show or Edit?", list("Edit", "Show")))
 			if("Edit")
-				ui_interact(user)
+				tgui_interact(user)
 			if("Show")
 				..()
+// [/SIERRA-EDIT]
 	else
 		..()
 
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /obj/item/card/id/syndicate/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/data[0]
-	var/entries[0]
-	entries[LIST_PRE_INC(entries)] = list("name" = "Age", 				"value" = age)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Prefix", 			"value" = formal_name_prefix)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Suffix", 			"value" = formal_name_suffix)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Appearance",		"value" = "Set")
-	entries[LIST_PRE_INC(entries)] = list("name" = "Assignment",		"value" = assignment)
-	if(GLOB.using_map.flags & MAP_HAS_BRANCH)
-		entries[LIST_PRE_INC(entries)] = list("name" = "Branch",		"value" = military_branch ? military_branch.name : "N/A")
-	if(military_branch && (GLOB.using_map.flags & MAP_HAS_RANK))
-		entries[LIST_PRE_INC(entries)] = list("name" = "Rank",			"value" = military_rank ? military_rank.name : "N/A")
-	entries[LIST_PRE_INC(entries)] = list("name" = "Blood Type",		"value" = blood_type)
-	entries[LIST_PRE_INC(entries)] = list("name" = "DNA Hash", 			"value" = dna_hash)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Fingerprint Hash",	"value" = fingerprint_hash)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Name", 				"value" = registered_name)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Photo", 			"value" = "Update")
-	entries[LIST_PRE_INC(entries)] = list("name" = "Sex", 				"value" = sex)
-	entries[LIST_PRE_INC(entries)] = list("name" = "Factory Reset",		"value" = "Use With Care")
-	data["electronic_warfare"] = electronic_warfare
-	data["entries"] = entries
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "agent_id_card.tmpl", "Agent id", 600, 400)
-		ui.set_initial_data(data)
+/obj/item/card/id/syndicate/tgui_state(mob/user)
+	return GLOB.tgui_inventory_state
+
+/obj/item/card/id/syndicate/tgui_status(mob/user, datum/tgui_state/state)
+	if(user != registered_user)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/item/card/id/syndicate/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AgentIdCard", "Agent ID Card")
 		ui.open()
+
+/obj/item/card/id/syndicate/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/entries = list(
+		list("name" = "Age", "value" = "[age]"),
+		list("name" = "Prefix", "value" = formal_name_prefix ? html_decode(formal_name_prefix) : ""),
+		list("name" = "Suffix", "value" = formal_name_suffix ? html_decode(formal_name_suffix) : ""),
+		list("name" = "Appearance", "value" = "Set"),
+		list("name" = "Assignment", "value" = assignment ? html_decode(assignment) : ""),
+	)
+	if(GLOB.using_map.flags & MAP_HAS_BRANCH)
+		entries += list(list("name" = "Branch", "value" = military_branch ? military_branch.name : "N/A"))
+	if(military_branch && (GLOB.using_map.flags & MAP_HAS_RANK))
+		entries += list(list("name" = "Rank", "value" = military_rank ? military_rank.name : "N/A"))
+	entries += list(
+		list("name" = "Blood Type", "value" = blood_type ? html_decode(blood_type) : ""),
+		list("name" = "DNA Hash", "value" = dna_hash ? html_decode(dna_hash) : ""),
+		list("name" = "Fingerprint Hash", "value" = fingerprint_hash ? html_decode(fingerprint_hash) : ""),
+		list("name" = "Name", "value" = registered_name ? html_decode(registered_name) : ""),
+		list("name" = "Photo", "value" = "Update"),
+		list("name" = "Sex", "value" = sex ? html_decode(sex) : ""),
+		list("name" = "Factory Reset", "value" = "Use With Care"),
+	)
+	return list(
+		"electronic_warfare" = !!electronic_warfare,
+		"entries" = entries,
+	)
+
+/obj/item/card/id/syndicate/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	switch(action)
+		if("electronic_warfare")
+			var/val = params["value"]
+			if(!isnum(val))
+				return FALSE
+			electronic_warfare = val ? 1 : 0
+			to_chat(user, SPAN_NOTICE("Electronic warfare [electronic_warfare ? "enabled" : "disabled"]."))
+			return TRUE
+		if("set")
+			var/entry = params["entry"]
+			if(!istext(entry))
+				return FALSE
+			switch(entry)
+				if("Age")
+					var/new_age = tgui_input_number(user, "What age would you like to put on this card?", "Agent Card Age", age, 200, 0, tgui_state = state)
+					if(!isnull(new_age) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						age = new_age < 0 ? initial(age) : round(new_age)
+						to_chat(user, SPAN_NOTICE("Age has been set to '[age]'."))
+						return TRUE
+				if("Prefix")
+					var/new_prefix = tgui_input_text(user, "What title prefix would you like to put on this card?", "Agent Card Prefix", formal_name_prefix ? html_decode(formal_name_prefix) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_prefix) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						formal_name_prefix = sanitizeSafe(new_prefix, MAX_NAME_LEN)
+						to_chat(user, SPAN_NOTICE("Title prefix has been set to '[formal_name_prefix]'."))
+						return TRUE
+				if("Suffix")
+					var/new_suffix = tgui_input_text(user, "What title suffix would you like to put on this card?", "Agent Card Suffix", formal_name_suffix ? html_decode(formal_name_suffix) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_suffix) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						formal_name_suffix = sanitizeSafe(new_suffix, MAX_NAME_LEN)
+						to_chat(user, SPAN_NOTICE("Title suffix has been set to '[formal_name_suffix]'."))
+						return TRUE
+				if("Appearance")
+					var/list/states = id_card_states()
+					var/datum/card_state/choice = tgui_input_list(user, "Select the appearance for this card.", "Agent Card Appearance", states, tgui_state = state)
+					if(istype(choice) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.icon_state = choice.icon_state
+						src.item_state = choice.item_state
+						src.color = choice.color
+						src.detail_color = choice.detail_color
+						src.extra_details = choice.extra_details
+						update_icon()
+						to_chat(user, SPAN_NOTICE("Appearance changed to [choice]."))
+						return TRUE
+				if("Assignment")
+					var/new_job = tgui_input_text(user, "What assignment would you like to put on this card?\nChanging assignment will not grant or remove any access levels.", "Agent Card Assignment", assignment ? html_decode(assignment) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_job) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.assignment = sanitize(new_job)
+						to_chat(user, SPAN_NOTICE("Occupation changed to '[assignment]'."))
+						return TRUE
+				if("Blood Type")
+					var/default = blood_type
+					if(default == initial(blood_type) && ishuman(user))
+						var/mob/living/carbon/human/H = user
+						if(H.dna)
+							default = H.dna.b_type
+					var/new_blood_type = tgui_input_text(user, "What blood type would you like to be written on this card?", "Agent Card Blood Type", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_blood_type) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.blood_type = sanitize(new_blood_type)
+						to_chat(user, SPAN_NOTICE("Blood type changed to '[blood_type]'."))
+						return TRUE
+				if("DNA Hash")
+					var/default = dna_hash
+					if(default == initial(dna_hash) && ishuman(user))
+						var/mob/living/carbon/human/H = user
+						if(H.dna)
+							default = H.dna.unique_enzymes
+					var/new_dna_hash = tgui_input_text(user, "What DNA hash would you like to be written on this card?", "Agent Card DNA Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_dna_hash) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.dna_hash = sanitize(new_dna_hash)
+						to_chat(user, SPAN_NOTICE("DNA hash changed to '[dna_hash]'."))
+						return TRUE
+				if("Fingerprint Hash")
+					var/default = fingerprint_hash
+					if(default == initial(fingerprint_hash) && ishuman(user))
+						var/mob/living/carbon/human/H = user
+						if(H.dna)
+							default = md5(H.dna.uni_identity)
+					var/new_fingerprint_hash = tgui_input_text(user, "What fingerprint hash would you like to be written on this card?", "Agent Card Fingerprint Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_fingerprint_hash) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.fingerprint_hash = sanitize(new_fingerprint_hash)
+						to_chat(user, SPAN_NOTICE("Fingerprint hash changed to '[fingerprint_hash]'."))
+						return TRUE
+				if("Name")
+					var/new_name = tgui_input_text(user, "What name would you like to put on this card?", "Agent Card Name", registered_name ? html_decode(registered_name) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_name) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.registered_name = sanitizeName(new_name, allow_numbers = TRUE)
+						to_chat(user, SPAN_NOTICE("Name changed to '[registered_name]'."))
+						return TRUE
+				if("Photo")
+					set_id_photo(user)
+					to_chat(user, SPAN_NOTICE("Photo changed."))
+					return TRUE
+				if("Sex")
+					var/new_sex = tgui_input_text(user, "What sex would you like to put on this card?", "Agent Card Sex", sex ? html_decode(sex) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					if(!isnull(new_sex) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.sex = sanitize(new_sex)
+						to_chat(user, SPAN_NOTICE("Sex changed to '[sex]'."))
+						return TRUE
+				if("Factory Reset")
+					if(tgui_alert(user, "This will factory reset the card, including access and owner. Continue?", "Factory Reset", list("No", "Yes"), tgui_state = state) == "Yes" && tgui_status(user, state) == STATUS_INTERACTIVE)
+						age = initial(age)
+						formal_name_prefix = initial(formal_name_prefix)
+						formal_name_suffix = initial(formal_name_suffix)
+						access = syndicate_access.Copy()
+						assignment = initial(assignment)
+						blood_type = initial(blood_type)
+						dna_hash = initial(dna_hash)
+						electronic_warfare = initial(electronic_warfare)
+						fingerprint_hash = initial(fingerprint_hash)
+						icon_state = initial(icon_state)
+						color = initial(color)
+						detail_color = initial(detail_color)
+						extra_details = initial(extra_details)
+						SetName(initial(name))
+						registered_name = initial(registered_name)
+						unset_registered_user()
+						sex = initial(sex)
+						military_branch = initial(military_branch)
+						military_rank = initial(military_rank)
+						to_chat(user, SPAN_NOTICE("All information has been deleted from \the [src]."))
+						return TRUE
+				if("Branch")
+					if(!(GLOB.using_map.flags & MAP_HAS_BRANCH))
+						return FALSE
+					var/list/branches = GLOB.mil_branches.spawn_branches()
+					var/new_branch = tgui_input_list(user, "What branch of service would you like to put on this card?", "Agent Card Branch", branches, tgui_state = state)
+					if(!isnull(new_branch) && (new_branch in branches) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.military_branch = branches[new_branch]
+						to_chat(user, SPAN_NOTICE("Branch changed to '[military_branch.name]'."))
+						return TRUE
+				if("Rank")
+					if(!military_branch || !(GLOB.using_map.flags & MAP_HAS_RANK))
+						return FALSE
+					var/list/ranks = GLOB.mil_branches.spawn_ranks(military_branch.name)
+					var/new_rank = tgui_input_list(user, "What rank would you like to put on this card?", "Agent Card Rank", ranks, tgui_state = state)
+					if(!isnull(new_rank) && (new_rank in ranks) && tgui_status(user, state) == STATUS_INTERACTIVE)
+						src.military_rank = ranks[new_rank]
+						to_chat(user, SPAN_NOTICE("Rank changed to '[military_rank.name]'."))
+						return TRUE
+			return FALSE
+// [/SIERRA-EDIT]
 
 /obj/item/card/id/syndicate/proc/register_user(mob/user)
 	if(!istype(user) || user == registered_user)
@@ -224,7 +390,9 @@
 					. = 1
 
 	// Always update the UI, or buttons will spin indefinitely
-	SSnano.update_uis(src)
+// [SIERRA-EDIT] - Update TGUI instead of NanoUI
+	SStgui.update_uis(src)
+// [/SIERRA-EDIT]
 
 var/global/list/id_card_states
 /proc/id_card_states()

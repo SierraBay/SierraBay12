@@ -28,19 +28,7 @@
 	return TRUE
 
 /obj/machinery/libraryscanner/interact(mob/user)
-	usr.set_machine(src)
-	var/dat = "<HEAD><TITLE>Scanner Control Interface</TITLE></HEAD><BODY>\n" // <META HTTP-EQUIV='Refresh' CONTENT='10'>
-	if(cache)
-		dat += "[SPAN_COLOR("#005500", "Data stored in memory.")]<BR>"
-	else
-		dat += "No data stored in memory.<BR>"
-	dat += "<a href='byond://?src=\ref[src];scan=1'>\[Scan\]</A>"
-	if(cache)
-		dat += "       <a href='byond://?src=\ref[src];clear=1'>\[Clear Memory\]</A><BR><BR><a href='byond://?src=\ref[src];eject=1'>\[Remove Book\]</A>"
-	else
-		dat += "<BR>"
-	show_browser(user, dat, "window=scanner")
-	onclose(user, "scanner")
+	tgui_interact(user)
 
 /obj/machinery/libraryscanner/Topic(href, href_list)
 	if(..())
@@ -96,3 +84,44 @@
 		return TRUE
 
 	return ..()
+
+/obj/machinery/libraryscanner/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
+
+/obj/machinery/libraryscanner/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "LibraryScanner", "Library Scanner")
+		ui.open()
+
+/obj/machinery/libraryscanner/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/obj/item/book/loaded = locate(/obj/item/book) in contents
+	return list(
+		"has_book" = !!loaded,
+		"book_title" = loaded?.title,
+		"has_cache" = !!cache,
+		"cache_title" = cache?.title,
+		"cache_author" = cache?.author,
+	)
+
+/obj/machinery/libraryscanner/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("scan")
+			for(var/obj/item/book/B in contents)
+				cache = B
+				break
+			add_fingerprint(ui.user)
+			return TRUE
+		if("clear")
+			cache = null
+			add_fingerprint(ui.user)
+			return TRUE
+		if("eject")
+			for(var/obj/item/book/B in contents)
+				B.dropInto(loc)
+			add_fingerprint(ui.user)
+			return TRUE

@@ -284,7 +284,7 @@
 							updateUsrDialog()
 							return
 
-					var/tag = input(user, "Specify tag.", src, "") as null|text
+					var/tag = sanitize(input(user, "Specify tag.", src, "") as null|text, MAX_NAME_LEN) // [SIERRA-EDIT]
 					var/color = input(user, "Select color.", src, "") as null|anything in (channel_color_presets + "Custom color")
 
 					if(color == "Custom color")

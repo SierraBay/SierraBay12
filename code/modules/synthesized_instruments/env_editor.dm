@@ -1,65 +1,104 @@
+// [SIERRA-EDIT] - Migrate Environment Editor from NanoUI to TGUI 6
 /datum/nano_module/env_editor
 	name = "Environment Editor"
 	available_to_ai = 0
 	var/datum/sound_player/player
 
-
 /datum/nano_module/env_editor/New(datum/sound_player/player)
 	src.host = player.actual_instrument
 	src.player = player
 
+/datum/nano_module/env_editor/Destroy()
+	player = null
+	return ..()
+
+/datum/nano_module/env_editor/tgui_host(mob/user)
+	return host ? host : src
+
+/datum/nano_module/env_editor/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
 
 /datum/nano_module/env_editor/ui_interact(mob/user, ui_key = "env_editor", datum/nanoui/ui = null, force_open = 0)
-	var/list/list/data = list()
-	data["env_params"] = list()
-	for (var/i=1 to 23)
-		var/list/env_data = list()
-		env_data["index"] = i
-		env_data["name"] = GLOB.musical_config.env_param_names[i]
-		env_data["value"] = src.player.env[i]
-		env_data["real"] = GLOB.musical_config.env_params_bounds[i][3]
-		data["env_params"] += list(env_data)
+	tgui_interact(user)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new (user, src, ui_key, "env_editor.tmpl", "Environment Editor", 300, 800)
-		ui.set_initial_data(data)
+/datum/nano_module/env_editor/tgui_interact(mob/user, datum/tgui/ui = null, datum/tgui/parent_ui = null, custom_state = null)
+	if(!player)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "EnvEditor", name, parent_ui)
 		ui.open()
 
+/datum/nano_module/env_editor/tgui_static_data(mob/user)
+	var/list/params_list = list()
+	for(var/i in 1 to 23)
+		var/list/bounds = GLOB.musical_config.env_params_bounds[i]
+		params_list += list(list(
+			"index" = i,
+			"name" = GLOB.musical_config.env_param_names[i],
+			"desc" = GLOB.musical_config.env_param_desc[i],
+			"min" = bounds[1],
+			"max" = bounds[2],
+			"default" = GLOB.musical_config.env_default[i],
+			"real" = bounds[3] ? TRUE : FALSE,
+		))
+	return list(
+		"available" = GLOB.musical_config.env_settings_available ? TRUE : FALSE,
+		"params" = params_list,
+	)
 
-/datum/nano_module/env_editor/Topic(href, href_list)
-	if (!GLOB.musical_config.env_settings_available)
-		return 0
+/datum/nano_module/env_editor/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/values = list()
+	if(player && islist(player.env))
+		for(var/i in 1 to 23)
+			values += player.env[i]
+	return list(
+		"available" = GLOB.musical_config.env_settings_available ? TRUE : FALSE,
+		"values" = values,
+	)
 
-	if (..())
-		return 1
+/datum/nano_module/env_editor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!GLOB.musical_config.env_settings_available || !player || !islist(player.env))
+		return FALSE
 
-	var/target = href_list["target"]
-	var/index = text2num(href_list["index"])
-	if (href_list["index"] && !(index in 1 to 23))
-		to_chat(usr, "Wrong index was provided: [index]")
-		return 0
-
-	var/name = GLOB.musical_config.env_param_names[index]
-	var/desc = GLOB.musical_config.env_param_desc[index]
-	var/default = GLOB.musical_config.env_default[index]
-	var/list/bounds = GLOB.musical_config.env_params_bounds[index]
-	var/bound_min = bounds[1]
-	var/bound_max = bounds[2]
-	var/reals_allowed = bounds[3]
-
-	switch (target)
-		if ("set")
-			var/new_value = min(max(input(usr, "[name]: [bound_min] - [bound_max]") as num, bound_min), bound_max)
-			if (!isnum(new_value))
-				return
-			new_value = reals_allowed ? new_value : round(new_value)
-			src.player.env[index] = new_value
-		if ("reset")
-			src.player.env[index] = default
-		if ("reset_all")
-			src.player.env = GLOB.musical_config.env_default.Copy()
-		if ("desc")
-			to_chat(usr, "[name]: from [bound_min] to [bound_max] (default: [default])<br>[desc]")
-
-	return 1
+	switch(action)
+		if("reset_all")
+			player.env = GLOB.musical_config.env_default.Copy()
+			return TRUE
+		if("set", "reset", "desc")
+			var/index = text2num(params["index"])
+			if(!isnum(index) || isnan(index) || isinf(index))
+				return FALSE
+			index = round(index)
+			if(!(index in 1 to 23))
+				return FALSE
+			var/param_name = GLOB.musical_config.env_param_names[index]
+			var/param_desc = GLOB.musical_config.env_param_desc[index]
+			var/default_val = GLOB.musical_config.env_default[index]
+			var/list/bounds = GLOB.musical_config.env_params_bounds[index]
+			var/bound_min = bounds[1]
+			var/bound_max = bounds[2]
+			var/reals_allowed = bounds[3]
+			switch(action)
+				if("set")
+					var/new_value
+					if(!isnull(params["value"]))
+						new_value = text2num(params["value"])
+					else
+						new_value = tgui_input_number(ui.user, "[param_name]: [bound_min] - [bound_max]", param_name, player.env[index], bound_max, bound_min, round_value = !reals_allowed, tgui_state = state)
+					if(!isnum(new_value) || isnan(new_value) || isinf(new_value))
+						return FALSE
+					new_value = clamp(new_value, bound_min, bound_max)
+					player.env[index] = reals_allowed ? round(new_value, 0.0001) : round(new_value)
+					return TRUE
+				if("reset")
+					player.env[index] = default_val
+					return TRUE
+				if("desc")
+					to_chat(ui.user, "[param_name]: from [bound_min] to [bound_max] (default: [default_val])<br>[param_desc]")
+					return FALSE
+	return FALSE
+// [/SIERRA-EDIT]
