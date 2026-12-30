@@ -78,16 +78,17 @@
 		body += "<b>Dry pick:</b> [html_encode("[dry_pick_type]")]<br>"
 	body += "<br>"
 
+	var/href_token = HrefToken()
 	body += "<b>Change target:</b><br>"
 	for(var/target_name in targets)
-		body += "<a href='byond://?src=\ref[src];hallucination_panel=target;target=[targets[target_name]]'>[target_name]</a><br>"
+		body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=target;target=[targets[target_name]]'>[target_name]</a><br>"
 
 	body += "<hr><b>Actions:</b> "
-	body += "<a href='byond://?src=\ref[src];hallucination_panel=prime;target=\ref[M];power=80;duration=200'>Prime 80/200</a> | "
-	body += "<a href='byond://?src=\ref[src];hallucination_panel=prime;target=\ref[M];power=100;duration=200'>Prime 100/200</a> | "
-	body += "<a href='byond://?src=\ref[src];hallucination_panel=dry_pick;target=\ref[M]'>Dry Pick</a> | "
-	body += "<a href='byond://?src=\ref[src];hallucination_panel=clear_runtime;target=\ref[M]'>Clear Runtime State</a> | "
-	body += "<a href='byond://?src=\ref[src];hallucination_panel=clear;target=\ref[M]'>Clear</a><br><br>"
+	body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=prime;target=\ref[M];power=80;duration=200'>Prime 80/200</a> | "
+	body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=prime;target=\ref[M];power=100;duration=200'>Prime 100/200</a> | "
+	body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=dry_pick;target=\ref[M]'>Dry Pick</a> | "
+	body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=clear_runtime;target=\ref[M]'>Clear Runtime State</a> | "
+	body += "<a href='byond://?src=\ref[src];[href_token];hallucination_panel=clear;target=\ref[M]'>Clear</a><br><br>"
 
 	body += "<table border='1' cellspacing='0' cellpadding='3'>"
 	body += "<tr><th>Type</th><th>Eligible</th><th>Effective Weight</th><th>Category</th><th>Themes</th><th>Reason</th><th>Cast</th><th>Prime + Cast</th></tr>"
@@ -105,8 +106,8 @@
 		body += "<td>[html_encode(candidate.category)]</td>"
 		body += "<td>[html_encode(candidate.theme_text)]</td>"
 		body += "<td>[html_encode(candidate.reason)]</td>"
-		body += "<td><a href='byond://?src=\ref[src];hallucination_panel=cast;target=\ref[M];hall_type=[type_key]'>Cast</a></td>"
-		body += "<td><a href='byond://?src=\ref[src];hallucination_panel=cast_prime;target=\ref[M];hall_type=[type_key];power=80;duration=200'>Prime + Cast</a></td>"
+		body += "<td><a href='byond://?src=\ref[src];[href_token];hallucination_panel=cast;target=\ref[M];hall_type=[type_key]'>Cast</a></td>"
+		body += "<td><a href='byond://?src=\ref[src];[href_token];hallucination_panel=cast_prime;target=\ref[M];hall_type=[type_key];power=80;duration=200'>Prime + Cast</a></td>"
 		body += "</tr>"
 
 	body += "</table></body></html>"

@@ -65,7 +65,7 @@
 	var/heading = get_entry_heading()
 	var/turf/start = get_entry_turf(heading, z_level)
 	if (overmap_missile.dangerous)
-		log_and_message_admins("A dangerous missile has entered z level [z_level] (<A HREF='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		log_and_message_admins("A dangerous missile has entered z level [z_level] (<A HREF='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
 	var/should_detonate = start.contains_dense_objects()
 	forceMove(start)
 	qdel(overmap_missile)

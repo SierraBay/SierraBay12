@@ -18,6 +18,8 @@
 	dat += "<table border='1' style='width:100%;border-collapse:collapse;'>"
 	dat += "<tr><th style='text-align:left;'>Time</th><th style='text-align:left;'>Attacker</th><th style='text-align:left;'>Intent</th><th style='text-align:left;'>Zone Sel</th><th style='text-align:left;'>Victim</th></tr>"
 
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	for(var/log in attack_log_repository.attack_logs_)
 		var/datum/attack_log/al = log
 		if(filter_log(user, al))
@@ -26,7 +28,7 @@
 		dat += "<tr><td>[al.station_time]</td>"
 
 		if(al.attacker)
-			dat += "<td>[al.attacker.key_name(check_if_offline = FALSE)] <a href='byond://?_src_=holder;adminplayeropts=[al.attacker.ref]'>PP</a></td>"
+			dat += "<td>[al.attacker.key_name(check_if_offline = FALSE)] <a href='byond://?_src_=holder;[href_token];adminplayeropts=[al.attacker.ref]'>PP</a></td>"
 		else
 			dat += "<td></td>"
 
@@ -35,15 +37,16 @@
 		dat += "<td>[al.zone_sel]</td>"
 
 		if(al.victim)
-			dat += "<td>[al.victim.key_name(check_if_offline = FALSE)] <a href='byond://?_src_=holder;adminplayeropts=[al.victim.ref]'>PP</a></td>"
+			dat += "<td>[al.victim.key_name(check_if_offline = FALSE)] <a href='byond://?_src_=holder;[href_token];adminplayeropts=[al.victim.ref]'>PP</a></td>"
 		else
 			dat += "<td></td>"
 
 		dat += "</tr>"
 		dat += "<tr><td colspan=5>[al.message]"
 		if(al.location)
-			dat += " <a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[al.location.x];Y=[al.location.y];Z=[al.location.z]'>JMP</a>"
+			dat += " <a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[al.location.x];Y=[al.location.y];Z=[al.location.z]'>JMP</a>"
 		dat += "</td></tr>"
+	// [/SIERRA-EDIT]
 	dat += "</table>"
 
 	var/datum/browser/popup = new(user, "admin_attack_logs", "Attack Logs", 800, 400)

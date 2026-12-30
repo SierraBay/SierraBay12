@@ -5,105 +5,129 @@
 	return "<b>[src]</b>"
 
 /atom/get_view_variables_header()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return {"
-		<a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=name'><b>[src]</b></a>
+		<a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=name'><b>[src]</b></a>
 		<br><span style='font-size: 10px'>
-		<a href='byond://?_src_=vars;rotatedatum=\ref[src];rotatedir=left'><=</a>
-		<a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=dir'>[dir2text(dir)]</a>
-		<a href='byond://?_src_=vars;rotatedatum=\ref[src];rotatedir=right'>=></a>
+		<a href='byond://?_src_=vars;[href_token];rotatedatum=\ref[src];rotatedir=left'><=</a>
+		<a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=dir'>[dir2text(dir)]</a>
+		<a href='byond://?_src_=vars;[href_token];rotatedatum=\ref[src];rotatedir=right'>=></a>
 		</span>
 		"}
+	// [/SIERRA-EDIT]
 
 /atom/movable/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;addmovementhandler=\ref[src]'>Add Movement Handler</option>
-		<option value='?_src_=vars;removemovementhandler=\ref[src]'>Remove Movement Handler</option>
+		<option value='?_src_=vars;[href_token];addmovementhandler=\ref[src]'>Add Movement Handler</option>
+		<option value='?_src_=vars;[href_token];removemovementhandler=\ref[src]'>Remove Movement Handler</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /mob/living/get_view_variables_header()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return {"
-		<a href='byond://?_src_=vars;rename=\ref[src]'><b>[src]</b></a><span style='font-size: 10px'>
-		<br><a href='byond://?_src_=vars;rotatedatum=\ref[src];rotatedir=left'><=</a> <a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=dir'>[dir2text(dir)]</a> <a href='byond://?_src_=vars;rotatedatum=\ref[src];rotatedir=right'>=></a>
-		<br><a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=ckey'>[ckey ? ckey : "No ckey"]</a> / <a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=real_name'>[real_name ? real_name : "No real name"]</a>
+		<a href='byond://?_src_=vars;[href_token];rename=\ref[src]'><b>[src]</b></a><span style='font-size: 10px'>
+		<br><a href='byond://?_src_=vars;[href_token];rotatedatum=\ref[src];rotatedir=left'><=</a> <a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=dir'>[dir2text(dir)]</a> <a href='byond://?_src_=vars;[href_token];rotatedatum=\ref[src];rotatedir=right'>=></a>
+		<br><a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=ckey'>[ckey ? ckey : "No ckey"]</a> / <a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=real_name'>[real_name ? real_name : "No real name"]</a>
 		<br>
-		BRUTE:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=brute'>[getBruteLoss()]</a>
-		FIRE:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=fire'>[getFireLoss()]</a>
-		TOXIN:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=toxin'>[getToxLoss()]</a>
-		OXY:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=oxygen'>[getOxyLoss()]</a>
-		CLONE:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=clone'>[getCloneLoss()]</a>
-		BRAIN:<a href='byond://?_src_=vars;mobToDamage=\ref[src];adjustDamage=brain'>[getBrainLoss()]</a>
+		BRUTE:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=brute'>[getBruteLoss()]</a>
+		FIRE:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=fire'>[getFireLoss()]</a>
+		TOXIN:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=toxin'>[getToxLoss()]</a>
+		OXY:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=oxygen'>[getOxyLoss()]</a>
+		CLONE:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=clone'>[getCloneLoss()]</a>
+		BRAIN:<a href='byond://?_src_=vars;[href_token];mobToDamage=\ref[src];adjustDamage=brain'>[getBrainLoss()]</a>
 		</span>
 		"}
+	// [/SIERRA-EDIT]
 
 // Same for these as for get_view_variables_header() above
 /datum/proc/get_view_variables_options()
 	return ""
 
 /mob/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;mob_player_panel=\ref[src]'>Show player panel</option>
+		<option value='?_src_=vars;[href_token];mob_player_panel=\ref[src]'>Show player panel</option>
 		<option>---</option>
-		<option value='?_src_=vars;give_spell=\ref[src]'>Give Spell</option>
-		<option value='?_src_=vars;give_disease2=\ref[src]'>Give Disease</option>
-		<option value='?_src_=vars;give_disease=\ref[src]'>Give TG-style Disease</option>
-		<option value='?_src_=vars;godmode=\ref[src]'>Toggle Godmode</option>
-		<option value='?_src_=vars;build_mode=\ref[src]'>Toggle Build Mode</option>
+		<option value='?_src_=vars;[href_token];give_spell=\ref[src]'>Give Spell</option>
+		<option value='?_src_=vars;[href_token];give_disease2=\ref[src]'>Give Disease</option>
+		<option value='?_src_=vars;[href_token];give_disease=\ref[src]'>Give TG-style Disease</option>
+		<option value='?_src_=vars;[href_token];godmode=\ref[src]'>Toggle Godmode</option>
+		<option value='?_src_=vars;[href_token];build_mode=\ref[src]'>Toggle Build Mode</option>
 
-		<option value='?_src_=vars;ninja=\ref[src]'>Make Space Ninja</option>
-		<option value='?_src_=vars;make_skeleton=\ref[src]'>Make 2spooky</option>
+		<option value='?_src_=vars;[href_token];ninja=\ref[src]'>Make Space Ninja</option>
+		<option value='?_src_=vars;[href_token];make_skeleton=\ref[src]'>Make 2spooky</option>
 
-		<option value='?_src_=vars;direct_control=\ref[src]'>Assume Direct Control</option>
-		<option value='?_src_=vars;drop_everything=\ref[src]'>Drop Everything</option>
+		<option value='?_src_=vars;[href_token];direct_control=\ref[src]'>Assume Direct Control</option>
+		<option value='?_src_=vars;[href_token];drop_everything=\ref[src]'>Drop Everything</option>
 
-		<option value='?_src_=vars;regenerateicons=\ref[src]'>Regenerate Icons</option>
-		<option value='?_src_=vars;addlanguage=\ref[src]'>Add Language</option>
-		<option value='?_src_=vars;remlanguage=\ref[src]'>Remove Language</option>
-		<option value='?_src_=vars;addorgan=\ref[src]'>Add Organ</option>
-		<option value='?_src_=vars;remorgan=\ref[src]'>Remove Organ</option>
+		<option value='?_src_=vars;[href_token];regenerateicons=\ref[src]'>Regenerate Icons</option>
+		<option value='?_src_=vars;[href_token];addlanguage=\ref[src]'>Add Language</option>
+		<option value='?_src_=vars;[href_token];remlanguage=\ref[src]'>Remove Language</option>
+		<option value='?_src_=vars;[href_token];addorgan=\ref[src]'>Add Organ</option>
+		<option value='?_src_=vars;[href_token];remorgan=\ref[src]'>Remove Organ</option>
 
-		<option value='?_src_=vars;fix_nano=\ref[src]'>Fix NanoUI</option>
+		<option value='?_src_=vars;[href_token];fix_nano=\ref[src]'>Fix NanoUI</option>
 
-		<option value='?_src_=vars;addverb=\ref[src]'>Add Verb</option>
-		<option value='?_src_=vars;remverb=\ref[src]'>Remove Verb</option>
+		<option value='?_src_=vars;[href_token];addverb=\ref[src]'>Add Verb</option>
+		<option value='?_src_=vars;[href_token];remverb=\ref[src]'>Remove Verb</option>
 		<option>---</option>
-		<option value='?_src_=vars;gib=\ref[src]'>Gib</option>
-		<option value='?_src_=vars;explode=\ref[src]'>Trigger explosion</option>
-		<option value='?_src_=vars;emp=\ref[src]'>Trigger EM pulse</option>
+		<option value='?_src_=vars;[href_token];gib=\ref[src]'>Gib</option>
+		<option value='?_src_=vars;[href_token];explode=\ref[src]'>Trigger explosion</option>
+		<option value='?_src_=vars;[href_token];emp=\ref[src]'>Trigger EM pulse</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /mob/living/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;addaura=\ref[src]'>Add Aura</option>
-		<option value='?_src_=vars;removeaura=\ref[src]'>Remove Aura</option>
-		<option value='?_src_=vars;debug_mob_ai=\ref[src]'>Toggle AI Debug Output</option>
-		<option value='?_src_=vars;settrait=\ref[src]'>Set Trait</option>
-		<option value='?_src_=vars;removetrait=\ref[src]'>Remove Trait</option>
+		<option value='?_src_=vars;[href_token];addaura=\ref[src]'>Add Aura</option>
+		<option value='?_src_=vars;[href_token];removeaura=\ref[src]'>Remove Aura</option>
+		<option value='?_src_=vars;[href_token];debug_mob_ai=\ref[src]'>Toggle AI Debug Output</option>
+		<option value='?_src_=vars;[href_token];settrait=\ref[src]'>Set Trait</option>
+		<option value='?_src_=vars;[href_token];removetrait=\ref[src]'>Remove Trait</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /mob/living/carbon/human/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;setspecies=\ref[src]'>Set Species</option>
-		<option value='?_src_=vars;dressup=\ref[src]'>Dressup</option>
-		<option value='?_src_=vars;makeai=\ref[src]'>Make AI</option>
-		<option value='?_src_=vars;makerobot=\ref[src]'>Make cyborg</option>
-		<option value='?_src_=vars;makemonkey=\ref[src]'>Make monkey</option>
-		<option value='?_src_=vars;makealien=\ref[src]'>Make alien</option>
-		<option value='?_src_=vars;makeslime=\ref[src]'>Make slime</option>
+		<option value='?_src_=vars;[href_token];setspecies=\ref[src]'>Set Species</option>
+		<option value='?_src_=vars;[href_token];dressup=\ref[src]'>Dressup</option>
+		<option value='?_src_=vars;[href_token];makeai=\ref[src]'>Make AI</option>
+		<option value='?_src_=vars;[href_token];makerobot=\ref[src]'>Make cyborg</option>
+		<option value='?_src_=vars;[href_token];makemonkey=\ref[src]'>Make monkey</option>
+		<option value='?_src_=vars;[href_token];makealien=\ref[src]'>Make alien</option>
+		<option value='?_src_=vars;[href_token];makeslime=\ref[src]'>Make slime</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /obj/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;delthis=\ref[src]'>Delete instance</option>
-		<option value='?_src_=vars;delall=\ref[src]'>Delete all of type</option>
-		<option value='?_src_=vars;explode=\ref[src]'>Trigger explosion</option>
-		<option value='?_src_=vars;emp=\ref[src]'>Trigger EM pulse</option>
+		<option value='?_src_=vars;[href_token];delthis=\ref[src]'>Delete instance</option>
+		<option value='?_src_=vars;[href_token];delall=\ref[src]'>Delete all of type</option>
+		<option value='?_src_=vars;[href_token];explode=\ref[src]'>Trigger explosion</option>
+		<option value='?_src_=vars;[href_token];emp=\ref[src]'>Trigger EM pulse</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /turf/get_view_variables_options()
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return ..() + {"
-		<option value='?_src_=vars;explode=\ref[src]'>Trigger explosion</option>
-		<option value='?_src_=vars;emp=\ref[src]'>Trigger EM pulse</option>
+		<option value='?_src_=vars;[href_token];explode=\ref[src]'>Trigger explosion</option>
+		<option value='?_src_=vars;[href_token];emp=\ref[src]'>Trigger EM pulse</option>
 		"}
+	// [/SIERRA-EDIT]
 
 /datum/proc/get_variables()
 	var/list/hidden = VV_hidden()
@@ -123,20 +147,26 @@
 	return initial(vars[varname])
 
 /datum/proc/make_view_variables_variable_entry(varname, value, hide_watch = 0)
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return {"
-			(<a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=[varname]'>E</a>)
-			(<a href='byond://?_src_=vars;datumchange=\ref[src];varnamechange=[varname]'>C</a>)
-			(<a href='byond://?_src_=vars;datummass=\ref[src];varnamemass=[varname]'>M</a>)
-			[hide_watch ? "" : "(<a href='byond://?_src_=vars;datumwatch=\ref[src];varnamewatch=[varname]'>W</a>)"]
+			(<a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=[varname]'>E</a>)
+			(<a href='byond://?_src_=vars;[href_token];datumchange=\ref[src];varnamechange=[varname]'>C</a>)
+			(<a href='byond://?_src_=vars;[href_token];datummass=\ref[src];varnamemass=[varname]'>M</a>)
+			[hide_watch ? "" : "(<a href='byond://?_src_=vars;[href_token];datumwatch=\ref[src];varnamewatch=[varname]'>W</a>)"]
 			"}
+	// [/SIERRA-EDIT]
 
 // No mass editing of clients
 /client/make_view_variables_variable_entry(varname, value, hide_watch = 0)
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken()
 	return {"
-			(<a href='byond://?_src_=vars;datumedit=\ref[src];varnameedit=[varname]'>E</a>)
-			(<a href='byond://?_src_=vars;datumchange=\ref[src];varnamechange=[varname]'>C</a>)
-			[hide_watch ? "" : "(<a href='byond://?_src_=vars;datumwatch=\ref[src];varnamewatch=[varname]'>W</a>)"]
+			(<a href='byond://?_src_=vars;[href_token];datumedit=\ref[src];varnameedit=[varname]'>E</a>)
+			(<a href='byond://?_src_=vars;[href_token];datumchange=\ref[src];varnamechange=[varname]'>C</a>)
+			[hide_watch ? "" : "(<a href='byond://?_src_=vars;[href_token];datumwatch=\ref[src];varnamewatch=[varname]'>W</a>)"]
 			"}
+	// [/SIERRA-EDIT]
 
 // These methods are all procs and don't use stored lists to avoid VV exploits
 

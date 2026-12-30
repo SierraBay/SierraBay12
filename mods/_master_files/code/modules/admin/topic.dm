@@ -1,5 +1,8 @@
 /datum/admins/Topic(href, href_list)
-	..()
+	if(..())
+		return TRUE
+	if(usr?.client != owner || !check_rights(0) || !CheckAdminHref(href, href_list))
+		return TRUE
 
 	if(href_list["mp_play"])
 		if(!check_rights(R_ADMIN|R_FUN, 0, usr))
@@ -36,7 +39,7 @@
 		switch(alert("Do you really want explode this?",,"Yes","No"))
 			if("Yes")
 				mp.explode()
-				log_and_message_admins("launched self-destruction mechanism in \the [mp] <a href='?_src_=holder;adminplayerobservefollow=\ref[mp]'>#[mp.serial_number]</a>.")
+				log_and_message_admins("launched self-destruction mechanism in \the [mp] <a href='?_src_=holder;[HrefToken(TRUE)];adminplayerobservefollow=\ref[mp]'>#[mp.serial_number]</a>.")
 
 		mp_panel()
 		return
@@ -47,7 +50,7 @@
 
 		S.channel = 703
 		sound_to(usr, S)
-		to_chat(usr, "<B><A HREF='?_src_=holder;stop_tape_sound=1'>Stop listening</A></B>")
+		to_chat(usr, "<B><A HREF='?_src_=holder;[HrefToken()];stop_tape_sound=1'>Stop listening</A></B>")
 
 	if(href_list["stop_tape_sound"])
 		var/sound/S = sound(null)

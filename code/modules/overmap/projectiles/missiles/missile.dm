@@ -158,7 +158,9 @@
 	overmap_missile.forceMove(get_turf(loc))
 
 	if (overmap_missile.dangerous)
-		log_and_message_admins("A dangerous missile has entered the overmap (<A HREF='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[overmap_missile.x];Y=[overmap_missile.y];Z=[overmap_missile.z]'>JMP</a>)")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		log_and_message_admins("A dangerous missile has entered the overmap (<A HREF='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[overmap_missile.x];Y=[overmap_missile.y];Z=[overmap_missile.z]'>JMP</a>)")
+		// [/SIERRA-EDIT]
 
 /obj/structure/missile/use_tool(obj/item/tool, mob/user)
 	if (isWelder(tool))
@@ -282,7 +284,9 @@
 			part.on_missile_armed(overmap_missile)
 
 	if (overmap_missile.dangerous)
-		log_and_message_admins("[key_name(user)] has armed a dangerous missile at ([x],[y],[z]) (<A HREF='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		log_and_message_admins("[key_name(user)] has armed a dangerous missile at ([x],[y],[z]) (<A HREF='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		// [/SIERRA-EDIT]
 
 	return TRUE
 
@@ -338,7 +342,9 @@
 	var/turf/start = locate(start_x, start_y, z_level)
 
 	if (overmap_missile.dangerous)
-		log_and_message_admins("A dangerous missile has entered z level [z_level] (<A HREF='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		// [SIERRA-EDIT] - HREF_SECURITY
+		log_and_message_admins("A dangerous missile has entered z level [z_level] (<A HREF='byond://?_src_=holder;[HrefToken(TRUE)];adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		// [/SIERRA-EDIT]
 
 	var/should_detonate = start.contains_dense_objects()
 	forceMove(start)

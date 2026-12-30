@@ -120,8 +120,11 @@
 	                 "used \the [weapon] - [reagents] - to [violent]inject [amount_transferred]u into")
 
 /proc/append_admin_tools(message, mob, turf/location)
+	// [SIERRA-EDIT] - HREF_SECURITY
+	var/href_token = HrefToken(TRUE)
 	if(location)
-		message = message + " (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[location.x];Y=[location.y];Z=[location.z]'>LOC</a>)"
+		message = message + " (<a href='byond://?_src_=holder;[href_token];adminplayerobservecoodjump=1;X=[location.x];Y=[location.y];Z=[location.z]'>LOC</a>)"
 	if(mob)
-		message = message + " (<a href='byond://?_src_=holder;adminplayerobservefollow=\ref[mob]'>MOB</a>)"
+		message = message + " (<a href='byond://?_src_=holder;[href_token];adminplayerobservefollow=\ref[mob]'>MOB</a>)"
+	// [/SIERRA-EDIT]
 	return message

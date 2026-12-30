@@ -183,7 +183,10 @@ var/global/list/ticket_panels = list()
 				var/ref_mob = ""
 				if(owner_client)
 					ref_mob = "\ref[owner_client.mob]"
-				ticket_dat += " - <a href='byond://?_src_=holder;adminmoreinfo=[ref_mob]'>?</A> - <a href='byond://?_src_=holder;adminplayeropts=[ref_mob]'>PP</A> - <a href='byond://?_src_=vars;Vars=[ref_mob]'>VV</A> - <a href='byond://?_src_=holder;narrateto=[ref_mob]'>DN</A>[owner_client ? "- [admin_jump_link(owner_client, src)]" : ""]"
+				// [SIERRA-EDIT] - HREF_SECURITY
+				var/href_token = HrefToken()
+				ticket_dat += " - <a href='byond://?_src_=holder;[href_token];adminmoreinfo=[ref_mob]'>?</A> - <a href='byond://?_src_=holder;[href_token];adminplayeropts=[ref_mob]'>PP</A> - <a href='byond://?_src_=vars;[href_token];Vars=[ref_mob]'>VV</A> - <a href='byond://?_src_=holder;[href_token];narrateto=[ref_mob]'>DN</A>[owner_client ? "- [admin_jump_link(owner_client, src)]" : ""]"
+				// [/SIERRA-EDIT]
 			if(open_ticket && open_ticket == ticket)
 				ticket_dat += "</i>"
 			ticket_dat += "</li>"

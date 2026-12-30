@@ -26,15 +26,16 @@
 			else if(tape.track && tape.track.title)
 				track_name = tape.track.title
 
+			var/href_token = HrefToken()
 			dat += "<div class='statusDisplay'>"
 			dat += "Music Player #[p.serial_number] ([track_name]) : <br>"
-			dat += "<a href='?_src_=holder;mp_play=\ref[p]'>[p.mode ? "<font color=cc5555>Stop</font>" : "<font color=55cc55>Play</font>"]</a> | "
-			dat += "<a href='?_src_=holder;mp_volume=\ref[p]'>Volume</a> | "
-			dat += "<a href='?_src_=holder;adminplayerobservefollow=\ref[p]'>Current location</a> | "
-			dat += "<a href='?_src_=vars;Vars=\ref[p]'>VV</a> | "
+			dat += "<a href='?_src_=holder;[href_token];mp_play=\ref[p]'>[p.mode ? "<font color=cc5555>Stop</font>" : "<font color=55cc55>Play</font>"]</a> | "
+			dat += "<a href='?_src_=holder;[href_token];mp_volume=\ref[p]'>Volume</a> | "
+			dat += "<a href='?_src_=holder;[href_token];adminplayerobservefollow=\ref[p]'>Current location</a> | "
+			dat += "<a href='?_src_=vars;[href_token];Vars=\ref[p]'>VV</a> | "
 			if(tape && tape.track && tape.track.source)
-				dat += "<a href='?_src_=holder;listen_tape_sound=\ref[tape.track.source]'>Play to yourself</a> | "
-			dat += "<a href='?_src_=holder;mp_explode=\ref[p]'><font color=cc5555>\[X\]</font></a><br>"
+				dat += "<a href='?_src_=holder;[href_token];listen_tape_sound=\ref[tape.track.source]'>Play to yourself</a> | "
+			dat += "<a href='?_src_=holder;[href_token];mp_explode=\ref[p]'><font color=cc5555>\[X\]</font></a><br>"
 			dat += "</div>"
 
 	var/datum/browser/popup = new(usr, "mp_panel",, 500, 325, src)
