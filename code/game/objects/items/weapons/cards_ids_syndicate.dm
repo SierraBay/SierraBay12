@@ -108,26 +108,26 @@
 				return FALSE
 			switch(entry)
 				if("Age")
-					var/new_age = tgui_input_number(user, "What age would you like to put on this card?", "Agent Card Age", age, 200, 0, tgui_state = state)
+					var/new_age = tgui_input_number(user, "What age would you like to put on this card?", "Agent Card Age", age, 200, 0)
 					if(!isnull(new_age) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						age = new_age < 0 ? initial(age) : round(new_age)
 						to_chat(user, SPAN_NOTICE("Age has been set to '[age]'."))
 						return TRUE
 				if("Prefix")
-					var/new_prefix = tgui_input_text(user, "What title prefix would you like to put on this card?", "Agent Card Prefix", formal_name_prefix ? html_decode(formal_name_prefix) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_prefix = tgui_input_text(user, "What title prefix would you like to put on this card?", "Agent Card Prefix", formal_name_prefix ? html_decode(formal_name_prefix) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_prefix) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						formal_name_prefix = sanitizeSafe(new_prefix, MAX_NAME_LEN)
 						to_chat(user, SPAN_NOTICE("Title prefix has been set to '[formal_name_prefix]'."))
 						return TRUE
 				if("Suffix")
-					var/new_suffix = tgui_input_text(user, "What title suffix would you like to put on this card?", "Agent Card Suffix", formal_name_suffix ? html_decode(formal_name_suffix) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_suffix = tgui_input_text(user, "What title suffix would you like to put on this card?", "Agent Card Suffix", formal_name_suffix ? html_decode(formal_name_suffix) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_suffix) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						formal_name_suffix = sanitizeSafe(new_suffix, MAX_NAME_LEN)
 						to_chat(user, SPAN_NOTICE("Title suffix has been set to '[formal_name_suffix]'."))
 						return TRUE
 				if("Appearance")
 					var/list/states = id_card_states()
-					var/datum/card_state/choice = tgui_input_list(user, "Select the appearance for this card.", "Agent Card Appearance", states, tgui_state = state)
+					var/datum/card_state/choice = tgui_input_list(user, "Select the appearance for this card.", "Agent Card Appearance", states)
 					if(istype(choice) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.icon_state = choice.icon_state
 						src.item_state = choice.item_state
@@ -138,7 +138,7 @@
 						to_chat(user, SPAN_NOTICE("Appearance changed to [choice]."))
 						return TRUE
 				if("Assignment")
-					var/new_job = tgui_input_text(user, "What assignment would you like to put on this card?\nChanging assignment will not grant or remove any access levels.", "Agent Card Assignment", assignment ? html_decode(assignment) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_job = tgui_input_text(user, "What assignment would you like to put on this card?\nChanging assignment will not grant or remove any access levels.", "Agent Card Assignment", assignment ? html_decode(assignment) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_job) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.assignment = sanitize(new_job)
 						to_chat(user, SPAN_NOTICE("Occupation changed to '[assignment]'."))
@@ -149,7 +149,7 @@
 						var/mob/living/carbon/human/H = user
 						if(H.dna)
 							default = H.dna.b_type
-					var/new_blood_type = tgui_input_text(user, "What blood type would you like to be written on this card?", "Agent Card Blood Type", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_blood_type = tgui_input_text(user, "What blood type would you like to be written on this card?", "Agent Card Blood Type", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_blood_type) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.blood_type = sanitize(new_blood_type)
 						to_chat(user, SPAN_NOTICE("Blood type changed to '[blood_type]'."))
@@ -160,7 +160,7 @@
 						var/mob/living/carbon/human/H = user
 						if(H.dna)
 							default = H.dna.unique_enzymes
-					var/new_dna_hash = tgui_input_text(user, "What DNA hash would you like to be written on this card?", "Agent Card DNA Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_dna_hash = tgui_input_text(user, "What DNA hash would you like to be written on this card?", "Agent Card DNA Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_dna_hash) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.dna_hash = sanitize(new_dna_hash)
 						to_chat(user, SPAN_NOTICE("DNA hash changed to '[dna_hash]'."))
@@ -171,13 +171,13 @@
 						var/mob/living/carbon/human/H = user
 						if(H.dna)
 							default = md5(H.dna.uni_identity)
-					var/new_fingerprint_hash = tgui_input_text(user, "What fingerprint hash would you like to be written on this card?", "Agent Card Fingerprint Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_fingerprint_hash = tgui_input_text(user, "What fingerprint hash would you like to be written on this card?", "Agent Card Fingerprint Hash", default ? html_decode(default) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_fingerprint_hash) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.fingerprint_hash = sanitize(new_fingerprint_hash)
 						to_chat(user, SPAN_NOTICE("Fingerprint hash changed to '[fingerprint_hash]'."))
 						return TRUE
 				if("Name")
-					var/new_name = tgui_input_text(user, "What name would you like to put on this card?", "Agent Card Name", registered_name ? html_decode(registered_name) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_name = tgui_input_text(user, "What name would you like to put on this card?", "Agent Card Name", registered_name ? html_decode(registered_name) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_name) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.registered_name = sanitizeName(new_name, allow_numbers = TRUE)
 						to_chat(user, SPAN_NOTICE("Name changed to '[registered_name]'."))
@@ -187,13 +187,13 @@
 					to_chat(user, SPAN_NOTICE("Photo changed."))
 					return TRUE
 				if("Sex")
-					var/new_sex = tgui_input_text(user, "What sex would you like to put on this card?", "Agent Card Sex", sex ? html_decode(sex) : "", MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+					var/new_sex = tgui_input_text(user, "What sex would you like to put on this card?", "Agent Card Sex", sex ? html_decode(sex) : "", MAX_NAME_LEN, encode = FALSE)
 					if(!isnull(new_sex) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.sex = sanitize(new_sex)
 						to_chat(user, SPAN_NOTICE("Sex changed to '[sex]'."))
 						return TRUE
 				if("Factory Reset")
-					if(tgui_alert(user, "This will factory reset the card, including access and owner. Continue?", "Factory Reset", list("No", "Yes"), tgui_state = state) == "Yes" && tgui_status(user, state) == STATUS_INTERACTIVE)
+					if(tgui_alert(user, "This will factory reset the card, including access and owner. Continue?", "Factory Reset", list("No", "Yes")) == "Yes" && tgui_status(user, state) == STATUS_INTERACTIVE)
 						age = initial(age)
 						formal_name_prefix = initial(formal_name_prefix)
 						formal_name_suffix = initial(formal_name_suffix)
@@ -219,7 +219,7 @@
 					if(!(GLOB.using_map.flags & MAP_HAS_BRANCH))
 						return FALSE
 					var/list/branches = GLOB.mil_branches.spawn_branches()
-					var/new_branch = tgui_input_list(user, "What branch of service would you like to put on this card?", "Agent Card Branch", branches, tgui_state = state)
+					var/new_branch = tgui_input_list(user, "What branch of service would you like to put on this card?", "Agent Card Branch", branches)
 					if(!isnull(new_branch) && (new_branch in branches) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.military_branch = branches[new_branch]
 						to_chat(user, SPAN_NOTICE("Branch changed to '[military_branch.name]'."))
@@ -228,7 +228,7 @@
 					if(!military_branch || !(GLOB.using_map.flags & MAP_HAS_RANK))
 						return FALSE
 					var/list/ranks = GLOB.mil_branches.spawn_ranks(military_branch.name)
-					var/new_rank = tgui_input_list(user, "What rank would you like to put on this card?", "Agent Card Rank", ranks, tgui_state = state)
+					var/new_rank = tgui_input_list(user, "What rank would you like to put on this card?", "Agent Card Rank", ranks)
 					if(!isnull(new_rank) && (new_rank in ranks) && tgui_status(user, state) == STATUS_INTERACTIVE)
 						src.military_rank = ranks[new_rank]
 						to_chat(user, SPAN_NOTICE("Rank changed to '[military_rank.name]'."))
