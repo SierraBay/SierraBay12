@@ -32,6 +32,11 @@ GLOBAL_CONST(PREF_HIGH, "High")
 GLOBAL_CONST(PREF_CLIENT_VIEW_SMALL, "15x15")
 GLOBAL_CONST(PREF_CLIENT_VIEW_MEDIUM, "17x15")
 GLOBAL_CONST(PREF_CLIENT_VIEW_LARGE, "19x15")
+// [SIERRA-ADD] - TGUI - Per-client asset delivery preference options.
+GLOBAL_CONST(PREF_ASSET_AUTO, "Auto")
+GLOBAL_CONST(PREF_ASSET_MIRROR, "Mirror")
+GLOBAL_CONST(PREF_ASSET_LOCAL, "Local")
+// [/SIERRA-ADD]
 
 var/global/list/_client_preferences
 var/global/list/_client_preferences_by_key
@@ -449,3 +454,74 @@ var/global/list/_client_preferences_by_type
 	options = list(GLOB.PREF_SHOW, GLOB.PREF_HIDE)
 	default_value = GLOB.PREF_HIDE
 	flags = R_ADMIN | R_DEBUG
+
+// TGUI
+/datum/client_preference/tgui_fancy
+	description = "Fancy TGUI"
+	key = "TGUI_FANCY"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+
+/datum/client_preference/tgui_input
+	description = "TGUI Input"
+	key = "TGUI_INPUT"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+
+/datum/client_preference/tgui_input_large
+	description = "TGUI Input - Large Buttons"
+	key = "TGUI_INPUT_LARGE"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+
+/datum/client_preference/tgui_input_swap
+	description = "TGUI Input - Swap Buttons"
+	key = "TGUI_INPUT_SWAP"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+
+/datum/client_preference/tgui_lock
+	description = "Lock TGUI"
+	key = "TGUI_LOCK"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+	default_value = GLOB.PREF_NO
+
+// [SIERRA-ADD] - TGUI - Allow players behind blocked CDNs to skip initial timeout.
+/datum/client_preference/tgui_assets
+	description = "TGUI Asset Delivery"
+	key = "TGUI_ASSETS"
+	options = list(GLOB.PREF_ASSET_AUTO, GLOB.PREF_ASSET_MIRROR, GLOB.PREF_ASSET_LOCAL)
+	default_value = GLOB.PREF_ASSET_AUTO
+
+/datum/client_preference/tgui_assets/started(mob/user, value)
+	user?.client?.apply_asset_delivery_preference(value, is_startup = TRUE)
+
+/datum/client_preference/tgui_assets/changed(mob/user, new_value)
+	var/client/C = user?.client
+	if(!C)
+		return
+	C.apply_asset_delivery_preference(new_value)
+	C.reload_tgui_windows_for_delivery_mode(allow_fatally_errored = TRUE)
+// [/SIERRA-ADD]
+
+/datum/client_preference/ui_scale
+	description = "Scale interface with display DPI"
+	key = "UI_SCALE"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+
+/datum/client_preference/ui_scale/changed(mob/user, new_value)
+	SStgui.update_user_uis(user)
+
+/datum/client_preference/ntos_theme
+	description = "NTOS Theme"
+	key = "NTOS_THEME"
+	options = list(
+		"ntos",
+		"ntOS95",
+		"ntos_darkmode",
+		"ntos_lightmode",
+		"ntos_terminal",
+		"ntos_synth",
+		"ntos_cat",
+		"ntos_spooky",
+	)
+	default_value = "ntos"
+
+/datum/client_preference/ntos_theme/changed(mob/user, new_value)
+	SStgui.update_user_uis(user)

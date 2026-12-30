@@ -1,0 +1,6 @@
+# Ignore built packages:
+.swcrc
+public
+.yarn/sdks
+**.cjs
+packages/tgui-dev-server

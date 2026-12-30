@@ -140,7 +140,7 @@
 		submit_artifact_report(user, D)
 		return TRUE
 
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 	update_icon()
 	return ..()
 
@@ -153,7 +153,7 @@
 
 /obj/machinery/computer/rdconsole/proc/reset_screen() // simply resets the screen to the main screen and updates the UIs
 	screen = SCREEN_MAIN
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/computer/rdconsole/proc/handle_item_analysis(obj/item/I) // handles deconstructing items.
 	var/datum/research/F = get_server_files()
@@ -225,19 +225,37 @@
 			return T
 	return null
 
+/obj/machinery/computer/rdconsole/proc/print_missions(mob/living/user)
+	var/dat = "<h3>R&D Mission Tracker</h3><hr>"
+	dat += "<b>Дата:</b> [stationtime2text()]<br><hr>"
+	if(LAZYLEN(derelict_missions_list))
+		for(var/datum/derelict_mission/M as anything in derelict_missions_list)
+			var/status = (M.state == RND_MISSION_STATE_REWARDED) ? "Выполнен" : "Активен"
+			dat += "<b>[M.title]</b> ([get_rnd_mission_corporation_name(M.corporation_id)])<br>"
+			dat += "&nbsp;Объект: [M.away_site_name] | Статус: [status]<br>"
+			for(var/datum/derelict_mission_objective/O as anything in M.objectives)
+				dat += "&nbsp;&nbsp;- [O.description]: [O.get_status_text()]<br>"
+			dat += "<br>"
+	else
+		dat += "<i>Нет активных миссий.</i><br>"
+	var/obj/item/paper/P = new(get_turf(src))
+	P.SetName("R&D Mission Report")
+	P.info = dat
+	to_chat(user, SPAN_NOTICE("Отчёт по миссиям распечатан."))
+
 /// Link this console to a drone pad by its pad_id. Called from settings UI.
-/obj/machinery/computer/rdconsole/proc/link_drone_pad(mob/user)
-	var/entered_id = input(user, "Введите ID дрон пада (задаётся мультитулом на самом паде):", "Привязка дрон пада", linked_drone_pad_id) as num|null
-	if(isnull(entered_id))
+/obj/machinery/computer/rdconsole/proc/link_drone_pad(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/entered_id = tgui_input_number(user, "Enter the drone pad ID, or 0 to unlink.", "Drone pad", linked_drone_pad_id, 999999999)
+	if(isnull(entered_id) || QDELETED(src) || QDELETED(ui) || tgui_status(user, state) != STATUS_INTERACTIVE || (!allowed(user) && !emagged))
 		return
 	entered_id = round(entered_id)
 	if(!entered_id)
 		linked_drone_pad_id = 0
 		to_chat(user, SPAN_NOTICE("Привязка к дрон паду сброшена."))
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 		return
 	var/obj/machinery/drone_pad/rd_mission/found = null
-	for(var/obj/machinery/drone_pad/rd_mission/P in SSmachines.get_machinery_of_type(/obj/machinery/drone_pad/rd_mission))
+	for(var/obj/machinery/drone_pad/rd_mission/P as anything in SSmachines.get_machinery_of_type(/obj/machinery/drone_pad/rd_mission))
 		if(P.pad_id == entered_id)
 			found = P
 			break
@@ -247,7 +265,7 @@
 	linked_drone_pad_id = entered_id
 	found.linked_console = src
 	to_chat(user, SPAN_NOTICE("Консоль привязана к дрон паду ID [entered_id]."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /// Compile deconstructed tech levels into a sellable research report disk
 /obj/machinery/computer/rdconsole/proc/compile_research_report(mob/living/user)
@@ -300,7 +318,7 @@
 		F.compiled_tech_levels[tech_id] = tech_data[tech_id]
 
 	to_chat(user, SPAN_NOTICE("Отчёт скомпилирован: [delta] новых уровней. Оценочная стоимость: [report.cargo_value] таллеров."))
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/computer/rdconsole/proc/buy_corp_node(mob/living/user, node_id)
 	var/datum/research/F = get_server_files()
@@ -331,296 +349,447 @@
 		return
 
 	F.UnlockTechology(tech_node, force = TRUE)
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
-/obj/machinery/computer/rdconsole/Topic(href, href_list) // Oh boy here we go.
-	if(..())
-		return 1
+/obj/machinery/computer/rdconsole/tgui_state(mob/user)
+	return GLOB.tgui_default_state
 
-	var/obj/machinery/fabricator/rnd/target_device
+/obj/machinery/computer/rdconsole/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "NtosRndConsole", name)
+		ui.open()
+
+/obj/machinery/computer/rdconsole/tgui_static_data(mob/user)
+	return list(
+		"lite" = FALSE,
+		"program_title" = name,
+		"can_purchase_designs" = can_switch_account,
+	)
+
+/obj/machinery/computer/rdconsole/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(screen == SCREEN_LOCKED)
+		if(action == "unlock")
+			if(allowed(user) || emagged)
+				screen = SCREEN_MAIN
+				return TRUE
+			to_chat(user, SPAN_WARNING("Unauthorized access."))
+		return FALSE
+
+	if(screen == SCREEN_WORKING)
+		return FALSE
+
+	var/value = params["value"]
+	if(!isnull(value) && (!istext(value) || length(value) > MAX_MESSAGE_LEN))
+		return FALSE
+
+	if(handle_rd_navigation_act(action, value, user))
+		return TRUE
+	if(handle_rd_server_and_account_act(action, user, ui, state))
+		return TRUE
+	if(handle_rd_disk_act(action, value, user))
+		return TRUE
+	if(handle_rd_lab_act(action, value, user, ui, state))
+		return TRUE
+	if(handle_rd_fabricator_act(action, value, params, user))
+		return TRUE
+	if(handle_rd_mission_act(action, value, params, user))
+		return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/handle_rd_navigation_act(action, value, mob/user)
+	switch(action)
+		if("go_screen")
+			switch(value)
+				if(SCREEN_MAIN, SCREEN_TREES, SCREEN_MISSIONS, SCREEN_CORPS)
+					screen = value
+					return TRUE
+				if(SCREEN_PROTO)
+					if(!linked_lathe)
+						return FALSE
+					screen = value
+					search_text = ""
+					return TRUE
+				if(SCREEN_IMPRINTER)
+					if(!linked_imprinter)
+						return FALSE
+					screen = value
+					search_text = ""
+					return TRUE
+				if(SCREEN_DISK_DESIGNS)
+					if(!disk)
+						return FALSE
+					screen = value
+					search_text = ""
+					selected_disk_category = null
+					return TRUE
+			return FALSE
+		if("select_tech_category")
+			if(!istext(value) || !get_rnd_category(value))
+				return FALSE
+			selected_category_id = value
+			selected_corp_id = null
+			selected_node_id = null
+			return TRUE
+		if("select_corp")
+			if(!istext(value) || !(value in get_rnd_category_trees(selected_category_id)))
+				return FALSE
+			selected_corp_id = value
+			selected_node_id = null
+			return TRUE
+		if("select_corp_node")
+			if(!istext(value) || !(value in get_rnd_category_tree_nodes(selected_category_id, selected_corp_id)))
+				return FALSE
+			selected_node_id = value
+			return TRUE
+		if("buy_corp_node")
+			if(!can_switch_account || !istext(value) || !(value in get_rnd_category_tree_nodes(selected_category_id, selected_corp_id)))
+				return FALSE
+			buy_corp_node(user, value)
+			return TRUE
+		if("select_corp_dialogue")
+			if(!istext(value) || !(value in get_rnd_mission_corporations()))
+				return FALSE
+			selected_dialogue_corp_id = value
+			return TRUE
+		if("select_category")
+			if(!istext(value))
+				return FALSE
+			if(screen == SCREEN_PROTO && linked_lathe)
+				selected_protolathe_category = value
+				return TRUE
+			if(screen == SCREEN_IMPRINTER && linked_imprinter)
+				selected_imprinter_category = value
+				return TRUE
+			return FALSE
+		if("select_disk_category")
+			if(screen != SCREEN_DISK_DESIGNS || !istext(value))
+				return FALSE
+			selected_disk_category = (value == "__all__") ? null : value
+			return TRUE
+		if("search")
+			if(!(screen in list(SCREEN_PROTO, SCREEN_IMPRINTER, SCREEN_DISK_DESIGNS)) || !istext(value))
+				return FALSE
+			search_text = sanitizeSafe(value, MAX_LNAME_LEN)
+			if(screen == SCREEN_PROTO)
+				selected_protolathe_category = search_text ? "Search Results" : null
+			else if(screen == SCREEN_IMPRINTER)
+				selected_imprinter_category = search_text ? "Search Results" : null
+			else if(screen == SCREEN_DISK_DESIGNS)
+				searched_disk_design_text = search_text ? "Search Results" : null
+			return TRUE
+		if("clear_search")
+			if(!(screen in list(SCREEN_PROTO, SCREEN_IMPRINTER, SCREEN_DISK_DESIGNS)))
+				return FALSE
+			search_text = ""
+			if(screen == SCREEN_PROTO)
+				selected_protolathe_category = null
+			else if(screen == SCREEN_IMPRINTER)
+				selected_imprinter_category = null
+			else if(screen == SCREEN_DISK_DESIGNS)
+				searched_disk_design_text = null
+			return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/handle_rd_server_and_account_act(action, mob/user, datum/tgui/ui, datum/tgui_state/state)
+	switch(action)
+		if("togglesync")
+			var/obj/machinery/r_n_d/server/cur = get_server()
+			if(cur)
+				cur.id_with_download -= id
+				server_disconnected = TRUE
+				to_chat(user, SPAN_NOTICE("Консоль отключена от [cur.name]."))
+				return TRUE
+			var/entered_id = tgui_input_number(user, "Enter the network ID of the R&D server.", "Connect to server", 1, 999999999)
+			if(isnull(entered_id) || QDELETED(src) || QDELETED(ui) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			entered_id = round(entered_id)
+			var/obj/machinery/r_n_d/server/found = null
+			for(var/obj/machinery/r_n_d/server/FS as anything in SSresearch.rnd_server_list)
+				if(FS.server_id == entered_id && FS.files)
+					if(GLOB.using_map.use_overmap && !(z in GetConnectedZlevels(FS.z)))
+						continue
+					found = FS
+					break
+			if(found)
+				server_disconnected = FALSE
+				if(!(id in found.id_with_download))
+					found.id_with_download += id
+				to_chat(user, SPAN_NOTICE("Консоль подключена к [found.name] (ID: [found.server_id])."))
+			else
+				to_chat(user, SPAN_WARNING("Сервер с ID [entered_id] не найден в сети."))
+			return TRUE
+		if("link_account")
+			if(!can_switch_account)
+				return FALSE
+			var/input_num = tgui_input_number(user, "Введите номер счёта:", "Привязка счёта", 0, 999999999)
+			if(!input_num || QDELETED(src) || QDELETED(ui) || tgui_status(user, state) != STATUS_INTERACTIVE)
+				return FALSE
+			var/datum/money_account/found = get_account(input_num)
+			if(!found)
+				to_chat(user, SPAN_WARNING("Счёт не найден."))
+				return FALSE
+			if(found.security_level)
+				var/input_pin = tgui_input_number(user, "Введите PIN:", "Привязка счёта", 0, 999999999)
+				if(isnull(input_pin) || QDELETED(src) || QDELETED(ui) || tgui_status(user, state) != STATUS_INTERACTIVE)
+					return FALSE
+				found = attempt_account_access(input_num, input_pin, 1)
+			if(!found)
+				to_chat(user, SPAN_WARNING("Неверный PIN."))
+				return FALSE
+			linked_account_number = found.account_number
+			department_account_key = null
+			to_chat(user, SPAN_NOTICE("Счёт привязан: [found.account_name]."))
+			return TRUE
+		if("unlink_account")
+			if(!can_switch_account)
+				return FALSE
+			linked_account_number = 0
+			department_account_key = null
+			to_chat(user, SPAN_NOTICE("Счёт отвязан."))
+			return TRUE
+		if("print_invoice")
+			if(!can_switch_account || !get_science_account())
+				return FALSE
+			print_rnd_invoice(user)
+			return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/handle_rd_disk_act(action, value, mob/user)
+	switch(action)
+		if("eject_disk")
+			if(!disk)
+				return FALSE
+			disk.forceMove(get_turf(src))
+			disk = null
+			return TRUE
+		if("sync")
+			if(!disk || !get_server())
+				to_chat(user, SPAN_WARNING("Консоль не подключена к серверу R&D."))
+				return FALSE
+			screen = SCREEN_WORKING
+			addtimer(new Callback(src, PROC_REF(sync_tech), user), 3 SECONDS)
+			return TRUE
+		if("delete_disk_file")
+			if(screen != SCREEN_DISK_DESIGNS || !disk || disk.read_only || !istext(value))
+				return FALSE
+			var/datum/computer_file/binary/design/file = locate(value) in disk.stored_files
+			if(!istype(file))
+				return FALSE
+			disk.remove_file(file)
+			return TRUE
+		if("download_disk_design")
+			if(screen != SCREEN_DISK_DESIGNS || !disk || !istext(value))
+				return FALSE
+			var/datum/computer_file/binary/design/file = locate(value) in disk.stored_files
+			if(!istype(file) || !file.design)
+				return FALSE
+			var/datum/design/autolathe/autolathe_design = file.design
+			if(istype(autolathe_design) && autolathe_design.hidden)
+				to_chat(user, SPAN_WARNING("Этот дизайн запрещён к распространению."))
+				return FALSE
+			var/datum/research/F_dd = get_server_files()
+			if(!F_dd)
+				to_chat(user, SPAN_WARNING("Нет подключения к серверу. Дизайн не загружен."))
+				return FALSE
+			if(("[file.design.id]" in F_dd.banned_designs) || is_design_banned_on_server("[file.design.id]"))
+				to_chat(user, SPAN_WARNING("Загрузка этого дизайна на сервер запрещена администратором."))
+				return FALSE
+			F_dd.AddDesign2Known(file.design)
+			return TRUE
+		if("upload_disk_design")
+			if(screen != SCREEN_DISK_DESIGNS || !disk || disk.read_only || !istext(value))
+				return FALSE
+			var/obj/machinery/r_n_d/server/S_ud = get_server()
+			var/datum/research/F_ud = S_ud?.files
+			if(!S_ud || !F_ud)
+				return FALSE
+			var/datum/computer_file/binary/design/src_file = locate(value) in S_ud.get_all_hdd_files()
+			if(!istype(src_file) || !src_file.design)
+				return FALSE
+			var/datum/design/autolathe/autolathe_design = src_file.design
+			if((istype(autolathe_design) && autolathe_design.hidden) || ("[src_file.design.id]" in F_ud.banned_designs) || is_design_banned_on_server("[src_file.design.id]"))
+				to_chat(user, SPAN_WARNING("Сохранение этого дизайна на диск запрещено."))
+				return FALSE
+			disk.save_file(src_file.clone())
+			return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/handle_rd_lab_act(action, value, mob/user, datum/tgui/ui, datum/tgui_state/state)
+	switch(action)
+		if("toggle_settings", "toggle_link_menu", "lock", "reset", "find_device", "link_drone_pad", "disconnect")
+			if(screen != SCREEN_MAIN)
+				return FALSE
+			if(!allowed(user) && !emagged)
+				to_chat(user, SPAN_WARNING("Unauthorized access."))
+				return FALSE
+			switch(action)
+				if("toggle_settings")
+					show_settings = !show_settings
+				if("toggle_link_menu")
+					show_link_menu = !show_link_menu
+				if("lock")
+					screen = SCREEN_LOCKED
+				if("reset")
+					to_chat(user, SPAN_WARNING("База данных хранится на сервере R&D. Для сброса обратитесь к серверной машине напрямую."))
+				if("find_device")
+					screen = SCREEN_WORKING
+					addtimer(new Callback(src, PROC_REF(find_devices)), 2 SECONDS)
+				if("link_drone_pad")
+					link_drone_pad(user, ui, state)
+				if("disconnect")
+					switch(value)
+						if("destroy")
+							if(!linked_destroy)
+								return FALSE
+							linked_destroy.linked_console = null
+							linked_destroy = null
+						if("lathe")
+							if(!linked_lathe)
+								return FALSE
+							linked_lathe.have_disk = TRUE
+							linked_lathe.have_design_selector = TRUE
+							linked_lathe.linked_console = null
+							linked_lathe = null
+						if("imprinter")
+							if(!linked_imprinter)
+								return FALSE
+							linked_imprinter.have_disk = TRUE
+							linked_imprinter.have_design_selector = TRUE
+							linked_imprinter.linked_console = null
+							linked_imprinter = null
+						else
+							return FALSE
+			return TRUE
+		if("deconstruct", "eject_item", "extract_design", "start_spectral")
+			if(screen != SCREEN_MAIN || !linked_destroy?.loaded_item)
+				return FALSE
+			switch(action)
+				if("deconstruct")
+					if(linked_destroy.deconstruct_item())
+						screen = SCREEN_WORKING
+				if("eject_item")
+					linked_destroy.eject_item()
+				if("extract_design")
+					if(!disk || disk.read_only)
+						return FALSE
+					extract_design_to_disk(user)
+				if("start_spectral")
+					start_spectral(user)
+			return TRUE
+		if("spectral_choice")
+			if(!spectral_active || spectral_phase != "input" || !(value in list("red", "green", "blue", "yellow")))
+				return FALSE
+			do_spectral_step(user, value)
+			return TRUE
+		if("cancel_spectral")
+			if(screen != SCREEN_MAIN)
+				return FALSE
+			cancel_spectral()
+			return TRUE
+		if("clear_spectral")
+			if(screen != SCREEN_MAIN)
+				return FALSE
+			spectral_result_text = ""
+			return TRUE
+		if("start_catalog")
+			if(screen != SCREEN_MAIN || catalog_active || !istext(value))
+				return FALSE
+			start_catalog(user, value)
+			return TRUE
+		if("catalog_choice")
+			if(screen != SCREEN_MAIN || !catalog_active || !(value in list("0", "1", "2", "3", "4", "5", "6", "7", "short", "medium", "long")))
+				return FALSE
+			do_catalog_step(user, value)
+			return TRUE
+		if("cancel_catalog")
+			if(screen != SCREEN_MAIN)
+				return FALSE
+			cancel_catalog()
+			return TRUE
+		if("clear_catalog")
+			if(screen != SCREEN_MAIN)
+				return FALSE
+			catalog_result_text = ""
+			return TRUE
+		if("compile_report")
+			if(screen != SCREEN_MAIN || !get_server_files())
+				return FALSE
+			compile_research_report(user)
+			return TRUE
+		if("toggle_report_collapse")
+			if(screen != SCREEN_MAIN || !get_server_files())
+				return FALSE
+			report_collapsed = !report_collapsed
+			return TRUE
+	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/handle_rd_fabricator_act(action, value, list/params, mob/user)
+	if(!(action in list("build", "clear_queue", "eject_sheet")))
+		return FALSE
+	var/obj/machinery/fabricator/rnd/target_device = null
 	if(screen == SCREEN_PROTO && linked_lathe)
 		target_device = linked_lathe
 	else if(screen == SCREEN_IMPRINTER && linked_imprinter)
 		target_device = linked_imprinter
+	if(!target_device || QDELETED(target_device) || target_device.linked_console != src || target_device.panel_open || get_dist(target_device, src) > 3 || get_z(target_device) != get_z(src))
+		return FALSE
 
-	if(href_list["select_corp"]) // User selected a corporation tree.
-		var/new_corp = href_list["select_corp"]
-		if(get_rnd_corp_tree(new_corp))
-			selected_corp_id = new_corp
-			selected_node_id = null
-	if(href_list["select_corp_node"]) // User selected a corporate tech node.
-		selected_node_id = href_list["select_corp_node"]
-	if(href_list["buy_corp_node"]) // User attempts to buy a corporate tech node.
-		buy_corp_node(usr, href_list["buy_corp_node"])
-	if(href_list["select_tech_tree"]) // User selected a tech tree.
-		var/datum/research/F_stt = get_server_files()
-		if(F_stt)
-			var/datum/tech/tech_tree = locate(href_list["select_tech_tree"]) in F_stt.researched_tech
-			if(tech_tree && tech_tree.shown)
-				selected_tech_tree = tech_tree
-				selected_technology = null
-	if(href_list["select_technology"]) // User selected a technology node.
-		var/tech_node = locate(href_list["select_technology"]) in SSresearch.all_tech_nodes
-		if(tech_node)
-			selected_technology = tech_node
-	if(href_list["unlock_technology"]) // User attempts to unlock a technology node (Safeties are within UnlockTechnology)
-		var/datum/research/F_ut = get_server_files()
-		if(F_ut)
-			var/tech_node = locate(href_list["unlock_technology"]) in SSresearch.all_tech_nodes
-			if(tech_node)
-				F_ut.UnlockTechology(tech_node)
-	if(href_list["go_screen"]) // User is changing the screen.
-		var/where = href_list["go_screen"]
-		if(href_list["need_access"])
-			if(!allowed(usr) && !emagged)
-				to_chat(usr, SPAN_WARNING("Unauthorized access."))
-				return
-		screen = where
-		if(screen == SCREEN_PROTO || screen == SCREEN_IMPRINTER || screen == SCREEN_DISK_DESIGNS)
-			search_text = ""
-		if(screen == SCREEN_DISK_DESIGNS)
-			selected_disk_category = null
-	if(href_list["eject_disk"]) // User is ejecting the disk.
-		if(disk)
-			disk.forceMove(get_turf(src))
-			disk = null
-	if(href_list["delete_disk_file"]) // User is attempting to delete a file from the loaded disk.
-		if(disk)
-			var/datum/computer_file/file = locate(href_list["delete_disk_file"]) in disk.stored_files
-			disk.remove_file(file)
-
-	if(href_list["download_disk_design"]) // User is attempting to upload (disk -> server) a design from the disk.
-		if(disk)
-			var/datum/computer_file/binary/design/file = locate(href_list["download_disk_design"]) in disk.stored_files
-			if(file)
-				var/datum/research/F_dd = get_server_files()
-				if(F_dd)
-					F_dd.AddDesign2Known(file.design)
-				else
-					to_chat(usr, SPAN_WARNING("Нет подключения к серверу. Дизайн не загружен."))
-	if(href_list["upload_disk_design"]) // User is attempting to save (server -> disk) a design to the disk.
-		if(disk)
-			var/obj/machinery/r_n_d/server/S_ud = get_server()
-			if(S_ud)
-				var/datum/computer_file/binary/design/src_file = locate(href_list["upload_disk_design"]) in S_ud.get_all_hdd_files()
-				if(src_file)
-					disk.save_file(src_file.clone())
-	if(href_list["toggle_settings"]) // User wants to see the settings.
-		if(allowed(usr) || emagged)
-			show_settings = !show_settings
-		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
-	if(href_list["link_account"]) // User wants to link a billing account by credentials.
-		if(!can_switch_account)
-			return
-		var/input_num = input(usr, "Введите номер счёта:", "Привязка счёта") as num|null
-		if(!input_num)
-			return
-		var/datum/money_account/found = get_account(input_num)
-		if(!found)
-			to_chat(usr, SPAN_WARNING("Счёт не найден."))
-			return
-		if(found.security_level)
-			var/input_pin = input(usr, "Введите PIN:", "Привязка счёта") as num|null
-			if(isnull(input_pin))
-				return
-			found = attempt_account_access(input_num, input_pin, 1)
-		if(!found)
-			to_chat(usr, SPAN_WARNING("Неверный PIN."))
-			return
-		linked_account_number = found.account_number
-		department_account_key = null
-		to_chat(usr, SPAN_NOTICE("Счёт привязан: [found.account_name]."))
-	if(href_list["unlink_account"]) // User wants to unlink the billing account.
-		if(!can_switch_account)
-			return
-		linked_account_number = 0
-		department_account_key = null
-		to_chat(usr, SPAN_NOTICE("Счёт отвязан."))
-	if(href_list["link_drone_pad"])
-		if(allowed(usr) || emagged)
-			link_drone_pad(usr)
-		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
-	if(href_list["toggle_link_menu"]) // User wants to see the device linkage menu.
-		if(allowed(usr) || emagged)
-			show_link_menu = !show_link_menu
-		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
-	if(href_list["sync"])
-		if(!get_server())
-			to_chat(usr, SPAN_WARNING("Консоль не подключена к серверу R&D."))
-		else
-			screen = SCREEN_WORKING
-			addtimer(new Callback(src, PROC_REF(sync_tech), usr), 3 SECONDS)
-	if(href_list["togglesync"])
-		var/obj/machinery/r_n_d/server/cur = get_server()
-		if(cur)
-			cur.id_with_download -= id
-			server_disconnected = TRUE
-			to_chat(usr, SPAN_NOTICE("Консоль отключена от [cur.name]."))
-		else
-			var/entered_id = input(usr, "Введите сетевой ID сервера (задаётся мультитулом):", "Подключение к серверу", 1) as num|null
-			if(!isnull(entered_id))
-				entered_id = round(entered_id)
-				var/obj/machinery/r_n_d/server/found = null
-				for(var/obj/machinery/r_n_d/server/FS in SSresearch.rnd_server_list)
-					if(FS.server_id == entered_id && FS.files)
-						if(GLOB.using_map.use_overmap && !(src.z in GetConnectedZlevels(FS.z)))
-							continue
-						found = FS
-						break
-				if(found)
-					server_disconnected = FALSE
-					if(!(id in found.id_with_download))
-						found.id_with_download += id
-					to_chat(usr, SPAN_NOTICE("Консоль подключена к [found.name] (ID: [found.server_id])."))
-				else
-					to_chat(usr, SPAN_WARNING("Сервер с ID [entered_id] не найден в сети."))
-	if(href_list["select_category"]) // User is selecting a design category while in the protolathe/imprinter screen
-		var/what_cat = href_list["select_category"]
-		if(screen == SCREEN_PROTO)
-			selected_protolathe_category = what_cat
-		if(screen == SCREEN_IMPRINTER)
-			selected_imprinter_category = what_cat
-	if(href_list["select_tech_category"]) // User is selecting a tech tree category
-		selected_category_id = href_list["select_tech_category"]
-		selected_corp_id = null
-		selected_node_id = null
-	if(href_list["select_corp_dialogue"]) // User is selecting a corporation for dialogue
-		selected_dialogue_corp_id = href_list["select_corp_dialogue"]
-	if(href_list["select_disk_category"]) // User is selecting a disk design category
-		selected_disk_category = href_list["select_disk_category"]
-		if(selected_disk_category == "__all__")
-			selected_disk_category = null
-	if(href_list["search"]) // User is searching for a specific design.
-		var/input = sanitizeSafe(input(usr, "Enter text to search", "Searching") as null|text, MAX_LNAME_LEN)
-		search_text = input
-		if(screen == SCREEN_PROTO)
-			if(!search_text)
-				selected_protolathe_category = null
-			else
-				selected_protolathe_category = "Search Results"
-		if(screen == SCREEN_IMPRINTER)
-			if(!search_text)
-				selected_imprinter_category = null
-			else
-				selected_imprinter_category = "Search Results"
-		if(screen == SCREEN_DISK_DESIGNS)
-			if(!search_text)
-				searched_disk_design_text = null
-			else
-				searched_disk_design_text = "Search Results"
-
-	if(href_list["clear_search"]) // User is clearing the search.
-		if(screen == SCREEN_PROTO)
-			selected_protolathe_category = null
-		if(screen == SCREEN_IMPRINTER)
-			selected_imprinter_category = null
-		if(screen == SCREEN_DISK_DESIGNS)
-			searched_disk_design_text = null
-		search_text = ""
-
-	if(href_list["deconstruct"]) // User is deconstructing an item.
-		if(linked_destroy)
-			if(linked_destroy.deconstruct_item())
-				screen = SCREEN_WORKING // Will be resetted by the linked_destroy.
-	if(href_list["eject_item"]) // User is ejecting an item from the linked_destroy.
-		if(linked_destroy)
-			linked_destroy.eject_item()
-	if(href_list["extract_design"]) // User is extracting design from item to disk.
-		extract_design_to_disk(usr)
-
-	// Spectral analysis handlers
-	if(href_list["start_spectral"])
-		start_spectral(usr)
-	if(href_list["spectral_choice"])
-		do_spectral_step(usr, href_list["spectral_choice"])
-	if(href_list["cancel_spectral"])
-		cancel_spectral()
-	if(href_list["clear_spectral"])
-		spectral_result_text = ""
-		SSnano.update_uis(src)
-
-	// Artifact catalogization handlers
-	if(href_list["start_catalog"])
-		start_catalog(usr, href_list["start_catalog"])
-	if(href_list["catalog_choice"])
-		do_catalog_step(usr, href_list["catalog_choice"])
-	if(href_list["cancel_catalog"])
-		cancel_catalog()
-	if(href_list["clear_catalog"])
-		catalog_result_text = ""
-		SSnano.update_uis(src)
-
-	// Research report compilation
-	if(href_list["compile_report"])
-		compile_research_report(usr)
-	if(href_list["toggle_report_collapse"])
-		report_collapsed = !report_collapsed
-		SSnano.update_uis(src)
-	if(href_list["print_invoice"])
-		print_rnd_invoice(usr)
-
-	if(href_list["build"])
-		var/obj/machinery/r_n_d/server/S_b = get_server()
-		if(S_b)
-			var/datum/research/F_b = S_b.files
-			var/amount = clamp(text2num(href_list["amount"]), 1, 10)
-			var/datum/design/being_built = locate(href_list["build"]) in S_b.get_all_designs()
-			if(being_built && target_device)
-				if(("[being_built.id]" in F_b.banned_designs) || is_design_banned_on_server("[being_built.id]"))
-					to_chat(usr, SPAN_WARNING("Производство этого дизайна запрещено."))
-				else
-					target_device.queue_design(being_built.file, amount)
-	if(href_list["clear_queue"]) // Clearing a queue
-		if(target_device)
+	var/amount = params["amount"]
+	switch(action)
+		if("build")
+			if(!istext(value) || !isnum(amount) || amount != round(amount) || amount < 1 || amount > 10)
+				return FALSE
+			var/obj/machinery/r_n_d/server/S_b = get_server()
+			var/datum/research/F_b = S_b?.files
+			if(!S_b || !F_b)
+				return FALSE
+			var/datum/design/being_built = locate(value) in S_b.get_all_designs()
+			if(!being_built?.file || !(being_built.build_type & target_device.build_type))
+				return FALSE
+			if(("[being_built.id]" in F_b.banned_designs) || is_design_banned_on_server("[being_built.id]"))
+				to_chat(user, SPAN_WARNING("Производство этого дизайна запрещено."))
+				return FALSE
+			target_device.queue_design(being_built.file, amount)
+			return TRUE
+		if("clear_queue")
 			target_device.clear_queue()
-	if(href_list["eject_sheet"]) // Removing material sheets
-		if(target_device)
-			target_device.eject(href_list["eject_sheet"], text2num(href_list["amount"]))
+			return TRUE
+		if("eject_sheet")
+			if(!istext(value) || !(value in target_device.stored_material) || !isnum(amount) || amount != round(amount) || amount < 1 || amount > 1000)
+				return FALSE
+			target_device.eject(value, amount)
+			return TRUE
+	return FALSE
 
-	if(href_list["find_device"]) // Connect with the local devices
-		screen = SCREEN_WORKING
-		addtimer(new Callback(src, PROC_REF(find_devices)), 2 SECONDS)
-	if(href_list["disconnect"]) //The R&D console disconnects with a specific device.
-		switch(href_list["disconnect"])
-			if("destroy")
-				linked_destroy.linked_console = null
-				linked_destroy = null
-			if("lathe")
-				linked_lathe.have_disk = TRUE
-				linked_lathe.have_design_selector = TRUE
-				linked_lathe.linked_console = null
-				linked_lathe = null
-			if("imprinter")
-				linked_imprinter.have_disk = TRUE
-				linked_imprinter.have_design_selector = TRUE
-				linked_imprinter.linked_console = null
-				linked_imprinter = null
-
-	if(href_list["reset"]) // Database is now on the server — cannot be reset from the console.
-		to_chat(usr, SPAN_WARNING("База данных хранится на сервере R&D. Для сброса обратитесь к серверной машине напрямую."))
-	if(href_list["lock"]) //Lock the console from use by anyone without tox access.
-		if(allowed(usr) || emagged)
-			screen = SCREEN_LOCKED
-		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
-	if(href_list["unlock"]) // Unlock
-		if(allowed(usr) || emagged)
-			screen = SCREEN_MAIN
-		else
-			to_chat(usr, SPAN_WARNING("Unauthorized access."))
-
-	// Submit RDF scan file from disk for scan_object mission objective
-	if(href_list["submit_rdf"])
-		submit_rdf_file(usr, href_list["submit_rdf"], href_list["submit_rdf_mission"])
-
-	// Submit digital photo from disk for photograph_object mission objective
-	if(href_list["submit_photo"])
-		submit_digital_photo(usr, href_list["submit_photo"], href_list["submit_photo_mission"])
-
-	return TRUE
+/obj/machinery/computer/rdconsole/proc/handle_rd_mission_act(action, value, list/params, mob/user)
+	switch(action)
+		if("print_missions")
+			if(screen != SCREEN_MISSIONS)
+				return FALSE
+			print_missions(user)
+			return TRUE
+		if("submit_rdf", "submit_photo")
+			var/mission_ref = params["mission"]
+			if(screen != SCREEN_MISSIONS || !disk || disk.read_only || !istext(value) || !istext(mission_ref) || length(mission_ref) > MAX_MESSAGE_LEN)
+				return FALSE
+			var/datum/derelict_mission/mission = locate(mission_ref) in derelict_missions_list
+			if(!mission || mission.state != RND_MISSION_STATE_AVAILABLE)
+				return FALSE
+			var/datum/computer_file/file = locate(value) in disk.stored_files
+			if(!istype(file, action == "submit_rdf" ? /datum/computer_file/data/rdf : /datum/computer_file/binary/photo))
+				return FALSE
+			if(action == "submit_rdf")
+				submit_rdf_file(user, value, mission_ref)
+			else
+				submit_digital_photo(user, value, mission_ref)
+			return TRUE
+	return FALSE
 
 /// Check if design is banned on any connected server
 /obj/machinery/computer/rdconsole/proc/is_design_banned_on_server(design_id)
@@ -687,7 +856,7 @@
 					to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": фотография принята. ([O.get_status_text()])"))
 					user.drop_from_inventory(P)
 					qdel(P)
-					SSnano.update_uis(src)
+					SStgui.update_uis(src)
 					return
 	to_chat(user, SPAN_WARNING("Фотография не соответствует ни одному активному контракту."))
 
@@ -705,7 +874,7 @@
 				to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": отчёт об артефакте принят. ([O.get_status_text()])"))
 				user.drop_from_inventory(report)
 				qdel(report)
-				SSnano.update_uis(src)
+				SStgui.update_uis(src)
 				return
 	to_chat(user, SPAN_WARNING("Отчёт не соответствует ни одному активному контракту."))
 
@@ -735,7 +904,7 @@
 		O.advance()
 		to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": данные сканирования приняты. ([O.get_status_text()])"))
 		disk.remove_file(rdf_file)
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 		return
 	to_chat(user, SPAN_WARNING("Данные сканирования не соответствуют целям выбранного контракта."))
 
@@ -763,7 +932,7 @@
 				O.advance()
 				to_chat(user, SPAN_NOTICE("Контракт \"[M.title]\": фотография принята. ([O.get_status_text()])"))
 				disk.remove_file(photo_file)
-				SSnano.update_uis(src)
+				SStgui.update_uis(src)
 				return
 	to_chat(user, SPAN_WARNING("Фотография не соответствует целям выбранного контракта."))
 
@@ -808,19 +977,32 @@
 				))
 	return designs_list
 
+/obj/machinery/computer/rdconsole/ui_assets(mob/user)
+	. = ..()
+	. += get_asset_datum(/datum/asset/simple/sierra_designs)
+
+/obj/machinery/computer/rdconsole/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/computer/rdconsole/attack_hand(mob/user)
 	if(..())
 		return
-	ui_interact(user)
+	tgui_interact(user)
 
+/obj/machinery/computer/rdconsole/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null)
+	tgui_interact(user)
 
-/obj/machinery/computer/rdconsole/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null) // Here we go again
+/obj/machinery/computer/rdconsole/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
 	if((screen == SCREEN_PROTO && !linked_lathe) || (screen == SCREEN_IMPRINTER && !linked_imprinter))
 		screen = SCREEN_MAIN // Kick us from protolathe or imprinter screen if they were destroyed
 
 	var/datum/research/F = get_server_files()
 
+	var/theme = user?.get_preference_value(/datum/client_preference/ntos_theme)
 	var/list/data = list()
+	data["PC_hasheader"] = FALSE
+	data["PC_device_theme"] = (istext(theme) && length(theme)) ? theme : "ntos"
 	data["screen"] = screen
 	var/obj/machinery/r_n_d/server/connected_server = get_server()
 	data["sync"] = !!connected_server
@@ -834,6 +1016,7 @@
 	data["has_science_account"] = !!sci_acc
 	data["science_account_name"] = sci_acc ? sci_acc.account_name : ""
 	data["currency_short"] = GLOB.using_map.local_currency_name_short
+	data["can_switch_server"] = TRUE
 	data["can_switch_account"] = can_switch_account
 	data["linked_account_number"] = linked_account_number
 	if(disk)
@@ -923,28 +1106,41 @@
 
 			// Build disk designs list
 			var/list/disk_designs = list()
-			for(var/f in disk_design_files)
-				var/datum/computer_file/binary/design/d_file = f
+			for(var/datum/computer_file/binary/design/d_file as anything in disk_design_files)
+				if(!d_file.design)
+					continue
 				if(search_text && !findtext(d_file.design.name, search_text))
 					continue
-				if(selected_disk_category && !(selected_disk_category in d_file.design.category))
+				if(selected_disk_category && LAZYLEN(d_file.design.category) && !(selected_disk_category in d_file.design.category))
 					continue
-				disk_designs += list(list("name" = d_file.design.name, "id" = "\ref[d_file]"))
+				var/datum/design/autolathe/autolathe_disk_design = d_file.design
+				var/is_disk_hidden = istype(autolathe_disk_design) && autolathe_disk_design.hidden
+				disk_designs += list(list(
+					"name" = d_file.design.name,
+					"id" = "\ref[d_file]",
+					"banned" = (is_disk_hidden || (F && ("[d_file.design.id]" in F.banned_designs)) || is_design_banned_on_server("[d_file.design.id]")),
+				))
 			data["disk_designs"] = disk_designs
 
 			// Build server known designs list from all HDD files (including unregistered drives)
 			var/list/known_designs = list()
 			var/obj/machinery/r_n_d/server/S_kd = get_server()
 			if(S_kd)
-				for(var/datum/computer_file/binary/design/kd_F in S_kd.get_all_hdd_files())
+				for(var/datum/computer_file/binary/design/kd_F as anything in S_kd.get_all_hdd_files())
 					var/datum/design/D = kd_F.design
 					if(!D)
 						continue
 					if(search_text && !findtext(D.name, search_text))
 						continue
-					if(selected_disk_category && !(selected_disk_category in D.category))
+					if(selected_disk_category && LAZYLEN(D.category) && !(selected_disk_category in D.category))
 						continue
-					known_designs += list(list("name" = D.name, "id" = "\ref[kd_F]"))
+					var/datum/design/autolathe/autolathe_known_design = D
+					var/is_known_hidden = istype(autolathe_known_design) && autolathe_known_design.hidden
+					known_designs += list(list(
+						"name" = D.name,
+						"id" = "\ref[kd_F]",
+						"banned" = (is_known_hidden || (F && ("[D.id]" in F.banned_designs)) || is_design_banned_on_server("[D.id]")),
+					))
 			data["known_designs"] = known_designs
 
 	if(screen == SCREEN_DISK_TECH)
@@ -1170,6 +1366,7 @@
 					"completed" = O.completed
 				))
 			mission_list += list(list(
+				"can_submit" = (M.state == RND_MISSION_STATE_AVAILABLE),
 				"id" = M.id,
 				"ref" = "\ref[M]",
 				"title" = M.title,
@@ -1292,13 +1489,7 @@
 		data["can_compile"] = (report_delta > 0)
 		data["report_collapsed"] = report_collapsed
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-rdconsole.tmpl", "R&D Console", 1200, 700)
-
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	return data
 
 /obj/machinery/computer/rdconsole/robotics
 	name = "Robotics R&D Console"
@@ -1321,10 +1512,10 @@
 
 
 /obj/machinery/computer/rdconsole/attack_ai(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
 
 /obj/machinery/computer/rdconsole/attack_ghost(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
 
 /obj/machinery/fabricator/attack_ai(mob/user)
 	return ui_interact(user)

@@ -1,12 +1,14 @@
 /datum/browser
 	var/mob/user
-	var/title
+	var/title = ""
 	var/window_id // window_id is used as the window name for browse and onclose
 	var/width = 0
 	var/height = 0
 	var/atom/ref = null
-	var/window_options = "focus=0;can_close=1;can_minimize=1;can_maximize=0;can_resize=1;titlebar=1;" // window option is set using window_id
+	var/weakref/source_ref
+	var/window_options = "can_close=1;can_minimize=1;can_maximize=0;can_resize=1;titlebar=1;" // window option is set using window_id
 	var/list/stylesheets = list()
+	var/list/stylesheet_datums = list()
 	var/list/scripts = list()
 	var/title_image
 	var/head_elements
@@ -17,31 +19,45 @@
 
 
 /datum/browser/Destroy()
-	if (user)
+	if(user)
+		UnregisterSignal(user, COMSIG_QDELETING)
 		user.unset_machine()
 		user = null
 	ref = null
+	source_ref = null
+	stylesheet_datums = null
 	return ..()
 
 
-/datum/browser/New(nuser, nwindow_id, ntitle = 0, nwidth = 0, nheight = 0, atom/nref = null)
-
-	user = nuser
+/datum/browser/New(nuser, nwindow_id, ntitle = "", nwidth = 0, nheight = 0, atom/nref = null, skip_common_stylesheet = FALSE)
+	set_user(nuser)
 	window_id = nwindow_id
-	if (ntitle)
-		title = format_text(ntitle)
-	if (nwidth)
-		width = nwidth
-	if (nheight)
-		height = nheight
-	if (nref)
-		ref = nref
-	add_stylesheet("common", 'html/browser/common.css') // this CSS sheet is common to all UIs
+	if(ntitle)
+		set_title(ntitle)
+	width = nwidth
+	height = nheight
+	source_ref = weakref(nref)
+	if(!skip_common_stylesheet)
+		add_stylesheet("common", 'html/browser/common.css') // this CSS sheet is common to all UIs
+
+/datum/browser/proc/set_user(mob/new_user)
+	if(user)
+		UnregisterSignal(user, COMSIG_QDELETING)
+	user = new_user
+	if(user)
+		RegisterSignal(user, COMSIG_QDELETING, PROC_REF(user_deleted))
+
+/datum/browser/proc/user_deleted(datum/source)
+	SIGNAL_HANDLER
+	user = null
 
 /datum/browser/proc/set_title(ntitle)
 	title = format_text(ntitle)
 
 /datum/browser/proc/add_head_content(nhead_content)
+	head_content += nhead_content
+
+/datum/browser/proc/set_head_content(nhead_content)
 	head_content = nhead_content
 
 /datum/browser/proc/set_title_buttons(ntitle_buttons)
@@ -54,10 +70,41 @@
 	//title_image = ntitle_image
 
 /datum/browser/proc/add_stylesheet(name, file)
-	stylesheets[name] = file
+	if(istype(name, /datum/asset/spritesheet))
+		var/datum/asset/spritesheet/sheet = name
+		var/asset_name = "spritesheet_[sheet.name].css"
+		stylesheets[asset_name] = SSassets.cache[asset_name]
+		stylesheet_datums |= sheet
+		return
+	var/asset_name = "[name].css"
+	stylesheets[asset_name] = SSassets.cache[asset_name] || SSassets.transport.register_asset(asset_name, file)
 
 /datum/browser/proc/add_script(name, file)
-	scripts[name] = file
+	var/asset_name = "[ckey(name)].js"
+	scripts[asset_name] = SSassets.cache[asset_name] || SSassets.transport.register_asset(asset_name, file)
+
+/datum/browser/proc/get_asset_head()
+	var/list/tags = list()
+	// [SIERRA-EDIT] - TGUI - Resolve browser asset URLs per client delivery mode.
+	for(var/asset_name as anything in stylesheets)
+		tags += "<link rel='stylesheet' type='text/css' href='[SSassets.transport.get_asset_url(asset_name, stylesheets[asset_name], user)]'>"
+	for(var/asset_name as anything in scripts)
+		tags += "<script type='text/javascript' src='[SSassets.transport.get_asset_url(asset_name, scripts[asset_name], user)]'></script>"
+	// [/SIERRA-EDIT]
+	if(user?.client)
+		SSassets.transport.send_assets(user.client, stylesheets)
+		SSassets.transport.send_assets(user.client, scripts)
+		for(var/datum/asset/spritesheet/sheet as anything in stylesheet_datums)
+			sheet.send(user.client)
+	return tags.Join()
+
+/datum/browser/proc/get_scaling_head()
+	var/client/client = user?.client
+	if(!client || !width || !height || client.window_scaling == 1)
+		return ""
+	if(user.get_preference_value(/datum/client_preference/ui_scale) == GLOB.PREF_YES)
+		return ""
+	return "<style>body { zoom: [100 / client.window_scaling]%; }</style>"
 
 /datum/browser/proc/set_content(ncontent)
 	content = ncontent
@@ -66,29 +113,19 @@
 	content += ncontent
 
 /datum/browser/proc/get_header()
-	var/key
-	var/filename
-	for (key in stylesheets)
-		filename = "[ckey(key)].css"
-		send_rsc(user, stylesheets[key], filename)
-		head_content += "<link rel='stylesheet' type='text/css' href='[filename]'>"
-
-	for (key in scripts)
-		filename = "[ckey(key)].js"
-		send_rsc(user, scripts[key], filename)
-		head_content += "<script type='text/javascript' src='[filename]'></script>"
-
 	var/title_attributes = "class='uiTitle'"
-	if (title_image)
+	if(title_image)
 		title_attributes = "class='uiTitle icon' style='background-image: url([title_image]);'"
 
 	return {"<!DOCTYPE html>
 <html>
-	<meta charset="UTF-8">
 	<head>
+		<meta charset="UTF-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-		<link rel='stylesheet' type='text/css' href='common.css'>
+		[get_asset_head()]
 		[get_setup_styles(user)]
+		[head_content]
+		[get_scaling_head()]
 	</head>
 	<body scroll=auto>
 		<div class='uiWrapper'>
@@ -110,22 +147,47 @@
 	[get_footer()]
 	"}
 
-/datum/browser/proc/open(use_onclose = 1)
+/datum/browser/proc/open(use_onclose = TRUE)
+	if(isnull(window_id))
+		log_debug("Browser [title] tried to open with a null ID")
+		to_chat(user, SPAN_DANGER("The [title] browser failed a sanity check. Please report this issue."))
+		return
+	if(!user?.client)
+		return
 	var/window_size = ""
-	if (width && height)
-		window_size = "size=[width]x[height];"
+	if(width && height)
+		var/scaling = user.get_preference_value(/datum/client_preference/ui_scale) == GLOB.PREF_YES ? user.client.window_scaling : 1
+		window_size = "size=[round(width * scaling)]x[round(height * scaling)];"
 	show_browser(user, get_content(), "window=[window_id];[window_size][window_options]")
-	if (use_onclose)
-		onclose(user, window_id, ref)
+	if(use_onclose)
+		setup_onclose()
 
-/datum/browser/proc/update(force_open = 0, use_onclose = 1)
+/datum/browser/proc/setup_onclose(attempt = 0)
+	if(!user?.client || isnull(window_id))
+		return
+	if(!winexists(user, window_id))
+		if(attempt < 10)
+			addtimer(new Callback(src, PROC_REF(setup_onclose), attempt + 1), 1)
+		return
+	var/atom/source = source_ref?.resolve()
+	if(!source)
+		source_ref = null
+	onclose(user, window_id, source)
+
+/datum/browser/proc/update(force_open = FALSE, use_onclose = TRUE)
+	if(isnull(window_id) || !user?.client)
+		return
 	if(force_open)
 		open(use_onclose)
 	else
 		send_output(user, get_content(), "[window_id].browser")
 
 /datum/browser/proc/close()
-	close_browser(user, "window=[window_id]")
+	if(isnull(window_id))
+		log_debug("Browser [title] tried to close with a null ID")
+		return
+	if(user?.client)
+		close_browser(user, "window=[window_id]")
 
 // This will allow you to show an icon in the browse window
 // This is added to mob so that it can be used without a reference to the browser object

@@ -1,0 +1,124 @@
+.VaccineSynthesizer__banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-l);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-small);
+  background-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-section));
+  color: var(--color-text);
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-align: center;
+  animation: vs-pulse 1.1s ease-in-out infinite;
+}
+
+.VaccineSynthesizer__hint {
+  padding: var(--space-m) var(--space-l);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-good);
+  border-radius: var(--border-radius-small);
+  background-color: color-mix(in srgb, var(--color-good) 10%, var(--color-section));
+  color: var(--color-text);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.VaccineSynthesizer__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-m);
+  padding: var(--space-l);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-small);
+  background-color: color-mix(in srgb, var(--color-base) 70%, var(--color-black));
+  transition:
+    border-color var(--transition-time-medium) ease,
+    box-shadow var(--transition-time-medium) ease;
+}
+
+.VaccineSynthesizer__grid--mutated {
+  border-color: var(--color-average);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-average) 65%, transparent) inset;
+}
+
+.VaccineSynthesizer__cell.Button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-s);
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: 1.05em;
+  font-weight: bold;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-small);
+  text-align: center;
+}
+
+.VaccineSynthesizer__cell--reveal.Button {
+  background-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-section));
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.VaccineSynthesizer__cell--hidden.Button {
+  background-color: color-mix(in srgb, var(--color-good) 18%, var(--color-section));
+  border-color: color-mix(in srgb, var(--color-good) 60%, var(--color-border));
+  color: var(--color-text);
+  letter-spacing: 0.1em;
+}
+
+.VaccineSynthesizer__cell--hidden.Button:hover {
+  background-color: color-mix(in srgb, var(--color-good) 35%, var(--color-section));
+  border-color: var(--color-good);
+}
+
+.VaccineSynthesizer__cell--found.Button {
+  background-color: color-mix(in srgb, var(--color-good) 55%, var(--color-section));
+  border-color: var(--color-good);
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.VaccineSynthesizer__cell--wrong.Button {
+  background-color: color-mix(in srgb, var(--color-bad) 45%, var(--color-section));
+  border-color: var(--color-bad);
+  color: var(--color-text);
+  text-decoration: line-through;
+  opacity: 1;
+}
+
+.VaccineSynthesizer__pips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  vertical-align: middle;
+}
+
+.VaccineSynthesizer__pip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--border-radius-circular);
+  border: 1px solid var(--color-good);
+  background-color: var(--color-good);
+}
+
+.VaccineSynthesizer__pip--lost {
+  border-color: var(--color-bad);
+  background-color: color-mix(in srgb, var(--color-bad) 35%, var(--color-section));
+}
+
+@keyframes vs-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}

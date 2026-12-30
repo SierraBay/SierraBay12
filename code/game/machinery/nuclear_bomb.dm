@@ -44,7 +44,9 @@ var/global/bomb_set
 		playsound(loc, 'sound/items/timer.ogg',50)
 		if(world.time > timeleft)
 			addtimer(new Callback(src, PROC_REF(explode)), 0)
-		SSnano.update_uis(src)
+// [SIERRA-EDIT] - Update TGUI instead of NanoUI during countdown
+		SStgui.update_uis(src)
+// [/SIERRA-EDIT]
 
 /obj/machinery/nuclearbomb/use_tool(obj/item/O, mob/living/user, list/click_params)
 	if(isScrewdriver(O))
@@ -181,43 +183,178 @@ var/global/bomb_set
 
 /obj/machinery/nuclearbomb/interface_interact(mob/user as mob)
 	if(extended && !panel_open)
-		ui_interact(user)
+// [SIERRA-EDIT] - Switch nuclear bomb UI from NanoUI to TGUI
+		tgui_interact(user)
+// [/SIERRA-EDIT]
 		return TRUE
 
 /obj/machinery/nuclearbomb/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/data[0]
-	data["evacuate"] = evacuate
-	data["hacking"] = 0
-	data["auth"] = is_auth(user)
-	data["is_regular_nuke"] = !istype(src, /obj/machinery/nuclearbomb/station)
-	if(is_auth(user))
-		if(yes_code)
-			data["authstatus"] = timing ? "Functional/Set" : "Functional"
-		else
-			data["authstatus"] = "Auth. S2"
-	else
-		if(timing)
-			data["authstatus"] = "Set"
-		else
-			data["authstatus"] = "Auth. S1"
-	data["safe"] = safety ? "Safe" : "Engaged"
-	data["time"] = timing ? round((timeleft - world.time)/10, 1) : round(timeleft/10, 1)
-	data["timer"] = timing
-	data["safety"] = safety
-	data["anchored"] = anchored
-	data["yescode"] = yes_code
-	data["message"] = "AUTH"
-	if(is_auth(user))
-		data["message"] = code
-		if(yes_code)
-			data["message"] = "*****"
+// [SIERRA-EDIT] - Forward NanoUI entrypoint to TGUI
+	tgui_interact(user)
+// [/SIERRA-EDIT]
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+// [SIERRA-ADD] - TGUI backend for nuclear bomb and self-destruct terminal
+/obj/machinery/nuclearbomb/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
+
+/obj/machinery/nuclearbomb/tgui_status(mob/user, datum/tgui_state/state)
+	if(!extended || panel_open)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/machinery/nuclearbomb/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "nuclear_bomb.tmpl", "Nuke Control Panel", 300, 510)
-		ui.set_initial_data(data)
+		ui = new(user, src, "NuclearBomb", "Nuke Control Panel")
 		ui.open()
-		ui.set_auto_update(1)
+
+/obj/machinery/nuclearbomb/tgui_static_data(mob/user)
+	return list(
+		"is_regular_nuke" = !istype(src, /obj/machinery/nuclearbomb/station),
+		"min_time" = round(minTime / 10, 1),
+		"max_time" = round(maxTime / 10, 1),
+	)
+
+/obj/machinery/nuclearbomb/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/authed = is_auth(user)
+	var/authstatus
+	if(authed)
+		if(yes_code)
+			authstatus = timing ? "Functional/Set" : "Functional"
+		else
+			authstatus = "Auth. S2"
+	else
+		authstatus = timing ? "Set" : "Auth. S1"
+
+	var/message = "AUTH"
+	if(authed)
+		message = yes_code ? "*****" : code
+
+	return list(
+		"evacuate" = !!evacuate,
+		"auth" = !!authed,
+		"has_disk" = !!auth,
+		"authstatus" = authstatus,
+		"safe" = safety ? "Safe" : "Engaged",
+		"time" = timing ? round((timeleft - world.time) / 10, 1) : round(timeleft / 10, 1),
+		"timer" = timing,
+		"safety" = !!safety,
+		"anchored" = !!anchored,
+		"yescode" = !!yes_code,
+		"message" = message,
+	)
+
+/obj/machinery/nuclearbomb/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(action == "auth")
+		if(auth)
+			auth.forceMove(loc)
+			yes_code = 0
+			auth = null
+		else
+			var/obj/item/I = user.get_active_hand()
+			if(istype(I, /obj/item/disk/nuclear))
+				if(!user.unEquip(I, src))
+					return FALSE
+				auth = I
+		return TRUE
+
+	if(!is_auth(user))
+		return FALSE
+
+	if(action == "type")
+		var/key = params["key"]
+		if(isnum(key))
+			key = "[key]"
+		if(!istext(key))
+			return FALSE
+		if(key == "E")
+			if(code == r_code)
+				yes_code = 1
+				code = ""
+				log_and_message_admins("has armed \the [src]")
+			else
+				code = "ERROR"
+		else if(key == "R")
+			yes_code = 0
+			code = ""
+		else if(length(key) == 1 && !isnull(text2num_or_default(key)))
+			if(code == "ERROR")
+				code = ""
+			code += key
+			if(length(code) > 5)
+				code = "ERROR"
+		else
+			log_and_message_admins("tried to exploit a nuclear bomb by entering non-numerical codes")
+			return FALSE
+		return TRUE
+
+	if(!yes_code)
+		return FALSE
+
+	switch(action)
+		if("time")
+			if(timing)
+				to_chat(user, SPAN_WARNING("Cannot alter the timing during countdown."))
+				return FALSE
+			var/delta = params["time"]
+			if(!isnum(delta))
+				return FALSE
+			delta = clamp(round(delta), -60, 60)
+			timeleft = clamp(timeleft + (delta SECONDS), minTime, maxTime)
+			return TRUE
+		if("timer")
+			if(timing == -1)
+				return FALSE
+			if(!anchored)
+				to_chat(user, SPAN_WARNING("\The [src] needs to be anchored."))
+				return FALSE
+			if(safety)
+				to_chat(user, SPAN_WARNING("The safety is still on."))
+				return FALSE
+			if(wires.IsIndexCut(NUCLEARBOMB_WIRE_TIMING))
+				to_chat(user, SPAN_WARNING("Nothing happens, something might be wrong with the wiring."))
+				return FALSE
+			if(!timing && !safety)
+				start_bomb()
+			else
+				secure_device()
+			return TRUE
+		if("safety")
+			if(wires.IsIndexCut(NUCLEARBOMB_WIRE_SAFETY))
+				to_chat(user, SPAN_WARNING("Nothing happens, something might be wrong with the wiring."))
+				return FALSE
+			safety = !safety
+			if(safety)
+				secure_device()
+			update_icon()
+			return TRUE
+		if("evacuate")
+			if(timing)
+				to_chat(user, SPAN_WARNING("Cannot alter evacuation during countdown."))
+				return FALSE
+			evacuate = !evacuate
+			return TRUE
+		if("anchor")
+			if(removal_stage == 5)
+				anchored = FALSE
+				visible_message(SPAN_WARNING("\The [src] makes a highly unpleasant crunching noise. It looks like the anchoring bolts have been cut."))
+				return TRUE
+			if(!isinspace())
+				anchored = !anchored
+				if(anchored)
+					visible_message(SPAN_WARNING("With a steely snap, bolts slide out of \the [src] and anchor it to the flooring."))
+				else
+					secure_device()
+					visible_message(SPAN_WARNING("The anchoring bolts slide back into the depths of \the [src]."))
+			else
+				to_chat(user, SPAN_WARNING("There is nothing to anchor to!"))
+			return TRUE
+// [/SIERRA-ADD]
 
 /obj/machinery/nuclearbomb/verb/toggle_deployable()
 	set category = "Object"
@@ -238,7 +375,9 @@ var/global/bomb_set
 /obj/machinery/nuclearbomb/proc/is_auth(mob/user)
 	if(auth)
 		return 1
-	if(user.can_admin_interact())
+// [SIERRA-EDIT] - Guard null user in auth check
+	if(user?.can_admin_interact())
+// [/SIERRA-EDIT]
 		return 1
 	return 0
 
@@ -504,6 +643,13 @@ var/global/bomb_set
 
 	if(href_list["anchor"])
 		return
+
+// [SIERRA-ADD] - Prevent unanchoring station self-destruct terminal via TGUI
+/obj/machinery/nuclearbomb/station/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(action == "anchor")
+		return FALSE
+	return ..()
+// [/SIERRA-ADD]
 
 /obj/machinery/nuclearbomb/station/start_bomb()
 	for(var/inserter in inserters)

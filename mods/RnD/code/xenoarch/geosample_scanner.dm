@@ -98,8 +98,14 @@
 		remote_console.complete_scan()
 	stop_scanning()
 
+/obj/machinery/radiocarbon_spectrometer/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/radiocarbon_spectrometer/attack_ghost(mob/user)
+	tgui_interact(user)
+
 /obj/machinery/radiocarbon_spectrometer/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/radiocarbon_spectrometer/use_tool(obj/item/I, mob/living/user, list/click_params)
@@ -153,36 +159,35 @@
 		coolant_purity = total_purity / fresh_coolant
 
 /obj/machinery/radiocarbon_spectrometer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	tgui_interact(user)
 
-	if(user.stat)
-		return
+/obj/machinery/radiocarbon_spectrometer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GeoSpectrometer", "High Res Radiocarbon Spectrometer")
+		ui.open()
 
-	// this is the data which will be sent to the ui
-	var/data[0]
+/obj/machinery/radiocarbon_spectrometer/proc/get_spectrometer_tgui_data()
+	var/list/data = list()
+	data["spectrometer_linked"] = TRUE
 	data["last_scan_data"] = last_scan_data
-	//
 	data["scan_progress"] = round(scanner_progress)
-	data["scanning"] = scanning
-	//
+	data["scanning"] = !!scanning
 	data["scanner_seal_integrity"] = round(scanner_seal_integrity)
 	data["scanner_rpm"] = round(scanner_rpm)
 	data["scanner_temperature"] = round(scanner_temperature)
-	//
-	data["coolant_usage_rate"] = "[coolant_usage_rate]"
+	data["coolant_usage_rate"] = round(coolant_usage_rate, 0.1)
 	data["unused_coolant_abs"] = round(fresh_coolant)
-	data["unused_coolant_per"] = round(fresh_coolant / reagents.maximum_volume * 100)
-	data["coolant_purity"] = "[coolant_purity * 100]"
-	//
+	data["unused_coolant_per"] = round(fresh_coolant / max(1, reagents.maximum_volume) * 100)
+	data["coolant_purity"] = round(coolant_purity * 100)
 	data["optimal_wavelength"] = round(optimal_wavelength)
 	data["maser_wavelength"] = round(maser_wavelength)
 	data["maser_efficiency"] = round(maser_efficiency * 100)
-	//
 	data["radiation"] = round(radiation)
 	data["t_left_radspike"] = round(t_left_radspike)
-	data["rad_shield_on"] = rad_shield
-	//
+	data["rad_shield_on"] = !!rad_shield
 	data["pad_linked"] = !!linked_pad
-	// Find target name on pad
+
 	var/pad_target_name = ""
 	if(linked_pad)
 		for(var/obj/O in linked_pad.loc)
@@ -197,19 +202,10 @@
 				pad_target_name = I.name
 				break
 	data["pad_target"] = pad_target_name
+	return data
 
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "geoscanner.tmpl", "High Res Radiocarbon Spectrometer", 900, 825)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
-		ui.open()
-		// auto update every Master Controller tick
-		ui.set_auto_update(1)
+/obj/machinery/radiocarbon_spectrometer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return get_spectrometer_tgui_data()
 
 /obj/machinery/radiocarbon_spectrometer/Process()
 	if(scanning)
@@ -314,32 +310,44 @@
 		src.reagents.remove_any(used_coolant)
 		used_coolant = 0
 
-/obj/machinery/radiocarbon_spectrometer/OnTopic(user, href_list)
-	if(href_list["maserWavelength"])
-		maser_wavelength = max(min(maser_wavelength + 1000 * text2num(href_list["maserWavelength"]), 10000), 1)
-		. = TOPIC_REFRESH
+/obj/machinery/radiocarbon_spectrometer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+	return handle_spectrometer_tgui_act(action, params)
 
-	else if(href_list["coolantRate"])
-		coolant_usage_rate = max(min(coolant_usage_rate + text2num(href_list["coolantRate"]), 10000), 0)
-		. = TOPIC_REFRESH
+/obj/machinery/radiocarbon_spectrometer/proc/handle_spectrometer_tgui_act(action, list/params)
+	switch(action)
+		if("maserWavelength")
+			var/delta = istext(params["delta"]) ? text2num(params["delta"]) : params["delta"]
+			if(!isnum(delta))
+				return FALSE
+			maser_wavelength = clamp(maser_wavelength + 1000 * delta, 1, 10000)
+			return TRUE
 
-	else if(href_list["toggle_rad_shield"])
-		if(rad_shield)
-			rad_shield = 0
-		else
-			rad_shield = 1
-		. = TOPIC_REFRESH
+		if("coolantRate")
+			var/delta = istext(params["delta"]) ? text2num(params["delta"]) : params["delta"]
+			if(!isnum(delta))
+				return FALSE
+			coolant_usage_rate = clamp(coolant_usage_rate + delta, 0, 10000)
+			return TRUE
 
-	else if(href_list["begin_external_scan"])
-		if(remote_console)
-			remote_console.begin_scan()
-		. = TOPIC_REFRESH
+		if("toggle_rad_shield")
+			rad_shield = !rad_shield
+			return TRUE
 
-	else if(href_list["halt_external_scan"])
-		if(remote_console)
-			remote_console.halt_scan()
-		. = TOPIC_REFRESH
+		if("begin_external_scan")
+			if(remote_console)
+				remote_console.begin_scan()
+			return TRUE
 
-	else if(href_list["sync_pad"])
-		sync_with_pad()
-		. = TOPIC_REFRESH
+		if("halt_external_scan")
+			if(remote_console)
+				remote_console.halt_scan()
+			return TRUE
+
+		if("sync_pad")
+			sync_with_pad()
+			return TRUE
+
+	return FALSE

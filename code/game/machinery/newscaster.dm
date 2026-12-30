@@ -190,9 +190,10 @@ var/global/list/obj/machinery/newscaster/allCasters = list() //Global list that 
 	src.update_icon() //for any custom ones on the map...
 
 /obj/machinery/newscaster/Destroy()
+	QDEL_NULL(photo_data)
 	if (connected_group)
 		connected_group.newscasters -= src
-	..()
+	return ..()
 
 /obj/machinery/newscaster/on_update_icon()
 	if(inoperable())
@@ -227,264 +228,13 @@ var/global/list/obj/machinery/newscaster/allCasters = list() //Global list that 
 	return
 
 /obj/machinery/newscaster/interface_interact(mob/user)
-	interact(user)
+	if(!istype(user, /mob/living/carbon/human) && !istype(user, /mob/living/silicon) && !isobserver(user))
+		return FALSE
+	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/newscaster/interact(mob/user)            //########### THE MAIN BEEF IS HERE! And in the proc below this...############
-	if(istype(user, /mob/living/carbon/human) || istype(user,/mob/living/silicon) )
-		var/mob/living/human_or_robot_user = user
-		var/dat
-		dat = "<HEAD><TITLE>Newscaster</TITLE></HEAD><H3>Newscaster Unit #[unit_no]</H3>"
-
-		src.scan_user(human_or_robot_user) //Newscaster scans you
-
-		switch(screen)
-			if(0)
-				dat += "Welcome to Newscasting Unit #[src.unit_no].<BR> Interface & News networks Operational."
-				dat += "<BR>[FONT_SMALL("Property of Ward-Takahashi GMB")]"
-				if(connected_group.wanted_issue)
-					dat+= "<HR><A href='byond://?src=\ref[src];view_wanted=1'>Read Wanted Issue</A>"
-				dat+= "<HR><BR><A href='byond://?src=\ref[src];create_channel=1'>Create Feed Channel</A>"
-				dat+= "<BR><A href='byond://?src=\ref[src];view=1'>View Feed Channels</A>"
-				dat+= "<BR><A href='byond://?src=\ref[src];create_feed_story=1'>Submit new Feed story</A>"
-				dat+= "<BR><A href='byond://?src=\ref[src];menu_paper=1'>Print newspaper</A>"
-				dat+= "<BR><A href='byond://?src=\ref[src];refresh=1'>Re-scan User</A>"
-				dat+= "<BR><BR><A href='byond://?src=\ref[human_or_robot_user];mach_close=newscaster_main'>Exit</A>"
-				if(src.securityCaster)
-					var/wanted_already = 0
-					if(connected_group.wanted_issue)
-						wanted_already = 1
-
-					dat+="<HR><B>Feed Security functions:</B><BR>"
-					dat+="<BR><A href='byond://?src=\ref[src];menu_wanted=1'>[(wanted_already) ? ("Manage") : ("Publish")] \"Wanted\" Issue</A>"
-					dat+="<BR><A href='byond://?src=\ref[src];menu_censor_story=1'>Censor Feed Stories</A>"
-					dat+="<BR><A href='byond://?src=\ref[src];menu_censor_channel=1'>Mark Feed Channel with [GLOB.using_map.company_name] D-Notice</A>"
-				dat+="<BR><HR>The newscaster recognises you as: [SPAN_COLOR("green", src.scanned_user)]"
-			if(1)
-				dat+= "Local Feed Channels<HR>"
-				if( !length(connected_group.network_channels) )
-					dat+="<I>No active channels found...</I>"
-				else
-					for(var/datum/feed_channel/CHANNEL in connected_group.network_channels)
-						if(CHANNEL.is_admin_channel)
-							dat+="<B>[SPAN_STYLE("background-color: LightGreen", "<A href='byond://?src=\ref[src];show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A>")]</B><BR>"
-						else
-							dat+="<B><A href='byond://?src=\ref[src];show_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR></B>"
-				dat+="<BR><HR><A href='byond://?src=\ref[src];refresh=1'>Refresh</A>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Back</A>"
-			if(2)
-				dat+="Creating new Feed Channel..."
-				dat+="<HR><B><A href='byond://?src=\ref[src];set_channel_name=1'>Channel Name</A>:</B> [src.channel_name]<BR>"
-				dat+="<B>Channel Author:</B> [SPAN_COLOR("green", src.scanned_user)]<BR>"
-				dat+="<B><A href='byond://?src=\ref[src];set_channel_lock=1'>Will Accept Public Feeds</A>:</B> [(src.c_locked) ? ("NO") : ("YES")]<BR><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];submit_new_channel=1'>Submit</A><BR><BR><A href='byond://?src=\ref[src];setScreen=0'>Cancel</A><BR>"
-			if(3)
-				dat+="Creating new Feed Message..."
-				dat+="<HR><B><A href='byond://?src=\ref[src];set_channel_receiving=1'>Receiving Channel</A>:</B> [src.channel_name]<BR>" //MARK
-				dat+="<B>Message Author:</B> [SPAN_COLOR("green", src.scanned_user)]<BR>"
-				dat+="<B><A href='byond://?src=\ref[src];set_new_message=1'>Message Body</A>:</B> [src.msg] <BR>"
-				dat+="<B>Photo</B>: "
-				if(photo_data && photo_data.photo)
-					send_rsc(usr, photo_data.photo.img, "tmp_photo.png")
-					dat+="<BR><img src='tmp_photo.png' width = '180'>"
-					dat+="<BR><B><A href='byond://?src=\ref[src];set_attachment=1'>Delete Photo</A></B></BR>"
-				else
-					dat+="<A href='byond://?src=\ref[src];set_attachment=1'>Attach Photo</A>"
-				dat+="<BR><BR><A href='byond://?src=\ref[src];submit_new_message=1'>Submit</A><BR><BR><A href='byond://?src=\ref[src];setScreen=0'>Cancel</A><BR>"
-			if(4)
-				dat+="Feed story successfully submitted to [src.channel_name].<BR><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(5)
-				dat+="Feed Channel [src.channel_name] created successfully.<BR><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(6)
-				dat+="[SPAN_COLOR("orange", "<B>ERROR: Could not submit Feed story to Network.</B>")]<HR><BR>"
-				if(src.channel_name=="")
-					dat+="[SPAN_COLOR("orange", "Invalid receiving channel name.")]<BR>"
-				if(src.scanned_user=="Unknown")
-					dat+="[SPAN_COLOR("orange", "Channel author unverified.")]<BR>"
-				if(src.msg == "" || src.msg == "\[REDACTED\]")
-					dat+="[SPAN_COLOR("orange", "Invalid message body.")]<BR>"
-
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=[3]'>Return</A><BR>"
-			if(7)
-				dat+="[SPAN_COLOR("orange", "<B>ERROR: Could not submit Feed Channel to Network.</B>")]<HR><BR>"
-				var/list/existing_authors = list()
-				for(var/datum/feed_channel/FC in connected_group.network_channels)
-					if(FC.author == "\[REDACTED\]")
-						existing_authors += FC.backup_author
-					else
-						existing_authors += FC.author
-				if(src.scanned_user in existing_authors)
-					dat+="[SPAN_COLOR("orange", "There already exists a Feed channel under your name.")]<BR>"
-				if(src.channel_name=="" || src.channel_name == "\[REDACTED\]")
-					dat+="[SPAN_COLOR("orange", "Invalid channel name.")]<BR>"
-				var/check = 0
-				for(var/datum/feed_channel/FC in connected_group.network_channels)
-					if(FC.channel_name == src.channel_name)
-						check = 1
-						break
-				if(check)
-					dat+="[SPAN_COLOR("orange", "Channel name already in use.")]<BR>"
-				if(src.scanned_user=="Unknown")
-					dat+="[SPAN_COLOR("orange", "Channel author unverified.")]<BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=[2]'>Return</A><BR>"
-			if(8)
-				var/total_num=length(connected_group.network_channels)
-				var/active_num=total_num
-				var/message_num=0
-				for(var/datum/feed_channel/FC in connected_group.network_channels)
-					if(!FC.censored)
-						message_num += length(FC.messages)    //Dont forget, datum/feed_channel's var messages is a list of datum/feed_message
-					else
-						active_num--
-				dat+="Network currently serves a total of [total_num] Feed channels, [active_num] of which are active, and a total of [message_num] Feed Stories." //TODO: CONTINUE
-				dat+="<BR><BR><B>Liquid Paper remaining:</B> [(src.paper_remaining) *100 ] cm^3"
-				dat+="<BR><BR><A href='byond://?src=\ref[src];print_paper=0'>Print Paper</A>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Cancel</A>"
-			if(9)
-				dat+="<B>[src.viewing_channel.channel_name]: </B>[FONT_SMALL("\[created by: [SPAN_COLOR("orange", src.viewing_channel.author)]\] \[views: [SPAN_COLOR("orange", ++src.viewing_channel.views)]\]")]<HR>"
-				if(src.viewing_channel.censored)
-					dat+=SPAN_COLOR("red", "<B>ATTENTION: </B>This channel has been deemed as threatening to the welfare of the [station_name()], and marked with a [GLOB.using_map.company_name] D-Notice.<BR>\
-						No further feed story additions are allowed while the D-Notice is in effect.<BR><BR>")
-				else
-					if( !length(viewing_channel.messages) )
-						dat+="<I>No feed messages found in channel...</I><BR>"
-					else
-						var/i = 0
-						for(var/datum/feed_message/MESSAGE in src.viewing_channel.messages)
-							++i
-							dat+="-[MESSAGE.body] <BR>"
-							if(MESSAGE.img)
-								var/resourc_name = "newscaster_photo_[viewing_channel.channel_id]_[i].png"
-								send_asset(usr.client, resourc_name)
-								dat+="<img src='[resourc_name]' width = '180'><BR>"
-								if(MESSAGE.caption)
-									dat+="[FONT_SMALL("<B>[MESSAGE.caption]</B>")]<BR>"
-								dat+="<BR>"
-							dat+="[FONT_SMALL("\[Story by [SPAN_COLOR("orange", "[MESSAGE.author] - [MESSAGE.time_stamp]")]\]")]<BR>"
-				dat+="<BR><HR><A href='byond://?src=\ref[src];refresh=1'>Refresh</A>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=[1]'>Back</A>"
-			if(10)
-				dat+="<B>[GLOB.using_map.company_name] Feed Censorship Tool</B><BR>"
-				dat+=FONT_SMALL("NOTE: Due to the nature of news Feeds, total deletion of a Feed Story is not possible.<BR>\
-					Keep in mind that users attempting to view a censored feed will instead see the \[REDACTED\] tag above it.")
-				dat+="<HR>Select Feed channel to get Stories from:<BR>"
-				if(!length(connected_group.network_channels))
-					dat+="<I>No feed channels found active...</I><BR>"
-				else
-					for(var/datum/feed_channel/CHANNEL in connected_group.network_channels)
-						dat+="<A href='byond://?src=\ref[src];pick_censor_channel=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Cancel</A>"
-			if(11)
-				dat+="<B>[GLOB.using_map.company_name] D-Notice Handler</B><HR>"
-				dat+="[FONT_SMALL("A D-Notice is to be bestowed upon the channel if the handling Authority deems it as harmful for the [station_name()]'s \
-					morale, integrity or disciplinary behaviour. A D-Notice will render a channel unable to be updated by anyone, without deleting any feed \
-					stories it might contain at the time. You can lift a D-Notice if you have the required access at any time.")]<HR>"
-				if(!length(connected_group.network_channels))
-					dat+="<I>No feed channels found active...</I><BR>"
-				else
-					for(var/datum/feed_channel/CHANNEL in connected_group.network_channels)
-						dat+="<A href='byond://?src=\ref[src];pick_d_notice=\ref[CHANNEL]'>[CHANNEL.channel_name]</A> [(CHANNEL.censored) ? (SPAN_COLOR("red", "***")) : null ]<BR>"
-
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Back</A>"
-			if(12)
-				dat+="<B>[src.viewing_channel.channel_name]: </B>[FONT_SMALL("\[ created by: [SPAN_COLOR("orange", src.viewing_channel.author)] \]")]<BR>"
-				dat+="[FONT_NORMAL("<A href='byond://?src=\ref[src];censor_channel_author=\ref[src.viewing_channel]'>[(src.viewing_channel.author=="\[REDACTED\]") ? ("Undo Author censorship") : ("Censor channel Author")]</A>")]<HR>"
-
-
-				if( !length(viewing_channel.messages) )
-					dat+="<I>No feed messages found in channel...</I><BR>"
-				else
-					for(var/datum/feed_message/MESSAGE in src.viewing_channel.messages)
-						dat+="-[MESSAGE.body] <BR>[FONT_SMALL("\[[MESSAGE.message_type] by [SPAN_COLOR("orange", MESSAGE.author)]\]")]<BR>"
-						dat+="[FONT_NORMAL("<A href='byond://?src=\ref[src];censor_channel_story_body=\ref[MESSAGE]'>[(MESSAGE.body == "\[REDACTED\]") ? ("Undo story censorship") : ("Censor story")]</A>  -  <A href='byond://?src=\ref[src];censor_channel_story_author=\ref[MESSAGE]'>[(MESSAGE.author == "\[REDACTED\]") ? ("Undo Author Censorship") : ("Censor message Author")]</A>")]<BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=[10]'>Back</A>"
-			if(13)
-				dat+="<B>[src.viewing_channel.channel_name]: </B>[FONT_SMALL("\[ created by: [SPAN_COLOR("orange", src.viewing_channel.author)] \]")]<BR>"
-				dat+="Channel messages listed below. If you deem them dangerous to the [station_name()], you can <A href='byond://?src=\ref[src];toggle_d_notice=\ref[src.viewing_channel]'>Bestow a D-Notice upon the channel</A>.<HR>"
-				if(src.viewing_channel.censored)
-					dat+="[SPAN_COLOR("red", "<B>ATTENTION: </B>")]This channel has been deemed as threatening to the welfare of the [station_name()], and marked with a [GLOB.using_map.company_name] D-Notice.<BR>"
-					dat+="No further feed story additions are allowed while the D-Notice is in effect.<BR><BR>"
-				else
-					if( !length(viewing_channel.messages) )
-						dat+="<I>No feed messages found in channel...</I><BR>"
-					else
-						for(var/datum/feed_message/MESSAGE in src.viewing_channel.messages)
-							dat+="-[MESSAGE.body] <BR>[FONT_SMALL("\[[MESSAGE.message_type] by [SPAN_COLOR("orange", MESSAGE.author)]\]")]<BR>"
-
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=[11]'>Back</A>"
-			if(14)
-				dat+="<B>Wanted Issue Handler:</B>"
-				var/wanted_already = 0
-				var/end_param = 1
-				if(connected_group.wanted_issue)
-					wanted_already = 1
-					end_param = 2
-
-				if(wanted_already)
-					dat+="<BR>[FONT_NORMAL("<I>A wanted issue is already in Feed Circulation. You can edit or cancel it below.</I>")]"
-				dat+="<HR>"
-				dat+="<A href='byond://?src=\ref[src];set_wanted_name=1'>Criminal Name</A>: [src.channel_name] <BR>"
-				dat+="<A href='byond://?src=\ref[src];set_wanted_desc=1'>Description</A>: [src.msg] <BR>"
-				dat+="<B>Photo</B>: "
-				if(photo_data && photo_data.photo)
-					send_rsc(usr, photo_data.photo.img, "tmp_photo.png")
-					dat+="<BR><img src='tmp_photo.png' width = '180'>"
-					dat+="<BR><B><A href='byond://?src=\ref[src];set_attachment=1'>Delete Photo</A></B></BR>"
-				else
-					dat+="<A href='byond://?src=\ref[src];set_attachment=1'>Attach Photo</A><BR>"
-				if(wanted_already)
-					dat+="<B>Wanted Issue created by:</B> [SPAN_COLOR("green", connected_group.wanted_issue.backup_author)]<BR>"
-				else
-					dat+="<B>Wanted Issue will be created under prosecutor:</B> [SPAN_COLOR("green", src.scanned_user)]<BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];submit_wanted=[end_param]'>[(wanted_already) ? ("Edit Issue") : ("Submit")]</A>"
-				if(wanted_already)
-					dat+="<BR><A href='byond://?src=\ref[src];cancel_wanted=1'>Take down Issue</A>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Cancel</A>"
-			if(15)
-				dat+="[SPAN_COLOR("green", "Wanted issue for [src.channel_name] is now in Network Circulation.")]<BR><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(16)
-				dat+="[SPAN_COLOR("orange", "<B>ERROR: Wanted Issue rejected by Network.</B>")]<HR><BR>"
-				if(src.channel_name=="" || src.channel_name == "\[REDACTED\]")
-					dat+="[SPAN_COLOR("orange", "Invalid name for person wanted.")]<BR>"
-				if(src.scanned_user=="Unknown")
-					dat+="[SPAN_COLOR("orange", "Issue author unverified.")]<BR>"
-				if(src.msg == "" || src.msg == "\[REDACTED\]")
-					dat+="[SPAN_COLOR("orange", "Invalid description.")]<BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(17)
-				dat+="<B>Wanted Issue successfully deleted from Circulation</B><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(18)
-				dat+="[SPAN_COLOR("orange", "<B>-- STATIONWIDE WANTED ISSUE --</B>")]<BR>[FONT_NORMAL("\[Submitted by: [SPAN_COLOR("green", connected_group.wanted_issue.backup_author)]\]")]<HR>"
-				dat+="<B>Criminal</B>: [connected_group.wanted_issue.author]<BR>"
-				dat+="<B>Description</B>: [connected_group.wanted_issue.body]<BR>"
-				dat+="<B>Photo</B>: "
-				if(connected_group.wanted_issue.img)
-					send_rsc(usr, connected_group.wanted_issue.img, "tmp_photow.png")
-					dat+="<BR><img src='tmp_photow.png' width = '180'>"
-				else
-					dat+="None"
-				dat+="<BR><BR><A href='byond://?src=\ref[src];setScreen=0'>Back</A><BR>"
-			if(19)
-				dat+="[SPAN_COLOR("green", "Wanted issue for [src.channel_name] successfully edited.")]<BR><BR>"
-				dat+="<BR><A href='byond://?src=\ref[src];setScreen=0'>Return</A><BR>"
-			if(20)
-				dat+="[SPAN_COLOR("green", "Printing successful. Please receive your newspaper from the bottom of the machine.")]<BR><BR>"
-				dat+="<A href='byond://?src=\ref[src];setScreen=0'>Return</A>"
-			if(21)
-				dat+="[SPAN_COLOR("orange", "Unable to print newspaper. Insufficient paper. Please notify maintenance personnel to refill machine storage.")]<BR><BR>"
-				dat+="<A href='byond://?src=\ref[src];setScreen=0'>Return</A>"
-			else
-				dat+="I'm sorry to break your immersion. This shit's bugged. Report this bug to Agouri, polyxenitopalidou@gmail.com"
-
-
-		var/datum/browser/popup = new(human_or_robot_user, "newscaster_main", name, 400, 600)
-		popup.set_content(dat)
-		popup.open()
-		onclose(human_or_robot_user, "newscaster_main")
+/obj/machinery/newscaster/interact(mob/user)
+	interface_interact(user)
 
 /obj/machinery/newscaster/Topic(href, href_list)
 	if(..())
@@ -974,3 +724,264 @@ var/global/list/obj/machinery/newscaster/allCasters = list() //Global list that 
 		audible_message("newscaster", "<EM>[src.name]</EM> beeps, \"Attention! Wanted issue distributed!\"")
 		playsound(src.loc, 'sound/machines/warning-buzzer.ogg', 75, 1)
 	return
+
+/obj/machinery/newscaster/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Newscaster", name)
+		ui.open()
+
+/obj/machinery/newscaster/proc/clean_newscaster_text(raw_text)
+	if(!istext(raw_text))
+		return ""
+	return html_decode(strip_html_properly(raw_text))
+
+/obj/machinery/newscaster/proc/encode_newscaster_photo(icon/photo_icon, cache_key)
+	return tgui_single_frame_icon_base64(photo_icon, cache_key)
+
+/obj/machinery/newscaster/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	if(isliving(user))
+		scan_user(user)
+	else
+		scanned_user = "Observer"
+
+	var/list/data = list()
+	data["unit_no"] = unit_no
+	data["security_caster"] = !!securityCaster
+	data["scanned_user"] = clean_newscaster_text(scanned_user)
+	data["paper_remaining"] = paper_remaining
+	data["company_name"] = GLOB.using_map.company_name
+	data["station_name"] = station_name()
+	data["has_photo"] = !!(photo_data && photo_data.photo)
+	data["photo_preview"] = (photo_data && photo_data.photo && isicon(photo_data.photo.img)) ? encode_newscaster_photo(photo_data.photo.img, "news_preview_[TGUI_REF(photo_data.photo)]") : null
+
+	var/list/channels_data = list()
+	var/total_messages = 0
+	var/active_channels = 0
+	if(connected_group)
+		for(var/datum/feed_channel/FC as anything in connected_group.network_channels)
+			if(!FC.censored)
+				active_channels++
+				total_messages += length(FC.messages)
+			var/list/msgs_data = list()
+			for(var/i in 1 to length(FC.messages))
+				var/datum/feed_message/MSG = FC.messages[i]
+				msgs_data += list(list(
+					"index" = i,
+					"ref" = "\ref[MSG]",
+					"author" = clean_newscaster_text(MSG.author),
+					"body" = clean_newscaster_text(MSG.body),
+					"message_type" = MSG.message_type,
+					"time_stamp" = MSG.time_stamp,
+					"is_admin" = !!MSG.is_admin_message,
+					"caption" = clean_newscaster_text(MSG.caption),
+					"photo" = isicon(MSG.img) ? encode_newscaster_photo(MSG.img, "newscaster_photo_[FC.channel_id]_[i]") : null,
+					"body_censored" = (MSG.body == "\[REDACTED\]" || MSG.body == "<B>\[REDACTED\]</B>"),
+					"author_censored" = (MSG.author == "\[REDACTED\]" || MSG.author == "<B>\[REDACTED\]</B>"),
+				))
+			var/can_post = (!FC.locked || FC.author == scanned_user) && !FC.censored
+			channels_data += list(list(
+				"ref" = "\ref[FC]",
+				"id" = FC.channel_id,
+				"name" = clean_newscaster_text(FC.channel_name),
+				"author" = clean_newscaster_text(FC.author),
+				"locked" = !!FC.locked,
+				"censored" = !!FC.censored,
+				"is_admin" = !!FC.is_admin_channel,
+				"views" = FC.views,
+				"can_post" = !!can_post,
+				"author_censored" = (FC.author == "\[REDACTED\]" || FC.author == "<B>\[REDACTED\]</B>"),
+				"messages" = msgs_data,
+			))
+
+		if(connected_group.wanted_issue)
+			var/datum/feed_message/W = connected_group.wanted_issue
+			data["wanted_issue"] = list(
+				"criminal" = clean_newscaster_text(W.author),
+				"description" = clean_newscaster_text(W.body),
+				"prosecutor" = clean_newscaster_text(W.backup_author),
+				"is_admin" = !!W.is_admin_message,
+				"photo" = isicon(W.img) ? encode_newscaster_photo(W.img, "newscaster_wanted_[TGUI_REF(W)]") : null,
+			)
+		else
+			data["wanted_issue"] = null
+
+	data["channels"] = channels_data
+	data["total_messages"] = total_messages
+	data["active_channels"] = active_channels
+	return data
+
+/obj/machinery/newscaster/proc/find_feed_channel_by_ref(ref_str)
+	if(!connected_group || !istext(ref_str))
+		return null
+	for(var/datum/feed_channel/FC as anything in connected_group.network_channels)
+		if("\ref[FC]" == ref_str)
+			return FC
+	return null
+
+/obj/machinery/newscaster/proc/find_feed_message_by_ref(ref_str)
+	if(!connected_group || !istext(ref_str))
+		return null
+	for(var/datum/feed_channel/FC as anything in connected_group.network_channels)
+		for(var/datum/feed_message/MSG as anything in FC.messages)
+			if("\ref[MSG]" == ref_str)
+				return MSG
+	return null
+
+/obj/machinery/newscaster/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	if(!connected_group)
+		return FALSE
+
+	if(isliving(usr))
+		scan_user(usr)
+
+	switch(action)
+		if("rescan")
+			return TRUE
+		if("view_channel")
+			var/datum/feed_channel/FC = find_feed_channel_by_ref(params["channel_ref"])
+			if(!FC)
+				return FALSE
+			FC.views++
+			return TRUE
+		if("attach_photo")
+			AttachPhoto(usr)
+			return TRUE
+		if("clear_photo")
+			if(photo_data)
+				QDEL_NULL(photo_data)
+			return TRUE
+		if("create_channel")
+			var/new_name = sanitizeSafe(params["name"], MAX_LNAME_LEN, encode = 0)
+			var/is_locked = !!params["locked"]
+			if(!new_name || new_name == "\[REDACTED\]" || scanned_user == "Unknown")
+				to_chat(usr, SPAN_WARNING("Cannot create feed channel: verify your ID and provide a valid channel name."))
+				return FALSE
+			for(var/datum/feed_channel/FC as anything in connected_group.network_channels)
+				var/owner_name = (FC.author == "\[REDACTED\]" || FC.author == "<B>\[REDACTED\]</B>") ? FC.backup_author : FC.author
+				if(owner_name == scanned_user)
+					to_chat(usr, SPAN_WARNING("There already exists a feed channel under your name."))
+					return FALSE
+				if(FC.channel_name == new_name)
+					to_chat(usr, SPAN_WARNING("Channel name already in use."))
+					return FALSE
+			connected_group.CreateFeedChannel(new_name, scanned_user, is_locked)
+			to_chat(usr, SPAN_NOTICE("Feed channel '[new_name]' created."))
+			return TRUE
+		if("submit_story")
+			var/datum/feed_channel/FC = find_feed_channel_by_ref(params["channel_ref"])
+			var/story_body = sanitize(params["body"], encode = 0)
+			if(!FC || FC.censored || (FC.locked && FC.author != scanned_user))
+				to_chat(usr, SPAN_WARNING("You cannot post to that feed channel."))
+				return FALSE
+			if(!story_body || story_body == "\[REDACTED\]" || scanned_user == "Unknown")
+				to_chat(usr, SPAN_WARNING("Cannot submit story: verify your ID and provide a valid message."))
+				return FALSE
+			var/obj/item/photo/attached = photo_data ? photo_data.photo : null
+			connected_group.SubmitArticle(story_body, scanned_user, FC.channel_name, attached, 0)
+			if(photo_data)
+				QDEL_NULL(photo_data)
+			to_chat(usr, SPAN_NOTICE("Feed story submitted to [FC.channel_name]."))
+			return TRUE
+		if("print_paper")
+			if(!paper_remaining)
+				to_chat(usr, SPAN_WARNING("Unable to print newspaper. Insufficient paper."))
+				return FALSE
+			print_paper()
+			to_chat(usr, SPAN_NOTICE("Newspaper printed."))
+			return TRUE
+
+	if(!securityCaster)
+		return FALSE
+
+	switch(action)
+		if("submit_wanted")
+			var/criminal = sanitizeSafe(params["criminal"], MAX_LNAME_LEN, encode = 0)
+			var/description = sanitize(params["description"], encode = 0)
+			if(!criminal || criminal == "\[REDACTED\]" || !description || description == "\[REDACTED\]" || scanned_user == "Unknown")
+				to_chat(usr, SPAN_WARNING("Cannot publish wanted issue: verify your ID and fill all required fields."))
+				return FALSE
+			if(connected_group.wanted_issue)
+				if(connected_group.wanted_issue.is_admin_message)
+					to_chat(usr, SPAN_WARNING("The wanted issue was distributed by a [GLOB.using_map.company_name] higher-up and cannot be edited."))
+					return FALSE
+				connected_group.wanted_issue.author = criminal
+				connected_group.wanted_issue.body = description
+				connected_group.wanted_issue.backup_author = scanned_user
+				if(photo_data?.photo)
+					connected_group.wanted_issue.img = photo_data.photo.img
+					QDEL_NULL(photo_data)
+				to_chat(usr, SPAN_NOTICE("Wanted issue updated."))
+				return TRUE
+			var/datum/feed_message/WANTED = new /datum/feed_message
+			WANTED.author = criminal
+			WANTED.body = description
+			WANTED.backup_author = scanned_user
+			if(photo_data?.photo)
+				WANTED.img = photo_data.photo.img
+				QDEL_NULL(photo_data)
+			connected_group.wanted_issue = WANTED
+			connected_group.alert_readers()
+			to_chat(usr, SPAN_NOTICE("Wanted issue published."))
+			return TRUE
+		if("cancel_wanted")
+			if(!connected_group.wanted_issue)
+				return FALSE
+			if(connected_group.wanted_issue.is_admin_message)
+				to_chat(usr, SPAN_WARNING("The wanted issue was distributed by a [GLOB.using_map.company_name] higher-up and cannot be removed."))
+				return FALSE
+			connected_group.wanted_issue = null
+			for(var/obj/machinery/newscaster/NEWSCASTER as anything in connected_group.newscasters)
+				NEWSCASTER.update_icon()
+			to_chat(usr, SPAN_NOTICE("Wanted issue removed."))
+			return TRUE
+		if("censor_channel_author")
+			var/datum/feed_channel/FC = find_feed_channel_by_ref(params["channel_ref"])
+			if(!FC || FC.is_admin_channel)
+				return FALSE
+			if(FC.author != "<B>\[REDACTED\]</B>")
+				FC.backup_author = FC.author
+				FC.author = "<B>\[REDACTED\]</B>"
+			else
+				FC.author = FC.backup_author
+			FC.update()
+			return TRUE
+		if("censor_story_author")
+			var/datum/feed_message/MSG = find_feed_message_by_ref(params["message_ref"])
+			if(!MSG || MSG.is_admin_message)
+				return FALSE
+			if(MSG.author != "<B>\[REDACTED\]</B>")
+				MSG.backup_author = MSG.author
+				MSG.author = "<B>\[REDACTED\]</B>"
+			else
+				MSG.author = MSG.backup_author
+			MSG.parent_channel.update()
+			return TRUE
+		if("censor_story_body")
+			var/datum/feed_message/MSG = find_feed_message_by_ref(params["message_ref"])
+			if(!MSG || MSG.is_admin_message)
+				return FALSE
+			if(MSG.body != "<B>\[REDACTED\]</B>")
+				MSG.backup_body = MSG.body
+				MSG.backup_caption = MSG.caption
+				MSG.backup_img = MSG.img
+				MSG.body = "<B>\[REDACTED\]</B>"
+				MSG.caption = "<B>\[REDACTED\]</B>"
+				MSG.img = null
+			else
+				MSG.body = MSG.backup_body
+				MSG.caption = MSG.backup_caption
+				MSG.img = MSG.backup_img
+			MSG.parent_channel.update()
+			return TRUE
+		if("toggle_d_notice")
+			var/datum/feed_channel/FC = find_feed_channel_by_ref(params["channel_ref"])
+			if(!FC || FC.is_admin_channel)
+				return FALSE
+			FC.censored = !FC.censored
+			FC.update()
+			return TRUE

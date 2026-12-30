@@ -36,3 +36,6 @@
 /datum/nano_module/program/camera_monitor/hacked/modify_networks_list(list/networks)
 	networks.Add(list(list("tag" = NETWORK_MERCENARY, "has_access" = 1)))
 	return networks
+
+/datum/nano_module/program/camera_monitor/hacked
+	can_spy = TRUE

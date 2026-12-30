@@ -65,39 +65,11 @@
 				AddOverlays("[icon_state]_lights_standby")
 
 /obj/machinery/atmospherics/unary/freezer/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/atmospherics/unary/freezer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	// this is the data which will be sent to the ui
-	var/data[0]
-	data["on"] = use_power ? 1 : 0
-	data["gasPressure"] = round(air_contents.return_pressure())
-	data["gasTemperature"] = round(air_contents.temperature)
-	data["minGasTemperature"] = 0
-	data["maxGasTemperature"] = round(T20C+500)
-	data["targetGasTemperature"] = round(set_temperature)
-	data["powerSetting"] = power_setting
-
-	var/temp_class = "good"
-	if(air_contents.temperature > (T0C - 20))
-		temp_class = "bad"
-	else if(air_contents.temperature < (T0C - 20) && air_contents.temperature > (T0C - 100))
-		temp_class = "average"
-	data["gasTemperatureClass"] = temp_class
-
-	// update the ui if it exists, returns null if no ui is passed/found
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		// the ui does not exist, so we'll create a new() one
-		// for a list of parameters and their descriptions see the code docs in \code\modules\nano\nanoui.dm
-		ui = new(user, src, ui_key, "freezer.tmpl", "Gas Cooling System", 440, 300)
-		// when the ui is first opened this is the data it will use
-		ui.set_initial_data(data)
-		// open the new ui window
-		ui.open()
-		// auto update every Master Controller tick
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/atmospherics/unary/freezer/Topic(href, href_list)
 	if(..())
@@ -167,3 +139,58 @@
 	. = ..()
 	if(panel_open)
 		to_chat(user, "The maintenance hatch is open.")
+
+/obj/machinery/atmospherics/unary/freezer/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/atmospherics/unary/freezer/tgui_status(mob/user, datum/tgui_state/state)
+	return min(..(), CanUseTopic(user))
+
+/obj/machinery/atmospherics/unary/freezer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GasFreezer", "Gas Cooling System")
+		ui.open()
+
+/obj/machinery/atmospherics/unary/freezer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/temp_class = "good"
+	if(air_contents.temperature > (T0C - 20))
+		temp_class = "bad"
+	else if(air_contents.temperature > (T0C - 100))
+		temp_class = "average"
+	return list(
+		"on" = !!use_power,
+		"cooling" = !!cooling,
+		"pressure" = round(air_contents.return_pressure()),
+		"temperature" = round(air_contents.temperature),
+		"temperature_class" = temp_class,
+		"target" = round(set_temperature),
+		"minimum" = 0,
+		"maximum" = round(T20C + 500),
+		"power" = power_setting,
+	)
+
+/obj/machinery/atmospherics/unary/freezer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/value = params["value"]
+	switch(action)
+		if("set_power")
+			if(!(value in list(0, 1)))
+				return FALSE
+			update_use_power(value ? POWER_USE_IDLE : POWER_USE_OFF)
+		if("power_level")
+			if(!(value in list(20, 40, 60, 80, 100)))
+				return FALSE
+			set_power_level(value)
+		if("target")
+			var/target_temp = istext(value) ? text2num(value) : value
+			if(!isnum(target_temp))
+				return FALSE
+			set_temperature = clamp(round(target_temp), 0, round(T20C + 500))
+		else
+			return FALSE
+	update_icon()
+	add_fingerprint(ui.user)
+	return TRUE

@@ -469,3 +469,22 @@ RADIATION_LOWER_LIMIT 0.15
 ## Uncomment this to bypass empty z-level checks in certain subsystems. For testing and development purposes only.
 ## Not recommended for live use.
 #RUN_EMPTY_LEVELS
+
+## Asset cache and TGUI CDN configuration
+## Transport mode for browser/TGUI assets: "simple" (default, browse_rsc) or "webroot" (CDN).
+#ASSET_TRANSPORT simple
+
+## Local filesystem webroot directory and public base URL when ASSET_TRANSPORT is "webroot".
+#ASSET_CDN_WEBROOT data/asset-store/
+#ASSET_CDN_URL http://localhost:58715/
+
+## Optional mirror CDN base URL (http:// or https://) serving the same asset webroot.
+## Used for per-client automatic fallback before falling back to local browse_rsc delivery.
+## Must differ from ASSET_CDN_URL; query strings and fragments are rejected.
+#ASSET_CDN_FALLBACK_URL https://mirror.example.com/assets/
+
+## Preload simple/frontend assets to clients on join (default 0 / disabled; only used when ASSET_TRANSPORT is "simple").
+#ASSET_SIMPLE_PRELOAD 0
+
+## Maximum number of chunks allowed for an oversized TGUI payload (default 32, clamped to 1-128).
+#TGUI_MAX_CHUNK_COUNT 32

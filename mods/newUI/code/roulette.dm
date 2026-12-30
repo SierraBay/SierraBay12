@@ -53,15 +53,10 @@
 	result_history = list()
 
 /obj/structure/casino/roulette_chart/attack_hand(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
 
 /obj/structure/casino/roulette_chart/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data(user)
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-roulette_table.tmpl", "Roulette — Betting Table", 860, 780)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/structure/casino/roulette_chart/ui_data(mob/user)
 	var/list/data = list()
@@ -150,13 +145,24 @@
 	return ..()
 
 /obj/structure/casino/roulette_chart/proc/roulette_valid_bet(bet_type)
-	var/list/simple = list("red","black","odd","even","low","high",
-	                       "dozen1","dozen2","dozen3","col1","col2","col3")
+	if(!istext(bet_type))
+		return FALSE
+	var/list/simple = list(
+		"red", "black", "odd", "even", "low", "high",
+		"dozen1", "dozen2", "dozen3", "col1", "col2", "col3",
+	)
 	if(bet_type in simple)
 		return TRUE
 	if(length(bet_type) > 9 && copytext(bet_type, 1, 10) == "straight_")
-		var/num = text2num(copytext(bet_type, 10))
-		if(isnum(num) && num >= 0 && num <= 36)
+		var/num_str = copytext(bet_type, 10)
+		if(length(num_str) > 2)
+			return FALSE
+		for(var/i in 1 to length(num_str))
+			var/ch = text2ascii(num_str, i)
+			if(ch < 48 || ch > 57)
+				return FALSE
+		var/num = text2num(num_str)
+		if(isnum(num) && num >= 0 && num <= 36 && "[num]" == num_str)
 			return TRUE
 	return FALSE
 
@@ -200,30 +206,29 @@
 	var/color_icon = (color_name == "red") ? "🔴" : (color_name == "black") ? "⚫" : "🟢"
 
 	for(var/list/B in bets)
-		var/mult    = roulette_get_payout(B["type"], result)
-		var/bettor  = B["bettor"]
-		var/amount  = B["amount"]
+		var/mult = roulette_get_payout(B["type"], result)
+		var/mob/bettor = B["bettor"]
+		var/valid_bettor = istype(bettor) && !QDELETED(bettor)
+		var/amount = B["amount"]
 		if(mult > 0)
 			var/win = amount * mult
 			var/payout = min(win, bank_balance)
 			bank_balance -= payout
-			var/mob/M_bettor = bettor
-			var/spawn_loc = istype(bettor, /mob) ? M_bettor.loc : src.loc
+			var/spawn_loc = valid_bettor ? bettor.loc : src.loc
 			if(payout > 0)
-				spawn_money(payout, spawn_loc, bettor)
-			if(istype(bettor, /mob))
+				spawn_money(payout, spawn_loc, valid_bettor ? bettor : null)
+			if(valid_bettor)
 				if(payout < win)
 					to_chat(bettor, SPAN_WARNING("Roulette: [color_icon] [result] — you won on [B["type"]], but the casino bank could only pay [payout]T (out of [win]T)!"))
 				else
 					to_chat(bettor, SPAN_NOTICE("Roulette: [color_icon] [result] — you won [win] thalers on [B["type"]]!"))
-		else
-			if(istype(bettor, /mob))
-				to_chat(bettor, SPAN_DANGER("Roulette: [color_icon] [result] — you lost [amount] thalers on [B["type"]]."))
+		else if(valid_bettor)
+			to_chat(bettor, SPAN_DANGER("Roulette: [color_icon] [result] — you lost [amount] thalers on [B["type"]]."))
 
-	bets   = list()
+	bets = list()
 	locked = FALSE
 
-	SSnano.update_uis(src, ui_data(last_user))
+	SStgui.update_uis(src)
 
 
 // ---------------------------------------------------------------
@@ -249,15 +254,10 @@
 	result_history = list()
 
 /obj/structure/casino/roulette/attack_hand(mob/user)
-	return ui_interact(user)
+	tgui_interact(user)
 
 /obj/structure/casino/roulette/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	var/list/data = ui_data(user)
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-roulette_wheel.tmpl", "Roulette — Wheel", 600, 820)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/structure/casino/roulette/ui_data(mob/user)
 	var/list/data          = list()
@@ -301,6 +301,8 @@
 	if(!istype(user, /mob/living))
 		to_chat(user, SPAN_WARNING("Ghosts cannot spin the wheel!"))
 		return
+	if(spinning)
+		return
 
 	var/obj/structure/casino/roulette_chart/T = locate(/obj/structure/casino/roulette_chart) in range(1, src)
 	if(!T)
@@ -312,22 +314,31 @@
 
 	pending_result = rand(0, 36)
 	var/list/seq = roulette_wheel_sequence()
-	var/wheel_pos = seq.Find(pending_result) - 1   // 0-indexed position on the physical wheel
+	var/wheel_pos = seq.Find(pending_result) - 1
 	var/seg_size = 360.0 / 37
 	var/seg_center = wheel_pos * seg_size + seg_size * 0.5
 	var/base_angle = 360 - seg_center
-	if(base_angle < 0) base_angle += 360
+	if(base_angle < 0)
+		base_angle += 360
 	spin_deg = 1440 + round(base_angle)
 
 	for(var/mob/M in viewers(7, src))
 		to_chat(M, SPAN_NOTICE("[user] spins the roulette wheel!"))
 
 	playsound(src, 'mods/newUI/sound/spin.ogg', 50, 1)
-	SSnano.update_uis(src, ui_data(user))
+	SStgui.update_uis(T)
+	SStgui.update_uis(src)
 
-	addtimer(new Callback(src, PROC_REF(finish_spin), user), 5 SECONDS)
+	addtimer(new Callback(src, PROC_REF(finish_spin), weakref(user)), 5 SECONDS)
 
-/obj/structure/casino/roulette/proc/finish_spin(mob/user)
+/obj/structure/casino/roulette/proc/finish_spin(user_ref)
+	var/mob/user = null
+	if(istype(user_ref, /weakref))
+		var/weakref/W = user_ref
+		user = W.resolve()
+	else if(istype(user_ref, /mob))
+		user = user_ref
+
 	last_result = pending_result
 
 	result_history.Insert(1, last_result)
@@ -336,9 +347,9 @@
 
 	spinning = FALSE
 
-	var/color      = roulette_number_color(last_result)
+	var/color = roulette_number_color(last_result)
 	var/color_icon = (color == "red") ? "🔴" : (color == "black") ? "⚫" : "🟢"
-	var/snd        = (color == "green") ? 'mods/newUI/sound/jackpot.ogg' : 'mods/newUI/sound/e_death.ogg'
+	var/snd = (color == "green") ? 'mods/newUI/sound/jackpot.ogg' : 'mods/newUI/sound/e_death.ogg'
 	playsound(src, snd, 60, 1)
 
 	for(var/mob/M in viewers(7, src))
@@ -348,7 +359,7 @@
 	if(T)
 		T.resolve_bets(last_result, user)
 
-	SSnano.update_uis(src, ui_data(user))
+	SStgui.update_uis(src)
 
 /obj/structure/casino/roulette/use_tool(obj/item/tool, mob/user, list/click_params)
 	SHOULD_CALL_PARENT(FALSE)
@@ -370,4 +381,183 @@
 		anchored = !anchored
 		to_chat(user, "You [anchored ? "anchor" : "unanchor"] \the [src].")
 		return TRUE
+	return FALSE
+
+/obj/structure/casino/roulette_chart/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/structure/casino/roulette_chart/tgui_status(mob/user, datum/tgui_state/state)
+	. = ..()
+	if(. > STATUS_UPDATE && !istype(user, /mob/living))
+		return STATUS_UPDATE
+
+/obj/structure/casino/roulette_chart/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RouletteTable", "Roulette — Betting Table")
+		ui.open()
+
+/obj/structure/casino/roulette_chart/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/bet_list = list()
+	var/total = 0
+	for(var/list/B in bets)
+		var/mob/bettor = B["bettor"]
+		var/bettor_name = istype(bettor) && !QDELETED(bettor) ? bettor.name : "Unknown"
+		var/bet_amount = B["amount"]
+		bet_list += list(list(
+			"type" = B["type"],
+			"amount" = bet_amount,
+			"is_mine" = (bettor == user),
+			"bettor_name" = bettor_name,
+		))
+		total += bet_amount
+
+	var/is_living = istype(user, /mob/living)
+	return list(
+		"locked" = !!locked,
+		"last_result" = last_result,
+		"result_history" = islist(result_history) ? result_history.Copy() : list(),
+		"selected_amount" = selected_amount,
+		"bets" = bet_list,
+		"total_bet" = total,
+		"is_ghost" = !is_living,
+		"hand_money" = is_living ? roulette_count_hand_money(user) : 0,
+		"bank_balance" = bank_balance,
+	)
+
+/obj/structure/casino/roulette_chart/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!istype(user, /mob/living))
+		to_chat(user, SPAN_WARNING("Ghosts cannot place bets!"))
+		return FALSE
+
+	var/mob/living/L = user
+	switch(action)
+		if("set_amount")
+			var/amt = isnum(params["amount"]) ? params["amount"] : text2num(params["amount"])
+			if(!isnum(amt) || !(amt in list(10, 25, 50, 100, 500, 1000)))
+				return FALSE
+			selected_amount = amt
+			SStgui.update_uis(src)
+			return TRUE
+
+		if("place_bet")
+			if(locked)
+				to_chat(user, SPAN_WARNING("No bets while the wheel is spinning!"))
+				return FALSE
+			var/bet_type = params["type"]
+			if(!roulette_valid_bet(bet_type))
+				return FALSE
+			var/hand_total = roulette_count_hand_money(L)
+			if(hand_total < selected_amount)
+				to_chat(user, SPAN_WARNING("You need [selected_amount] thalers in hand to place this bet! (You have [hand_total])"))
+				return FALSE
+			if(!roulette_deduct_hand_money(L, selected_amount))
+				to_chat(user, SPAN_WARNING("Could not deduct thalers from your hand."))
+				return FALSE
+			bets += list(list(
+				"bettor" = L,
+				"type" = bet_type,
+				"amount" = selected_amount,
+			))
+			bank_balance += selected_amount
+			to_chat(user, SPAN_NOTICE("You placed [selected_amount]T on [bet_type]."))
+			SStgui.update_uis(src)
+			for(var/obj/structure/casino/roulette/W in range(1, src))
+				SStgui.update_uis(W)
+			return TRUE
+
+		if("clear_bets")
+			if(locked)
+				return FALSE
+			var/list/kept = list()
+			var/refund = 0
+			for(var/list/B in bets)
+				if(B["bettor"] == L)
+					refund += B["amount"]
+				else
+					kept += list(B)
+			bets = kept
+			if(refund > 0)
+				bank_balance -= refund
+				spawn_money(refund, L.loc, L)
+				to_chat(user, SPAN_NOTICE("Your bets were cleared. [refund]T has been returned to you."))
+			SStgui.update_uis(src)
+			for(var/obj/structure/casino/roulette/W in range(1, src))
+				SStgui.update_uis(W)
+			return TRUE
+
+	return FALSE
+
+/obj/structure/casino/roulette/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/structure/casino/roulette/tgui_status(mob/user, datum/tgui_state/state)
+	. = ..()
+	if(. > STATUS_UPDATE && !istype(user, /mob/living))
+		return STATUS_UPDATE
+
+/obj/structure/casino/roulette/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RouletteWheel", "Roulette — Wheel")
+		ui.open()
+
+/obj/structure/casino/roulette/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/obj/structure/casino/roulette_chart/T = locate(/obj/structure/casino/roulette_chart) in range(1, src)
+	var/table_total = 0
+	if(T)
+		for(var/list/B in T.bets)
+			table_total += B["amount"]
+
+	return list(
+		"spinning" = !!spinning,
+		"last_result" = last_result,
+		"result_color" = (last_result >= 0) ? roulette_number_color(last_result) : "none",
+		"result_history" = islist(result_history) ? result_history.Copy() : list(),
+		"spin_deg" = spin_deg,
+		"is_ghost" = !istype(user, /mob/living),
+		"has_table" = !!T,
+		"table_locked" = !!(T && T.locked),
+		"total_bets" = T ? length(T.bets) : 0,
+		"table_total" = table_total,
+	)
+
+/obj/structure/casino/roulette/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!istype(user, /mob/living))
+		return FALSE
+
+	switch(action)
+		if("lock_bets")
+			if(spinning)
+				return FALSE
+			var/obj/structure/casino/roulette_chart/T = locate(/obj/structure/casino/roulette_chart) in range(1, src)
+			if(!T || T.locked)
+				return FALSE
+			T.locked = TRUE
+			for(var/mob/M in viewers(7, src))
+				to_chat(M, SPAN_NOTICE("[user] locks the bets — no more bets can be placed!"))
+			SStgui.update_uis(T)
+			SStgui.update_uis(src)
+			return TRUE
+
+		if("spin")
+			if(spinning)
+				return FALSE
+			var/obj/structure/casino/roulette_chart/T = locate(/obj/structure/casino/roulette_chart) in range(1, src)
+			if(!T)
+				to_chat(user, SPAN_WARNING("There is no roulette table nearby!"))
+				return FALSE
+			perform_spin(user)
+			return TRUE
+
 	return FALSE

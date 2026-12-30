@@ -13,12 +13,10 @@
 	ui_header = "ntnrc_idle.gif"
 	available_on_ntnet = TRUE
 	nanomodule_path = /datum/nano_module/program/computer_chatclient
-	/// Used to generate the toolbar icon
-	var/last_message = null
+	/// Last message seen while the program was active
+	var/last_message
 	var/username
 	var/datum/ntnet_conversation/channel = null
-	/// Channel operator mode
-	var/operator_mode = FALSE
 	/// Administrator mode (invisible to other users + bypasses passwords)
 	var/netadmin_mode = FALSE
 	/// Mutes notifications
@@ -26,240 +24,287 @@
 	usage_flags = PROGRAM_ALL
 
 /datum/computer_file/program/chatclient/New()
+	..()
 	username = "DefaultUser[rand(100, 999)]"
 
-/datum/computer_file/program/chatclient/Topic(href, href_list)
-	if(..())
-		return TOPIC_HANDLED
+/datum/computer_file/program/chatclient/Destroy()
+	leave_channel()
+	return ..()
 
-	if(href_list["PRG_speak"])
-		. = TOPIC_HANDLED
-		if(!channel)
-			return TOPIC_HANDLED
-		var/mob/living/user = usr
-		var/message = sanitize(input(user, "Enter message or leave blank to cancel: "), 512)
-		if(!message || !channel)
-			return
-		channel.add_message(message, username)
-		ntnrc_alert("[username] sent an NTNRC message.")
-
-	if(href_list["PRG_joinchannel"])
-		. = TOPIC_HANDLED
-		var/datum/ntnet_conversation/C
-		for(var/datum/ntnet_conversation/chan in ntnet_global.chat_channels)
-			if(chan.id == text2num(href_list["PRG_joinchannel"]))
-				C = chan
-				break
-
-		if(!C)
-			return TOPIC_HANDLED
-
-		if(netadmin_mode)
-			channel = C		// Bypasses normal leave/join and passwords. Technically makes the user invisible to others.
-			return TOPIC_HANDLED
-
-		if(C.password)
-			var/mob/living/user = usr
-			var/password = sanitize(input(user,"Access Denied. Enter password:"))
-			if(C && (password == C.password))
-				C.add_client(src)
-				channel = C
-				ntnrc_alert("A user has joined your channel.")
-			return TOPIC_HANDLED
-		C.add_client(src)
-		channel = C
-		ntnrc_alert("A user has joined your channel.")
-	if(href_list["PRG_leavechannel"])
-		. = TOPIC_HANDLED
-		if(channel)
-			channel.remove_client(src)
-			ntnrc_alert("A user has left your channel.")
-		channel = null
-	if(href_list["PRG_newchannel"])
-		. = TOPIC_HANDLED
-		var/mob/living/user = usr
-		var/channel_title = sanitizeSafe(input(user,"Enter channel name or leave blank to cancel:"), 64)
-		if(!channel_title)
-			return
-		var/turf/turf = get_turf(computer.get_physical_host())
-		var/datum/ntnet_conversation/conversation = new/datum/ntnet_conversation(turf.z)
-		conversation.add_client(src)
-		conversation.operator = src
-		channel = conversation
-		conversation.title = channel_title
-	if(href_list["PRG_toggleadmin"])
-		. = TOPIC_HANDLED
-		if(netadmin_mode)
-			netadmin_mode = FALSE
-			if(channel)
-				channel.remove_client(src) // We shouldn't be in channel's user list, but just in case...
-				channel = null
-			return TOPIC_HANDLED
-		var/mob/living/user = usr
-		if(can_run(usr, TRUE, access_network_admin))
-			if(channel)
-				var/response = alert(user, "Really engage admin-mode? You will be disconnected from your current channel!", "NTNRC Admin mode", "Yes", "No")
-				if(response == "Yes")
-					if(channel)
-						channel.remove_client(src)
-						ntnrc_alert("A user has left your channel.")
-						channel = null
-				else
-					return
-			netadmin_mode = TRUE
-	if(href_list["PRG_changename"])
-		. = TOPIC_HANDLED
-		var/mob/living/user = usr
-		var/newname = sanitize(input(user,"Enter new nickname or leave blank to cancel:"), 20)
-		if(!newname)
-			return
-		if(channel)
-			channel.add_status_message("[username] is now known as [newname].")
-		username = newname
-
-	if (href_list["PRG_mutenotif"])
-		. = TOPIC_HANDLED
-		muted = !muted
-		if (muted)
-			computer.visible_notification(SPAN_NOTICE("Channel notifications have been disabled."))
-			return
-		computer.visible_notification(SPAN_NOTICE("Channel notifications have been enabled."))
-
-	if(href_list["PRG_savelog"])
-		. = TOPIC_HANDLED
-		if(!channel)
-			return
-		var/mob/living/user = usr
-		var/filename = input(user,"Enter desired logfile name (.LOG) or leave blank to cancel:")
-		if(!filename || !channel)
-			return
-
-		var/content = "\[b\]Logfile dump from NTNRC channel [channel.title]\[/b\]\[BR\]"
-		for(var/logstring in channel.messages)
-			content += "[logstring]\[BR\]"
-		content += "\[b\]Logfile dump completed.\[/b\]"
-
-		if(!computer.create_data_file(filename, content, /datum/computer_file/data/logfile))
-			computer.show_error(user, "I/O Error - Check hard drive and free space.")
-	if(href_list["PRG_renamechannel"])
-		. = TOPIC_HANDLED
-		if(!operator_mode || !channel)
-			return
-		var/mob/living/user = usr
-		var/newname = sanitize(input(user, "Enter new channel name or leave blank to cancel:"), 64)
-		if(!newname || !channel)
-			return
-		channel.add_status_message("Channel renamed from [channel.title] to [newname] by operator.")
-		channel.title = newname
-	if(href_list["PRG_deletechannel"])
-		. = TOPIC_HANDLED
-		if(channel && ((channel.operator == src) || netadmin_mode))
-			if(ntnet_global)
-				ntnet_global.chat_channels.Remove(channel)
-			qdel(channel)
-			channel = null
-	if(href_list["PRG_setpassword"])
-		. = TOPIC_HANDLED
-		if(!channel || ((channel.operator != src) && !netadmin_mode))
-			return
-
-		var/mob/living/user = usr
-		var/newpassword = sanitize(input(user, "Enter new password for this channel. Leave blank to cancel, enter 'nopassword' to remove password completely:"))
-		if(!channel || !newpassword || ((channel.operator != src) && !netadmin_mode))
-			return
-
-		if(newpassword == "nopassword")
-			channel.password = ""
-		else
-			channel.password = newpassword
+// [SIERRA-EDIT] The TGUI interface and actions are in the modular override.
+/datum/nano_module/program/computer_chatclient
+	name = "NTNet Relay Chat Client"
 
 /datum/computer_file/program/chatclient/process_tick()
 	..()
-	var/turf/turf = get_turf(computer.get_physical_host())
-	if (channel && !(channel.source_z in GetConnectedZlevels(turf.z)))
-		channel.remove_client(src)
-		ntnrc_alert("A user has left your channel.")
-		channel = null
-
-	if(program_state != PROGRAM_STATE_KILLED)
-		ui_header = "ntnrc_idle.gif"
-		if(channel)
-			// Remember the last message. If there is no message in the channel remember null.
-			last_message = length(channel.messages) ? channel.messages[length(channel.messages) - 1] : null
-		else
-			last_message = null
-		return
-
-	if(channel && channel.messages && length(channel.messages))
-		ui_header = last_message == channel.messages[length(channel.messages) - 1] ? "ntnrc_idle.gif" : "ntnrc_new.gif"
-	else
-		ui_header = "ntnrc_idle.gif"
+	if(QDELETED(channel) || !(channel.source_z in reachable_chat_levels()))
+		leave_channel()
+	if(program_state == PROGRAM_STATE_ACTIVE)
+		last_message = channel?.message_count
+	ui_header = channel && last_message != channel.message_count ? "ntnrc_new.gif" : "ntnrc_idle.gif"
 
 /datum/computer_file/program/chatclient/on_shutdown(forced = FALSE)
-	if(channel)
+	leave_channel()
+	netadmin_mode = FALSE
+	return ..()
+
+/datum/computer_file/program/chatclient/proc/reachable_chat_levels()
+	var/z = get_z(computer?.get_physical_host())
+	if(!z || !ntnet_global || !computer.get_ntnet_status() || !computer.get_ntnet_capability(requires_ntnet_feature))
+		return null
+	return GetConnectedZlevels(z)
+
+/datum/computer_file/program/chatclient/proc/leave_channel()
+	if(!QDELETED(channel) && (src in channel.clients))
 		channel.remove_client(src)
-		src.ntnrc_alert("A user has left your channel.")
-		channel = null
-	..(forced)
+		ntnrc_alert("A user has left your channel.")
+	channel = null
+	last_message = null
 
 /datum/computer_file/program/chatclient/proc/ntnrc_alert(message)
-	if (!istype(src))
-		return
-	for (var/datum/computer_file/program/chatclient/client in channel.clients)
-		if (client == src || client.muted)
+	for(var/datum/computer_file/program/chatclient/client as anything in channel?.clients)
+		if(client == src || client.muted)
 			continue
 		client.computer.visible_notification(SPAN_NOTICE(message))
 		client.computer.audible_notification("sound/machines/ping.ogg")
 
-/datum/nano_module/program/computer_chatclient
-	name = "NTNet Relay Chat Client"
+/datum/nano_module/program/computer_chatclient/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, state = GLOB.default_state)
+	tgui_interact(user)
 
-/datum/nano_module/program/computer_chatclient/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
-	if(!ntnet_global || !ntnet_global.chat_channels)
-		return
-
-	var/list/data = list()
-	if(program)
-		data = program.get_header_data()
-
-	var/datum/computer_file/program/chatclient/C = program
-	if(!istype(C))
-		return
-
-	data["adminmode"] = C.netadmin_mode
-	if(C.channel)
-		data["title"] = C.channel.title
-		var/list/messages[0]
-		for(var/M in C.channel.messages)
-			messages.Add(list(list(
-				"msg" = M
-			)))
-		data["messages"] = messages
-		var/list/clients[0]
-		for(var/datum/computer_file/program/chatclient/cl in C.channel.clients)
-			clients.Add(list(list(
-				"name" = cl.username
-			)))
-		data["clients"] = clients
-		C.operator_mode = (C.channel.operator == C) ? TRUE : FALSE
-		data["is_operator"] = C.operator_mode || C.netadmin_mode
-
-	else // Channel selection screen
-		var/list/all_channels[0]
-		var/turf/turf = get_turf(C.computer.get_physical_host())
-		var/list/connected_zs = GetConnectedZlevels(turf.z)
-		for(var/datum/ntnet_conversation/conv in ntnet_global.chat_channels)
-			if(conv && conv.title && (conv.source_z in connected_zs))
-				all_channels.Add(list(list(
-					"chan" = conv.title,
-					"id" = conv.id
-				)))
-		data["all_channels"] = all_channels
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "ntnet_chat.tmpl", "NTNet Relay Chat Client", 575, 700, state = state)
-		ui.auto_update_layout = 1
-		ui.set_initial_data(data)
+/datum/nano_module/program/computer_chatclient/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "NtosRelayChat", name)
 		ui.open()
-		ui.set_auto_update(1)
+
+/datum/nano_module/program/computer_chatclient/tgui_data(mob/user)
+	var/list/data = get_ntos_header_data(user)
+	var/datum/computer_file/program/chatclient/chat = program
+	var/list/levels = chat.reachable_chat_levels()
+	data["online"] = !!levels
+	data["nickname"] = html_decode(chat.username)
+	data["muted"] = chat.muted
+	data["admin_mode"] = chat.netadmin_mode
+	data["can_admin"] = chat.netadmin_mode || chat.can_run(user, FALSE, access_network_admin)
+	var/list/channels = list()
+	data["channels"] = channels
+	data["current_channel"] = null
+	if(!levels)
+		return data
+
+	for(var/datum/ntnet_conversation/conversation as anything in ntnet_global.chat_channels)
+		if(!(conversation.source_z in levels))
+			continue
+		channels += list(list(
+			"id" = conversation.id,
+			"title" = html_decode(conversation.title),
+			"locked" = !!conversation.password,
+		))
+	if(!QDELETED(chat.channel) && (chat.channel.source_z in levels))
+		data["current_channel"] = channel_data(chat)
+	return data
+
+/datum/nano_module/program/computer_chatclient/proc/channel_data(datum/computer_file/program/chatclient/chat)
+	var/datum/ntnet_conversation/conversation = chat.channel
+	var/list/members = list()
+	for(var/datum/computer_file/program/chatclient/member as anything in conversation.clients)
+		members += list(list(
+			"id" = member.uid,
+			"name" = html_decode(member.username),
+			"operator" = (conversation.operator == member),
+		))
+	var/list/messages = list()
+	for(var/list/message as anything in conversation.get_messages())
+		messages += list(list(
+			"id" = message["id"],
+			"time" = message["time"],
+			"author" = html_decode(message["author"] || ""),
+			"text" = html_decode(message["text"]),
+			"own" = (message["sender"] == chat.uid),
+		))
+	return list(
+		"id" = conversation.id,
+		"title" = html_decode(conversation.title),
+		"manage" = (conversation.operator == chat || chat.netadmin_mode),
+		"members" = members,
+		"messages" = messages,
+	)
+
+/datum/nano_module/program/computer_chatclient/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/datum/computer_file/program/chatclient/chat = program
+	var/mob/user = ui.user
+	if(action == "toggle_notifications")
+		chat.muted = !chat.muted
+		return TRUE
+	var/list/levels = chat.reachable_chat_levels()
+	if(!levels)
+		return FALSE
+	switch(action)
+		if("join")
+			return join_channel(user, chat, params["id"])
+		if("create")
+			return create_channel(user, chat)
+		if("nickname")
+			return change_nickname(user, chat)
+		if("toggle_admin")
+			return toggle_admin(user, chat)
+	var/datum/ntnet_conversation/conversation = chat.channel
+	if(QDELETED(conversation) || !isnum(params["id"]) || conversation.id != params["id"] || !(conversation.source_z in levels))
+		return FALSE
+	switch(action)
+		if("send")
+			return send_message(chat, params["message"])
+		if("leave")
+			chat.leave_channel()
+			return TRUE
+		if("save_log")
+			return save_log(user, chat, conversation)
+	if(conversation.operator != chat && !chat.netadmin_mode)
+		return FALSE
+	switch(action)
+		if("rename")
+			return rename_channel(user, chat, conversation)
+		if("password")
+			return set_password(user, chat, conversation)
+		if("delete")
+			return delete_channel(user, chat, conversation)
+	return FALSE
+
+/datum/nano_module/program/computer_chatclient/proc/can_resume(mob/user, datum/computer_file/program/chatclient/chat)
+	if(QDELETED(src) || QDELETED(chat) || tgui_status(user, tgui_state(user)) != STATUS_INTERACTIVE)
+		return FALSE
+	return !!chat.reachable_chat_levels()
+
+/datum/nano_module/program/computer_chatclient/proc/can_manage(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	if(!can_resume(user, chat) || QDELETED(conversation) || chat.channel != conversation)
+		return FALSE
+	return (conversation.source_z in chat.reachable_chat_levels()) && (conversation.operator == chat || chat.netadmin_mode)
+
+/datum/nano_module/program/computer_chatclient/proc/join_channel(mob/user, datum/computer_file/program/chatclient/chat, channel_id)
+	if(!isnum(channel_id))
+		return FALSE
+	var/list/levels = chat.reachable_chat_levels()
+	for(var/datum/ntnet_conversation/conversation as anything in ntnet_global.chat_channels)
+		if(conversation.id == channel_id && (conversation.source_z in levels) && conversation != chat.channel)
+			return connect_channel(user, chat, conversation)
+	return FALSE
+
+/datum/nano_module/program/computer_chatclient/proc/connect_channel(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	if(conversation.password && !chat.netadmin_mode)
+		var/datum/ntnet_conversation/current = chat.channel
+		var/password = tgui_input_text(user, "Enter the channel password", "Join channel", encode = FALSE)
+		if(!password || !can_resume(user, chat) || QDELETED(conversation) || chat.channel != current)
+			return FALSE
+		if(!(conversation.source_z in chat.reachable_chat_levels()) || !(conversation in ntnet_global.chat_channels))
+			return FALSE
+		if(sanitize(password) != conversation.password)
+			chat.computer.show_error(user, "Incorrect channel password.")
+			return FALSE
+	chat.leave_channel()
+	chat.channel = conversation
+	if(!chat.netadmin_mode)
+		conversation.add_client(chat)
+		chat.ntnrc_alert("A user has joined your channel.")
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/create_channel(mob/user, datum/computer_file/program/chatclient/chat)
+	var/datum/ntnet_conversation/current = chat.channel
+	var/title = tgui_input_text(user, "Enter a channel name", "New channel", max_length = 64, encode = FALSE)
+	if(!title || !can_resume(user, chat) || chat.channel != current)
+		return FALSE
+	title = sanitizeSafe(title, 64)
+	if(!title)
+		return FALSE
+	chat.leave_channel()
+	chat.channel = new /datum/ntnet_conversation(get_z(chat.computer.get_physical_host()))
+	chat.channel.title = title
+	if(!chat.netadmin_mode)
+		chat.channel.add_client(chat)
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/change_nickname(mob/user, datum/computer_file/program/chatclient/chat)
+	var/nickname = tgui_input_text(user, "Enter your nickname", "Change nickname", html_decode(chat.username), max_length = 20, encode = FALSE)
+	if(!nickname || !can_resume(user, chat))
+		return FALSE
+	nickname = sanitize(nickname, 20)
+	if(!nickname || nickname == chat.username)
+		return FALSE
+	if(!QDELETED(chat.channel) && !chat.netadmin_mode)
+		chat.channel.add_status_message("[chat.username] is now known as [nickname].")
+	chat.username = nickname
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/toggle_admin(mob/user, datum/computer_file/program/chatclient/chat)
+	if(chat.netadmin_mode)
+		chat.leave_channel()
+		chat.netadmin_mode = FALSE
+		return TRUE
+	if(!chat.can_run(user, TRUE, access_network_admin))
+		return FALSE
+	if(chat.channel)
+		var/datum/ntnet_conversation/current = chat.channel
+		var/answer = tgui_alert(user, "Switching to relay administration disconnects you from your channel.", "Relay administration", list("Enable", "Cancel"))
+		if(answer != "Enable" || !can_resume(user, chat) || chat.channel != current || chat.netadmin_mode)
+			return FALSE
+		if(!chat.can_run(user, TRUE, access_network_admin))
+			return FALSE
+	chat.leave_channel()
+	chat.netadmin_mode = TRUE
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/send_message(datum/computer_file/program/chatclient/chat, message)
+	if(!istext(message))
+		return FALSE
+	message = sanitize(message, 512)
+	if(!message)
+		return FALSE
+	chat.channel.add_message(message, chat.username, chat.uid)
+	chat.ntnrc_alert("[chat.username] sent an NTNRC message.")
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/save_log(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	var/filename = tgui_input_text(user, "Enter a filename", "Save channel log", encode = FALSE)
+	if(!filename || !can_resume(user, chat) || QDELETED(conversation) || chat.channel != conversation)
+		return FALSE
+	if(!(conversation.source_z in chat.reachable_chat_levels()))
+		return FALSE
+	var/content = "\[b\]Logfile dump from NTNRC channel [conversation.title]\[/b\]\[BR\]"
+	for(var/list/message as anything in conversation.get_messages())
+		var/prefix = message["author"] ? "[message["author"]]:" : "-!-"
+		content += "[message["time"]] [prefix] [message["text"]]\[BR\]"
+	content += "\[b\]Logfile dump completed.\[/b\]"
+	if(!chat.computer.create_data_file(filename, content, /datum/computer_file/data/logfile))
+		chat.computer.show_error(user, "I/O Error - Check hard drive and free space.")
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/rename_channel(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	var/title = tgui_input_text(user, "Enter a new channel name", "Rename channel", html_decode(conversation.title), max_length = 64, encode = FALSE)
+	if(!title || !can_manage(user, chat, conversation))
+		return FALSE
+	title = sanitizeSafe(title, 64)
+	if(!title || title == conversation.title)
+		return FALSE
+	conversation.add_status_message("Channel renamed from [conversation.title] to [title] by operator.")
+	conversation.title = title
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/set_password(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	var/password = tgui_input_text(user, "Enter a new password, or enter 'nopassword' to remove it", "Channel password", encode = FALSE)
+	if(!password || !can_manage(user, chat, conversation))
+		return FALSE
+	password = sanitize(password)
+	if(!password)
+		return FALSE
+	conversation.password = password == "nopassword" ? null : password
+	return TRUE
+
+/datum/nano_module/program/computer_chatclient/proc/delete_channel(mob/user, datum/computer_file/program/chatclient/chat, datum/ntnet_conversation/conversation)
+	var/answer = tgui_alert(user, "Delete this channel and its message history?", "Delete channel", list("Delete", "Cancel"))
+	if(answer != "Delete" || !can_manage(user, chat, conversation))
+		return FALSE
+	chat.channel = null
+	qdel(conversation)
+	return TRUE

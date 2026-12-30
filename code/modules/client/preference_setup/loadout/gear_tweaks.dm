@@ -33,9 +33,10 @@
 /datum/gear_tweak/color/get_default()
 	return valid_colors ? valid_colors[1] : COLOR_WHITE
 
+// Donor TGUI dialogs, retaining Sierra character and loadout mechanics.
 /datum/gear_tweak/color/get_metadata(user, metadata, title = CHARACTER_PREFERENCE_INPUT_TITLE)
 	if(valid_colors)
-		return input(user, "Choose a color.", title, metadata) as null|anything in valid_colors
+		return tgui_input_list(user, "Choose a color.", title, valid_colors, metadata)
 	return input(user, "Choose a color.", title, metadata) as color|null
 
 /datum/gear_tweak/color/tweak_item(user, obj/item/I, metadata)
@@ -92,7 +93,7 @@
 	return valid_paths[1]
 
 /datum/gear_tweak/path/get_metadata(user, metadata, title)
-	return input(user, "Choose a type.", CHARACTER_PREFERENCE_INPUT_TITLE, metadata) as null|anything in valid_paths
+	return tgui_input_list(user, "Choose a type.", CHARACTER_PREFERENCE_INPUT_TITLE, valid_paths, metadata)
 
 /datum/gear_tweak/path/tweak_gear_data(metadata, datum/gear_data/gear_data)
 	if(!(metadata in valid_paths))
@@ -158,7 +159,7 @@
 	for(var/i = length(metadata) to (length(valid_contents) - 1))
 		metadata += "Random"
 	for(var/i = 1 to length(valid_contents))
-		var/entry = input(user, "Choose an entry.", CHARACTER_PREFERENCE_INPUT_TITLE, metadata[i]) as null|anything in (valid_contents[i] + list("Random", "None"))
+		var/entry = tgui_input_list(user, "Choose an entry.", CHARACTER_PREFERENCE_INPUT_TITLE, (valid_contents[i] + list("Random", "None")), metadata[i])
 		if(entry)
 			. += entry
 		else
@@ -201,7 +202,7 @@
 	return "Random"
 
 /datum/gear_tweak/reagents/get_metadata(user, list/metadata, title)
-	. = input(user, "Choose an entry.", CHARACTER_PREFERENCE_INPUT_TITLE, metadata) as null|anything in (valid_reagents + list("Random", "None"))
+	. = tgui_input_list(user, "Choose an entry.", CHARACTER_PREFERENCE_INPUT_TITLE, (valid_reagents + list("Random", "None")), metadata)
 	if(!.)
 		return metadata
 
@@ -260,7 +261,7 @@
 /datum/gear_tweak/custom_var/get_metadata(user, metadata, title)
 	var/final_title = title || input_title || CHARACTER_PREFERENCE_INPUT_TITLE
 	if(length(valid_list_options))
-		return input(user, input_message + " Click cancel to use the default.", final_title, metadata) as null|anything in valid_list_options
+		return tgui_input_list(user, input_message + " Click cancel to use the default.", final_title, valid_list_options, metadata)
 	var/default = html_decode(metadata)
 	return call(src, input_method)(user, input_message + " Leave blank to use the default.", final_title, default)
 
@@ -291,8 +292,7 @@
 // Nothing stops you from generalizing these if you really wanted to
 /datum/gear_tweak/custom_var/proc/InputNum(mob/user, message, title, default)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	PROTECTED_PROC(TRUE)
-	var/num = input(user, message, title, default) as null|num
+	var/num = tgui_input_number(user, message, title, default, max_value = INFINITY, min_value = -INFINITY, round_value = FALSE)
 	if (isnum(min_input_value))
 		num = max(min_input_value, num)
 	if (isnum(max_input_value))
@@ -301,13 +301,11 @@
 
 /datum/gear_tweak/custom_var/proc/InputText(mob/user, message, title, default, max_length)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	PROTECTED_PROC(TRUE)
-	return sanitize(input(user, message, title, default) as null|text, max_input_length || MAX_MESSAGE_LEN, extra = FALSE)
+	return sanitize(tgui_input_text(user, message, title, default, multiline = FALSE, encode = FALSE), max_input_length || MAX_MESSAGE_LEN, extra = FALSE)
 
 /datum/gear_tweak/custom_var/proc/InputMessage(mob/user, message, title, default, max_length)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	PROTECTED_PROC(TRUE)
-	return sanitize(input(user, message, title, default) as null|message, max_input_length || MAX_MESSAGE_LEN, extra = FALSE)
+	return sanitize(tgui_input_text(user, message, title, default, multiline = TRUE, encode = FALSE), max_input_length || MAX_MESSAGE_LEN, extra = FALSE)
 
 /datum/gear_tweak/custom_var/proc/InputColor(mob/user, message, title, default, max_length)
 	SHOULD_NOT_OVERRIDE(TRUE)
@@ -330,9 +328,9 @@
 
 /datum/gear_tweak/custom_name/get_metadata(user, metadata, title)
 	if(valid_custom_names)
-		return input(user, "Choose an item name.", "Character Preference", metadata) as null|anything in valid_custom_names
+		return tgui_input_list(user, "Choose an item name.", "Character Preference", valid_custom_names, metadata)
 	metadata = html_decode(metadata)
-	return sanitize(input(user, "Choose the item's name. Leave it blank to use the default name.", "Item Name", metadata) as text|null, MAX_LNAME_LEN, extra = FALSE)
+	return sanitize(tgui_input_text(user, "Choose the item's name. Leave it blank to use the default name.", "Item Name", metadata, multiline = FALSE, encode = FALSE), MAX_LNAME_LEN, extra = FALSE)
 
 /datum/gear_tweak/custom_name/tweak_item(user, obj/item/I, metadata)
 	if(!metadata)
@@ -358,9 +356,9 @@ Custom Description
 
 /datum/gear_tweak/custom_desc/get_metadata(user, metadata, title)
 	if(valid_custom_desc)
-		return input(user, "Choose an item description.", "Character Preference", metadata) as null|anything in valid_custom_desc
+		return tgui_input_list(user, "Choose an item description.", "Character Preference", valid_custom_desc, metadata)
 	metadata = html_decode(metadata)
-	return sanitize(input(user, "Choose the item's description. Leave it blank to use the default description.", "Item Description", metadata) as message|null, MAX_DESC_LEN, extra = FALSE)
+	return sanitize(tgui_input_text(user, "Choose the item's description. Leave it blank to use the default description.", "Item Description", metadata, multiline = TRUE, encode = FALSE), MAX_DESC_LEN, extra = FALSE)
 
 /datum/gear_tweak/custom_desc/tweak_item(user, obj/item/I, metadata)
 	if(!metadata)
@@ -424,7 +422,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	var/entry = input(user, "Choose a processor.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	var/entry = tgui_input_list(user, "Choose a processor.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -438,7 +436,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a battery.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a battery.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -452,7 +450,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a hard drive.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a hard drive.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -466,7 +464,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a network card.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a network card.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -480,7 +478,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a nanoprinter.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a nanoprinter.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -494,7 +492,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a card slot.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a card slot.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 	names = list()
@@ -508,7 +506,7 @@ Custom Description
 
 	if (!user || !user.client)
 		return
-	entry = input(user, "Choose a tesla link.", CHARACTER_PREFERENCE_INPUT_TITLE) in names
+	entry = tgui_input_list(user, "Choose a tesla link.", CHARACTER_PREFERENCE_INPUT_TITLE, names, null)
 	. += names[entry]
 
 /datum/gear_tweak/tablet/get_default()

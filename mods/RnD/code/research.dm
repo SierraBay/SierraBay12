@@ -238,6 +238,7 @@ The tech datums are the actual "tech trees" that you improve through researching
 		var/datum/computer_file/F = HDD.find_file_by_name(safe_id)
 		if(F)
 			HDD.remove_file(F)
+			physical_server.designs_version++
 			return
 
 /datum/research/proc/AddDesign2Known(datum/design/D)
@@ -261,6 +262,7 @@ The tech datums are the actual "tech trees" that you improve through researching
 			var/datum/computer_file/binary/design/F = D.file.clone()
 			F.filename = safe_id
 			HDD.save_file(F)
+			physical_server.designs_version++
 	else
 		// Non-server datum (e.g. robotics fab): use in-memory list
 		if(D in known_designs)
