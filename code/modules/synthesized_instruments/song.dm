@@ -59,12 +59,10 @@
 	#undef Q
 
 	src.play(pair.sample, duration, freq, note_num, where, which_one)
-	// [SIERRA-ADD] - VISUALIZER
-	if (src.player && src.player.actual_instrument)
-		var/obj/structure/synthesized_instrument/S = src.player.actual_instrument
-		if (S.real_instrument)
-			S.real_instrument.on_note_played(note_num, duration)
-	// [/SIERRA-ADD] - VISUALIZER
+	// [SIERRA-EDIT] - VISUALIZER: Support both structure and device instruments
+	var/datum/real_instrument/ri = get_real_instrument()
+	ri?.on_note_played(note_num, duration)
+	// [/SIERRA-EDIT] - VISUALIZER
 
 
 /datum/synthesized_song/proc/play(what, duration, frequency, which, where, which_one)
@@ -119,14 +117,32 @@
 #define CP(L, S) copytext(L, S, S+1)
 #define IS_DIGIT(L) (L >= "0" && L <= "9" ? 1 : 0)
 
+// [SIERRA-ADD] - TGUI 6 helpers to safely access real_instrument on structure or device instruments
+/datum/synthesized_song/proc/get_real_instrument()
+	if(!player || !player.actual_instrument)
+		return null
+	if(istype(player.actual_instrument, /obj/structure/synthesized_instrument))
+		var/obj/structure/synthesized_instrument/S = player.actual_instrument
+		return S.real_instrument
+	if(istype(player.actual_instrument, /obj/item/device/synthesized_instrument))
+		var/obj/item/device/synthesized_instrument/D = player.actual_instrument
+		return D.real_instrument
+	return null
+
+/datum/synthesized_song/proc/update_instrument_uis()
+	var/datum/real_instrument/ri = get_real_instrument()
+	if(ri)
+		ri.update_child_uis()
+// [/SIERRA-ADD]
+
 #define STOP_PLAY_LINES \
 	autorepeat = 0; \
 	playing = 0; \
 	current_line = 1; \
 	current_note_index = 1; \
 	player.event_manager.deactivate(); \
-	if(player && player.actual_instrument) SSnano.update_uis(player.actual_instrument); \
-	return // [SIERRA-EDIT] - PIANO EDITOR
+	update_instrument_uis(); \
+	return // [SIERRA-EDIT] - TGUI 6: Update TGUI windows instead of NanoUI
 
 /datum/synthesized_song/proc/play_lines(mob/user, list/allowed_suff, list/note_off_delta, list/lines, my_id, start_line = 1, start_note = 1)
 	if (!length(lines))
@@ -142,20 +158,20 @@
 		if(!src || !player || src.playback_id != my_id || !src.playing)
 			return
 			
-		// [SIERRA-ADD] - PIANO EDITOR: Send periodic sync ping to piano editor UI
+		// [SIERRA-EDIT] - TGUI 6: Send periodic sync ping to piano editor TGUI
 		if(world.time - last_sync_time >= 10)
-			var/obj/structure/synthesized_instrument/S = src.player.actual_instrument
-			if(S && S.real_instrument && S.real_instrument.piano_editor)
-				SSnano.update_uis(S)
+			var/datum/real_instrument/ri_sync = get_real_instrument()
+			if(ri_sync?.piano_editor)
+				SStgui.update_uis(ri_sync.piano_editor)
 			last_sync_time = world.time
 
 		src.current_note_index = 1 // [SIERRA-ADD] - PIANO EDITOR
 		var/cur_note = 1
-		if (src.player && src.player.actual_instrument)
-			var/obj/structure/synthesized_instrument/S = src.player.actual_instrument
-			var/datum/real_instrument/R = S.real_instrument
-			if (R.song_editor)
-				SSnano.update_uis(R.song_editor)
+		// [SIERRA-EDIT] - TGUI 6: Sync active line to song editor TGUI
+		var/datum/real_instrument/ri_line = get_real_instrument()
+		if(ri_line?.song_editor)
+			SStgui.update_uis(ri_line.song_editor)
+		// [/SIERRA-EDIT]
 		for (var/notes in splittext(lowertext(line), ","))
 			if(findtext(notes, "bpm: ")) continue
 			
@@ -220,9 +236,8 @@
 	if (src.autorepeat && src.playback_id == my_id && src.playing)
 		src.current_playback_time = 0 // [SIERRA-ADD] - PIANO EDITOR: Reset for loop
 		src.current_note_index = 1 // [SIERRA-ADD] - PIANO EDITOR
-		// [SIERRA-ADD] - PIANO EDITOR: Force immediate UI sync on loop
-		if(src.player && src.player.actual_instrument)
-			SSnano.update_uis(src.player.actual_instrument)
+		// [SIERRA-EDIT] - TGUI 6: Force immediate UI sync on loop
+		update_instrument_uis()
 		.(user, allowed_suff, note_off_delta, lines, my_id)
 
 #undef STOP_PLAY_LINES

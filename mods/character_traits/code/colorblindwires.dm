@@ -68,47 +68,6 @@ var/global/list/tritanopia_replacements = list(
 
 	return list(result, color_mappings)
 
-/datum/wires/Interact(mob/living/user)
-	if(!user)
-		return FALSE
-
-	var/html = null
-	if(holder && CanUse(user))
-		var/is_colorblind = FALSE
-		if(istype(user, /mob/living) && user.client && user.client_colors)
-			for(var/filter in user.client_colors)
-				if(!filter)
-					continue
-				if(istype(filter, /datum/client_color/monochrome/disease))
-					is_colorblind = TRUE
-				else if(istype(filter, /datum/client_color/protanopia))
-					is_colorblind = TRUE
-				else if(istype(filter, /datum/client_color/deuteranopia))
-					is_colorblind = TRUE
-				else if(istype(filter, /datum/client_color/tritanopia))
-					is_colorblind = TRUE
-				if(is_colorblind)
-					break
-
-		if(is_colorblind)
-			html = GetInteractWindowColorblind(user)
-		else
-			html = call(src, "GetInteractWindow")(user)
-
-	if(html)
-		user.set_machine(holder)
-	else
-		user.unset_machine()
-		close_browser(user, "window=wires")
-		return FALSE
-
-	var/scroll_script = {"<script>window.onscroll=function(){window.name=String(document.documentElement.scrollTop||document.body.scrollTop)};window.onload=function(){var p=parseInt(window.name);if(p>0)setTimeout(function(){document.documentElement.scrollTop=document.body.scrollTop=p},0)};</script>"}
-	var/datum/browser/popup = new(user, "wires", holder.name, window_x, window_y)
-	popup.set_content("[scroll_script][html]") // [SIERRA-EDIT] popup.set_content(html)
-	popup.set_title_image(user.browse_rsc_icon(holder.icon, holder.icon_state))
-	popup.open()
-	return TRUE
-
 /datum/wires/proc/GetInteractWindowColorblind(mob/user)
 	var/html = list()
 	html += "<div class='block'>"

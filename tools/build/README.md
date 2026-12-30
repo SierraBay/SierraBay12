@@ -1,6 +1,6 @@
 # SierraBay12 build script
 
-This is the WyccerraBay220 Juke Build runner adapted to SierraBay12. Frontend paths point to `mods/tgui/frontend`; the vendored Yarn 4.0.2 installs dependencies with `--immutable`. Install Node 24.13.0 and BYOND before using the runner.
+This is the WyccerraBay220 Juke Build runner adapted to SierraBay12. Frontend paths point to `tgui`; the vendored Yarn 4.8.1 installs dependencies with `--immutable`. Install Node 24.13.0 and BYOND before using the runner.
 
 - Windows:
   a) Run `bin\build.cmd` to build frontend first, then DM.
@@ -10,7 +10,7 @@ This is the WyccerraBay220 Juke Build runner adapted to SierraBay12. Frontend pa
 - Linux:
   a) Run `sh tools/build/build` from the repository root.
 
-`node tools/build/build.js <target>` is the cross-platform entry point. `bin/tgui-dev.cmd`, `bin/tgui-bench.cmd` and `bin/tgfont.cmd` expose the donor development, benchmark and font-generation targets. `mods/tgui/frontend/bin/tgui-prettier.bat` calls the same runner and no longer depends on the missing donor PowerShell script.
+`node tools/build/build.js <target>` is the cross-platform entry point. `bin/tgui-dev.cmd`, `bin/tgui-bench.cmd` and `bin/tgfont.cmd` expose the donor development, benchmark and font-generation targets. `tgui/bin/tgui-prettier.bat` calls the same runner and no longer depends on the missing donor PowerShell script.
 
 `clean` removes generated frontend files and the main DM build. `clean-all` additionally removes the frontend's local Yarn cache. Run these explicitly only when those outputs are no longer needed. Logs and dependency caches outside the checkout are preserved.
 

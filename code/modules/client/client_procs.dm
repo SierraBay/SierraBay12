@@ -48,6 +48,11 @@
 		asset_cache_confirm_arrival("[job]")
 		// [/SIERRA-EDIT]
 		return
+	if(href_list["asset_cache_preload_data"])
+		asset_cache_preload_data(href_list["asset_cache_preload_data"])
+		return
+	if(href_list["tgui"] && tgui_Topic(href_list))
+		return
 
 	//search the href for script injection
 	if( findtext(href,"<script",1,0) )
@@ -118,7 +123,17 @@
 	///////////
 	//CONNECT//
 	///////////
+/client
+	var/connection_time
+	/// Native window dimensions use display pixels rather than CSS pixels.
+	var/window_scaling = 1
+
+/client/proc/acquire_dpi()
+	var/scaling = text2num(winget(src, null, "dpi"))
+	window_scaling = scaling > 0 ? scaling : 1
+
 /client/New(TopicData)
+	connection_time = world.time
 	TopicData = null							//Prevent calls to client.Topic from connect
 
 	switch (connection)
@@ -186,6 +201,9 @@
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
 	fps = prefs.clientfps
+	// [SIERRA-ADD] - TGUI - Apply saved asset delivery mode on connect and reconnect.
+	apply_asset_delivery_preference(get_preference_value(/datum/client_preference/tgui_assets), is_startup = TRUE)
+	// [/SIERRA-ADD]
 
 	// [SIERRA-ADD] - CELADON DISCORD INTEGRATION
 	load_player_discord(src)
@@ -240,6 +258,7 @@
 	if(SSinput.initialized)
 		set_macros()
 	// [/SIERRA-ADD]
+	invoke_async(src, PROC_REF(acquire_dpi))
 	// This turns out to be a touch too much when a bunch of people are connecting at once from a restart during init.
 	if (GAME_STATE & RUNLEVELS_DEFAULT)
 		spawn()
@@ -262,6 +281,14 @@
 	//DISCONNECT//
 	//////////////
 /client/Del()
+	SStgui?.close_user_uis(mob, logout = TRUE)
+	for(var/window_id in tgui_windows.Copy())
+		qdel(tgui_windows[window_id])
+	QDEL_NULL(tgui_credits)
+	tgui_windows = null
+	sent_assets = null
+	completed_asset_jobs = null
+	pending_asset_jobs = null
 	if (!QDELETED(src))
 		Destroy()
 	return ..()
@@ -396,8 +423,17 @@
 
 //Sends resource files to client cache
 /client/proc/getFiles()
-	for(var/file in args)
-		send_rsc(src, file, null)
+	var/list/assets = list()
+	for(var/resource in args)
+		var/resource_path = "[resource]"
+		var/datum/asset_cache_item/prepared = SSassets.client_resources[resource]
+		if(prepared)
+			assets[prepared.name] = prepared
+			continue
+		var/list/path_parts = splittext(resource_path, "/")
+		var/asset_name = path_parts[length(path_parts)]
+		assets[asset_name] = register_asset(asset_name, resource)
+	SSassets.transport.send_assets(src, assets)
 
 //send resources to the client. It's here in its own proc so we can move it around easiliy if need be
 /client/proc/send_resources()
@@ -469,7 +505,7 @@
 
 /client/proc/after_send_resources()
 	// [SIERRA-EDIT] - TGUI - Validate cached assets before donor transport preload.
-	show_browser(src, 'mods/tgui/resources/validate_assets.html', "window=asset_cache_browser")
+	show_browser(src, 'tgui/resources/validate_assets.html', "window=asset_cache_browser")
 	if(config.asset_simple_preload)
 		addtimer(new Callback(SSassets.transport, TYPE_PROC_REF(/datum/asset_transport, send_assets_slow), src, SSassets.transport.preload), 5 SECONDS)
 	// [/SIERRA-EDIT]

@@ -48,17 +48,56 @@ SUBSYSTEM_DEF(modpacks)
 
 	if(length(SSmodpacks.loaded_modpacks))
 		var/datum/nano_module/modlist/modlist_panel = new /datum/nano_module/modlist(mob)
-		modlist_panel.ui_interact(mob)
+// [SIERRA-EDIT] - Open TGUI ModlistPanel instead of NanoUI
+		modlist_panel.tgui_interact(mob)
+// [/SIERRA-EDIT]
 	else
 		to_chat(src, SPAN_WARNING("Этот сервер не использует какие-либо модификации."))
 
-GLOBAL_TYPED_NEW(modlist_state, /datum/topic_state/modlist)
+// [SIERRA-EDIT] - Migrate modlist_state from NanoUI topic_state to TGUI state
+GLOBAL_TYPED_NEW(modlist_state, /datum/tgui_state/modlist)
 
-/datum/topic_state/modlist/can_use_topic(src_object, mob/user)
+/datum/tgui_state/modlist/can_use_topic(src_object, mob/user)
 	return STATUS_INTERACTIVE
+// [/SIERRA-EDIT]
 
 /datum/nano_module/modlist
 
+// [SIERRA-EDIT] - Replace NanoUI handler (fixing original manifest typo) with TGUI backend
+/datum/nano_module/modlist/tgui_state(mob/user)
+	return GLOB.modlist_state
+
+/datum/nano_module/modlist/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ModlistPanel", "Список модификаций")
+		ui.set_autoupdate(FALSE)
+		ui.open()
+
+/datum/nano_module/modlist/tgui_static_data(mob/user)
+	var/list/mods = list()
+	for(var/modpack in SSmodpacks.loaded_modpacks)
+		var/singleton/modpack/mod = SSmodpacks.loaded_modpacks[modpack]
+		if(mod?.name)
+			mods += list(list(
+				"name" = mod.name,
+				"description" = mod.desc ? mod.desc : "Нет описания",
+				"author" = mod.author ? mod.author : "Нет автора",
+			))
+	return list("mods" = mods)
+
+/datum/nano_module/modlist/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.modlist_state)
+	tgui_interact(user)
+
+/datum/nano_module/modlist/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	return FALSE
+// [/SIERRA-EDIT]
+
+// [SIERRA-REMOVE] - Replaced NanoUI CanUseTopic (with manifest typo) and Topic with TGUI
+/*
 /datum/nano_module/manifest/CanUseTopic(mob/user, datum/topic_state/state = GLOB.modlist_state)
 	. = ..()
 
@@ -82,3 +121,5 @@ GLOBAL_TYPED_NEW(modlist_state, /datum/topic_state/modlist)
 	if(..())
 		return TRUE
 	return TRUE
+*/
+// [/SIERRA-REMOVE]

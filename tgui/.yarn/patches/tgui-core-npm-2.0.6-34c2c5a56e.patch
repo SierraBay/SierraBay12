@@ -1,0 +1,38 @@
+diff --git a/dist/components/RestrictedInput.js b/dist/components/RestrictedInput.js
+index fda00e46cb0baf4f8e864f927f166262b81247cb..5b8f5d44de753670c929f3f67643119f0138af4c 100644
+--- a/dist/components/RestrictedInput.js
++++ b/dist/components/RestrictedInput.js
+@@ -107,9 +107,12 @@ class B extends N {
+       t,
+       e,
+       n
+-    )), (this.props.autoFocus || this.props.autoSelect) && setTimeout(() => {
++    )), (this.props.autoFocus || this.props.autoSelect) && (this.focusTimer = setTimeout(() => {
+       o.focus(), this.props.autoSelect && o.select();
+-    }, 1);
++    }, 1));
++  }
++  componentWillUnmount() {
++    clearTimeout(this.focusTimer);
+   }
+   componentDidUpdate(e, t) {
+     var c, p;
+@@ -125,7 +128,7 @@ class B extends N {
+     this.setState({ editing: e });
+   }
+   render() {
+-    const { props: e } = this, { onChange: t, onEnter: n, onInput: i, onBlur: o, value: r, ...l } = e, { className: a, fluid: u, monospace: c, ...p } = l;
++    const { props: e } = this, { onChange: t, onEnter: n, onInput: i, onBlur: o, value: r, autoFocus, autoSelect, allowFloats, minValue, maxValue, onEscape, ...l } = e, { className: a, fluid: u, monospace: c, ...p } = l;
+     return /* @__PURE__ */ E(
+       F,
+       {
+@@ -148,7 +151,8 @@ class B extends N {
+               onBlur: this.handleBlur,
+               onKeyDown: this.handleKeyDown,
+               ref: this.inputRef,
+-              type: "number | string"
++              type: "text",
++              inputMode: allowFloats ? "decimal" : "numeric"
+             }
+           )
+         ]

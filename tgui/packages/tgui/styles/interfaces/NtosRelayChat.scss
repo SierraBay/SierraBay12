@@ -1,0 +1,449 @@
+.NtosRelayChat {
+  --relay-bg: color-mix(in srgb, var(--color-base) 94%, var(--color-text));
+  --relay-panel: color-mix(in srgb, var(--color-base) 85%, var(--color-text));
+  --relay-line: color-mix(in srgb, var(--color-base) 73%, var(--color-text));
+  --relay-muted: color-mix(in srgb, var(--color-text) 76%, var(--color-base));
+  --relay-accent: color-mix(
+    in srgb,
+    var(--color-primary) 48%,
+    var(--color-text)
+  );
+  --relay-own: color-mix(in srgb, var(--color-primary) 42%, var(--relay-panel));
+  display: grid;
+  grid-template-columns: clamp(204px, 32%, 264px) minmax(0, 1fr);
+  height: 100%;
+  background: var(--relay-bg);
+  color: var(--color-text);
+  line-height: 1.4;
+
+  button,
+  input,
+  summary {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--relay-accent);
+    outline-offset: -2px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  small,
+  time {
+    color: var(--relay-muted);
+    font-size: 11px;
+  }
+}
+
+.NtosRelayChat__sidebar,
+.NtosRelayChat__main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.NtosRelayChat__sidebar {
+  border-inline-end: 1px solid var(--relay-line);
+}
+
+.NtosRelayChat__bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--relay-line);
+}
+
+.NtosRelayChat__mark,
+.NtosRelayChat__channelIcon,
+.NtosRelayChat__accountIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--relay-panel);
+  color: var(--relay-accent);
+}
+
+.NtosRelayChat__mark {
+  background: var(--relay-own);
+  color: var(--color-text);
+}
+
+.NtosRelayChat__label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+
+  > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.NtosRelayChat__iconButton,
+.NtosRelayChat__menu summary {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--relay-muted);
+
+  &:hover:not(:disabled) {
+    background: var(--relay-panel);
+    color: var(--color-text);
+  }
+}
+
+.NtosRelayChat__back {
+  display: none;
+}
+
+.NtosRelayChat__search,
+.NtosRelayChat__composer input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--relay-line);
+  border-radius: 4px;
+  background: var(--relay-bg);
+
+  input {
+    width: 100%;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+  }
+
+  &:focus-within {
+    border-color: var(--relay-accent);
+  }
+
+  input::placeholder,
+  &::placeholder {
+    color: var(--relay-muted);
+  }
+}
+
+.NtosRelayChat__search {
+  margin: 12px 12px 8px;
+  color: var(--relay-muted);
+
+  input {
+    min-width: 0;
+    color: var(--color-text);
+  }
+}
+
+.NtosRelayChat__channels,
+.NtosRelayChat__transcript {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.NtosRelayChat__channels {
+  padding: 0 8px;
+}
+
+.NtosRelayChat__channel {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  text-align: start;
+
+  &:hover {
+    background: var(--relay-panel);
+  }
+
+  &[aria-current='true'] {
+    border-inline-start-color: var(--relay-accent);
+    background: var(--relay-own);
+  }
+}
+
+.NtosRelayChat__listEmpty {
+  margin: 8px;
+  color: var(--relay-muted);
+}
+
+.NtosRelayChat__account {
+  border-top: 1px solid var(--relay-line);
+  border-bottom: 0;
+}
+
+.NtosRelayChat__menu {
+  position: relative;
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.NtosRelayChat__popover {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: 200px;
+  padding: 4px;
+  border: 1px solid var(--relay-line);
+  border-radius: 6px;
+  background: var(--relay-panel);
+
+  > strong {
+    display: block;
+    padding: 8px;
+  }
+
+  > button {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    text-align: start;
+
+    &:hover:not(:disabled) {
+      background: var(--relay-bg);
+    }
+  }
+}
+
+.NtosRelayChat__menu--account .NtosRelayChat__popover {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.NtosRelayChat__members {
+  max-height: 112px;
+  margin: 0;
+  overflow: auto;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--relay-line);
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.NtosRelayChat__transcript,
+.NtosRelayChat__empty {
+  background: var(--color-base);
+}
+
+.NtosRelayChat__messages {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: end;
+  gap: 8px;
+  padding: 16px;
+}
+
+.NtosRelayChat__message {
+  align-self: flex-start;
+  max-width: 86%;
+  padding: 8px 12px;
+  border: 1px solid var(--relay-line);
+  border-radius: 4px 8px 8px;
+  background: var(--relay-panel);
+  overflow-wrap: anywhere;
+  user-select: text;
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.NtosRelayChat__message--own {
+  align-self: flex-end;
+  border-radius: 8px 4px 8px 8px;
+  background: var(--relay-own);
+}
+
+.NtosRelayChat__event {
+  margin: 0;
+  padding: 4px 8px;
+  color: var(--relay-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.NtosRelayChat__empty {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--relay-muted);
+  text-align: center;
+
+  .Icon {
+    color: var(--relay-accent);
+    font-size: 20px;
+  }
+
+  strong {
+    color: var(--color-text);
+  }
+}
+
+.NtosRelayChat__composer {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--relay-line);
+
+  input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--relay-accent);
+    color: var(--color-base);
+
+    &:hover:not(:disabled) {
+      background: var(--color-text);
+    }
+  }
+}
+
+.theme-ntOS95 .NtosRelayChat {
+  --relay-bg: var(--95-background);
+  --relay-panel: #e2e2e2;
+  --relay-line: #808080;
+  --relay-muted: #444;
+  --relay-accent: var(--color-primary);
+  --relay-own: #e3eafa;
+
+  button,
+  summary,
+  .NtosRelayChat__message,
+  .NtosRelayChat__search,
+  .NtosRelayChat__composer input,
+  .NtosRelayChat__popover,
+  .NtosRelayChat__mark,
+  .NtosRelayChat__channelIcon,
+  .NtosRelayChat__accountIcon {
+    border-radius: 0;
+  }
+
+  .NtosRelayChat__transcript,
+  .NtosRelayChat__empty,
+  .NtosRelayChat__search,
+  .NtosRelayChat__composer input {
+    border: 2px inset var(--95-outline);
+    background: var(--color-white);
+  }
+
+  .NtosRelayChat__iconButton,
+  .NtosRelayChat__menu summary,
+  .NtosRelayChat__composer button,
+  .NtosRelayChat__popover {
+    border: 2px outset var(--95-outline);
+    background: var(--relay-bg);
+    color: var(--color-text);
+  }
+
+  .NtosRelayChat__iconButton:active,
+  .NtosRelayChat__menu[open] summary,
+  .NtosRelayChat__composer button:active {
+    border-style: inset;
+  }
+
+  .NtosRelayChat__channel[aria-current='true'] {
+    border-inline-start-color: var(--relay-accent);
+    background: var(--relay-accent);
+    color: var(--color-white);
+
+    small,
+    .NtosRelayChat__channelIcon {
+      color: inherit;
+    }
+
+    .NtosRelayChat__channelIcon {
+      background: transparent;
+    }
+  }
+
+  .NtosRelayChat__channel[aria-current='true']:focus-visible {
+    outline: 1px dotted var(--color-white);
+    outline-offset: -3px;
+  }
+}
+
+@media (max-width: 520px) {
+  .NtosRelayChat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .NtosRelayChat__sidebar,
+  .NtosRelayChat--showChannels .NtosRelayChat__main {
+    display: none;
+  }
+
+  .NtosRelayChat--showChannels .NtosRelayChat__sidebar {
+    display: flex;
+  }
+
+  .NtosRelayChat__back {
+    display: grid;
+  }
+}

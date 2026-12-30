@@ -22,53 +22,47 @@
 
 /obj/machinery/body_scan_display/proc/add_new_scan(list/scan)
 	bodyscans += list(scan.Copy())
-	updateUsrDialog()
+	SStgui.update_uis(src)
 
-/obj/machinery/body_scan_display/OnTopic(mob/user as mob, href_list)
-	//[SIERRA-ADD]
-	if(href_list["set_tab"])
-		if(href_list["set_tab"] in list("vitals", "organs", "reagents", "trauma"))
-			active_tab = href_list["set_tab"]
-			return TOPIC_REFRESH
-		return TOPIC_HANDLED
-	//[/SIERRA-ADD]
-	if(href_list["view"])
-		var/selection = text2num(href_list["view"])
-		if(is_valid_index(selection, bodyscans))
-			selected = selection
-			return TOPIC_REFRESH
-		return TOPIC_HANDLED
-	if(href_list["delete"])
-		var/selection = text2num(href_list["delete"])
-		if(!is_valid_index(selection, bodyscans))
-			return TOPIC_HANDLED
+/obj/machinery/body_scan_display/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/body_scan_display/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "BodyScanner", "Body Scan Display")
+		ui.open()
+
+/obj/machinery/body_scan_display/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/report = body_scan_report(selected ? bodyscans[selected] : null, user, active_tab)
+	var/list/scans = list()
+	for(var/list/scan in bodyscans)
+		scans += list(list("name" = scan["name"], "time" = scan["time"], "id" = "\ref[scan]"))
+	report["scans"] = scans
+	report["selected"] = selected
+	return report
+
+/obj/machinery/body_scan_display/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(inoperable())
+		return FALSE
+	if(action == "set_tab" && (params["tab"] in list("vitals", "organs", "reagents", "trauma")))
+		active_tab = params["tab"]
+		return TRUE
+	var/selection = params["index"]
+	if(!isnum(selection) || selection != round(selection) || !is_valid_index(selection, bodyscans) || params["id"] != "\ref[bodyscans[selection]]")
+		return FALSE
+	if(action == "view")
+		selected = selection
+		return TRUE
+	if(action == "delete")
 		if(selected == selection)
 			selected = 0
 		else if(selected > selection)
 			selected--
-		bodyscans -= list(bodyscans[selection])
-		return TOPIC_REFRESH
-
-/obj/machinery/body_scan_display/interface_interact(user)
-	ui_interact(user)
-	return TRUE
-
-/obj/machinery/body_scan_display/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open=1)
-	var/list/data = list()
-	data["scans"] = bodyscans
-	data["selected"] = selected
-	data["active_tab"] = active_tab		//[SIERRA-ADD]
-
-	if(selected > 0)
-		data["scan_header"] = display_medical_data_header(bodyscans[selected], user.get_skill_value(SKILL_MEDICAL))
-		data["scan_health"] = display_medical_data_health(bodyscans[selected], user.get_skill_value(SKILL_MEDICAL))
-		data["scan_body"] = display_medical_data_body(bodyscans[selected], user.get_skill_value(SKILL_MEDICAL))
-	else
-		data["scan_header"] = "&nbsp;"
-		data["scan_health"] = "&nbsp;"
-		data["scan_body"] = "&nbsp;"
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "body_scan_display.tmpl", "Body Scan Display Console", 600, 800)
-		ui.set_initial_data(data)
-		ui.open()
+		bodyscans.Cut(selection, selection + 1)
+		return TRUE
+	return FALSE

@@ -84,57 +84,17 @@
 		game_phase = CURER_PHASE_READY
 		to_chat(user, SPAN_NOTICE("You insert \the [dish] into \the [src]."))
 		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 		return
 
 	return ..()
 
 /obj/machinery/computer/curer/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/curer/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	user.set_machine(src)
-
-	var/list/data = list()
-	data["phase"] = game_phase
-	data["integrity"] = integrity
-	data["max_integrity"] = CURER_MAX_INTEGRITY
-	data["has_dish"] = !!loaded_dish
-
-	if(loaded_dish && loaded_dish.virus2)
-		data["virus_name"] = loaded_dish.virus2.name()
-
-	if(game_phase == CURER_PHASE_GAME)
-		data["subphase"] = game_subphase
-		data["hint"] = hint_text
-		data["targets_total"] = LAZYLEN(target_antigens)
-		data["targets_found"] = LAZYLEN(found_antigens)
-		data["current_round"] = current_round
-		data["max_rounds"] = max_rounds
-		data["mutation_flash"] = mutation_flash
-		var/list/grid_data = list()
-		for(var/i = 1 to LAZYLEN(grid_cells))
-			var/list/cell = grid_cells[i]
-			var/display_code = cell["code"]
-			// During pick phase, hide unrevealed cells
-			if(game_subphase == CURER_SUBPHASE_PICK && cell["state"] == 0)
-				display_code = "??"
-			grid_data += list(list(
-				"code" = display_code,
-				"index" = cell["index"],
-				"state" = cell["state"]
-			))
-		data["grid"] = grid_data
-
-	if(game_phase == CURER_PHASE_SYNTHESIZING)
-		data["synth_progress"] = CURER_SYNTH_TICKS - synthesis_ticks
-		data["synth_max"] = CURER_SYNTH_TICKS
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "mods-vaccine_synthesizer.tmpl", "Vaccine Synthesizer", 460, 520)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/machinery/computer/curer/Process()
 	if(stat & (MACHINE_STAT_NOPOWER|MACHINE_IS_BROKEN(src)))
@@ -144,7 +104,7 @@
 		synthesis_ticks--
 		if(synthesis_ticks <= 0)
 			complete_synthesis()
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 	if(game_phase == CURER_PHASE_GAME)
 		// Clear mutation flash after one tick
@@ -156,7 +116,7 @@
 			if(reveal_timer <= 0)
 				game_subphase = CURER_SUBPHASE_PICK
 				mutation_timer = mutation_interval
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 
 		else if(game_subphase == CURER_SUBPHASE_PICK)
 			// Grid mutation timer
@@ -164,7 +124,7 @@
 			if(mutation_timer <= 0)
 				mutate_grid()
 				mutation_timer = mutation_interval
-				SSnano.update_uis(src)
+			SStgui.update_uis(src)
 
 /obj/machinery/computer/curer/OnTopic(mob/user, href_list)
 	if(href_list["close"])
@@ -413,4 +373,141 @@
 #undef CURER_SUBPHASE_PICK
 #undef CURER_MAX_INTEGRITY
 #undef CURER_GRID_SIZE
+#undef CURER_SYNTH_TICKS
+
+// Local copies of curer constants (original file #undefs them at EOF).
+#define CURER_PHASE_IDLE         0
+
+#define CURER_PHASE_READY        1
+
+#define CURER_PHASE_GAME         2
+
+#define CURER_PHASE_SYNTHESIZING 3
+
+#define CURER_PHASE_COMPLETE     4
+
+#define CURER_PHASE_FAILED       5
+
+#define CURER_SUBPHASE_REVEAL    0
+
+#define CURER_SUBPHASE_PICK      1
+
+#define CURER_MAX_INTEGRITY  3
+
+#define CURER_SYNTH_TICKS    5
+
+/obj/machinery/computer/curer/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/computer/curer/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "VaccineSynthesizer", "Vaccine Synthesizer")
+		ui.open()
+
+/obj/machinery/computer/curer/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = list(
+		"phase" = game_phase,
+		"integrity" = integrity,
+		"max_integrity" = CURER_MAX_INTEGRITY,
+		"has_dish" = !!loaded_dish,
+		"virus_name" = (loaded_dish && loaded_dish.virus2) ? loaded_dish.virus2.name() : null,
+	)
+
+	if(game_phase == CURER_PHASE_GAME)
+		data["subphase"] = game_subphase
+		data["hint"] = hint_text
+		data["targets_total"] = LAZYLEN(target_antigens)
+		data["targets_found"] = LAZYLEN(found_antigens)
+		data["current_round"] = current_round
+		data["max_rounds"] = max_rounds
+		data["mutation_flash"] = !!mutation_flash
+		data["reveal_timer"] = reveal_timer
+		data["reveal_duration"] = reveal_duration
+		var/list/grid_data = list()
+		for(var/i in 1 to LAZYLEN(grid_cells))
+			var/list/cell = grid_cells[i]
+			var/display_code = cell["code"]
+			// During pick phase, hide unrevealed cells server-side.
+			if(game_subphase == CURER_SUBPHASE_PICK && cell["state"] == 0)
+				display_code = "??"
+			grid_data += list(list(
+				"code" = display_code,
+				"index" = cell["index"],
+				"state" = cell["state"],
+			))
+		data["grid"] = grid_data
+
+	if(game_phase == CURER_PHASE_SYNTHESIZING)
+		data["synth_progress"] = CURER_SYNTH_TICKS - synthesis_ticks
+		data["synth_max"] = CURER_SYNTH_TICKS
+
+	return data
+
+/obj/machinery/computer/curer/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("begin")
+			if(game_phase == CURER_PHASE_READY && loaded_dish && loaded_dish.virus2)
+				start_game()
+				return TRUE
+			return FALSE
+
+		if("pick")
+			if(game_phase != CURER_PHASE_GAME || game_subphase != CURER_SUBPHASE_PICK)
+				return FALSE
+			var/raw_idx = params["index"]
+			var/idx = isnum(raw_idx) ? raw_idx : text2num(raw_idx)
+			if(!isnum(idx))
+				return FALSE
+			idx = round(idx)
+			if(idx < 1 || idx > LAZYLEN(grid_cells))
+				return FALSE
+			var/list/cell = grid_cells[idx]
+			if(!islist(cell) || cell["state"] != 0)
+				return FALSE
+			handle_pick(idx, ui.user)
+			return TRUE
+
+		if("retry")
+			if(game_phase == CURER_PHASE_FAILED && loaded_dish && loaded_dish.virus2)
+				start_game()
+				return TRUE
+			return FALSE
+
+		if("eject")
+			if(game_phase != CURER_PHASE_SYNTHESIZING && loaded_dish)
+				eject_dish()
+				return TRUE
+			return FALSE
+
+		if("collect")
+			if(game_phase == CURER_PHASE_COMPLETE)
+				reset_state()
+				return TRUE
+			return FALSE
+
+	return FALSE
+
+#undef CURER_PHASE_IDLE
+
+#undef CURER_PHASE_READY
+
+#undef CURER_PHASE_GAME
+
+#undef CURER_PHASE_SYNTHESIZING
+
+#undef CURER_PHASE_COMPLETE
+
+#undef CURER_PHASE_FAILED
+
+#undef CURER_SUBPHASE_REVEAL
+
+#undef CURER_SUBPHASE_PICK
+
+#undef CURER_MAX_INTEGRITY
+
 #undef CURER_SYNTH_TICKS

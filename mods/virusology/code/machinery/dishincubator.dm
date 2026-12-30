@@ -27,6 +27,7 @@
 
 		user.visible_message("[user] adds \a [O] to \the [src]!", "You add \a [O] to \the [src]!")
 		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 		src.attack_hand(user)
 		return
@@ -42,50 +43,16 @@
 
 		user.visible_message("[user] adds \a [O] to \the [src]!", "You add \a [O] to \the [src]!")
 		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 		src.attack_hand(user)
 
 /obj/machinery/disease2/incubator/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/disease2/incubator/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	user.set_machine(src)
-
-	var/data[0]
-	data["chemicals_inserted"] = !!beaker
-	data["dish_inserted"] = !!dish
-	data["food_supply"] = foodsupply
-	data["radiation"] = radiation
-	data["toxins"] = min(toxins, 100)
-	data["on"] = on
-	data["system_in_use"] = foodsupply > 0 || radiation > 0 || toxins > 0
-	data["chemical_volume"] = beaker ? beaker.reagents.total_volume : 0
-	data["max_chemical_volume"] = beaker ? beaker.volume : 1
-	data["virus"] = dish ? dish.virus2 : null
-	data["growth"] = dish ? min(dish.growth, 100) : 0
-	data["infection_rate"] = dish && dish.virus2 ? dish.virus2.infectionchance * 10 : 0
-	data["analysed"] = dish && dish.analysed ? 1 : 0
-	data["can_breed_virus"] = null
-	data["blood_already_infected"] = null
-
-	if (beaker)
-		var/datum/reagent/blood/B = locate(/datum/reagent/blood) in beaker.reagents.reagent_list
-		data["can_breed_virus"] = dish && dish.virus2 && B
-
-		if (B)
-			if (!B.data["virus2"])
-				B.data["virus2"] = list()
-
-			var/list/virus = B.data["virus2"]
-			for (var/ID in virus)
-				data["blood_already_infected"] = virus[ID]
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "mods-dish_incubator.tmpl", src.name, 400, 600)
-		ui.set_initial_data(data)
-		ui.open()
+	tgui_interact(user)
 
 /obj/machinery/disease2/incubator/Process()
 	..()
@@ -103,7 +70,7 @@
 
 			foodsupply -= 1
 			dish.growth += 3
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 
 		if(radiation > 0)
 			threshold_mod++
@@ -117,19 +84,19 @@
 			else if(prob(5))
 				dish.virus2.minormutate()
 			radiation -= 1
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 		if(toxins && prob(5))
 			dish.virus2.infectionchance -= 1
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 		if(toxins > 70)
 			dish.growth = 0
 			dish.virus2 = null
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 		infect_nearby(dish.virus2, 20 * 2**threshold_mod)
 	else if(!dish)
 		on = 0
 		icon_state = "incubator"
-		SSnano.update_uis(src)
+		SStgui.update_uis(src)
 
 	if(beaker)
 		if (foodsupply < 100 && beaker.reagents.has_reagent(/datum/reagent/nutriment/virus_food))
@@ -138,7 +105,7 @@
 
 			beaker.reagents.remove_reagent(/datum/reagent/nutriment/virus_food, food_taken)
 			foodsupply = min(100, foodsupply+(food_taken * 2))
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 
 		if ((locate(/datum/reagent/toxin) in beaker.reagents.reagent_list) && toxins < 100)
 			for(var/datum/reagent/toxin/T in beaker.reagents.reagent_list)
@@ -147,7 +114,7 @@
 				if(toxins > 100)
 					toxins = 100
 					break
-			SSnano.update_uis(src)
+			SStgui.update_uis(src)
 
 /obj/machinery/disease2/incubator/OnTopic(mob/user, href_list)
 	operator_skill = user.get_skill_value(core_skill)
@@ -199,3 +166,108 @@
 
 		ping("\The [src] pings, \"Injection complete.\"")
 		return TOPIC_REFRESH
+
+/obj/machinery/disease2/incubator/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/disease2/incubator/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PathogenicIncubator", "Pathogenic Incubator")
+		ui.open()
+
+/obj/machinery/disease2/incubator/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/has_virus = !!(dish && dish.virus2)
+	var/list/data = list(
+		"chemicals_inserted" = !!beaker,
+		"beaker_name" = beaker ? beaker.name : null,
+		"dish_inserted" = !!dish,
+		"food_supply" = foodsupply,
+		"radiation" = radiation,
+		"toxins" = min(toxins, 100),
+		"on" = !!on,
+		"system_in_use" = !!(foodsupply > 0 || radiation > 0 || toxins > 0),
+		"chemical_volume" = (beaker && beaker.reagents) ? beaker.reagents.total_volume : 0,
+		"max_chemical_volume" = beaker ? max(beaker.volume, 1) : 1,
+		"has_virus" = has_virus,
+		"growth" = dish ? min(dish.growth, 100) : 0,
+		"infection_rate" = (has_virus && dish.analysed) ? dish.virus2.infectionchance * 10 : null,
+		"analysed" = !!(dish && dish.analysed),
+		"has_blood" = FALSE,
+		"can_breed_virus" = FALSE,
+		"blood_already_infected" = FALSE,
+	)
+
+	if(beaker && beaker.reagents)
+		var/datum/reagent/blood/B = locate(/datum/reagent/blood) in beaker.reagents.reagent_list
+		if(B)
+			data["has_blood"] = TRUE
+			data["can_breed_virus"] = has_virus
+			if(!islist(B.data))
+				B.data = list()
+			if(!islist(B.data["virus2"]))
+				B.data["virus2"] = list()
+			var/list/virus = B.data["virus2"]
+			data["blood_already_infected"] = !!length(virus)
+
+	return data
+
+/obj/machinery/disease2/incubator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	operator_skill = ui.user.get_skill_value(core_skill)
+
+	switch(action)
+		if("ejectchem")
+			if(!beaker)
+				return FALSE
+			beaker.dropInto(loc)
+			beaker = null
+			return TRUE
+
+		if("power")
+			if(!on && !dish)
+				return FALSE
+			on = !on
+			icon_state = on ? "incubator_on" : "incubator"
+			return TRUE
+
+		if("ejectdish")
+			if(!dish)
+				return FALSE
+			dish.dropInto(loc)
+			dish = null
+			on = 0
+			icon_state = "incubator"
+			return TRUE
+
+		if("rad")
+			radiation = min(100, radiation + 10)
+			return TRUE
+
+		if("flush")
+			if(!(foodsupply > 0 || radiation > 0 || toxins > 0))
+				return FALSE
+			radiation = 0
+			toxins = 0
+			foodsupply = 0
+			return TRUE
+
+		if("virus")
+			if(!dish || !dish.virus2 || !beaker || !beaker.reagents)
+				return FALSE
+			var/datum/reagent/blood/B = locate(/datum/reagent/blood) in beaker.reagents.reagent_list
+			if(!B)
+				return FALSE
+			if(!islist(B.data))
+				B.data = list()
+			if(!islist(B.data["virus2"]))
+				B.data["virus2"] = list()
+			var/list/virus = list("[dish.virus2.uniqueID]" = dish.virus2.getcopy())
+			B.data["virus2"] += virus
+			ping("\The [src] pings, \"Injection complete.\"")
+			return TRUE
+
+	return FALSE

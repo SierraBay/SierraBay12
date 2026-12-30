@@ -16,26 +16,7 @@
 			child_names[tags[i]] = names[i]
 
 /obj/machinery/embedded_controller/radio/docking_port_multi/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-	var/datum/computer/file/embedded_program/docking/multi/docking_program = program
-
-	var/list/airlocks[length(child_names)]
-	var/i = 1
-	for (var/child_tag in child_names)
-		airlocks[i++] = list("name"=child_names[child_tag], "override_enabled"=(docking_program.children_override[child_tag] == "enabled"))
-
-	data = list(
-		"docking_status" = docking_program.get_docking_status(),
-		"airlocks" = airlocks,
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-
-	if (!ui)
-		ui = new(user, src, ui_key, "multi_docking_console.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 /obj/machinery/embedded_controller/radio/docking_port_multi/Topic(href, href_list)
 	return 1 // Apparently we swallow all input (this is corrected legacy code)
@@ -50,23 +31,62 @@
 	tag_secure = 1
 
 /obj/machinery/embedded_controller/radio/airlock/docking_port_multi/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-	var/datum/computer/file/embedded_program/airlock/multi_docking/airlock_program
+	tgui_interact(user)
 
-	data = list(
+/obj/machinery/embedded_controller/radio/docking_port_multi/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/embedded_controller/radio/docking_port_multi/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MultiDockingConsole", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/docking_port_multi/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/computer/file/embedded_program/docking/multi/docking_program = program
+	if(!istype(docking_program))
+		return list("offline" = TRUE, "airlocks" = list())
+	var/list/airlocks = list()
+	for(var/child_tag in child_names)
+		airlocks += list(list(
+			"name" = child_names[child_tag],
+			"override_enabled" = (docking_program.children_override[child_tag] == "enabled"),
+		))
+	return list(
+		"docking_status" = docking_program.get_docking_status(),
+		"airlocks" = airlocks,
+	)
+
+/obj/machinery/embedded_controller/radio/airlock/docking_port_multi/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "DockingAirlockController", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/airlock/docking_port_multi/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	// Fix pre-existing unassigned airlock_program bug from core file
+	var/datum/computer/file/embedded_program/airlock/multi_docking/airlock_program = program
+	if(!istype(airlock_program))
+		return list("offline" = TRUE)
+	return list(
+		"name" = name,
 		"chamber_pressure" = round(airlock_program.memory["chamber_sensor_pressure"]),
 		"exterior_status" = airlock_program.memory["exterior_status"],
 		"interior_status" = airlock_program.memory["interior_status"],
-		"processing" = airlock_program.memory["processing"],
+		"processing" = !!airlock_program.memory["processing"],
 		"docking_status" = airlock_program.master_status,
-		"airlock_disabled" = (airlock_program.docking_enabled && !airlock_program.override_enabled),
-		"override_enabled" = airlock_program.override_enabled,
+		"airlock_disabled" = !!(airlock_program.docking_enabled && !airlock_program.override_enabled),
+		"override_enabled" = !!airlock_program.override_enabled,
+		"can_dock" = FALSE,
 	)
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-
-	if (!ui)
-		ui = new(user, src, ui_key, "docking_airlock_console.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+/obj/machinery/embedded_controller/radio/airlock/docking_port_multi/get_tgui_allowed_commands()
+	var/static/list/allowed_commands = list(
+		"toggle_override",
+		"cycle_ext",
+		"cycle_int",
+		"force_ext",
+		"force_int",
+		"abort",
+	)
+	return allowed_commands

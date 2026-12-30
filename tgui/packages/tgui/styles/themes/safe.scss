@@ -1,0 +1,46 @@
+.theme-safe:root {
+  --color-base: #222b3a;
+  --color-primary: #3d566b;
+  --base-gradient-spread: 1;
+  --section-background: #b2ae74;
+  --titlebar-background: #35435a;
+
+  .Layout__content {
+    background-image: none;
+  }
+
+  .Section {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    --color-label: #222005;
+    --color-text: #191707;
+    --button-color-transparent: #191707;
+    font-style: italic;
+    color: black;
+    box-shadow: 5px 5px #111111;
+    background-image: linear-gradient(to bottom, #b2ae74 0%, #8e8b5d 100%);
+    transform: rotate(-1deg);
+
+    &__title {
+      padding-bottom: 0;
+      border: 0;
+    }
+
+    &:before {
+      content: ' ';
+      display: block;
+      width: 24px;
+      height: 40px;
+      background-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #ffffff 100%
+      );
+      box-shadow: 1px 1px #111111;
+      opacity: 0.2;
+      position: absolute;
+      top: -30px;
+      left: calc(50% - 12px);
+      transform: rotate(-5deg);
+    }
+  }
+}

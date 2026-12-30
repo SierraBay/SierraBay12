@@ -1,4 +1,6 @@
 /mob/Destroy()
+	SStgui?.close_user_uis(src)
+	SSnano?.close_user_uis(src)
 	STOP_PROCESSING_MOB(src)
 	GLOB.dead_mobs -= src
 	GLOB.alive_mobs -= src

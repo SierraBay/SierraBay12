@@ -66,7 +66,7 @@
 
 
 /obj/machinery/jukebox/custom_tape/interface_interact(mob/user)
-	jukebox.ui_interact(user)
+	jukebox.tgui_interact(user)
 	return TRUE
 
 /obj/machinery/jukebox/custom_tape/use_tool(obj/item/tool, mob/user, list/click_params)
@@ -102,28 +102,6 @@
 	icon_state = "jukebox2"
 	pixel_x = 0
 
-
-// SIERRA TODO: Move to corecode or override
-/datum/jukebox/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui, force_open = TRUE, datum/topic_state/state = GLOB.default_state)//, datum/topic_state/state = GLOB.jukebox_state)
-	var/list/data_tracks = list()
-	for (var/i = 1 to length(tracks))
-		var/datum/jukebox_track/track = tracks[i]
-		data_tracks += list(list("track" = track.title, "index" = i))
-	var/datum/jukebox_track/track = tracks[index]
-	var/list/data = list(
-		"track" = track.title,
-		"playing" = playing,
-		"volume" = volume,
-		"tracks" = data_tracks
-	)
-	if(istype(owner, /obj/machinery/jukebox/custom_tape))
-		var/obj/machinery/jukebox/custom_tape/J = owner
-		data["tape"] = J.tape
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new (user, src, ui_key, template, ui_title, ui_width, ui_height, state = state)
-		ui.set_initial_data(data)
-		ui.open()
 
 /datum/jukebox/Topic(href, href_list)
 	switch ("[href_list["act"]]")

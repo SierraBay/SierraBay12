@@ -5,23 +5,7 @@
 	var/tag_door
 
 /obj/machinery/embedded_controller/radio/simple_docking_controller/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/data[0]
-	var/datum/computer/file/embedded_program/docking/simple/docking_program = program
-
-	data = list(
-		"docking_status" = docking_program.get_docking_status(),
-		"override_enabled" = docking_program.override_enabled,
-		"door_state" = 	docking_program.memory["door_status"]["state"],
-		"door_lock" = 	docking_program.memory["door_status"]["lock"],
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-
-	if (!ui)
-		ui = new(user, src, ui_key, "simple_docking_console.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 //A docking controller program for a simple door based docking port
 /datum/computer/file/embedded_program/docking/simple
@@ -140,3 +124,37 @@
 	src.program:initiate_undocking()
 
 */
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "SimpleDockingConsole", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/computer/file/embedded_program/docking/simple/docking_program = program
+	if(!istype(docking_program))
+		return list("offline" = TRUE)
+	var/list/door_status = docking_program.memory["door_status"]
+	return list(
+		"docking_status" = docking_program.get_docking_status(),
+		"override_enabled" = !!docking_program.override_enabled,
+		"door_state" = islist(door_status) ? door_status["state"] : "unknown",
+		"door_lock" = islist(door_status) ? door_status["lock"] : "unknown",
+	)
+
+/obj/machinery/embedded_controller/radio/simple_docking_controller/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!istype(program))
+		return FALSE
+	if(!(action in list("force_door", "toggle_override")))
+		return FALSE
+	if(program.receive_user_command(action))
+		add_fingerprint(ui.user)
+		return TRUE
+	return FALSE

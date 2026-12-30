@@ -304,13 +304,15 @@
 		sheets += amount
 		addstack.use(amount)
 		updateUsrDialog()
+		SStgui.update_uis(src)
 		return TRUE
 
 	if(isWrench(O) && active)
 		to_chat(SPAN_WARNING("Turn off \the [src] before wrenching its bolts."))
 		return TRUE
 
-	return ..()
+	. = ..()
+	SStgui.update_uis(src)
 
 /obj/machinery/power/port_gen/pacman/dismantle()
 	while (sheets > 0)
@@ -318,48 +320,11 @@
 	. = ..()
 
 /obj/machinery/power/port_gen/pacman/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/power/port_gen/pacman/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
-	if(IsBroken())
-		return
-
-	var/data[0]
-	data["active"] = active
-	if(istype(user, /mob/living/silicon/ai))
-		data["is_ai"] = 1
-	else if(istype(user, /mob/living/silicon/robot) && !Adjacent(user))
-		data["is_ai"] = 1
-	else
-		data["is_ai"] = 0
-	data["output_set"] = power_output
-	data["output_max"] = max_power_output
-	data["output_safe"] = max_safe_output
-	data["output_watts"] = power_output * power_gen
-	data["temperature_current"] = src.operating_temperature
-	data["temperature_max"] = src.max_temperature
-	if(overheating)
-		data["temperature_overheat"] = ((overheating / max_overheat) * 100)		// Overheat percentage. Generator explodes at 100%
-	else
-		data["temperature_overheat"] = 0
-	// 1 sheet = 1000cm3?
-	data["fuel_stored"] = round((sheets * 1000) + (sheet_left * 1000))
-	data["fuel_capacity"] = round(max_sheets * 1000, 0.1)
-	data["fuel_usage"] = active ? round((power_output / time_per_sheet) * 1000) : 0
-	data["fuel_type"] = sheet_name
-	data["uses_coolant"] = !!reagents
-	data["coolant_stored"] = reagents?.total_volume
-	data["coolant_capacity"] = reagents?.maximum_volume
-
-
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "pacman.tmpl", src.name, 500, 560)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 
 /*
@@ -566,3 +531,83 @@
 	//no special effects, but the explosion is pretty big (same as a supermatter shard).
 	explosion(src.loc, 21)
 	qdel(src)
+
+/obj/machinery/power/port_gen/pacman/attack_ai(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/power/port_gen/pacman/attack_ghost(mob/user)
+	tgui_interact(user)
+
+/obj/machinery/power/port_gen/pacman/tgui_status(mob/user, datum/tgui_state/state)
+	if(!anchored)
+		return STATUS_CLOSE
+	return ..()
+
+/obj/machinery/power/port_gen/pacman/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PacmanGenerator", capitalize(name))
+		ui.open()
+
+/obj/machinery/power/port_gen/pacman/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/is_ai = istype(user, /mob/living/silicon/ai) || (istype(user, /mob/living/silicon/robot) && !Adjacent(user))
+	var/effective_max = emagged ? round(max_power_output * 2.5) : max_power_output
+	return list(
+		"active" = !!active,
+		"is_ai" = !!is_ai,
+		"has_fuel" = !!HasFuel(),
+		"broken" = !!IsBroken(),
+		"output_set" = power_output,
+		"output_max" = effective_max,
+		"output_safe" = max_safe_output,
+		"output_watts" = power_output * power_gen,
+		"temperature_current" = round(operating_temperature, 0.1),
+		"temperature_max" = max_temperature,
+		"temperature_overheat" = overheating ? round((overheating / max_overheat) * 100, 0.1) : 0,
+		"fuel_stored" = round((sheets * 1000) + (sheet_left * 1000)),
+		"fuel_capacity" = round(max_sheets * 1000, 0.1),
+		"fuel_usage" = active ? round((power_output / time_per_sheet) * 1000) : 0,
+		"fuel_type" = sheet_name,
+		"uses_coolant" = !!reagents,
+		"coolant_stored" = reagents ? round(reagents.total_volume, 0.1) : 0,
+		"coolant_capacity" = reagents ? reagents.maximum_volume : 0,
+	)
+
+/obj/machinery/power/port_gen/pacman/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return TRUE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("enable")
+			if(!active && HasFuel() && !IsBroken())
+				active = TRUE
+				update_icon()
+				log_and_message_admins("has turned on [src.name] at [loc].", user)
+			return TRUE
+
+		if("disable")
+			if(active)
+				active = FALSE
+				update_icon()
+				log_and_message_admins("has turned off [src.name] at [loc].", user)
+			return TRUE
+
+		if("eject")
+			if(!active)
+				DropFuel()
+			return TRUE
+
+		if("lower_power")
+			if(power_output > 1)
+				power_output--
+			return TRUE
+
+		if("higher_power")
+			var/effective_max = emagged ? round(max_power_output * 2.5) : max_power_output
+			if(power_output < effective_max)
+				power_output++
+			return TRUE
+
+	return FALSE

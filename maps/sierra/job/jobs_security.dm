@@ -186,7 +186,7 @@
 
 
 
-	software_on_spawn = list(/datum/computer_file/program/digitalwarrant,
+	software_on_spawn = list(/datum/computer_file/program/secmate,
 							 /datum/computer_file/program/camera_monitor)
 
 /datum/job/security_mech_pilot/get_description_blurb()

@@ -17,20 +17,7 @@
 	scrubber_assist = TRUE
 
 /obj/machinery/embedded_controller/radio/airlock/tin_can/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/nanoui/master_ui = null, datum/topic_state/state = GLOB.default_state)
-	var/list/data = list()
-	var/datum/computer/file/embedded_program/airlock/tin_can/our_program = program
-	data = list(
-		"chamber_pressure" = round(program.memory["internal_sensor_pressure"]),
-		"door_safety" = our_program.door_safety,
-		"state" = our_program.state
-	)
-
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "tin_can.tmpl", name, 470, 290, state = state)
-		ui.set_initial_data(data)
-		ui.open()
-		ui.set_auto_update(1)
+	tgui_interact(user)
 
 // We piggyback off this for the utility procs and data aquisition, mostly
 /datum/computer/file/embedded_program/airlock/tin_can
@@ -92,3 +79,30 @@
 #undef STATE_FILL
 #undef STATE_EVACUATE
 #undef STATE_SEALED
+
+/obj/machinery/embedded_controller/radio/airlock/tin_can/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "TinCanController", name)
+		ui.open()
+
+/obj/machinery/embedded_controller/radio/airlock/tin_can/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/datum/computer/file/embedded_program/airlock/tin_can/our_program = program
+	if(!istype(our_program))
+		return list("offline" = TRUE)
+	return list(
+		"chamber_pressure" = round(our_program.memory["internal_sensor_pressure"]),
+		"external_pressure" = round(our_program.memory["external_sensor_pressure"]),
+		"exterior_status" = our_program.memory["exterior_status"],
+		"door_safety" = !!our_program.door_safety,
+		"state" = our_program.state,
+	)
+
+/obj/machinery/embedded_controller/radio/airlock/tin_can/get_tgui_allowed_commands()
+	var/static/list/allowed_commands = list(
+		"fill_atmos",
+		"evacuate_atmos",
+		"seal",
+		"toggle_door_safety",
+	)
+	return allowed_commands

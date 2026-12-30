@@ -29,16 +29,33 @@
 	var/trader_type = GLOB.trader_types[clamp(index, 1, count)]
 	return GLOB.traders[trader_type]
 
+// [SIERRA-EDIT] - Replace NanoUI backend with TGUI backend
 /datum/nano_module/program/merchant/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.default_state)
-	var/list/data = host.initial_data(program)
-	var/show_trade = 0
-	var/hailed = 0
+	tgui_interact(user)
+
+/datum/nano_module/program/merchant/tgui_state(mob/user)
+	return GLOB.tgui_default_state
+
+/datum/nano_module/program/merchant/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MerchantList", "Merchant List")
+		ui.open()
+
+/datum/nano_module/program/merchant/tgui_static_data(mob/user)
+	return list(
+		"currency" = GLOB.using_map.local_currency_name,
+	)
+
+/datum/nano_module/program/merchant/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	var/list/data = get_ntos_header_data(user)
+	var/show_trade = FALSE
+	var/hailed = FALSE
 	var/datum/trader/T
 	if(program)
 		var/datum/computer_file/program/merchant/P = program
-		data["temp"] = P.temp
-		data["mode"] = !!P.current_merchant
-		data["last_comms"] = P.last_comms
+		data["temp"] = P.temp ? html_decode(strip_html_properly(P.temp)) : null
+		data["last_comms"] = P.last_comms ? html_decode(strip_html_properly(P.last_comms)) : null
 		data["pad"] = !!P.pad
 		data["bank"] = P.bank
 		show_trade = P.show_trades
@@ -46,21 +63,18 @@
 		T = P.get_merchant(P.current_merchant)
 	data["mode"] = !!T
 	if(T)
-		data["traderName"] = T.name
-		data["origin"]     = T.origin
-		data["hailed"]     = hailed
+		data["traderName"] = T.name ? html_decode(T.name) : ""
+		data["origin"] = T.origin ? html_decode(T.origin) : ""
+		data["hailed"] = !!hailed
 		if(show_trade)
 			var/list/trades = list()
 			if(length(T.trading_items))
 				for(var/i in 1 to length(T.trading_items))
-					trades += T.print_trading_items(i)
+					var/raw_trade = T.print_trading_items(i)
+					trades += raw_trade ? html_decode(strip_html_properly(raw_trade)) : ""
 			data["trades"] = trades
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if (!ui)
-		ui = new(user, src, ui_key, "merchant.tmpl", "Merchant List", 575, 700, state = state)
-		ui.auto_update_layout = 1
-		ui.set_initial_data(data)
-		ui.open()
+	return data
+// [/SIERRA-EDIT]
 
 /datum/computer_file/program/merchant/proc/connect_pad()
 	for(var/obj/machinery/merchant_pad/P in orange(1,get_turf(computer)))
@@ -161,6 +175,130 @@
 	B.worth = bank
 	bank = 0
 	B.update_icon()
+
+// [SIERRA-EDIT] - Add TGUI action handler for merchant program
+/datum/nano_module/program/merchant/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/datum/computer_file/program/merchant/P = program
+	if(!istype(P))
+		return FALSE
+
+	var/mob/user = ui.user
+	switch(action)
+		if("PRG_connect_pad")
+			P.connect_pad()
+			return TRUE
+		if("PRG_continue")
+			P.temp = null
+			return TRUE
+		if("PRG_transfer_to_bank")
+			P.transfer_to_bank()
+			return TRUE
+		if("PRG_get_money")
+			P.get_money()
+			return TRUE
+		if("PRG_main_menu")
+			P.current_merchant = 0
+			return TRUE
+		if("PRG_merchant_list")
+			if(!length(GLOB.trader_types))
+				P.temp = "Cannot find any traders within broadcasting range."
+			else
+				P.current_merchant = 1
+				P.hailed_merchant = FALSE
+				P.last_comms = null
+			return TRUE
+		if("PRG_test_fire")
+			P.temp = P.test_fire() ? "Test Fire Successful" : "Test Fire Unsuccessful"
+			return TRUE
+		if("PRG_scroll")
+			if(!length(GLOB.trader_types))
+				return FALSE
+			var/scrolled = 0
+			if(params["dir"] == "right")
+				scrolled = 1
+			else if(params["dir"] == "left")
+				scrolled = -1
+			else
+				return FALSE
+			var/new_merchant = clamp(P.current_merchant + scrolled, 1, length(GLOB.trader_types))
+			if(new_merchant != P.current_merchant)
+				P.hailed_merchant = FALSE
+				P.last_comms = null
+			P.current_merchant = new_merchant
+			return TRUE
+
+	if(!P.current_merchant)
+		return FALSE
+	var/datum/trader/T = P.get_merchant(P.current_merchant)
+	if(!T)
+		return FALSE
+
+	if(!P.hailed_merchant)
+		if(action == "PRG_hail")
+			P.hailed_merchant = P.get_response(T.hail(user))
+			P.show_trades = FALSE
+			return TRUE
+		return FALSE
+
+	switch(action)
+		if("PRG_show_trades")
+			P.show_trades = !P.show_trades
+			return TRUE
+		if("PRG_insult")
+			P.get_response(T.insult())
+			return TRUE
+		if("PRG_compliment")
+			P.get_response(T.compliment())
+			return TRUE
+		if("PRG_what_do_you_want")
+			P.get_response(T.what_do_you_want())
+			return TRUE
+		if("PRG_sell_items")
+			P.sell_items(T, user.get_skill_value(SKILL_FINANCE))
+			return TRUE
+		if("PRG_bribe")
+			var/amt = params["amount"]
+			if(!isnum(amt) || !(amt in list(100, 500, 1000)))
+				return FALSE
+			P.bribe(T, amt)
+			return TRUE
+		if("PRG_offer_item", "PRG_offer_item_for_bulk", "PRG_how_much_do_you_want", "PRG_offer_money_for_item", "PRG_offer_money_for_bulk")
+			var/idx = params["index"]
+			if(!isnum(idx) || idx < 0 || idx >= length(T.trading_items))
+				return FALSE
+			var/trade_num = round(idx) + 1
+			var/skill = user.get_skill_value(SKILL_FINANCE)
+			switch(action)
+				if("PRG_offer_item")
+					P.offer_item(T, trade_num, skill)
+				if("PRG_offer_item_for_bulk")
+					var/qty = tgui_input_number(user, "How many do you wish to buy? (1-30)", "Bulk Trade", 1, 30, 1, tgui_state = state)
+					if(isnum(qty) && tgui_status(user, state) == STATUS_INTERACTIVE && P.pad)
+						var/list/targets = P.pad.get_targets()
+						for(var/target in targets)
+							if(!P.computer.emagged() && istype(target, /mob/living/carbon/human))
+								P.last_comms = "SAFETY LOCK ENABLED: SENTIENT MATTER UNTRANSMITTABLE"
+								return TRUE
+						P.get_response(T.offer_items_for_bulk(clamp(round(qty), 1, 30), targets, trade_num, get_turf(P.pad), skill))
+					else if(!P.pad)
+						P.last_comms = "PAD NOT CONNECTED"
+				if("PRG_how_much_do_you_want")
+					P.get_response(T.how_much_do_you_want(trade_num, skill))
+				if("PRG_offer_money_for_item")
+					P.offer_money(T, trade_num, skill)
+				if("PRG_offer_money_for_bulk")
+					var/qty = tgui_input_number(user, "How many do you wish to buy? (1-30)", "Bulk Buy", 1, 30, 1, tgui_state = state)
+					if(isnum(qty) && tgui_status(user, state) == STATUS_INTERACTIVE && P.pad)
+						P.get_response(T.offer_money_for_bulk(clamp(round(qty), 1, 30), trade_num, P.bank, get_turf(P.pad), skill))
+					else if(!P.pad)
+						P.last_comms = "PAD NOT CONNECTED"
+			return TRUE
+	return FALSE
+// [/SIERRA-EDIT]
 
 /datum/computer_file/program/merchant/Topic(href, href_list)
 	if(..())

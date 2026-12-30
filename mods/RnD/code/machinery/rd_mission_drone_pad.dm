@@ -147,7 +147,12 @@
 	return TRUE
 
 /obj/machinery/drone_pad/rd_mission/proc/update_rdconsole_uis()
-	if(linked_console && !QDELETED(linked_console))
+	if(QDELETED(linked_console))
+		return
+	var/datum/nano_module/program/rnd_console/program_console = linked_console
+	if(istype(program_console))
+		program_console.updateUsrDialog()
+	else
 		SSnano.update_uis(linked_console)
 
 /obj/item/stock_parts/circuitboard/rd_mission_drone_pad

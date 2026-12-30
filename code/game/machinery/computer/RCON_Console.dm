@@ -26,16 +26,21 @@
 	..()
 
 /obj/machinery/computer/rcon/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 // Proc: ui_interact()
 // Parameters: 4 (standard NanoUI parameters)
 // Description: Uses dark magic (NanoUI) to render this machine's UI
 /obj/machinery/computer/rcon/ui_interact(mob/user, ui_key = "rcon", datum/nanoui/ui = null, force_open = 1)
-	rcon.ui_interact(user, ui_key, ui, force_open)
+	tgui_interact(user)
 
 /obj/machinery/computer/rcon/on_update_icon()
 	..()
 	if(operable())
 		AddOverlays(image('icons/obj/machines/computer.dmi', "ai-fixer-empty", overlay_layer))
+
+/obj/machinery/computer/rcon/tgui_interact(mob/user, datum/tgui/ui)
+	if(!rcon)
+		rcon = new(src)
+	rcon.tgui_interact(user, ui)

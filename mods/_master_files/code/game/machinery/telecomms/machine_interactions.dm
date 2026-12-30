@@ -1,207 +1,277 @@
+// [SIERRA-EDIT] - Route telecomms interactions to TGUI instead of NanoUI
 /obj/machinery/telecomms/interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return
 
 /obj/machinery/telecomms/interface_interact(mob/user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
+// [/SIERRA-EDIT]
 
+// [SIERRA-EDIT] - Split telecomms payload into tgui_static_data and tgui_data
 /obj/machinery/telecomms/proc/compile_data(mob/user)
-	var/data[0]
-	data["toggled"] = toggled
+	var/list/data = list()
+	data["toggled"] = !!toggled
 	data["id"] = id
 	data["network"] = network
-	data["prefabrication"] = LAZYLEN(autolinkers) > 0
-	data["toggled"] = toggled
 	data["temp"] = temp
-	data["links"] = list()
 
 	var/i = 1
-	var/dataLinks[0]
-	for(var/obj/machinery/telecomms/T in links)
-		if(T.hide && !src.hide)
+	var/list/data_links = list()
+	for(var/obj/machinery/telecomms/T as anything in links)
+		if(!istype(T) || (T.hide && !src.hide))
 			continue
-		dataLinks[LIST_PRE_INC(dataLinks)] = list("name" = T.name, "id" = T.id, "index" = i)
+		data_links += list(list(
+			"name" = T.name,
+			"id" = T.id,
+			"index" = i,
+			"ref" = "\ref[T]",
+		))
 		i++
-	data["links"] = dataLinks
+	data["links"] = data_links
 
-	var/dataFreq[0]
+	var/list/data_freq = list()
 	for(var/freq in freq_listening)
-		var/list/tagRule
-		var/tag_index = 1
-		for(var/rule in channel_tags)
+		var/list/tag_rule = null
+		for(var/list/rule in channel_tags)
 			if(rule[1] == freq)
-				tagRule = list("name" = rule[2], "color" = rule[3])
-		dataFreq[LIST_PRE_INC(dataFreq)] = list( "freq" = freq, "freq_format" = format_frequency(freq), "tag_rule" = tagRule, "tag_index" = tag_index)
+				tag_rule = list("name" = rule[2], "color" = rule[3])
+				break
+		data_freq += list(list(
+			"freq" = freq,
+			"freq_format" = format_frequency(freq),
+			"tag_rule" = tag_rule,
+		))
 
-	data["frequencies"] = dataFreq
+	data["frequencies"] = data_freq
 	data["overloaded"] = overloaded_for * 2
 
-	data["buffer"] = 0
-	if(user)
-		var/obj/item/device/multitool/multitool = get_multitool(user)
-		if(multitool)
-			var/obj/machinery/telecomms/device = multitool.get_buffer()
-			if(istype(device))
-				data["buffer"] = list("device" = device.name, "id" = device.id)
+	var/obj/item/device/multitool/multitool = user ? get_multitool(user) : null
+	data["has_multitool"] = !!multitool
+	data["buffer"] = null
+	if(multitool)
+		var/obj/machinery/telecomms/device = multitool.get_buffer()
+		if(istype(device))
+			data["buffer"] = list("device" = device.name, "id" = device.id)
 
 	return data
 
 /obj/machinery/telecomms/bus/compile_data(mob/user)
 	. = ..()
-	.["bus"] = TRUE
 	.["changeFrequency"] = change_frequency
 
-/obj/machinery/telecomms/
-
 /obj/machinery/telecomms/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1, datum/topic_state/state = GLOB.outside_state)
-	var/data = compile_data(user)
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+	tgui_interact(user)
+
+/obj/machinery/telecomms/tgui_state(mob/user)
+	return GLOB.tgui_notcontained_state
+
+/obj/machinery/telecomms/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, ui_key, "mods-telecomms.tmpl", id, 400, 600, state = state)
-		ui.set_initial_data(data)
+		ui = new(user, src, "TelecommsMachine", id ? id : name)
 		ui.open()
-		ui.set_auto_update(1)
 
-/obj/machinery/telecomms/Topic(href, href_list)
-	return OnTopic(usr, href_list)
+/obj/machinery/telecomms/tgui_static_data(mob/user)
+	var/list/presets = list()
+	for(var/preset_name in channel_color_presets)
+		presets += list(list(
+			"name" = preset_name,
+			"color" = channel_color_presets[preset_name],
+		))
+	return list(
+		"prefabrication" = LAZYLEN(autolinkers) > 0,
+		"bus" = istype(src, /obj/machinery/telecomms/bus),
+		"color_presets" = presets,
+	)
 
-/obj/machinery/telecomms/OnTopic(user, href_list)
-	if(..())
-		return TRUE
+/obj/machinery/telecomms/tgui_data(mob/user, datum/tgui/ui, datum/tgui_state/state)
+	return compile_data(user)
+
+/obj/machinery/telecomms/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!user)
+		return FALSE
+
 	temp = ""
 
-	if(href_list["toggle"])
-		src.toggled = !src.toggled
-		temp = "[src] has been [src.toggled ? "activated" : "deactivated"]."
-		update_power()
+	switch(action)
+		if("toggle")
+			toggled = !toggled
+			temp = "[src] has been [toggled ? "activated" : "deactivated"]."
+			update_power()
+			return TRUE
 
-	if(href_list["id"])
-		var/newid = copytext(reject_bad_text(input(usr, "Specify the new ID for this machine", src, id) as null|text),1,MAX_MESSAGE_LEN)
-		if(newid && canAccess(usr))
-			id = newid
-			temp = "New ID assigned: \"[id]\""
+		if("id")
+			var/newid = tgui_input_text(user, "Specify the new ID for this machine", name, id, max_length = MAX_MESSAGE_LEN - 1, encode = FALSE, tgui_state = state)
+			newid = newid ? reject_bad_text(newid) : null
+			if(newid && canAccess(user))
+				id = newid
+				temp = "New ID assigned: \"[id]\""
+				return TRUE
+			return FALSE
 
-	if(href_list["network"])
-		var/newnet = input(usr, "Specify the new network for this machine. This will break all current links.", src, network) as null|text
-		if(newnet && canAccess(usr))
-			if(length(newnet) > 15)
-				temp = "Too many characters in new network tag"
-			else
-				for(var/obj/machinery/telecomms/T in links)
-					T.links.Remove(src)
-				network = newnet
-				links = list()
-				temp = "New network tag assigned: \"[network]\""
+		if("network")
+			var/newnet = tgui_input_text(user, "Specify the new network for this machine. This will break all current links.", name, network, max_length = 15, encode = FALSE, tgui_state = state)
+			if(newnet && canAccess(user))
+				if(length(newnet) > 15)
+					temp = "Too many characters in new network tag."
+				else
+					for(var/obj/machinery/telecomms/T as anything in links)
+						if(istype(T))
+							T.links.Remove(src)
+					network = newnet
+					links = list()
+					temp = "New network tag assigned: \"[network]\""
+				return TRUE
+			return FALSE
 
-	if(href_list["unlink"])
-		if(text2num(href_list["unlink"]) <= length(links))
-			var/obj/machinery/telecomms/T = links[text2num(href_list["unlink"])]
-			temp = "Removed \ref[T] [T.name] from linked entities."
-
-			// Remove link entries from both T and src.
+		if("unlink")
+			var/target_ref = params["ref"]
+			if(!istext(target_ref))
+				return FALSE
+			var/obj/machinery/telecomms/T = locate(target_ref) in links
+			if(!istype(T))
+				return FALSE
+			temp = "Removed [T.name] ([T.id]) from linked entities."
 			if(src in T.links)
 				T.links.Remove(src)
 			links.Remove(T)
+			return TRUE
 
-	if(href_list["delete"])
-		var/x = text2num(href_list["delete"])
-		temp = "Removed frequency filter [x]"
-		var/rule_delete
-		for(var/list/rule in channel_tags)
-			if(rule[1] == x)
-				rule_delete = rule
-				to_chat(user, "found [rule[1]] [rule[2]] [rule[3]]")
-				break
-		if(rule_delete)
-			to_chat(user, "found2 [rule_delete[1]] [rule_delete[2]] [rule_delete[3]]")
-			channel_tags.Remove(list(rule_delete))
-		freq_listening.Remove(x)
+		if("delete")
+			var/freq = text2num(params["freq"])
+			if(!isnum(freq) || isnan(freq) || isinf(freq) || !(freq in freq_listening))
+				return FALSE
+			temp = "Removed frequency filter [format_frequency(freq)] GHz."
+			for(var/list/rule in channel_tags)
+				if(rule[1] == freq)
+					channel_tags.Remove(list(rule))
+					break
+			freq_listening.Remove(freq)
+			return TRUE
 
-	if(href_list["add_freq"])
-		var/newfreq = input(usr, "Specify a new frequency to filter (GHz). Decimals assigned automatically.", src, network) as null|num
-		if(newfreq && canAccess(usr))
-			if(findtext(num2text(newfreq), "."))
-				newfreq *= 10 // shift the decimal one place
-			if(!(newfreq in freq_listening) && newfreq < 10000)
-				freq_listening.Add(newfreq)
-				temp = "New frequency filter assigned: \"[newfreq] GHz\""
+		if("add_freq")
+			var/newfreq = tgui_input_number(user, "Specify a new frequency to filter (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE, tgui_state = state)
+			if(isnum(newfreq) && !isnan(newfreq) && !isinf(newfreq) && canAccess(user))
+				if(findtext(num2text(newfreq), "."))
+					newfreq *= 10
+				newfreq = round(newfreq)
+				if(newfreq > 0 && newfreq < 10000 && !(newfreq in freq_listening))
+					freq_listening.Add(newfreq)
+					temp = "New frequency filter assigned: \"[format_frequency(newfreq)] GHz\""
+					return TRUE
+				temp = "Frequency is invalid or already filtered."
+				return TRUE
+			return FALSE
 
-	if(href_list["tagrule"])
-		var/freq = input(usr, "Specify frequency to tag (GHz). Decimals assigned automatically.", src, network) as null|num
-		if(freq && canAccess(usr))
+		if("tagrule")
+			var/freq = tgui_input_number(user, "Specify frequency to tag (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE, tgui_state = state)
+			if(!isnum(freq) || isnan(freq) || isinf(freq) || !canAccess(user))
+				return FALSE
 			if(findtext(num2text(freq), "."))
 				freq *= 10
+			freq = round(freq)
 
 			if(!(freq in freq_listening))
-				temp = "Not filtering specified frequency"
-				updateUsrDialog()
-				return
+				temp = "Not filtering specified frequency."
+				return TRUE
 
 			for(var/list/rule in channel_tags)
 				if(rule[1] == freq)
-					temp = "Tagging rule already defined"
-					updateUsrDialog()
-					return
+					temp = "Tagging rule already defined."
+					return TRUE
 
-			var/tag = input(usr, "Specify tag.", src, "") as null|text
-			var/color = input(usr, "Select color.", src, "") as null|anything in (channel_color_presets + "Custom color")
+			var/tag = tgui_input_text(user, "Specify tag.", name, "", max_length = MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+			if(!tag || !canAccess(user))
+				return FALSE
 
-			if(color == "Custom color")
-				color = input("Select color.", src, rgb(0, 128, 0)) as null|color
+			var/list/color_choices = channel_color_presets + list("Custom color")
+			var/color_choice = tgui_input_list(user, "Select color.", name, color_choices, tgui_state = state)
+			if(!color_choice || !canAccess(user))
+				return FALSE
+
+			var/chosen_color
+			if(color_choice == "Custom color")
+				chosen_color = input(user, "Select color.", name, rgb(0, 128, 0)) as null|color
 			else
-				color = channel_color_presets[color]
+				chosen_color = channel_color_presets[color_choice]
 
-			if(freq < 10000)
-				channel_tags.Add(list(list(freq, tag, color)))
-				temp = "New tagging rule assigned:[freq] GHz -> \"[tag]\" ([color])"
+			if(!chosen_color || !canAccess(user))
+				return FALSE
 
-	if(href_list["change_freq"])
-		if(istype(src, /obj/machinery/telecomms/bus))
+			if(freq > 0 && freq < 10000)
+				channel_tags.Add(list(list(freq, tag, chosen_color)))
+				temp = "New tagging rule assigned: [format_frequency(freq)] GHz -> \"[tag]\" ([chosen_color])"
+				return TRUE
+			return FALSE
+
+		if("change_freq")
+			if(!istype(src, /obj/machinery/telecomms/bus))
+				return FALSE
 			var/obj/machinery/telecomms/bus/bus = src
-			var/newfreq = input(usr, "Specify a new frequency for new signals to change to. Enter null to turn off frequency changing. Decimals assigned automatically.", src, network) as null|num
-			if(canAccess(usr))
-				if(newfreq)
-					if(findtext(num2text(newfreq), "."))
-						newfreq *= 10 // shift the decimal one place
-					if(newfreq < 10000)
-						bus.change_frequency = newfreq
-						temp = "New frequency to change to assigned: \"[newfreq] GHz\""
-				else
-					bus.change_frequency = 0
-					temp = "Frequency changing deactivated"
+			var/newfreq = tgui_input_number(user, "Specify a new frequency for new signals to change to. Leave blank or enter 0 to turn off frequency changing. Decimals assigned automatically.", name, bus.change_frequency ? bus.change_frequency / 10 : null, max_value = 9999.9, min_value = 0, round_value = FALSE, tgui_state = state)
+			if(!canAccess(user))
+				return FALSE
+			if(isnum(newfreq) && !isnan(newfreq) && !isinf(newfreq) && newfreq > 0)
+				if(findtext(num2text(newfreq), "."))
+					newfreq *= 10
+				newfreq = round(newfreq)
+				if(newfreq < 10000)
+					bus.change_frequency = newfreq
+					temp = "New frequency to change to assigned: \"[format_frequency(newfreq)] GHz\""
+					return TRUE
+				return FALSE
+			bus.change_frequency = 0
+			temp = "Frequency changing deactivated."
+			return TRUE
 
-	if(href_list["resetoverload"])
-		overloaded_for = 0
-		temp = "Manual override accepted. \The [src] has been reset."
-	/// Multitool interactions
+		if("resetoverload")
+			overloaded_for = 0
+			temp = "Manual override accepted. \The [src] has been reset."
+			return TRUE
 
-	var/obj/item/device/multitool/multitool = get_multitool(user)
-	if(href_list["link"])
-		if(multitool)
+		if("link")
+			var/obj/item/device/multitool/multitool = get_multitool(user)
+			if(!multitool)
+				temp = "No multitool detected."
+				return TRUE
 			var/obj/machinery/telecomms/device = multitool.get_buffer()
 			if(istype(device) && device != src)
 				if(!(src in device.links))
 					device.links.Add(src)
-
-				if(!(device in src.links))
-					src.links.Add(device)
-
-				temp = "Successfully linked with \ref[device] [device.name]"
-
+				if(!(device in links))
+					links.Add(device)
+				temp = "Successfully linked with [device.name] ([device.id])."
 			else
-				temp = "Unable to acquire buffer"
+				temp = "Unable to acquire buffer."
+			return TRUE
 
-	if(href_list["buffer"])
-		multitool.set_buffer(src)
-		var/atom/buffer = multitool.get_buffer()
-		temp = "Successfully stored \ref[buffer] [buffer.name] in buffer"
+		if("buffer")
+			var/obj/item/device/multitool/multitool = get_multitool(user)
+			if(!multitool)
+				temp = "No multitool detected."
+				return TRUE
+			multitool.set_buffer(src)
+			var/atom/buffer = multitool.get_buffer()
+			temp = "Successfully stored [buffer.name] in buffer."
+			return TRUE
 
-	if(href_list["flush_buffer"])
-		temp = "Buffer successfully flushed."
-		multitool.set_buffer(null)
+		if("flush_buffer")
+			var/obj/item/device/multitool/multitool = get_multitool(user)
+			if(!multitool)
+				temp = "No multitool detected."
+				return TRUE
+			multitool.set_buffer(null)
+			temp = "Buffer successfully flushed."
+			return TRUE
 
-	return TRUE
+	return FALSE
+// [/SIERRA-EDIT]
 
 /obj/machinery/telecomms/use_tool(obj/item/P, mob/living/user, list/click_params)
 	// Using a multitool lets you access the receiver's interface

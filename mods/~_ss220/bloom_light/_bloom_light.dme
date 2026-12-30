@@ -7,5 +7,6 @@
 #include "code/_renderer.dm"
 #include "code/lighting.dm"
 #include "code/lighting_atom.dm"
+#include "code/camera_map_view.dm"
 
 #endif
