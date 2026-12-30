@@ -33,8 +33,18 @@ var/global/list/client_preference_stats_
 	if(!client || !statpanel("Preferences"))
 		return
 	var/list/preferences = client_preference_stats_for_usr(src)
+	// [SIERRA-ADD] - SOUND_VOLUME
+	var/sound_rows_shown = FALSE
+	// [/SIERRA-ADD]
 	for(var/client_preference_description in preferences)
 		var/stat_client_preference/scp = client_preference_stats_[client_preference_description]
+		// [SIERRA-ADD] - SOUND_VOLUME - Sound Volume button and sound preferences as one group
+		if(get_sound_volume_by_preference(scp.client_preference.type))
+			if(!sound_rows_shown)
+				sound_rows_shown = TRUE
+				stat_sound_preferences(preferences)
+			continue
+		// [/SIERRA-ADD]
 		stat(scp.client_preference.description, scp)
 
 /stat_client_preference

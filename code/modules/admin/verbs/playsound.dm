@@ -35,7 +35,10 @@ var/global/list/sounds_cache = list()
 	message_admins("[key_name_admin(src)] played sound [S]", 1)
 	for(var/mob/M in GLOB.player_list)
 		if(M.get_preference_value(/datum/client_preference/play_admin_midis) == GLOB.PREF_YES)
-			sound_to(M, uploaded_sound)
+			// [SIERRA-EDIT] - SOUND_VOLUME
+			// sound_to(M, uploaded_sound) // SIERRA-EDIT - ORIGINAL
+			sound_to_volume(M, uploaded_sound, /singleton/sound_volume/admin)
+			// [/SIERRA-EDIT]
 
 /client/proc/play_local_sound(S as sound)
 	set category = "Fun"

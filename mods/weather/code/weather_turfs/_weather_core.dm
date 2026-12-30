@@ -36,7 +36,8 @@ GLOBAL_VAR_AS(ambience_channel_weather, GLOB.sound_channels.RequestChannel("AMBI
 				update_sound(somebody)
 
 /obj/weather/proc/update_sound(mob/living/input_mob)
-	if(play_sound)
+	// Play weather ambience from the SOUND_VOLUME mod
+	if(play_sound && input_mob.get_preference_value(/datum/client_preference/play_weather_ambience) == GLOB.PREF_YES)
 		var/sound = sound(pick(sound_type), repeat = TRUE, wait = 0, volume = 50, channel = GLOB.ambience_channel_weather)
 		input_mob.playsound_local(get_turf(input_mob), sound)
 	else

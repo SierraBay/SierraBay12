@@ -70,7 +70,10 @@
 	if(is_outside() && !weather.show_weather(src))
 		weather.show_wind(src)
 
-	if(get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_NO)
+	// [SIERRA-EDIT] - SOUND_VOLUME
+	// if(get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_NO) // SIERRA-EDIT - ORIGINAL
+	if(get_preference_value(/datum/client_preference/play_weather_ambience) == GLOB.PREF_NO)
+	// [/SIERRA-EDIT]
 		return
 
 	// Work out if we need to change or cancel the current ambience sound.
@@ -92,7 +95,10 @@
 	// Push sound to client. Pipe dream TODO: crossfade between the new and old weather ambience.
 	sound_to(src, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.weather_channel))
 	if(send_sound)
-		sound_to(src, sound(send_sound, repeat = TRUE, wait = 0, volume = 30, channel = GLOB.weather_channel))
+		// [SIERRA-EDIT] - SOUND_VOLUME
+		// sound_to(src, sound(send_sound, repeat = TRUE, wait = 0, volume = 30, channel = GLOB.weather_channel)) // SIERRA-EDIT - ORIGINAL
+		sound_to_volume(src, sound(send_sound, repeat = TRUE, wait = 0, volume = 30, channel = GLOB.weather_channel))
+		// [/SIERRA-EDIT]
 
 /mob/living/proc/handle_environment(datum/gas_mixture/environment)
 	SHOULD_CALL_PARENT(TRUE)

@@ -660,7 +660,10 @@
 	if(get_preference_value(/datum/client_preference/play_lobby_music) == GLOB.PREF_NO)
 		return
 	var/singleton/audio/track/track = GLOB.using_map.get_lobby_track(GLOB.using_map.lobby_track.type)
-	sound_to(src, track.get_sound())
+	// [SIERRA-EDIT] - SOUND_VOLUME
+	// sound_to(src, track.get_sound()) // SIERRA-EDIT - ORIGINAL
+	sound_to_volume(src, track.get_sound(), /singleton/sound_volume/lobby)
+	// [/SIERRA-EDIT]
 	to_chat(src, track.get_info())
 
 /mob/new_player/proc/check_occupation_set(datum/job/job)

@@ -68,7 +68,11 @@
 
 /datum/universal_state/nuclear_explosion/proc/start_cinematic_intro()
 	for(var/mob/M in GLOB.player_list) //I guess so that people in the lobby only hear the explosion
-		sound_to(M, sound('sound/machines/Alarm.ogg'))
+		// [SIERRA-EDIT] - SOUND_VOLUME
+		// sound_to(M, sound('sound/machines/Alarm.ogg')) // SIERRA-EDIT - ORIGINAL
+		if (M.get_preference_value(/datum/client_preference/play_alarms) == GLOB.PREF_YES)
+			sound_to_volume(M, sound('sound/machines/Alarm.ogg'), /singleton/sound_volume/alarm)
+		// [/SIERRA-EDIT]
 
 	sleep(100)
 
@@ -95,7 +99,11 @@
 //MALF
 /datum/universal_state/nuclear_explosion/malf/start_cinematic_intro()
 	for(var/mob/M in GLOB.player_list) //I guess so that people in the lobby only hear the explosion
-		to_chat(M, sound('sound/machines/Alarm.ogg'))
+		// [SIERRA-EDIT] - SOUND_VOLUME - to_chat() doesn't take sounds (CRASH in SSchat.queue), the siren never played
+		// to_chat(M, sound('sound/machines/Alarm.ogg')) // SIERRA-EDIT - ORIGINAL
+		if (M.get_preference_value(/datum/client_preference/play_alarms) == GLOB.PREF_YES)
+			sound_to_volume(M, sound('sound/machines/Alarm.ogg'), /singleton/sound_volume/alarm)
+		// [/SIERRA-EDIT]
 
 	sleep(28)
 

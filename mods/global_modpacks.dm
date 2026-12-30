@@ -29,6 +29,7 @@
 #include "loadout_items/_loadout_items_includes.dm"
 #include "lobbyscreen/_lobbyscreen_includes.dm"
 #include "music_player/_music_player_includes.dm"
+#include "sound_volume/_sound_volume_includes.dm"
 #include "ntnet/_ntnet_includes.dm"
 #include "virusology/_virusology_includes.dm"
 #include "RnD/_RnD_includes.dm"

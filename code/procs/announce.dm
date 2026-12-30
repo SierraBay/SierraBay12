@@ -63,7 +63,10 @@ var/global/datum/announcement/minor/minor_announcement = new(new_sound = 'sound/
 			// [/SIERRA-EDIT]
 		// [/SIERRA-EDIT]
 			if(message_sound && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
-				sound_to(M, message_sound)
+				// [SIERRA-EDIT] - SOUND_VOLUME
+				// sound_to(M, message_sound) // SIERRA-EDIT - ORIGINAL
+				sound_to_volume(M, message_sound, /singleton/sound_volume/announcement)
+				// [/SIERRA-EDIT]
 
 	if(do_newscast)
 		NewsCast(message, zlevels)

@@ -19,7 +19,7 @@
 	var/datum/announcement/announcement = new announcement_type(0, sound_path)
 	to_chat(holder, announcement.FormMessage(message, message_title))
 	if(sound_path && holder.client?.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
-		sound_to(holder, sound(sound_path, volume = 30))
+		sound_to_volume(holder, sound(sound_path, volume = 30), /singleton/sound_volume/announcement) // Announcement volume slider from the SOUND_VOLUME mod
 	qdel(announcement)
 
 /datum/hallucination/station_message/blob_alert/start()
