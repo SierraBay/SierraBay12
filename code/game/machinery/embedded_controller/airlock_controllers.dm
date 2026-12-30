@@ -88,6 +88,7 @@
 		return FALSE
 
 	if(program.receive_user_command(action))
+		update_processing() // [SIERRA-ADD]
 		add_fingerprint(ui.user)
 		return TRUE
 	return FALSE

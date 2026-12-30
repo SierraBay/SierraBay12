@@ -189,6 +189,8 @@
 		// [SIERRA-EDIT]
 		. = event_list_topic(radio.transmit_on_tick, actual_machine.public_variables, user, href_list)
 		radio.reset_tick_cache()
+		if(LAZYLEN(radio.transmit_on_tick))
+			radio.start_processing(actual_machine)
 		return
 		// [/SIERRA-EDIT]
 

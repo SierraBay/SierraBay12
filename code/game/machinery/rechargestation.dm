@@ -37,6 +37,11 @@
 	if(occupant && !inoperable())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
+/obj/machinery/recharge_station/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && occupant && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
 /obj/machinery/recharge_station/set_variable_value(varname, value)
 	. = ..()
 	if(varname == "occupant" && occupant)

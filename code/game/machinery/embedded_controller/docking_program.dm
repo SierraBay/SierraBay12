@@ -224,6 +224,7 @@
 		prepare_for_undocking()
 
 	send_docking_command(tag_target, "request_undock")
+	master?.update_processing() // [SIERRA-ADD]
 
 //tell the docking port to start getting ready for docking - e.g. pressurize
 /datum/computer/file/embedded_program/docking/proc/prepare_for_docking()

@@ -51,12 +51,13 @@
 								 "You don't want to buy anything? Yeah, well I didn't want to buy your mom either."))
 
 /datum/event/brand_intelligence/end()
-	originMachine.shut_up = 1
-	originMachine.shooting_chance = initial(originMachine.shooting_chance)
-	originMachine.update_processing() // [SIERRA-ADD]
+	if(!QDELETED(originMachine)) // [SIERRA-ADD]
+		originMachine.shut_up = 1
+		originMachine.shooting_chance = initial(originMachine.shooting_chance)
+		originMachine.update_processing() // [SIERRA-ADD]
 	for(var/weakref/W in infectedVendingMachines)
 		var/obj/machinery/vending/infectedMachine = W.resolve()
-		if(!infectedMachine)
+		if(QDELETED(infectedMachine)) // [SIERRA-EDIT]
 			continue
 		infectedMachine.shut_up = 1
 		infectedMachine.shoot_inventory = 0

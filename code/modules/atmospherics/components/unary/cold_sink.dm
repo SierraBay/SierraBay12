@@ -132,6 +132,11 @@
 	if(use_power && !inoperable())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
+/obj/machinery/atmospherics/unary/freezer/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state && use_power && !inoperable())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
 /obj/machinery/atmospherics/unary/freezer/update_use_power(new_use_power)
 	. = ..()
 	if(power_init_complete && new_use_power && !inoperable())

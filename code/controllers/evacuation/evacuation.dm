@@ -140,10 +140,10 @@ var/global/datum/evacuation_controller/evacuation_controller
 	if (emergency_evacuation)
 		for (var/obj/machinery/door/blast/regular/escape_pod/door as anything in SSmachines.get_machinery_of_type(/obj/machinery/door/blast/regular/escape_pod))
 			if (!QDELETED(door) && door.icon_state == door.icon_state_closed)
-				door.force_open()
+				invoke_async(door, TYPE_PROC_REF(/obj/machinery/door/blast, force_open))
 	for (var/obj/machinery/cryopod/lifepod/pod as anything in SSmachines.get_machinery_of_type(/obj/machinery/cryopod/lifepod))
 		if (!QDELETED(pod) && pod.occupant && !pod.launched)
-			pod.launch()
+			invoke_async(pod, TYPE_PROC_REF(/obj/machinery/cryopod/lifepod, launch))
 	// [/SIERRA-ADD]
 
 	var/estimated_time = round(get_eta()/60,0.5)

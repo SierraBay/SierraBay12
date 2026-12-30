@@ -88,7 +88,7 @@ SUBSYSTEM_DEF(ambient_lighting)
 						space_group?.add_turf(turf)
 					else if (exoplanet.ambient_group_index)
 						groups[exoplanet.ambient_group_index]?.add_turf(turf)
-			else if (turf.ambient_active && turf.ambient_group_flags)
+			else if (turf.ambient_group_flags)
 				for (var/group_index in 1 to MAX_AMBIENT_GROUP_INDEX)
 					groups[group_index]?.remove_turf(turf)
 					if (!turf.ambient_group_flags)
@@ -174,11 +174,19 @@ SUBSYSTEM_DEF(ambient_lighting)
 	// collecting live unique corners and neighbor weights (1..4) for Stage 2.
 	// Building weights here avoids stale/orphaned corner refs when turfs change or initialize late.
 	var/new_non_zero = (group.target_cr || group.target_cg || group.target_cb)
+	var/snap_eps = LIGHTING_ROUND_VALUE * 0.5
 	var/list/z_corners = list()
 	for (var/turf/turf as anything in z_turfs)
 		var/nr = turf.ambient_light_old_r + dr
 		var/ng = turf.ambient_light_old_g + dg
 		var/nb = turf.ambient_light_old_b + db
+		// Snap float32 cancellation residue below half a lighting quantum back to exact zero.
+		if (abs(nr) < snap_eps)
+			nr = 0
+		if (abs(ng) < snap_eps)
+			ng = 0
+		if (abs(nb) < snap_eps)
+			nb = 0
 		turf.ambient_light_old_r = nr
 		turf.ambient_light_old_g = ng
 		turf.ambient_light_old_b = nb
@@ -250,6 +258,8 @@ SUBSYSTEM_DEF(ambient_lighting)
 	if (!turf.ambient_group_flags)
 		return
 	for (var/datum/ambient_group/group as anything in groups)
+		if (!group)
+			continue
 		if (GET_FLAGS(turf.ambient_group_flags, group.group_flag))
 			group.remove_turf(turf)
 		if (!turf.ambient_group_flags)
@@ -387,9 +397,10 @@ SUBSYSTEM_DEF(ambient_lighting)
 		LIST_RESIZE(applied_cg_by_z, turf_z)
 		LIST_RESIZE(applied_cb_by_z, turf_z)
 	var/list/z_turfs = member_turfs_by_z[turf_z]
-	if (!z_turfs)
-		z_turfs = list()
-		member_turfs_by_z[turf_z] = z_turfs
+	if (!length(z_turfs))
+		if (!z_turfs)
+			z_turfs = list()
+			member_turfs_by_z[turf_z] = z_turfs
 		applied_cr_by_z[turf_z] = target_cr
 		applied_cg_by_z[turf_z] = target_cg
 		applied_cb_by_z[turf_z] = target_cb
@@ -434,9 +445,16 @@ SUBSYSTEM_DEF(ambient_lighting)
 		LAZYREMOVE(SSambient_lighting.flush_added_turfs, turf)
 		was_added_during_flush = TRUE
 
+	var/snap_eps = LIGHTING_ROUND_VALUE * 0.5
 	turf.ambient_light_old_r -= app_cr
 	turf.ambient_light_old_g -= app_cg
 	turf.ambient_light_old_b -= app_cb
+	if (abs(turf.ambient_light_old_r) < snap_eps)
+		turf.ambient_light_old_r = 0
+	if (abs(turf.ambient_light_old_g) < snap_eps)
+		turf.ambient_light_old_g = 0
+	if (abs(turf.ambient_light_old_b) < snap_eps)
+		turf.ambient_light_old_b = 0
 	if (!turf.ambient_light_old_r && !turf.ambient_light_old_g && !turf.ambient_light_old_b && turf.ambient_active)
 		turf.ambient_active = FALSE
 		SSlighting.total_ambient_turfs -= 1

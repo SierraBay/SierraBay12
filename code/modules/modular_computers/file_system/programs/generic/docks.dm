@@ -139,9 +139,13 @@
 			return TRUE
 
 		if("dock")
-			return !!P.receive_user_command("dock")
+			. = !!P.receive_user_command("dock")
+			P.master?.update_processing() // [SIERRA-ADD]
+			return
 
 		if("undock")
-			return !!P.receive_user_command("undock")
+			. = !!P.receive_user_command("undock")
+			P.master?.update_processing() // [SIERRA-ADD]
+			return
 
 	return FALSE

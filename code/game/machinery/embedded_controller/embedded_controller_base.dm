@@ -45,6 +45,7 @@
 
 // [SIERRA-ADD]
 /obj/machinery/embedded_controller/proc/update_processing()
+	update_program_icon()
 	if(on && program && !program.is_idle())
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 

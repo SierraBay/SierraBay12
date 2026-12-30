@@ -58,6 +58,11 @@
 	. = ..()
 	update_processing()
 
+/obj/machinery/sleeper/set_broken(new_state, cause)
+	. = ..()
+	if(. && !new_state)
+		update_processing()
+
 /obj/machinery/sleeper/set_variable_value(varname, value)
 	. = ..()
 	if(varname == "occupant" || varname == "filtering" || varname == "pump" || varname == "stasis")
