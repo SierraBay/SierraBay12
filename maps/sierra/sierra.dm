@@ -56,6 +56,7 @@
 	#include "items/documents.dm"
 	#include "items/encryption_keys.dm"
 	#include "items/explo_shotgun.dm"
+	#include "items/planetary_flora_vial.dm"
 	#include "items/guns.dm"
 	#include "items/headsets.dm"
 	#include "items/items.dm"
@@ -102,6 +103,7 @@
 
 	// --- MACHINERY --- //
 	#include "machinery/planet_survey.dm"
+	#include "machinery/xenoflora_analyzer.dm"
 	#include "machinery/alarm.dm"
 	#include "machinery/doors.dm"
 	#include "machinery/keycard authentication.dm"

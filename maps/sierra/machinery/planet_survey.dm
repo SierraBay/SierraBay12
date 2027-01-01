@@ -50,7 +50,7 @@
 	..()
 	probe_site = null
 	calibrating = FALSE
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 
 /obj/machinery/planet_survey/proc/get_survey_planet()
 	if(!isturf(loc) || (get_area(src) in SSshuttle.shuttle_areas))
@@ -77,20 +77,28 @@
 			to_chat(user, SPAN_WARNING("The station could not take a reading at this site. [desc]"))
 			return TRUE
 		start_calibration()
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/planet_survey/DefaultTopicState()
-	return GLOB.physical_state
+/obj/machinery/planet_survey/tgui_state(mob/user)
+	return GLOB.tgui_physical_state
 
-/obj/machinery/planet_survey/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+/obj/machinery/planet_survey/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PlanetarySurveyProbe", name)
+		ui.open()
+
+/obj/machinery/planet_survey/tgui_data(mob/user)
 	var/obj/overmap/visitable/sector/exoplanet/planet = get_survey_planet()
-	var/ready = anchored && probe_site == loc && planet
+	var/damaged = MACHINE_IS_BROKEN(src)
+	var/ready = !damaged && anchored && probe_site == loc && planet
 	var/active_calibration = ready && calibrating
 	var/reading = planet ? readings[planet] : null
 	var/list/data = list(
 		"planet" = planet?.name,
 		"ready" = ready,
+		"damaged" = damaged,
 		"calibrating" = active_calibration,
 		"scanning" = scanning,
 		"reading" = isnull(reading) ? null : "[reading][reading_suffix]"
@@ -99,24 +107,15 @@
 		data["mode"] = reading_field
 		data["calibrated"] = is_calibrated()
 		add_calibration_data(data)
+	return data
 
-	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
-	if(!ui)
-		ui = new(user, src, ui_key, "planet_survey_probe.tmpl", name, 430, 510, state = GLOB.physical_state)
-		ui.set_initial_data(data)
-		ui.set_auto_update(TRUE)
-		ui.open()
-
-/obj/machinery/planet_survey/OnTopic(mob/user, href_list, datum/topic_state/state)
-	. = ..()
-	if(.)
-		return
-	var/action = href_list["probe_action"]
-	if(!action)
-		return TOPIC_NOACTION
+/obj/machinery/planet_survey/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/mob/user = ui.user
 	var/obj/overmap/visitable/sector/exoplanet/planet = get_survey_planet()
-	if(!anchored || probe_site != loc || !planet || scanning || !CanPhysicallyInteract(user))
-		return TOPIC_REFRESH
+	if(MACHINE_IS_BROKEN(src) || !anchored || probe_site != loc || !planet || scanning || !CanPhysicallyInteract(user))
+		return FALSE
 
 	switch(action)
 		if("measure")
@@ -126,9 +125,8 @@
 			if(!calibrating)
 				start_calibration()
 		else
-			if(!calibrating || !adjust_calibration(action, href_list))
-				return TOPIC_NOACTION
-	return TOPIC_REFRESH
+			return calibrating && adjust_calibration(action, params)
+	return TRUE
 
 /obj/machinery/planet_survey/proc/start_calibration()
 	probe_site = loc
@@ -147,13 +145,13 @@
 	var/turf/site = loc
 	scanning = TRUE
 	update_icon()
-	SSnano.update_uis(src)
+	SStgui.update_uis(src)
 	var/completed = do_after(user, 5 SECONDS, src, DO_PUBLIC_UNIQUE)
 	if(QDELETED(src))
 		return
 	scanning = FALSE
 	update_icon()
-	if(!completed || !anchored || loc != site || probe_site != site || get_survey_planet() != planet || !CanPhysicallyInteract(user))
+	if(!completed || MACHINE_IS_BROKEN(src) || !anchored || loc != site || probe_site != site || get_survey_planet() != planet || !CanPhysicallyInteract(user))
 		return
 
 	var/result = sample(site, planet)
@@ -176,10 +174,7 @@
 	for(var/obj/overmap/visitable/sector/exoplanet/planet as anything in readings)
 		if(QDELETED(planet) || !(planet in GLOB.known_overmap_sectors))
 			continue
-		var/datum/planet_survey/survey = planet.planet_survey
-		if(!survey)
-			survey = new
-			planet.planet_survey = survey
+		var/datum/planet_survey/survey = planet.get_or_create_survey()
 		if(isnull(survey.vars[reading_field]))
 			survey.vars[reading_field] = readings[planet]
 			added++
@@ -222,8 +217,8 @@
 /obj/machinery/planet_survey/atmosphere/adjust_calibration(action, list/params)
 	if(action != "read_peak" || is_calibrated())
 		return FALSE
-	var/channel = text2num(params["channel"])
-	if(isnull(channel) || channel < 1 || channel > SURVEY_SPECTRAL_CHANNELS || channel != round(channel))
+	var/channel = params?["channel"]
+	if(!isnum(channel) || channel < 1 || channel > SURVEY_SPECTRAL_CHANNELS || channel != round(channel))
 		return FALSE
 	var/rank = spectral_order.Find(channel)
 	if(rank <= matched_peaks)
@@ -287,8 +282,8 @@
 /obj/machinery/planet_survey/surface/adjust_calibration(action, list/params)
 	if(action != "aim")
 		return FALSE
-	var/cell = text2num(params["cell"])
-	if(isnull(cell) || cell < 1 || cell > SURVEY_PROBE_CELL_COUNT || cell != round(cell))
+	var/cell = params?["cell"]
+	if(!isnum(cell) || cell < 1 || cell > SURVEY_PROBE_CELL_COUNT || cell != round(cell))
 		return FALSE
 	probe_position = cell
 	probe_signals[cell] = get_probe_signal(cell)
@@ -371,8 +366,8 @@
 /obj/machinery/planet_survey/gravity/adjust_calibration(action, list/params)
 	if(action != "set_weight")
 		return FALSE
-	var/side = text2num(params["side"])
-	var/change = text2num(params["change"])
+	var/side = params?["side"]
+	var/change = params?["change"]
 	if((side != 1 && side != 2) || (change != -1 && change != 1))
 		return FALSE
 	counterweights[side] = clamp(counterweights[side] + change, 0, SURVEY_COUNTERWEIGHT_LIMIT)

@@ -155,14 +155,15 @@
 
 /obj/structure/closet/crate/secure/large/planet_survey
 	name = "planetary survey crate"
-	desc = "A transport crate for an atmospheric analysis station, a field spectrometer, and a gravimeter."
+	desc = "A transport crate for an atmospheric analysis station, a field spectrometer, a gravimeter, and xenoflora sampling vials."
 	req_access = list(access_explorer)
-	storage_capacity = 3 * MOB_LARGE + ITEM_SIZE_NORMAL
+	storage_capacity = 3 * MOB_LARGE + 2 * ITEM_SIZE_NORMAL
 
 /obj/structure/closet/crate/secure/large/planet_survey/WillContain()
 	return list(
 		/obj/machinery/planet_survey/atmosphere,
 		/obj/machinery/planet_survey/surface,
 		/obj/machinery/planet_survey/gravity,
+		/obj/item/storage/box/xenoflora_vials,
 		/obj/item/wrench
 	)
