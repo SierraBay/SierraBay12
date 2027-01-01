@@ -324,15 +324,15 @@
 				"bearing" = get_bearing(linked, contact),
 			)))
 
-		if (length(unknown_contacts))
-			data["unknown_contacts"] = unknown_contacts
-		if (length(known_contacts))
-			data["known_contacts"] = known_contacts
+		data["unknown_contacts"] = unknown_contacts
+		data["known_contacts"] = known_contacts
 		data["last_scan"] = last_scan
 	else
 		data["status"] = "MISSING"
 		data["range"] = "N/A"
 		data["on"] = 0
+		data["unknown_contacts"] = list()
+		data["known_contacts"] = list()
 
 	return data
 
