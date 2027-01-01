@@ -21,7 +21,7 @@
 		for(var/mob/living/M in mobs)
 			if(M == user)
 				continue
-			if(get_dist(user, M) > user.psi.get_rank(PSI_KINESIS))
+			if(get_dist(user, M) > pk_rank)
 				continue
 			if(prob(20) && iscarbon(M))
 				var/mob/living/carbon/C = M
@@ -30,5 +30,5 @@
 			if(!M.anchored && !M.buckled)
 				to_chat(M, SPAN_DANGER("Грубая сила ударяет в твоё тело, отправляя тебя в свободный полёт!"))
 				new /obj/temporary(get_turf(M),4, 'icons/effects/effects.dmi', "smash")
-				M.throw_at(get_edge_target_turf(M, get_dir(user, M)), pk_rank*2, pk_rank*2, user)
+				M.throw_at(get_edge_target_turf(M, get_dir(user, M)), pk_rank * 2, speed = 2, thrower = user)
 		return TRUE
