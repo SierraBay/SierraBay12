@@ -271,7 +271,7 @@
 		if("change_zeroth_law")
 			if(!isadmin(user))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new law Zero. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(zeroth_law), encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new law Zero. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(zeroth_law), encode = FALSE)
 			if(new_law && tgui_status(user, state) == STATUS_INTERACTIVE)
 				zeroth_law = sanitize(new_law)
 				return TRUE
@@ -279,7 +279,7 @@
 		if("change_ion_law")
 			if(!is_malf(user))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new ion law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(ion_law), encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new ion law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(ion_law), encode = FALSE)
 			if(new_law && tgui_status(user, state) == STATUS_INTERACTIVE)
 				ion_law = sanitize(new_law)
 				return TRUE
@@ -287,7 +287,7 @@
 		if("change_inherent_law")
 			if(!is_malf(user))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new inherent law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(inherent_law), encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new inherent law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(inherent_law), encode = FALSE)
 			if(new_law && tgui_status(user, state) == STATUS_INTERACTIVE)
 				inherent_law = sanitize(new_law)
 				return TRUE
@@ -295,7 +295,7 @@
 		if("change_supplied_law")
 			if(!is_malf(user))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new supplied law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(supplied_law), encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new supplied law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(supplied_law), encode = FALSE)
 			if(new_law && tgui_status(user, state) == STATUS_INTERACTIVE)
 				supplied_law = sanitize(new_law)
 				return TRUE
@@ -303,7 +303,7 @@
 		if("change_supplied_law_position")
 			if(!is_malf(user))
 				return FALSE
-			var/new_position = tgui_input_number(user, "Enter new supplied law position between 1 and [MAX_SUPPLIED_LAW_NUMBER], inclusive. Inherent laws at the same index as a supplied law will not be stated.", "Law Position", supplied_law_position, MAX_SUPPLIED_LAW_NUMBER, 1, tgui_state = state)
+			var/new_position = tgui_input_number(user, "Enter new supplied law position between 1 and [MAX_SUPPLIED_LAW_NUMBER], inclusive. Inherent laws at the same index as a supplied law will not be stated.", "Law Position", supplied_law_position, MAX_SUPPLIED_LAW_NUMBER, 1)
 			if(isnum(new_position) && tgui_status(user, state) == STATUS_INTERACTIVE)
 				supplied_law_position = clamp(round(new_position), 1, MAX_SUPPLIED_LAW_NUMBER)
 				return TRUE
@@ -319,7 +319,7 @@
 				return FALSE
 			if(AL == owner.laws.zeroth_law && !isadmin(user))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(AL.law), encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(AL.law), encode = FALSE)
 			if(new_law && is_malf(user) && tgui_status(user, state) == STATUS_INTERACTIVE)
 				var/clean_law = sanitize(new_law)
 				if(clean_law && clean_law != AL.law)

@@ -88,8 +88,8 @@
 					if(!isnull(params["value"]))
 						new_value = text2num(params["value"])
 					else
-						new_value = tgui_input_number(ui.user, "[param_name]: [bound_min] - [bound_max]", param_name, player.env[index], bound_max, bound_min, round_value = !reals_allowed, tgui_state = state)
-					if(!isnum(new_value) || isnan(new_value) || isinf(new_value))
+						new_value = tgui_input_number(ui.user, "[param_name]: [bound_min] - [bound_max]", param_name, player.env[index], bound_max, bound_min, round_value = !reals_allowed)
+					if(!isnum(new_value) || isnan(new_value) || isinf(new_value) || QDELETED(src) || !player || tgui_status(ui.user, state) != STATUS_INTERACTIVE)
 						return FALSE
 					new_value = clamp(new_value, bound_min, bound_max)
 					player.env[index] = reals_allowed ? round(new_value, 0.0001) : round(new_value)

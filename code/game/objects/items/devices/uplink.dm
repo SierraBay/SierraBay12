@@ -131,6 +131,9 @@
 		return STATUS_CLOSE
 	return ..()
 
+/obj/item/device/uplink/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/simple/paper))
+
 /obj/item/device/uplink/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

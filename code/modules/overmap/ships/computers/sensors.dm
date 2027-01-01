@@ -221,7 +221,7 @@
 				return FALSE
 			var/nrange = params["range"]
 			if (!isnum(nrange))
-				nrange = tgui_input_number(user, "Set new sensors range", "Sensor range", sensors.range, world.view, 1, tgui_state = state)
+				nrange = tgui_input_number(user, "Set new sensors range", "Sensor range", sensors.range, world.view, 1)
 			if (isnum(nrange) && !QDELETED(sensors) && !QDELETED(src) && tgui_status(user, state) == STATUS_INTERACTIVE)
 				sensors.set_range(clamp(round(nrange), 1, world.view))
 			return TRUE

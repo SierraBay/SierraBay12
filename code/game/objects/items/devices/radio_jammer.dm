@@ -159,7 +159,7 @@ GLOBAL_LIST_EMPTY(radio_jammers)
 		if("set_code")
 			var/new_code = params["code"]
 			if(!isnum(new_code))
-				new_code = tgui_input_number(user, "Set radio activation code", "Radio activation", code, 100, 1, tgui_state = state)
+				new_code = tgui_input_number(user, "Set radio activation code", "Radio activation", code, 100, 1)
 			if(QDELETED(src) || !isnum(new_code) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			code = clamp(round(new_code), 1, 100)
@@ -167,7 +167,7 @@ GLOBAL_LIST_EMPTY(radio_jammers)
 		if("set_frequency")
 			var/new_freq = params["frequency"]
 			if(!isnum(new_freq))
-				new_freq = tgui_input_number(user, "Set a four digit radio frequency without decimals", "Radio activation", frequency, RADIO_HIGH_FREQ, RADIO_LOW_FREQ, tgui_state = state)
+				new_freq = tgui_input_number(user, "Set a four digit radio frequency without decimals", "Radio activation", frequency, RADIO_HIGH_FREQ, RADIO_LOW_FREQ)
 			if(QDELETED(src) || !isnum(new_freq) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			set_frequency(sanitize_frequency(round(new_freq), RADIO_LOW_FREQ, RADIO_HIGH_FREQ))

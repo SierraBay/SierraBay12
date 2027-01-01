@@ -215,9 +215,9 @@ The generic antag version.
 		if("submit")
 			if(!can_choose())
 				return FALSE
-			if(tgui_alert(user, "Are you sure you want to commit this selection? You won't be able to change it again.", "Warning", list("Yes", "No"), tgui_state = state) != "Yes")
+			if(tgui_alert(user, "Are you sure you want to commit this selection? You won't be able to change it again.", "Warning", list("Yes", "No")) != "Yes")
 				return FALSE
-			if(!can_choose() || QDELETED(skillset) || QDELETED(skillset.owner))
+			if(!can_choose() || QDELETED(skillset) || QDELETED(skillset.owner) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			commit()
 			return TRUE

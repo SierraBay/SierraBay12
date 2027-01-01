@@ -374,9 +374,9 @@
 		if("add_law")
 			if(!can_add_delete)
 				return FALSE
-			var/mod = tgui_input_text(user, "Add an instruction", "Laws", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			var/mod = tgui_input_text(user, "Add an instruction", "Laws", max_length = MAX_MESSAGE_LEN, encode = FALSE)
 			mod = mod ? sanitize(mod, encode = FALSE) : null
-			if(!mod)
+			if(!mod || QDELETED(src) || !laws || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			laws.add_inherent_law(mod)
 			if(owner)
@@ -406,9 +406,9 @@
 			var/datum/ai_law/AL = locate(law_ref) in laws.all_laws()
 			if(!istype(AL))
 				return FALSE
-			var/new_law = tgui_input_text(user, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(AL.law), max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			var/new_law = tgui_input_text(user, "Enter new law. Leaving the field blank will cancel the edit.", "Edit Law", html_decode(AL.law), max_length = MAX_MESSAGE_LEN, encode = FALSE)
 			new_law = new_law ? sanitize(new_law, encode = FALSE) : null
-			if(!new_law || new_law == AL.law)
+			if(!new_law || QDELETED(src) || !laws || QDELETED(AL) || new_law == AL.law || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			AL.law = new_law
 			if(owner)
