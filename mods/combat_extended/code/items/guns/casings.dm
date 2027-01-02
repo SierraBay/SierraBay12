@@ -8,7 +8,7 @@
 	Гильза калибра задаёт `icon`, `icon_state`, `spent_icon`, `ce_sprite_caliber`, цвет FMJ и коробку.
 	A subtype with no sprite of its own (`ce_tinted_tip`) shows the FMJ sprite of its caliber with
 	the tip in its color. The core gives these subtypes an `icon_state` from the core file, so they
-	set the FMJ state again. A tinted subtype has no box of its own. The rubber 10mm Auto and 9x19
+	set the FMJ state again. A tinted subtype has no box of its own. The rubber and nullglass 10mm Auto and rubber 9x19
 	rounds show the FMJ box with the tips in their color (`<caliber>_tip`). The other tinted
 	subtypes clear `ce_box_sprite`. Colors that nobody chose yet: `CE_AMMO_COLOR_UNCHOSEN`.
 
@@ -194,8 +194,8 @@
 /obj/item/ammo_casing/pistol/nullglass
 	// Нульглас 10mm Auto.
 	ce_tinted_tip = TRUE
-	ce_ammo_color = CE_AMMO_COLOR_UNCHOSEN
-	ce_box_sprite = null
+	ce_ammo_color = COLOR_NULLGLASS
+	ce_box_tint_sprite = "10mm_tip"
 
 /obj/item/ammo_casing/shotgun/manstopper
 	ce_box_sprite = "12g_manstopper"
@@ -209,7 +209,7 @@
 /obj/item/ammo_casing/pistol/magnum/nullglass
 	// Нульглас .44 Magnum.
 	ce_tinted_tip = TRUE
-	ce_ammo_color = CE_AMMO_COLOR_UNCHOSEN
+	ce_ammo_color = COLOR_NULLGLASS
 	ce_box_sprite = null
 
 /obj/item/ammo_casing/shell/smoke_tracer

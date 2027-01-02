@@ -92,6 +92,7 @@
 	ks1type = /obj/item/device/encryptionkey/iccgn
 
 /obj/item/device/radio/headset/iccgn/Initialize()
+	radiochannels["ICGN Ship"] = ICCGN_FREQ
 	. = ..()
 	set_frequency(ICCGN_FREQ)
 
