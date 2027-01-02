@@ -9,7 +9,10 @@
 
 /proc/resync_ambient_corners(list/turfs)
 	for(var/turf/T as anything in turfs)
+		var/list/flush_corners = (SSambient_lighting.flush_group && SSambient_lighting.flush_z == T.z) ? SSambient_lighting.flush_corners : null // [SIERRA-ADD]
 		for(var/datum/lighting_corner/C in T.corners)
+			if(flush_corners && flush_corners[C] > 0) // [SIERRA-ADD]
+				flush_corners[C] = 0
 			var/r = 0
 			var/g = 0
 			var/b = 0

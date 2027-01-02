@@ -20,11 +20,17 @@ GLOBAL_LIST_EMPTY(radio_jammers)
 	if(ispath(bcell))
 		bcell = new bcell(src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 	set_frequency(frequency)
 
 /obj/item/device/radio_jammer/Destroy()
 	GLOB.radio_jammers -= src
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	qdel(bcell)
 	return ..()
 

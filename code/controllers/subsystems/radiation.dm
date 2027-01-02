@@ -8,6 +8,8 @@ SUBSYSTEM_DEF(radiation)
 	var/list/sources_assoc = list()		// Sources indexed by turf for de-duplication.
 	var/list/resistance_cache = list()	// Cache of turf's radiation resistance.
 
+	var/list/sources_by_z // [SIERRA-ADD] Rebuilt on demand after source changes.
+
 	var/list/current_sources   = list()
 	var/list/current_res_cache = list()
 	var/list/listeners         = list()
@@ -23,7 +25,7 @@ SUBSYSTEM_DEF(radiation)
 		LIST_DEC(current_sources)
 
 		if(QDELETED(S))
-			sources -= S
+			remove_source(S) // [SIERRA-EDIT]
 		else if(S.decay)
 			S.update_rad_power(S.rad_power - config.radiation_decay_rate)
 		if (MC_TICK_CHECK)
@@ -64,18 +66,36 @@ SUBSYSTEM_DEF(radiation)
 	..("Sources: [length(sources)] Cache: [length(resistance_cache)]")
 
 
-// Ray trace from all active radiation sources to T and return the strongest effect.
+// [SIERRA-ADD] Keep the original source order within each Z-level.
+/datum/controller/subsystem/radiation/proc/rebuild_source_levels()
+	sources_by_z = list()
+	for(var/datum/radiation_source/source as anything in sources)
+		var/turf/origin = source.source_turf
+		if(!origin)
+			continue
+		var/level_key = "[origin.z]"
+		var/list/level_sources = sources_by_z[level_key]
+		if(!level_sources)
+			level_sources = list()
+			sources_by_z[level_key] = level_sources
+		level_sources += source
+
+/datum/controller/subsystem/radiation/proc/remove_source(datum/radiation_source/source)
+	sources -= source
+	sources_by_z = null
+// [/SIERRA-ADD]
+
+// Ray trace from active radiation sources on this Z-level to T and return the strongest effect.
 /datum/controller/subsystem/radiation/proc/get_rads_at_turf(turf/T)
 	. = 0
 	if(!istype(T))
 		return
 
-	for(var/value in sources)
-		var/datum/radiation_source/source = value
+	if(!sources_by_z) // [SIERRA-ADD]
+		rebuild_source_levels() // [SIERRA-ADD]
+	for(var/datum/radiation_source/source as anything in sources_by_z["[T.z]"]) // [SIERRA-EDIT]
 		if(source.rad_power < .)
 			continue // Already being affected by a stronger source
-		if(source.source_turf.z != T.z)
-			continue // Radiation is not multi-z
 		if(source.respect_maint)
 			var/area/A = T.loc
 			if(A.area_flags & AREA_FLAG_RAD_SHIELDED)
@@ -112,6 +132,7 @@ SUBSYSTEM_DEF(radiation)
 		qdel(existing)
 	sources += S
 	sources_assoc[S.source_turf] = S
+	sources_by_z = null // [SIERRA-ADD]
 
 // Creates a temporary radiation source that will decay
 /datum/controller/subsystem/radiation/proc/radiate(source, power) //Sends out a radiation pulse, taking walls into account

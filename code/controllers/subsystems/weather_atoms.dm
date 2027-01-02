@@ -6,11 +6,6 @@ SUBSYSTEM_DEF(weather_atoms)
 	var/list/weather_atoms = list()
 	var/list/processing_atoms
 
-	// Predeclared vars for processing.
-	var/atom/atom
-	var/obj/abstract/weather_system/weather
-	var/singleton/state/weather/weather_state
-
 /datum/controller/subsystem/weather_atoms/UpdateStat(time)
 	if (PreventUpdateStat(time))
 		return ..()
@@ -23,11 +18,12 @@ SUBSYSTEM_DEF(weather_atoms)
 	if(!resumed)
 		if(!length(SSweather.weather_systems) || !length(weather_atoms))
 			return
-		processing_atoms = weather_atoms.Copy()
+		src.processing_atoms = weather_atoms.Copy()
 
-	atom          = null
-	weather       = null
-	weather_state = null
+	var/atom/atom
+	var/obj/abstract/weather_system/weather
+	var/singleton/state/weather/weather_state
+	var/list/processing_atoms = src.processing_atoms
 
 	var/i = 0
 	var/proc_len = length(processing_atoms)

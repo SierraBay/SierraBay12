@@ -496,32 +496,130 @@
 /datum/gas_mixture/proc/share_space(datum/gas_mixture/unsim_air)
 	return share_ratio(unsim_air, unsim_air.group_multiplier, max(1, max(group_multiplier + 3, 1) + unsim_air.group_multiplier), one_way = 1)
 
+// [SIERRA-ADD]
+#define EQUALIZE_TEMP_EPS 0.001
+#define EQUALIZE_CONC_ABS_EPS 1e-7
+#define EQUALIZE_CONC_REL_EPS 1e-5
+
+// Returns TRUE if two gas mixtures are already equalized within float32 noise
+// and cool enough not to trigger reactions.
+/proc/gas_mixtures_equalized(datum/gas_mixture/a, datum/gas_mixture/b, b_volume = b.volume)
+	if(!a || !b || a.group_multiplier != 1)
+		return FALSE
+	var/list/gas_a = a.gas
+	var/list/gas_b = b.gas
+	var/len_a = length(gas_a)
+	var/len_b = length(gas_b)
+	if(!len_a && !len_b)
+		return TRUE
+	if(a.temperature > PHORON_MINIMUM_BURN_TEMPERATURE || b.temperature > PHORON_MINIMUM_BURN_TEMPERATURE)
+		return FALSE
+	if(abs(a.temperature - b.temperature) > EQUALIZE_TEMP_EPS)
+		return FALSE
+	var/vol_a = a.volume
+	if(vol_a <= 0 || b_volume <= 0)
+		return FALSE
+	var/inv_a = 1 / vol_a
+	var/inv_b = 1 / b_volume
+	for(var/g in gas_a)
+		var/ca = gas_a[g] * inv_a
+		var/cb = (gas_b[g] || 0) * inv_b
+		if(abs(ca - cb) > max(EQUALIZE_CONC_ABS_EPS, EQUALIZE_CONC_REL_EPS * max(ca, cb)))
+			return FALSE
+	for(var/g in gas_b)
+		if(gas_a[g])
+			continue
+		if(gas_b[g] * inv_b > EQUALIZE_CONC_ABS_EPS)
+			return FALSE
+	return TRUE
+// [/SIERRA-ADD]
+
 //Equalizes a list of gas mixtures.  Used for pipe networks.
 /proc/equalize_gases(list/datum/gas_mixture/gases)
-	// [SIERRA-EDIT] - Single-pass heat capacity/accumulation, static combined datum, inline multiply
+	// [SIERRA-EDIT] - Early-outs for empty/single/vacuum/already-equalized lists, single-pass accumulation
+	var/count = length(gases)
+	if(!count)
+		return 0
+	if(count == 1)
+		var/datum/gas_mixture/only = gases[1]
+		if(only.temperature > PHORON_MINIMUM_BURN_TEMPERATURE && only.total_moles > 0)
+			only.react()
+			return 1
+		return 0
+
 	var/total_volume = 0
 	var/total_thermal_energy = 0
 	var/total_heat_capacity = 0
+	var/had_gas = FALSE
+	var/all_equal = TRUE
+	var/has_ref = FALSE
+	var/ref_temp = 0
+	var/ref_inv_vol = 0
+	var/list/ref_gas
+	var/ref_len = 0
 
 	var/list/total_gas = list()
 	var/list/spec_heat = gas_data.specific_heat
 	for(var/datum/gas_mixture/gasmix as anything in gases)
-		total_volume += gasmix.volume
+		var/gasmix_vol = gasmix.volume
+		total_volume += gasmix_vol
 		var/list/mix_gas = gasmix.gas
-		if(!length(mix_gas))
+		var/mix_len = length(mix_gas)
+		if(gasmix.group_multiplier != 1)
+			all_equal = FALSE
+		if(!mix_len)
+			if(gasmix.total_moles || gasmix.temperature)
+				had_gas = TRUE
+			if(all_equal)
+				if(!has_ref)
+					if(gasmix_vol > 0)
+						has_ref = TRUE
+						ref_temp = gasmix.temperature
+						ref_inv_vol = 1 / gasmix_vol
+						ref_gas = mix_gas
+						ref_len = 0
+					else
+						all_equal = FALSE
+				else if(ref_len || gasmix_vol <= 0 || abs(gasmix.temperature - ref_temp) > EQUALIZE_TEMP_EPS)
+					all_equal = FALSE
 			continue
+		had_gas = TRUE
 		var/temp_heatcap = 0
+		var/mix_temp = gasmix.temperature
+		if(all_equal && mix_temp > PHORON_MINIMUM_BURN_TEMPERATURE)
+			all_equal = FALSE
+		var/check_eq = all_equal && gasmix_vol > 0
+		if(all_equal && gasmix_vol <= 0)
+			all_equal = FALSE
+		var/mix_inv_vol = check_eq ? (1 / gasmix_vol) : 0
+		if(check_eq && has_ref && (mix_len != ref_len || abs(mix_temp - ref_temp) > EQUALIZE_TEMP_EPS))
+			all_equal = FALSE
+			check_eq = FALSE
 		for(var/g in mix_gas)
 			var/moles = mix_gas[g]
 			temp_heatcap += spec_heat[g] * moles
 			total_gas[g] += moles
+			if(check_eq && has_ref)
+				var/ca = moles * mix_inv_vol
+				var/cb = (ref_gas[g] || 0) * ref_inv_vol
+				if(abs(ca - cb) > max(EQUALIZE_CONC_ABS_EPS, EQUALIZE_CONC_REL_EPS * max(ca, cb)))
+					all_equal = FALSE
+					check_eq = FALSE
+		if(check_eq && !has_ref)
+			has_ref = TRUE
+			ref_temp = mix_temp
+			ref_inv_vol = mix_inv_vol
+			ref_gas = mix_gas
+			ref_len = mix_len
 		if(gasmix.group_multiplier != 1)
 			temp_heatcap *= gasmix.group_multiplier
-		total_thermal_energy += gasmix.temperature * temp_heatcap
+		total_thermal_energy += mix_temp * temp_heatcap
 		total_heat_capacity += temp_heatcap
 
 	if(total_volume > 0)
 		if(!length(total_gas))
+			if(!had_gas)
+				return 0
 			for(var/datum/gas_mixture/gasmix as anything in gases)
 				if(length(gasmix.gas))
 					gasmix.gas = list()
@@ -529,10 +627,14 @@
 				gasmix.temperature = 0
 			return 1
 
+		var/combined_temp = total_heat_capacity > 0 ? (total_thermal_energy / total_heat_capacity) : 0
+		if(all_equal && combined_temp <= PHORON_MINIMUM_BURN_TEMPERATURE)
+			return 0
+
 		var/static/datum/gas_mixture/combined = new()
 		combined.volume = total_volume
 		combined.gas = total_gas
-		combined.temperature = total_heat_capacity > 0 ? (total_thermal_energy / total_heat_capacity) : 0
+		combined.temperature = combined_temp
 		combined.group_multiplier = 1
 		combined.update_values()
 
@@ -541,7 +643,10 @@
 
 		var/moles_per_vol = combined.total_moles / total_volume
 		var/list/combined_gas = combined.gas
-		var/combined_temp = combined.temperature
+		combined_temp = combined.temperature
+		// Reuse the last positive volume's scaled values only within this pass. Each mixture owns its copy.
+		var/previous_volume = 0
+		var/list/previous_gas
 		for(var/g in combined_gas)
 			combined_gas[g] /= total_volume
 
@@ -550,17 +655,27 @@
 			if(gasmix_vol <= 0)
 				gasmix.gas = list()
 				gasmix.total_moles = 0
+			else if(gasmix_vol == previous_volume)
+				gasmix.gas = previous_gas.Copy()
+				gasmix.total_moles = moles_per_vol * gasmix_vol
 			else
 				var/list/new_gas = combined_gas.Copy()
 				for(var/g in new_gas)
 					new_gas[g] *= gasmix_vol
+				previous_volume = gasmix_vol
+				previous_gas = new_gas
 				gasmix.gas = new_gas
 				gasmix.total_moles = moles_per_vol * gasmix_vol
 			gasmix.temperature = combined_temp
 		combined.gas = null
+		return 1
 	// [/SIERRA-EDIT]
 
-	return 1
+	return 0
+
+#undef EQUALIZE_TEMP_EPS
+#undef EQUALIZE_CONC_ABS_EPS
+#undef EQUALIZE_CONC_REL_EPS
 
 /datum/gas_mixture/proc/get_mass()
 	for(var/g in gas)

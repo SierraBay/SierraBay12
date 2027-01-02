@@ -23,6 +23,7 @@
 
 	var/hibernate = 0 //Do we even process?
 	var/datum/timer/hibernate_timer // [SIERRA-ADD] - Timer ID used to wake up without polling every tick
+	var/datum/timer/hibernate_wakeup // [SIERRA-ADD] Retained for reuse between sleeps.
 	var/pump_direction = 1 //0 = siphoning, 1 = releasing
 
 	var/external_pressure_bound = EXTERNAL_PRESSURE_BOUND
@@ -108,6 +109,7 @@
 	if(hibernate_timer) // [SIERRA-ADD]
 		deltimer(hibernate_timer)
 		hibernate_timer = null
+	hibernate_wakeup = null // [SIERRA-ADD]
 	var/area/area = get_area(src)
 	if(area)
 		area.air_vent_info -= id_tag
@@ -193,7 +195,14 @@
 /obj/machinery/atmospherics/unary/vent_pump/proc/hibernate_for(duration)
 	if(hibernate_timer)
 		deltimer(hibernate_timer)
-	hibernate_timer = addtimer(new Callback(src, PROC_REF(on_hibernate_timeout)), duration, return_handle = TRUE)
+	var/datum/timer/timer = hibernate_wakeup
+	if(timer)
+		timer.wait = duration
+		_addtimer(timer)
+	else
+		timer = addtimer(new Callback(src, PROC_REF(on_hibernate_timeout)), duration, return_handle = TRUE)
+		hibernate_wakeup = timer
+	hibernate_timer = timer
 
 /obj/machinery/atmospherics/unary/vent_pump/power_change()
 	. = ..()

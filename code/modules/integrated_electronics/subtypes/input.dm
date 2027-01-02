@@ -891,9 +891,15 @@
 /obj/item/integrated_circuit/input/microphone/Initialize()
 	. = ..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/integrated_circuit/input/microphone/Destroy()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	. = ..()
 
 /obj/item/integrated_circuit/input/microphone/hear_talk(mob/living/M as mob, text, verb, datum/language/speaking)

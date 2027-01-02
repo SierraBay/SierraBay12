@@ -754,18 +754,34 @@ default behaviour is:
 
 //damage/heal the mob ears and adjust the deaf amount
 /mob/living/adjustEarDamage(damage, deaf)
+	var/was_deaf = ear_deaf > 0
 	ear_damage = max(0, ear_damage + damage)
 	ear_deaf = max(0, ear_deaf + deaf)
+	// [SIERRA-ADD] - Ported from tgstation PR #84207
+	if(!was_deaf && ear_deaf > 0 && client)
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_vents))
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_forced))
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_common))
+		client.playing_vent_ambience = FALSE
+	// [/SIERRA-ADD]
 
 /mob/living/get_hearing_loss()
 	return clamp(ear_damage / 100, 0, 1)
 
 //pass a negative argument to skip one of the variable
 /mob/living/setEarDamage(damage = null, deaf = null)
+	var/was_deaf = ear_deaf > 0
 	if(!isnull(damage))
 		ear_damage = damage
 	if(!isnull(deaf))
 		ear_deaf = deaf
+	// [SIERRA-ADD] - Ported from tgstation PR #84207
+	if(!was_deaf && ear_deaf > 0 && client)
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_vents))
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_forced))
+		sound_to(src, sound(null, channel = GLOB.ambience_channel_common))
+		client.playing_vent_ambience = FALSE
+	// [/SIERRA-ADD]
 
 /mob/proc/can_be_possessed_by(mob/observer/ghost/possessor)
 	return istype(possessor) && possessor.client

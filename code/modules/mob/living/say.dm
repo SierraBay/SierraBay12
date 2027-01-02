@@ -301,7 +301,9 @@ var/global/list/channel_to_radio_key = new
 			italics = 1
 			sound_vol *= 0.5 //muffle the sound a bit, so it's like we're actually talking through contact
 
-		get_mobs_and_objs_in_view_fast(T, message_range, listening, listening_obj, /datum/client_preference/ghost_ears)
+		// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+		get_hearers_and_objs_in_view_grid(T, message_range, listening, listening_obj, /datum/client_preference/ghost_ears)
+		// [/SIERRA-EDIT]
 
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
@@ -320,7 +322,9 @@ var/global/list/channel_to_radio_key = new
 		var/list/eavesdroping = list()
 		var/eavesdroping_range = 5
 		var/list/eavesdroping_obj = list()
-		get_mobs_and_objs_in_view_fast(T, eavesdroping_range, eavesdroping, eavesdroping_obj)
+		// [SIERRA-EDIT] - Spatial Grid fast path (no DVIEW)
+		get_hearers_and_objs_in_view_grid(T, eavesdroping_range, eavesdroping, eavesdroping_obj)
+		// [/SIERRA-EDIT]
 		eavesdroping -= listening
 		eavesdroping_obj -= listening_obj
 		for(var/mob/M in eavesdroping)

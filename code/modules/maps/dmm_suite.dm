@@ -119,6 +119,9 @@ GLOBAL_TYPED_NEW(maploader, /dmm_suite)
 
 	var/list/atoms_to_initialise = list()
 	var/list/atoms_to_delete = list()
+	// [SIERRA-ADD] - Spatial Grid bounds tracking
+	var/spatial_bounds_expanded = FALSE
+	// [/SIERRA-ADD]
 
 	while(dmmRegex.Find_char(tfile, stored_index))
 		stored_index = dmmRegex.next
@@ -164,6 +167,10 @@ GLOBAL_TYPED_NEW(maploader, /dmm_suite)
 					continue
 				else
 					world.maxz = zcrd //create a new z_level if needed
+					// [SIERRA-ADD] - Spatial Grid new z-level sync
+					if(SSspatial_grid?.initialized)
+						SSspatial_grid.ensure_z_levels(world.maxz)
+					// [/SIERRA-ADD]
 				if(!no_changeturf)
 					WARNING("Z-level expansion occurred without no_changeturf set, this may cause problems when /turf/post_change is called.")
 
@@ -190,6 +197,9 @@ GLOBAL_TYPED_NEW(maploader, /dmm_suite)
 			if(!cropMap && ycrd > world.maxy)
 				if(!measureOnly)
 					world.maxy = ycrd // Expand Y here.  X is expanded in the loop below
+					// [SIERRA-ADD] - Spatial Grid bounds sync
+					spatial_bounds_expanded = TRUE
+					// [/SIERRA-ADD]
 				bounds[MAP_MAXY] = max(bounds[MAP_MAXY], clamp(ycrd, y_lower, y_upper))
 			else
 				bounds[MAP_MAXY] = max(bounds[MAP_MAXY], clamp(min(ycrd, world.maxy), y_lower, y_upper))
@@ -214,6 +224,9 @@ GLOBAL_TYPED_NEW(maploader, /dmm_suite)
 									break
 								else
 									world.maxx = xcrd
+									// [SIERRA-ADD] - Spatial Grid bounds sync
+									spatial_bounds_expanded = TRUE
+									// [/SIERRA-ADD]
 
 							if(xcrd >= 1)
 								var/model_key = copytext(line, tpos, tpos + key_len)
@@ -235,6 +248,11 @@ GLOBAL_TYPED_NEW(maploader, /dmm_suite)
 			bounds[MAP_MAXX] = clamp(max(bounds[MAP_MAXX], cropMap ? min(maxx, world.maxx) : maxx), x_lower, x_upper)
 
 		CHECK_TICK
+
+	// [SIERRA-ADD] - Spatial Grid bounds sync
+	if(spatial_bounds_expanded && SSspatial_grid?.initialized)
+		SSspatial_grid.after_world_bounds_expanded()
+	// [/SIERRA-ADD]
 
 	if(bounds[1] == 1.#INF) // Shouldn't need to check every item
 		return null

@@ -19,12 +19,21 @@
 	var/netexcess = 0			// excess power on the powernet (typically avail-load)
 
 	var/problem = 0				// If this is not 0 there is some sort of issue in the powernet. Monitors will display warnings.
+	var/list/obj/item/stock_parts/power/terminal/active_terminals // [SIERRA-ADD] - Direct active terminal -> machine map for billing without SSmachines.processing_parts
 
 /datum/powernet/New()
 	START_PROCESSING_POWERNET(src)
 	..()
 
 /datum/powernet/Destroy()
+	// [SIERRA-ADD] - Wake any active terminals back into processing before detaching.
+	if(length(active_terminals))
+		for(var/obj/item/stock_parts/power/terminal/part as anything in active_terminals)
+			var/obj/machinery/owner = active_terminals[part]
+			if(!QDELETED(part) && !QDELETED(owner) && (part.status & PART_STAT_ACTIVE))
+				part.start_processing(owner)
+		active_terminals = null
+	// [/SIERRA-ADD]
 	for(var/obj/structure/cable/C in cables)
 		cables -= C
 		C.powernet = null
@@ -71,6 +80,16 @@
 //if the powernet is then empty, delete it
 //Warning : this proc DON'T check if the machine exists
 /datum/powernet/proc/remove_machine(obj/machinery/power/M)
+	// [SIERRA-ADD]
+	if(istype(M, /obj/machinery/power/terminal))
+		var/obj/machinery/power/terminal/power_term = M
+		var/obj/item/stock_parts/power/terminal/part = power_term.master
+		if(istype(part) && LAZYACCESS(active_terminals, part))
+			var/obj/machinery/owner = active_terminals[part]
+			LAZYREMOVE(active_terminals, part)
+			if(!QDELETED(part) && !QDELETED(owner) && (part.status & PART_STAT_ACTIVE))
+				part.start_processing(owner)
+	// [/SIERRA-ADD]
 	nodes -=M
 	M.powernet = null
 	if(is_empty())//the powernet is now empty...
@@ -87,6 +106,36 @@
 			M.disconnect_from_network()//..remove it
 	M.powernet = src
 	nodes[M] = M
+	// [SIERRA-ADD]
+	if(istype(M, /obj/machinery/power/terminal))
+		var/obj/machinery/power/terminal/power_term = M
+		var/obj/item/stock_parts/power/terminal/part = power_term.master
+		if(istype(part) && (part.status & PART_STAT_ACTIVE) && istype(part.loc, /obj/machinery))
+			LAZYSET(active_terminals, part, part.loc)
+			part.stop_processing(part.loc)
+	// [/SIERRA-ADD]
+
+// [SIERRA-ADD] - Bill active wired terminals directly on their powernet before machines run.
+/datum/powernet/proc/bill_active_terminals()
+	if(!length(active_terminals))
+		return
+	var/list/snapshot = active_terminals.Copy()
+	for(var/obj/item/stock_parts/power/terminal/part as anything in snapshot)
+		if(QDELETED(part) || !part.terminal || part.terminal.powernet != src || !(part.status & PART_STAT_ACTIVE))
+			LAZYREMOVE(active_terminals, part)
+			continue
+		var/obj/machinery/machine = snapshot[part]
+		if(LAZYACCESS(active_terminals, part) != machine || QDELETED(machine))
+			if(QDELETED(machine))
+				LAZYREMOVE(active_terminals, part)
+			continue
+		var/surplus = avail - load
+		var/usage = machine.get_power_usage()
+		load += clamp(usage, 0, surplus)
+		if(surplus < usage && machine.use_power_oneoff(usage - surplus) > 0)
+			machine.update_power_channel(part.cached_channel)
+			machine.power_change()
+// [/SIERRA-ADD]
 
 // Triggers warning for certain amount of ticks
 /datum/powernet/proc/trigger_warning(duration_ticks = 20)
@@ -101,9 +150,9 @@
 	if(problem > 0)
 		problem = max(problem - 1, 0)
 
-	if(nodes && length(nodes)) // Added to fix a bad list bug -- TLE
+	if(length(nodes)) // [SIERRA-EDIT]
 		for(var/obj/machinery/power/terminal/term in nodes)
-			if( istype( term.master_machine(), /obj/machinery/power/apc ) )
+			if(istype(term.master?.loc, /obj/machinery/power/apc)) // [SIERRA-EDIT]
 				numapc++
 
 	netexcess = avail - load

@@ -10,6 +10,9 @@
 
 	QDEL_NULL(darksight)
 	hide_client_images()
+	// [SIERRA-ADD] - Spatial Grid
+	clear_important_client_contents()
+	// [/SIERRA-ADD]
 	..()
 
 	my_client = null

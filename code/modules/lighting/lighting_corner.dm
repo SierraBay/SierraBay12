@@ -313,16 +313,17 @@ var/global/list/REVERSE_LIGHTING_CORNER_DIAGONAL = list(0, 0, 0, 0, 3, 4, 0, 0, 
 	var/turf/T
 	var/Ti
 
-	if (t1 && (t1.below || HasBelow(t1.z)) && (t1.z_flags & ZM_ALLOW_LIGHTING) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t1))
+	// [SIERRA-EDIT] - Opaque floors never pass ambient light to the level below.
+	if (t1 && (t1.z_flags & ZM_ALLOW_LIGHTING) && (t1.below || HasBelow(t1.z)) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t1))
 		T = t1
 		Ti = t1i
-	else if (t2 && (t2.below || HasBelow(t2.z)) && (t2.z_flags & ZM_ALLOW_LIGHTING) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t2))
+	else if (t2 && (t2.z_flags & ZM_ALLOW_LIGHTING) && (t2.below || HasBelow(t2.z)) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t2))
 		T = t2
 		Ti = t2i
-	else if (t3 && (t3.below || HasBelow(t3.z)) && (t3.z_flags & ZM_ALLOW_LIGHTING) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t3))
+	else if (t3 && (t3.z_flags & ZM_ALLOW_LIGHTING) && (t3.below || HasBelow(t3.z)) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t3))
 		T = t3
 		Ti = t3i
-	else if (t4 && (t4.below || HasBelow(t4.z)) && (t4.z_flags & ZM_ALLOW_LIGHTING) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t4))
+	else if (t4 && (t4.z_flags & ZM_ALLOW_LIGHTING) && (t4.below || HasBelow(t4.z)) && TURF_IS_DYNAMICALLY_LIT_UNSAFE(t4))
 		T = t4
 		Ti = t4i
 	// No MZ candidates below, just update.

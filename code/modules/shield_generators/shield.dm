@@ -46,6 +46,13 @@
 		log_debug(append_admin_tools("Shield effect ([name]) was created without a valid generator in [get_area(src)].", location = get_turf(src)))
 		return INITIALIZE_HINT_QDEL
 	gen = new_gen
+	// [SIERRA-ADD] - Wake adjacent floor diffusers when a shield segment appears.
+	for(var/direction in GLOB.cardinal)
+		var/turf/neighbor = get_step(src, direction)
+		for(var/obj/machinery/shield_diffuser/diffuser in neighbor)
+			if(diffuser.enabled && !diffuser.inoperable())
+				START_PROCESSING_MACHINE(diffuser, MACHINERY_PROCESS_SELF)
+	// [/SIERRA-ADD]
 
 
 /obj/shield/Destroy()

@@ -58,6 +58,19 @@
 	var/inertia_move_delay = 5
 	/// Instance. Atom that should be ignored by `/mob/get_spacemove_backup()`. Updated and used by various movement related procs.
 	var/atom/movable/inertia_ignore
+	// [SIERRA-ADD] - Spatial Grid (ported from /tg/station)
+	/**
+	 * a lazylist of lists of atoms, stored by channel.
+	 * each channel has a specific purpose and is meant to replace potentially expensive nested contents iteration.
+	 * do NOT add channels to this for little reason as it can add considerable memory usage.
+	 */
+	var/list/important_recursive_contents
+	/// String representing the spatial grid groups we want to be held in.
+	/// acts as a key to the list of spatial grid contents types we exist in via SSspatial_grid.spatial_grid_categories.
+	var/spatial_grid_key
+	/// Lazylist of active sources granting hearing sensitivity (replaces TG traits for TRAIT_HEARING_SENSITIVE).
+	var/list/hearing_sensitivity_sources
+	// [/SIERRA-ADD]
 
 
 /**
@@ -210,7 +223,18 @@
 	walk(src, 0)
 	for(var/A in src)
 		qdel(A)
+	// [SIERRA-ADD] - Spatial Grid cleanup (ported from /tg/station)
+	if(spatial_grid_key)
+		SSspatial_grid.force_remove_from_grid(src)
+	// [/SIERRA-ADD]
 	forceMove(null)
+	// [SIERRA-ADD] - Spatial Grid cleanup (ported from /tg/station)
+	//This absolutely must be after forceMove(null)
+	//We rely on Entered and Exited to manage this list, and the copy of this list that is on any /atom/movable "Containers"
+	//If we clear this before the nullspace move, a ref to this object will be hung in any of its movable containers
+	important_recursive_contents = null
+	hearing_sensitivity_sources = null
+	// [/SIERRA-ADD]
 	if (pulledby)
 		if (pulledby.pulling == src)
 			pulledby.pulling = null
@@ -321,6 +345,10 @@
 		SEND_SIGNAL(carried_atom, COMSIG_MOVABLE_MOVED, old_loc)
 	if(notify_nullspace && !loc)
 		GLOB.moved_event.raise_event(src, old_loc, null)
+	// [SIERRA-ADD] - Spatial Grid (ported from /tg/station)
+	if(HAS_SPATIAL_GRID_CONTENTS(src))
+		update_spatial_grid_loc(old_loc)
+	// [/SIERRA-ADD]
 
 	if(simulated && opacity)
 		updateVisibility(src)
@@ -342,6 +370,10 @@
 		SEND_SIGNAL(atom, COMSIG_MOVABLE_MOVED, old_loc)
 	if(!loc)
 		GLOB.moved_event.raise_event(src, old_loc, null)
+	// [SIERRA-ADD] - Spatial Grid (ported from /tg/station)
+	if(HAS_SPATIAL_GRID_CONTENTS(src))
+		update_spatial_grid_loc(old_loc)
+	// [/SIERRA-ADD]
 
 	// freelook
 	if(simulated && opacity)
@@ -601,3 +633,145 @@
 	if(!.) // If we're under or inside shelter, use the z-level rain (for ambience)
 		. = LAZYACCESS(SSweather.weather_by_z, my_turf.z)
 	// [/SIERRA-EDIT]
+
+// [SIERRA-ADD] - Spatial Grid movement & important_recursive_contents (ported from /tg/station)
+/atom/movable/proc/update_spatial_grid_loc(atom/old_loc)
+	var/turf/old_turf = get_turf(old_loc)
+	var/turf/new_turf = get_turf(src)
+
+	if(HAS_SPATIAL_GRID_CONTENTS(src))
+		if(old_turf && new_turf && (old_turf.z != new_turf.z \
+			|| GET_SPATIAL_INDEX(old_turf.x) != GET_SPATIAL_INDEX(new_turf.x) \
+			|| GET_SPATIAL_INDEX(old_turf.y) != GET_SPATIAL_INDEX(new_turf.y)))
+
+			SSspatial_grid.exit_cell(src, old_turf)
+			SSspatial_grid.enter_cell(src, new_turf)
+
+		else if(old_turf && !new_turf)
+			SSspatial_grid.exit_cell(src, old_turf)
+
+		else if(new_turf && !old_turf)
+			SSspatial_grid.enter_cell(src, new_turf)
+
+/atom/movable/Exited(atom/movable/gone, atom/new_loc)
+	. = ..()
+
+	if(!LAZYLEN(gone.important_recursive_contents))
+		return
+	var/list/nested_locs = get_nested_locs(src) + src
+	for(var/channel in gone.important_recursive_contents)
+		for(var/atom/movable/location as anything in nested_locs)
+			LAZYINITLIST(location.important_recursive_contents)
+			var/list/recursive_contents = location.important_recursive_contents // blue hedgehog velocity
+			LAZYINITLIST(recursive_contents[channel])
+			recursive_contents[channel] -= gone.important_recursive_contents[channel]
+			switch(channel)
+				if(RECURSIVE_CONTENTS_CLIENT_MOBS, RECURSIVE_CONTENTS_HEARING_SENSITIVE)
+					if(!length(recursive_contents[channel]))
+						// This relies on a nice property of the linked recursive and gridmap types
+						// They're defined in relation to each other, so they have the same value
+						SSspatial_grid.remove_grid_awareness(location, channel)
+			ASSOC_UNSETEMPTY(recursive_contents, channel)
+			UNSETEMPTY(location.important_recursive_contents)
+
+/atom/movable/Entered(atom/movable/arrived, atom/old_loc)
+	. = ..()
+
+	if(!LAZYLEN(arrived.important_recursive_contents))
+		return
+	var/list/nested_locs = get_nested_locs(src) + src
+	for(var/channel in arrived.important_recursive_contents)
+		for(var/atom/movable/location as anything in nested_locs)
+			LAZYINITLIST(location.important_recursive_contents)
+			var/list/recursive_contents = location.important_recursive_contents // blue hedgehog velocity
+			LAZYINITLIST(recursive_contents[channel])
+			switch(channel)
+				if(RECURSIVE_CONTENTS_CLIENT_MOBS, RECURSIVE_CONTENTS_HEARING_SENSITIVE)
+					if(!length(recursive_contents[channel]))
+						SSspatial_grid.add_grid_awareness(location, channel)
+			recursive_contents[channel] |= arrived.important_recursive_contents[channel]
+
+///allows this movable to hear and adds itself to the important_recursive_contents list of itself and every movable loc its in
+/atom/movable/proc/become_hearing_sensitive(trait_source = "generic")
+	var/already_hearing_sensitive = LAZYLEN(hearing_sensitivity_sources)
+	LAZYOR(hearing_sensitivity_sources, trait_source)
+	if(already_hearing_sensitive) // If we were already hearing sensitive, we don't wanna be in important_recursive_contents twice, else we'll have potential issues like one radio sending the same message multiple times
+		return
+
+	for(var/atom/movable/location as anything in get_nested_locs(src) + src)
+		LAZYINITLIST(location.important_recursive_contents)
+		var/list/recursive_contents = location.important_recursive_contents // blue hedgehog velocity
+		if(!length(recursive_contents[RECURSIVE_CONTENTS_HEARING_SENSITIVE]))
+			SSspatial_grid.add_grid_awareness(location, SPATIAL_GRID_CONTENTS_TYPE_HEARING)
+		recursive_contents[RECURSIVE_CONTENTS_HEARING_SENSITIVE] += list(src)
+
+	var/turf/our_turf = get_turf(src)
+	SSspatial_grid.add_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_HEARING)
+
+/**
+ * removes the hearing sensitivity channel from the important_recursive_contents list of this and all nested locs containing us if there are no more sources left
+ * since RECURSIVE_CONTENTS_HEARING_SENSITIVE is also a spatial grid content type, removes us from the spatial grid if removed
+ *
+ * * trait_source - source identifier or "ALL" to force remove hearing sensitivity
+ */
+/atom/movable/proc/lose_hearing_sensitivity(trait_source = "generic")
+	if(!LAZYLEN(hearing_sensitivity_sources))
+		return
+	if(trait_source == "ALL")
+		hearing_sensitivity_sources = null
+	else
+		LAZYREMOVE(hearing_sensitivity_sources, trait_source)
+		if(LAZYLEN(hearing_sensitivity_sources))
+			return
+
+	var/turf/our_turf = get_turf(src)
+	/// We get our awareness updated by the important recursive contents stuff, here we remove our membership
+	SSspatial_grid.remove_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_HEARING)
+
+	for(var/atom/movable/location as anything in get_nested_locs(src) + src)
+		var/list/recursive_contents = location.important_recursive_contents // blue hedgehog velocity
+		if(!recursive_contents)
+			continue
+		recursive_contents[RECURSIVE_CONTENTS_HEARING_SENSITIVE] -= src
+		if(!length(recursive_contents[RECURSIVE_CONTENTS_HEARING_SENSITIVE]))
+			SSspatial_grid.remove_grid_awareness(location, SPATIAL_GRID_CONTENTS_TYPE_HEARING)
+		ASSOC_UNSETEMPTY(recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE)
+		UNSETEMPTY(location.important_recursive_contents)
+
+/mob/var/has_spatial_client_contents = FALSE
+
+///propogates ourselves through our nested contents, similar to other important_recursive_contents procs
+/mob/proc/enable_client_mobs_in_contents()
+	if(has_spatial_client_contents)
+		return
+	has_spatial_client_contents = TRUE
+	for(var/atom/movable/movable_loc as anything in get_nested_locs(src) + src)
+		LAZYINITLIST(movable_loc.important_recursive_contents)
+		var/list/recursive_contents = movable_loc.important_recursive_contents // blue hedgehog velocity
+		if(!length(recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS]))
+			SSspatial_grid.add_grid_awareness(movable_loc, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+		LAZYINITLIST(recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS])
+		recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS] |= src
+
+	var/turf/our_turf = get_turf(src)
+	/// We got our awareness updated by the important recursive contents stuff, now we add our membership
+	SSspatial_grid.add_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+
+///Clears the clients channel of this mob
+/mob/proc/clear_important_client_contents()
+	if(!has_spatial_client_contents)
+		return
+	has_spatial_client_contents = FALSE
+	var/turf/our_turf = get_turf(src)
+	SSspatial_grid.remove_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+
+	for(var/atom/movable/movable_loc as anything in get_nested_locs(src) + src)
+		LAZYINITLIST(movable_loc.important_recursive_contents)
+		var/list/recursive_contents = movable_loc.important_recursive_contents // blue hedgehog velocity
+		LAZYINITLIST(recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS])
+		recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS] -= src
+		if(!length(recursive_contents[RECURSIVE_CONTENTS_CLIENT_MOBS]))
+			SSspatial_grid.remove_grid_awareness(movable_loc, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+		ASSOC_UNSETEMPTY(recursive_contents, RECURSIVE_CONTENTS_CLIENT_MOBS)
+		UNSETEMPTY(movable_loc.important_recursive_contents)
+// [/SIERRA-ADD]

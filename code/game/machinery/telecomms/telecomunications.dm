@@ -39,6 +39,7 @@ var/global/list/obj/machinery/telecomms/telecomms_list = list()
 	var/overloaded_for = 0
 	var/outage_probability = 75			// Probability of failing during a ionospheric storm
 	var/datum/sound_token/sound_token
+	var/last_icon_key = -1 // [SIERRA-ADD] - Skip redundant icon rebuilds inside Process()
 
 
 /obj/machinery/telecomms/proc/relay_information(datum/signal/signal, filter, copysig, amount = 20)
@@ -161,6 +162,12 @@ var/global/list/obj/machinery/telecomms/telecomms_list = list()
 					links |= T
 
 /obj/machinery/telecomms/on_update_icon()
+	// [SIERRA-ADD]
+	var/new_key = (panel_open ? 1 : 0) | ((on && !overloaded_for) ? 2 : 0)
+	if(new_key == last_icon_key)
+		return
+	last_icon_key = new_key
+	// [/SIERRA-ADD]
 	ClearOverlays()
 
 	if(panel_open)
@@ -205,7 +212,8 @@ var/global/list/obj/machinery/telecomms/telecomms_list = list()
 	checkheat()
 
 	// Update the icon
-	update_icon()
+	if(((panel_open ? 1 : 0) | ((on && !overloaded_for) ? 2 : 0)) != last_icon_key) // [SIERRA-EDIT]
+		update_icon()
 
 	if(traffic > 0)
 		traffic -= netspeed
@@ -220,7 +228,9 @@ var/global/list/obj/machinery/telecomms/telecomms_list = list()
 
 /obj/machinery/telecomms/proc/checkheat()
 	// Checks heat from the environment and applies any integrity damage
-	var/datum/gas_mixture/environment = loc.return_air()
+	// [SIERRA-EDIT] - Read zone air directly to avoid dirtying stationary rooms every cycle.
+	var/turf/simulated/location = loc
+	var/datum/gas_mixture/environment = (istype(location) && location.zone && !location.zone.invalid) ? location.zone.air : loc.return_air()
 	var/damage_chance = 0                           // Percent based chance of applying 1 integrity damage this tick
 	switch(environment.temperature)
 		if((T0C + 40) to (T0C + 70))                // 40C-70C, minor overheat, 10% chance of taking damage

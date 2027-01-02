@@ -20,6 +20,8 @@
 	var/strapped = 0.0
 	var/obj/machinery/computer/operating/computer = null
 	var/obj/machinery/vitals_monitor/connected_monitor = null
+	var/last_warn_overlay = FALSE // [SIERRA-ADD]
+	init_flags = FLAGS_OFF // [SIERRA-ADD] - Only process while a human shares this tile
 
 /obj/machinery/optable/Initialize()
 	. = ..()
@@ -101,10 +103,17 @@
 					if(connected_monitor)
 						connected_monitor.update_victim(H)
 					break
-	icon_state = (victim && victim.pulse()) ? "table2-active" : "table2-idle"
-	ClearOverlays()
-	if(victim && !suppressing)
-		AddOverlays("table2-warning")
+	// [SIERRA-EDIT] - Only mutate icon_state/overlays when visual state actually changes.
+	var/new_state = (victim && victim.pulse()) ? "table2-active" : "table2-idle"
+	if(icon_state != new_state)
+		icon_state = new_state
+	var/show_warn = victim && !suppressing
+	if(show_warn != last_warn_overlay)
+		last_warn_overlay = show_warn
+		ClearOverlays()
+		if(show_warn)
+			AddOverlays("table2-warning")
+	// [/SIERRA-EDIT]
 	if(victim)
 		if(suppressing && victim.sleeping < 10)
 			victim.Sleeping(10)
@@ -112,7 +121,21 @@
 	return 0
 
 /obj/machinery/optable/Process()
-	check_victim()
+	// [SIERRA-EDIT] - Sleep once no human occupies this tile (woken on Crossed/take_victim/VV).
+	if(!check_victim() && !(locate(/mob/living/carbon/human) in loc))
+		return PROCESS_KILL
+
+// [SIERRA-ADD]
+/obj/machinery/optable/Crossed(atom/movable/O)
+	. = ..()
+	if(ishuman(O))
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/optable/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "victim" && victim)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+// [/SIERRA-ADD]
 
 /obj/machinery/optable/proc/take_victim(mob/living/carbon/C, mob/living/carbon/user as mob)
 	if (C == user)
@@ -134,6 +157,7 @@
 		src.victim = H
 		if(connected_monitor)
 			connected_monitor.update_victim(H)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 		icon_state = H.pulse() ? "table2-active" : "table2-idle"
 	else
 		icon_state = "table2-idle"

@@ -78,9 +78,11 @@
 
 /turf/proc/add_ambient_light_raw(lr, lg, lb, update = TRUE)
 	if (!lr && !lg && !lb)
-		if (!ambient_light_old_r || !ambient_light_old_g || !ambient_light_old_b)
+		// [SIERRA-EDIT] - Check all three channels and guard decrement on ambient_active.
+		if (ambient_active && !ambient_light_old_r && !ambient_light_old_g && !ambient_light_old_b)
 			ambient_active = FALSE
 			SSlighting.total_ambient_turfs -= 1
+		// [/SIERRA-EDIT]
 		return
 
 	if (!ambient_active)

@@ -24,6 +24,7 @@
 	originMachine.shut_up = 0
 	originMachine.shoot_inventory = 1
 	originMachine.shooting_chance = 15
+	originMachine.update_processing() // [SIERRA-ADD]
 
 /datum/event/brand_intelligence/tick()
 	if(!length(vendingMachines) || QDELETED(originMachine) || originMachine.shut_up || !originMachine.shoot_inventory)	//if every machine is infected, or if the original vending machine is missing or has it's voice switch flipped or fixed
@@ -38,6 +39,7 @@
 			infectedVendingMachines += W
 			infectedMachine.shut_up = 0
 			infectedMachine.shoot_inventory = 1
+			infectedMachine.update_processing() // [SIERRA-ADD]
 
 	if(IsMultiple(activeFor, 12))
 		originMachine.speak(pick("Try our aggressive new marketing strategies!", \
@@ -49,14 +51,17 @@
 								 "You don't want to buy anything? Yeah, well I didn't want to buy your mom either."))
 
 /datum/event/brand_intelligence/end()
-	originMachine.shut_up = 1
-	originMachine.shooting_chance = initial(originMachine.shooting_chance)
+	if(!QDELETED(originMachine)) // [SIERRA-ADD]
+		originMachine.shut_up = 1
+		originMachine.shooting_chance = initial(originMachine.shooting_chance)
+		originMachine.update_processing() // [SIERRA-ADD]
 	for(var/weakref/W in infectedVendingMachines)
 		var/obj/machinery/vending/infectedMachine = W.resolve()
-		if(!infectedMachine)
+		if(QDELETED(infectedMachine)) // [SIERRA-EDIT]
 			continue
 		infectedMachine.shut_up = 1
 		infectedMachine.shoot_inventory = 0
+		infectedMachine.update_processing() // [SIERRA-ADD]
 	command_announcement.Announce("All traces of the rampant brand intelligence have disappeared from the systems.", "[location_name()] Firewall Subroutines")
 	originMachine = null
 	infectedVendingMachines.Cut()

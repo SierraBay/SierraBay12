@@ -114,6 +114,7 @@
 		set_temp = text2num(desired_temp) + T0C
 		to_chat(user, SPAN_NOTICE("You set [src] to [round(set_temp-T0C)]C."))
 		update_use_power(POWER_USE_IDLE)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 	if(wasoff != operating)
 		activation_message(user)
 	playsound(src, 'sound/machines/click.ogg', 40, 1)
@@ -125,23 +126,38 @@
 
 /obj/machinery/appliance/cooker/Process()
 	if (!loc)
-		return FALSE
-	var/datum/gas_mixture/loc_air = loc.return_air()
+		return PROCESS_KILL // [SIERRA-EDIT]
+	// [SIERRA-EDIT] - Read zone air directly and sleep once off and equilibrated.
+	var/turf/simulated/location = loc
+	var/datum/gas_mixture/loc_air = (istype(location) && location.zone && !location.zone.invalid) ? location.zone.air : loc.return_air()
+	var/did_work = FALSE
 	if (!operating || (use_power != POWER_USE_ACTIVE)) // if we're not actively heating
-		temperature -= min(loss, temperature - loc_air.temperature)
+		var/cooling_delta = min(loss, temperature - loc_air.temperature)
+		if (abs(cooling_delta) > 0.01)
+			temperature -= cooling_delta
+			did_work = TRUE
+	else
+		did_work = TRUE
 	if (operating)
 		heat_up()
 		update_cooking_power() // update!
-	for (var/cooking_obj in cooking_objs)
-		var/datum/cooking_item/cooking_item = cooking_obj
+		did_work = TRUE
+	for (var/datum/cooking_item/cooking_item as anything in cooking_objs)
 		if ((cooking_item.container.atom_flags && ATOM_FLAG_NO_REACT) || cooking_item.container?.reagents.total_volume > 0)
 			continue
-		cooking_item.container.temperature = (min(temperature, cooking_item.container.temperature + 10 * SIGN(temperature - cooking_item.container.temperature))) // max of 5C per second
-	return ..()
+		if (cooking_item.container.temperature != temperature)
+			cooking_item.container.temperature = (min(temperature, cooking_item.container.temperature + 10 * SIGN(temperature - cooking_item.container.temperature))) // max of 5C per second
+			did_work = TRUE
+	. = ..()
+	if (!operating && use_power != POWER_USE_ACTIVE && !did_work && (!can_burn_food || !smoke_percent))
+		return PROCESS_KILL
+	// [/SIERRA-EDIT]
 
 /obj/machinery/appliance/cooker/power_change()
 	. = ..()
 	queue_icon_update()
+	if (operating || use_power == POWER_USE_ACTIVE) // [SIERRA-ADD]
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 
 /obj/machinery/appliance/cooker/update_cooking_power()
 	var/temp_scale = 0

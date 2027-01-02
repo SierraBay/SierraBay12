@@ -20,6 +20,16 @@
 
 	base_type = /obj/machinery/fabricator/food_replicator
 
+// [SIERRA-ADD] - Spatial Grid
+/obj/machinery/fabricator/food_replicator/Initialize()
+	. = ..()
+	become_hearing_sensitive()
+
+/obj/machinery/fabricator/food_replicator/Destroy()
+	lose_hearing_sensitivity()
+	return ..()
+// [/SIERRA-ADD]
+
 // Override design_list so built-in food designs are always available without a disk.
 // Reads directly from SSresearch.all_designs (initialized before any player interaction).
 /obj/machinery/fabricator/food_replicator/design_list()

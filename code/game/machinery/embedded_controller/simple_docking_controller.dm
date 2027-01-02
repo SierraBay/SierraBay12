@@ -155,6 +155,7 @@
 	if(!(action in list("force_door", "toggle_override")))
 		return FALSE
 	if(program.receive_user_command(action))
+		update_processing() // [SIERRA-ADD]
 		add_fingerprint(ui.user)
 		return TRUE
 	return FALSE

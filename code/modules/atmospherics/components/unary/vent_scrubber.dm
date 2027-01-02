@@ -15,6 +15,7 @@
 
 	var/hibernate = 0 //Do we even process?
 	var/datum/timer/hibernate_timer // [SIERRA-ADD] - Timer ID used to wake up without polling every tick
+	var/datum/timer/hibernate_wakeup // [SIERRA-ADD] Retained for reuse between sleeps.
 	var/scrubbing = SCRUBBER_EXCHANGE
 	var/list/scrubbing_gas
 
@@ -141,6 +142,7 @@
 	if(hibernate_timer)
 		deltimer(hibernate_timer)
 		hibernate_timer = null
+	hibernate_wakeup = null
 	return ..()
 
 /obj/machinery/atmospherics/unary/vent_scrubber/proc/wake_from_hibernation()
@@ -157,7 +159,14 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/proc/hibernate_for(duration)
 	if(hibernate_timer)
 		deltimer(hibernate_timer)
-	hibernate_timer = addtimer(new Callback(src, PROC_REF(on_hibernate_timeout)), duration, return_handle = TRUE)
+	var/datum/timer/timer = hibernate_wakeup
+	if(timer)
+		timer.wait = duration
+		_addtimer(timer)
+	else
+		timer = addtimer(new Callback(src, PROC_REF(on_hibernate_timeout)), duration, return_handle = TRUE)
+		hibernate_wakeup = timer
+	hibernate_timer = timer
 
 /obj/machinery/atmospherics/unary/vent_scrubber/power_change()
 	. = ..()
@@ -213,14 +222,15 @@
 		return PROCESS_KILL
 	else if(scrubbing == SCRUBBER_EXCHANGE) // after sleep check so it only does an exchange if there are bad gasses that have been scrubbed
 		transfer_moles = min(environment.total_moles, environment.total_moles*MAX_SCRUBBER_FLOWRATE/environment.volume)
-		power_draw += pump_gas(src, environment, air_contents, transfer_moles / 4, power_rating)
+		var/pump_draw = pump_gas(src, environment, air_contents, transfer_moles / 4, power_rating)
+		if(pump_draw >= 0) // [SIERRA-EDIT] - Don't subtract -1 from a small positive scrub power_draw
+			power_draw += pump_draw
 
 	if (power_draw >= 0)
 		last_power_draw = power_draw
 		use_power_oneoff(power_draw)
-
-	if(network)
-		network.update = 1
+		if(network) // [SIERRA-EDIT] - Only dirty the network when gas actually moved
+			network.update = 1
 
 	return 1
 

@@ -9,11 +9,13 @@
 	var/list/leaks = list()
 
 	var/maximum_pressure = 0
+	var/list/obj/machinery/atmospherics/pipe/simple/heat_exchanging/idle_heat_pipes // [SIERRA-ADD]
 
 /datum/pipeline/New()
 	START_PROCESSING(SSprocessing, src)
 
 /datum/pipeline/Destroy()
+	wake_idle_heat_pipes() // [SIERRA-ADD] - Requeue sleepers before invalidating their parent.
 	STOP_PROCESSING(SSprocessing, src)
 	QDEL_NULL(network)
 
@@ -26,6 +28,13 @@
 	members?.Cut()
 	edges?.Cut()
 	. = ..()
+
+// [SIERRA-ADD]
+/datum/pipeline/proc/wake_idle_heat_pipes()
+	for (var/i = length(idle_heat_pipes) to 1 step -1)
+		var/obj/machinery/atmospherics/pipe/simple/heat_exchanging/pipe = idle_heat_pipes[i]
+		pipe.wake_heat_processing()
+// [/SIERRA-ADD]
 
 /datum/pipeline/Process()//This use to be called called from the pipe networks
 	//Check to see if pressure is within acceptable limits
@@ -129,12 +138,26 @@
 	if(!air || !air.volume || !mingle_volume || !target)
 		return
 
+	// [SIERRA-EDIT] - Skip allocation, zone churn, and network dirtying when already equalized.
+	var/is_zoned = istype(target) && target.zone && !target.zone.invalid
+	var/datum/gas_mixture/turf_air
+	if(is_zoned)
+		if(gas_mixtures_equalized(air, target.zone.air, CELL_VOLUME))
+			return
+	else
+		turf_air = target.return_air()
+		if(!turf_air)
+			return
+		if(turf_air.group_multiplier == 1 && gas_mixtures_equalized(air, turf_air, turf_air.volume))
+			return
+
 	var/datum/gas_mixture/air_sample = air.remove_ratio(mingle_volume/air.volume)
 	if(!air_sample)
 		return
 	air_sample.volume = mingle_volume
 
-	if(istype(target) && target.zone && !target.zone.invalid)
+	var/changed = FALSE
+	if(is_zoned)
 		//Have to consider preservation of group statuses
 		var/datum/gas_mixture/turf_copy = new(CELL_VOLUME, target.zone.air.temperature, 1)
 
@@ -142,26 +165,26 @@
 		turf_copy.group_multiplier = 1
 		turf_copy.volume = CELL_VOLUME
 
-		equalize_gases(list(air_sample, turf_copy))
+		changed = equalize_gases(list(air_sample, turf_copy))
 		air.merge(air_sample)
 
-		for(var/g in (turf_copy.gas | target.zone.air.gas))
-			var/delta = (turf_copy.gas[g] || 0) - (target.zone.air.gas[g] || 0)
-			if(delta != 0)
-				target.zone.air.adjust_gas_temp(g, delta, turf_copy.temperature, update = 0)
+		if(changed)
+			for(var/g in (turf_copy.gas | target.zone.air.gas))
+				var/delta = (turf_copy.gas[g] || 0) - (target.zone.air.gas[g] || 0)
+				if(delta != 0)
+					target.zone.air.adjust_gas_temp(g, delta, turf_copy.temperature, update = 0)
 
-		target.zone.air.update_values()
-		SSair.mark_zone_update(target.zone)
+			target.zone.air.update_values()
+			SSair.mark_zone_update(target.zone)
 
 	else
-		var/datum/gas_mixture/turf_air = target.return_air()
-		if(turf_air)
-			equalize_gases(list(air_sample, turf_air))
+		changed = equalize_gases(list(air_sample, turf_air))
 		air.merge(air_sample)
 		//turf_air already modified by equalize_gases()
 
-	if(network)
+	if(changed && network)
 		network.update = 1
+	// [/SIERRA-EDIT]
 
 /datum/pipeline/proc/temperature_interact(turf/target, share_volume, thermal_conductivity)
 	var/total_heat_capacity = air.heat_capacity()
@@ -224,14 +247,20 @@
 	if(network)
 		network.update = 1
 
+// Gain heat from sunlight on the exposed area, then lose heat to space.
+#define THERMAL_RADIATION(temperature, surface, exposed_ratio, conductivity) \
+	(AVERAGE_SOLAR_RADIATION * ((exposed_ratio) * (surface)) * (conductivity) \
+	- (surface) * STEFAN_BOLTZMANN_CONSTANT * (conductivity) * ((temperature) - COSMIC_RADIATION_TEMPERATURE) ** 4)
+
 //surface must be the surface area in m^2
 /datum/pipeline/proc/radiate_heat_to_space(surface, thermal_conductivity)
-	var/gas_density = air.total_moles/air.volume
+	var/datum/gas_mixture/mixture = air
+	var/gas_density = mixture.total_moles/mixture.volume
 	thermal_conductivity *= min(gas_density / ( RADIATOR_OPTIMUM_PRESSURE/(R_IDEAL_GAS_EQUATION*GAS_CRITICAL_TEMPERATURE) ), 1) //mult by density ratio
 
-	var/heat_gain = get_thermal_radiation(air.temperature, surface, RADIATOR_EXPOSED_SURFACE_AREA_RATIO, thermal_conductivity)
+	var/heat_gain = THERMAL_RADIATION(mixture.temperature, surface, RADIATOR_EXPOSED_SURFACE_AREA_RATIO, thermal_conductivity)
 
-	air.add_thermal_energy(heat_gain)
+	mixture.add_thermal_energy(heat_gain)
 	if(network)
 		network.update = 1
 
@@ -240,13 +269,6 @@
 //exposed_surface_ratio - the proportion of the surface that is exposed to sunlight
 //thermal_conductivity - a multipler on the heat transfer rate. See OPEN_HEAT_TRANSFER_COEFFICIENT and friends
 /proc/get_thermal_radiation(surface_temperature, surface, exposed_surface_ratio, thermal_conductivity)
-	//*** Gain heat from sunlight, then lose heat from radiation.
+	return THERMAL_RADIATION(surface_temperature, surface, exposed_surface_ratio, thermal_conductivity)
 
-	// We only get heat from the star on the exposed surface area.
-	// If the HE pipes gain more energy from AVERAGE_SOLAR_RADIATION than they can radiate, then they have a net heat increase.
-	. = AVERAGE_SOLAR_RADIATION * (exposed_surface_ratio * surface) * thermal_conductivity
-
-	// Previously, the temperature would enter equilibrium at 26C or 294K.
-	// Only would happen if both sides (all 2 square meters of surface area) were exposed to sunlight.  We now assume it aligned edge on.
-	// It currently should stabilise at 129.6K or -143.6C
-	. -= surface * STEFAN_BOLTZMANN_CONSTANT * thermal_conductivity * (surface_temperature - COSMIC_RADIATION_TEMPERATURE) ** 4
+#undef THERMAL_RADIATION

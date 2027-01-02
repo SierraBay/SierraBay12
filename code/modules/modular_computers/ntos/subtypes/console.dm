@@ -30,6 +30,7 @@
 	..()
 	var/obj/machinery/M = holder
 	M.update_use_power(POWER_USE_ACTIVE)
+	START_PROCESSING_MACHINE(M, MACHINERY_PROCESS_SELF)
 
 /datum/extension/interactive/ntos/console/system_shutdown()
 	..()

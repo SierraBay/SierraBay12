@@ -191,6 +191,11 @@
 
 
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/airlock/is_idle()
+	return !state && !target_state && memory["pump_status"] == "off"
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/airlock/process()
 	if(!state) //Idle
 		if(target_state)

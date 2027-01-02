@@ -386,12 +386,20 @@ GLOBAL_LIST_EMPTY(runechat_image_cache)
 			return rgb(c,m,x)
 
 /atom/proc/runechat_message(message, range = world.view, italics, list/classes = list(), audible = TRUE)
-	var/list/hearing_mobs = list()
-	var/list/objs = list()
-	get_mobs_and_objs_in_view_fast(get_turf(src), range, hearing_mobs, objs, checkghosts = FALSE)
+	// [SIERRA-EDIT] - Spatial Grid fast path (clients only, no DVIEW or unused objs list)
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	var/list/hearing_mobs
+	if(SSspatial_grid?.initialized)
+		hearing_mobs = get_hearers_in_view(range, T, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
+	else
+		hearing_mobs = list()
+		var/list/objs = list()
+		get_mobs_and_objs_in_view_fast(T, range, hearing_mobs, objs, checkghosts = FALSE)
+	// [/SIERRA-EDIT]
 
-	for(var/mob in hearing_mobs)
-		var/mob/M = mob
+	for(var/mob/M as anything in hearing_mobs)
 		if(!M.client)
 			continue
 		M.create_chat_message(src, message, italics, classes, audible)

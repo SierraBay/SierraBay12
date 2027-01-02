@@ -48,6 +48,10 @@
 	// [SIERRA-ADD]
 	var/last_tick_signature
 	var/next_tick_heartbeat = 0
+	var/last_air_vol
+	var/last_air_temp
+	var/last_air_moles
+	var/list/last_air_gas
 	// [/SIERRA-ADD]
 
 /obj/item/stock_parts/radio/transmitter/basic/proc/var_changed(singleton/public_access/public_variable/variable, obj/machinery/machine, old_value, new_value)
@@ -77,6 +81,7 @@
 
 /obj/item/stock_parts/radio/transmitter/basic/Destroy()
 	last_tick_signature = null // [SIERRA-ADD]
+	last_air_gas = null // [SIERRA-ADD]
 	if(istype(loc, /obj/machinery))
 		for(var/thing in transmit_on_change)
 			var/singleton/public_access/public_variable/variable = transmit_on_change[thing]
@@ -87,6 +92,10 @@
 /obj/item/stock_parts/radio/transmitter/basic/proc/reset_tick_cache()
 	last_tick_signature = null
 	next_tick_heartbeat = 0
+	last_air_vol = null
+	last_air_temp = null
+	last_air_moles = null
+	last_air_gas = null
 
 /obj/item/stock_parts/radio/transmitter/basic/set_id_tag(new_tag, reconnect = TRUE)
 	reset_tick_cache()
@@ -103,13 +112,36 @@
 // [/SIERRA-ADD]
 
 /obj/item/stock_parts/radio/transmitter/basic/machine_process(obj/machinery/machine)
-	// [SIERRA-EDIT] - Skip tick transmission when readings are unchanged until the periodic heartbeat.
+	// [SIERRA-EDIT] - Skip empty configs and skip json_encode when raw values are unchanged before heartbeat.
 	if(!LAZYLEN(transmit_on_tick))
-		return
+		return PROCESS_KILL
+	if(world.time < next_tick_heartbeat && !isnull(last_tick_signature) && istype(machine, /obj/machinery/air_sensor))
+		var/obj/machinery/air_sensor/sensor = machine
+		var/datum/gas_mixture/air = sensor.get_readonly_air()
+		if(air && air.volume == last_air_vol && air.temperature == last_air_temp && air.total_moles == last_air_moles && length(air.gas) == length(last_air_gas))
+			var/same = TRUE
+			var/list/current_gas = air.gas
+			for(var/g in current_gas)
+				if(current_gas[g] != last_air_gas[g])
+					same = FALSE
+					break
+			if(same)
+				return
 	var/list/L = list()
 	for(var/thing in transmit_on_tick)
 		var/singleton/public_access/public_variable/variable = transmit_on_tick[thing]
 		L[thing] = variable.access_var(machine)
+	if(istype(machine, /obj/machinery/air_sensor))
+		var/obj/machinery/air_sensor/sensor = machine
+		var/datum/gas_mixture/air = sensor.get_readonly_air()
+		if(air)
+			last_air_vol = air.volume
+			last_air_temp = air.temperature
+			last_air_moles = air.total_moles
+			last_air_gas = length(air.gas) ? air.gas.Copy() : null
+		else
+			last_air_vol = null
+			last_air_gas = null
 	var/signature = json_encode(L)
 	if(signature == last_tick_signature && world.time < next_tick_heartbeat)
 		return

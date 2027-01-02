@@ -16,6 +16,9 @@
 /obj/item/implant/translator/Initialize()
 	. = ..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/implant/translator/hear_talk(mob/M, msg, verb, datum/language/speaking)
 	if(!speaking)
@@ -43,6 +46,9 @@
 /obj/item/implant/translator/Destroy()
 	removed()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/implanter/translator

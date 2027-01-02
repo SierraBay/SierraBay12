@@ -156,6 +156,7 @@
 		temperature = optimal_temp
 		operating = TRUE
 		update_use_power(POWER_USE_ACTIVE)
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF) // [SIERRA-ADD]
 		var/datum/callback/turn_off_callback = new Callback(src, PROC_REF(turn_off))
 		active_timer_hash = addtimer(turn_off_callback, text2num(desired_time) SECONDS, TIMER_STOPPABLE)
 

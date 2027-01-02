@@ -28,5 +28,6 @@
 /obj/machinery/status_display/supply_display/receive_signal/(datum/signal/signal)
 	if(signal.data["command"] == "supply")
 		mode = STATUS_DISPLAY_CUSTOM
+		update_processing() // [SIERRA-ADD]
 	else
 		..(signal)

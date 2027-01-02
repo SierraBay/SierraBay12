@@ -26,6 +26,9 @@
 #define SS_INIT_MISC             11
 #define SS_INIT_SKYBOX           10
 #define SS_INIT_MAPPING          9
+// [SIERRA-ADD] - Spatial Grid
+#define SS_INIT_SPATIAL_GRID     8
+// [/SIERRA-ADD]
 #define SS_INIT_JOBS             8
 #define SS_INIT_AMBIENT_LIGHT    8
 #define SS_INIT_CHAR_SETUP       7

@@ -54,7 +54,12 @@ var/global/list/cached_space = list()
 		res.register(x, y)
 		return res
 	else
-		return new /obj/overmap/visitable/sector/temporary(null, x, y, ++world.maxz)
+		// [SIERRA-EDIT] - Keep SSspatial_grid synced on temporary sector z expansion
+		var/new_z = ++world.maxz
+		if(SSspatial_grid?.initialized)
+			SSspatial_grid.ensure_z_levels(new_z)
+		return new /obj/overmap/visitable/sector/temporary(null, x, y, new_z)
+		// [/SIERRA-EDIT]
 
 /atom/movable/proc/lost_in_space()
 	for(var/atom/movable/AM in contents)

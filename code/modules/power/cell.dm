@@ -38,21 +38,29 @@
 	return use(cell_amt) / CELLRATE
 
 /obj/item/cell/on_update_icon()
-
-	var/new_overlay_state = null
-	switch(percent())
-		if(95 to 100)
-			new_overlay_state = "cell-o2"
-		if(25 to 95)
-			new_overlay_state = "cell-o1"
-		if(0.05 to 25)
-			new_overlay_state = "cell-o0"
-
+	var/new_overlay_state = get_charge_overlay_state() // [SIERRA-EDIT]
 	if(new_overlay_state != overlay_state)
 		overlay_state = new_overlay_state
 		ClearOverlays()
 		if(overlay_state)
 			AddOverlays(image('icons/obj/powercells.dmi', overlay_state))
+
+// [SIERRA-ADD]
+/obj/item/cell/proc/get_charge_overlay_state()
+	switch(percent())
+		if(95 to 100)
+			return "cell-o2"
+		if(25 to 95)
+			return "cell-o1"
+		if(0.05 to 25)
+			return "cell-o0"
+	return null
+
+/// Refreshes the icon after charging or discharging when its charge indicator changes.
+/obj/item/cell/proc/update_charge_icon()
+	if(get_charge_overlay_state() != overlay_state)
+		update_icon()
+// [/SIERRA-ADD]
 
 /obj/item/cell/proc/percent()		// return % charge of cell
 	return maxcharge && (100.0*charge/maxcharge)
@@ -68,7 +76,7 @@
 /obj/item/cell/proc/use(amount)
 	var/used = min(charge, amount)
 	charge -= used
-	update_icon()
+	update_charge_icon() // [SIERRA-EDIT]
 	return used
 
 // Checks if the specified amount can be provided. If it can, it removes the amount
@@ -82,7 +90,7 @@
 /obj/item/cell/proc/give(amount)
 	var/amount_used = min(maxcharge-charge,amount)
 	charge += amount_used
-	update_icon()
+	update_charge_icon() // [SIERRA-EDIT]
 	return amount_used
 
 /obj/item/cell/examine(mob/user)

@@ -65,6 +65,12 @@ var/global/const/HOLOPAD_MODE = RANGE_BASED
 	..()
 	desc = "It's a floor-mounted device for projecting holographic images. Its ID is '[loc.loc]'"
 
+// [SIERRA-ADD] - Spatial Grid
+/obj/machinery/hologram/holopad/Initialize()
+	. = ..()
+	become_hearing_sensitive()
+// [/SIERRA-ADD]
+
 /obj/machinery/hologram/holopad/examine(mob/user)
 	. = ..()
 	if (incoming_connection && sourcepad)
@@ -471,6 +477,9 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 			unlink_pda(pda)
 		linked_pdas = null
 
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /*

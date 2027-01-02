@@ -15,6 +15,11 @@
 		base_icon = pick("instrument", "unknown1", "unknown3", "unknown4")
 	icon_state = base_icon
 
+// [SIERRA-ADD] - This cell uses a custom icon instead of a charge overlay.
+/obj/item/cell/alien/update_charge_icon()
+	update_icon()
+// [/SIERRA-ADD]
+
 // APC
 #define APC_UPDATE_ALLGOOD 128
 

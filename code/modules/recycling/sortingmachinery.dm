@@ -611,6 +611,7 @@
 	flush = 0
 	if(mode == 2)	// if was ready,
 		mode = 1	// switch to charging
+	update_processing() // [SIERRA-ADD]
 	update_icon()
 	return
 

@@ -47,9 +47,15 @@
 /obj/item/plushbomb/Initialize()
 	. = ..()
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/plushbomb/Destroy()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/plushbomb/attack_self(mob/user)

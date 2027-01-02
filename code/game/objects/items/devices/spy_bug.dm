@@ -24,11 +24,17 @@
 	radio = new(src)
 	camera = new(src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/device/spy_bug/Destroy()
 	QDEL_NULL(radio)
 	QDEL_NULL(camera)
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/device/spy_bug/examine(mob/user, distance)
@@ -74,9 +80,15 @@
 	..()
 	radio = new(src)
 	GLOB.listening_objects += src
+	// [SIERRA-ADD] - Spatial Grid
+	become_hearing_sensitive()
+	// [/SIERRA-ADD]
 
 /obj/item/device/spy_monitor/Destroy()
 	GLOB.listening_objects -= src
+	// [SIERRA-ADD] - Spatial Grid
+	lose_hearing_sensitivity()
+	// [/SIERRA-ADD]
 	return ..()
 
 /obj/item/device/spy_monitor/examine(mob/user, distance)

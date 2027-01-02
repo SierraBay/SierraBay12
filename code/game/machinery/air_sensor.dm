@@ -35,8 +35,18 @@
 	has_updates = FALSE
 	var_type = IC_FORMAT_LIST
 
+// [SIERRA-ADD] - Read stationary zone air directly so sensors never dirty SSair every cycle.
+/obj/machinery/air_sensor/proc/get_readonly_air()
+	var/turf/simulated/location = loc
+	if(istype(location) && location.zone && !location.zone.invalid)
+		return location.zone.air
+	return return_air()
+// [/SIERRA-ADD]
+
 /singleton/public_access/public_variable/gas/access_var(obj/machinery/sensor)
-	var/datum/gas_mixture/air_sample = sensor.return_air()
+	// [SIERRA-EDIT]
+	var/obj/machinery/air_sensor/air_sensor = sensor
+	var/datum/gas_mixture/air_sample = istype(air_sensor) ? air_sensor.get_readonly_air() : sensor.return_air()
 	if(!air_sample)
 		return
 	var/total_moles = air_sample.total_moles
@@ -44,10 +54,12 @@
 		return
 
 	. = list()
-	for(var/gas in air_sample.gas)
-		var/gaspercent = round(air_sample.gas["[gas]"]*100/total_moles,0.01)
-		var/gas_list = list("symbol" = gas_data.symbol_html["[gas]"], "percent" = gaspercent)
-		. += list(gas_list)
+	var/list/gases = air_sample.gas
+	var/list/symbols = gas_data.symbol_html
+	for(var/gas in gases)
+		var/gaspercent = round(gases[gas] * 100 / total_moles, 0.01)
+		. += list(list("symbol" = symbols[gas], "percent" = gaspercent))
+	// [/SIERRA-EDIT]
 
 /singleton/public_access/public_variable/pressure
 	expected_type = /obj/machinery
@@ -58,8 +70,11 @@
 	var_type = IC_FORMAT_STRING
 
 /singleton/public_access/public_variable/pressure/access_var(obj/machinery/sensor)
-	var/datum/gas_mixture/air_sample = sensor.return_air()
-	return air_sample && num2text(round(air_sample.return_pressure(),0.1))
+	// [SIERRA-EDIT]
+	var/obj/machinery/air_sensor/air_sensor = sensor
+	var/datum/gas_mixture/air_sample = istype(air_sensor) ? air_sensor.get_readonly_air() : sensor.return_air()
+	return air_sample && num2text(round(air_sample.return_pressure(), 0.1))
+	// [/SIERRA-EDIT]
 
 /singleton/public_access/public_variable/temperature
 	expected_type = /obj/machinery
@@ -70,8 +85,11 @@
 	var_type = IC_FORMAT_NUMBER
 
 /singleton/public_access/public_variable/temperature/access_var(obj/machinery/sensor)
-	var/datum/gas_mixture/air_sample = sensor.return_air()
-	return air_sample && round(air_sample.temperature,0.1)
+	// [SIERRA-EDIT]
+	var/obj/machinery/air_sensor/air_sensor = sensor
+	var/datum/gas_mixture/air_sample = istype(air_sensor) ? air_sensor.get_readonly_air() : sensor.return_air()
+	return air_sample && round(air_sample.temperature, 0.1)
+	// [/SIERRA-EDIT]
 
 /singleton/stock_part_preset/radio/basic_transmitter/air_sensor
 	transmit_on_tick = list(

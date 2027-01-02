@@ -20,23 +20,50 @@ SUBSYSTEM_DEF(processing)
 	..("Queue [length(processing)]")
 
 
-/datum/controller/subsystem/processing/fire(resumed = 0)
+// [SIERRA-EDIT] - Skip empty passes and use direct dispatch in the common loop.
+/datum/controller/subsystem/processing/fire(resumed)
+	var/list/run = current_run
 	if (!resumed)
-		src.current_run = processing.Copy()
-	//cache for sanic speed (lists are references anyways)
-	var/list/current_run = src.current_run
+		if (!length(processing))
+			if (length(run))
+				run.Cut()
+			return
+		run = processing.Copy()
+		current_run = run
+	var/last_index = length(run)
+	if (!last_index)
+		return
+
 	var/wait = src.wait
 	var/times_fired = src.times_fired
+	if (process_proc != TYPE_PROC_REF(/datum, Process))
+		process_custom_run(run, wait, times_fired)
+		return
 
-	while(length(current_run))
-		var/datum/thing = current_run[length(current_run)]
-		LIST_DEC(current_run)
+	for (var/i = last_index to 1 step -1)
+		var/datum/thing = run[i]
+		if (QDELETED(thing) || thing.Process(wait, times_fired, src) == PROCESS_KILL)
+			if (thing)
+				thing.is_processing = null
+			processing -= thing
+		if (TICK_CHECK || state != SS_RUNNING)
+			pause()
+			run.Cut(i)
+			return
+	run.Cut()
+
+/datum/controller/subsystem/processing/proc/process_custom_run(list/run, wait, times_fired)
+	for (var/i = length(run) to 1 step -1)
+		var/datum/thing = run[i]
 		if(QDELETED(thing) || (call(thing, process_proc)(wait, times_fired, src) == PROCESS_KILL))
 			if(thing)
 				thing.is_processing = null
 			processing -= thing
 		if (MC_TICK_CHECK)
+			run.Cut(i)
 			return
+	run.Cut()
+// [/SIERRA-EDIT]
 
 /datum/controller/subsystem/processing/proc/toggle_debug()
 	if(!check_rights(R_DEBUG))

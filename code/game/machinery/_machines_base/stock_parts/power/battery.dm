@@ -72,7 +72,22 @@
 	last_cell_charge = cell && cell.charge
 
 	if(status & PART_STAT_ACTIVE)
-		if(!(cell && cell.checked_use(CELLRATE * machine.get_power_usage())))
+		// [SIERRA-EDIT] - Do not poll full/unchargeable batteries on machines drawing zero load
+		// unless another power component exists that seek_alternatives can hand back to.
+		var/power_usage = machine.get_power_usage()
+		if(power_usage <= 0)
+			if(seek_alternatives > 0 && length(machine.power_components) > 1)
+				seek_alternatives--
+				if(!seek_alternatives)
+					seek_alternatives = initial(seek_alternatives)
+					machine.update_power_channel(cached_channel)
+					machine.power_change()
+				return
+			if(!can_charge || !cell || cell.fully_charged())
+				return PROCESS_KILL
+			return
+		if(!(cell && cell.checked_use(CELLRATE * power_usage)))
+		// [/SIERRA-EDIT]
 			machine.update_power_channel(cached_channel)
 			machine.power_change() // Out of power
 			return
@@ -107,6 +122,15 @@
 		return
 	var/give = cell.give(charge_rate) / CELLRATE
 	A.use_power_oneoff(give, charge_channel)
+
+// [SIERRA-ADD]
+/obj/item/stock_parts/power/proc/on_owner_load_started(obj/machinery/machine)
+	return
+
+/obj/item/stock_parts/power/battery/on_owner_load_started(obj/machinery/machine)
+	if(cell)
+		start_processing(machine)
+// [/SIERRA-ADD]
 
 /obj/item/stock_parts/power/battery/can_provide_power(obj/machinery/machine)
 	// [SIERRA-EDIT] - Never power a machine from an empty cell, and require minimum APC startup buffer on low batteries

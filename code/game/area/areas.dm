@@ -274,6 +274,14 @@
 		return
 	if (living.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES)
 		return
+	// [SIERRA-ADD] - Ported from tgstation PR #84207: deaf mobs stop hearing ambience
+	if (living.ear_deaf > 0 || (living.sdisabilities & DEAFENED))
+		sound_to(living, sound(null, channel = GLOB.ambience_channel_vents))
+		sound_to(living, sound(null, channel = GLOB.ambience_channel_forced))
+		sound_to(living, sound(null, channel = GLOB.ambience_channel_common))
+		living.client.playing_vent_ambience = FALSE
+		return
+	// [/SIERRA-ADD]
 	var/turf/turf = get_turf(living)
 	if (!turf)
 		return
@@ -288,7 +296,7 @@
 	if (vent_ambience)
 		if (!client.playing_vent_ambience)
 			var/sound = sound('sound/ambience/shipambience.ogg', repeat = TRUE, wait = 0, volume = 10, channel = GLOB.ambience_channel_vents)
-			living.playsound_local(turf, sound)
+			living.playsound_local(turf, sound, use_reverb = FALSE)
 			client.playing_vent_ambience = TRUE
 	else
 		sound_to(living, sound(null, channel = GLOB.ambience_channel_vents))
@@ -297,14 +305,14 @@
 	if (living.lastarea != src)
 		if (length(forced_ambience))
 			var/sound = sound(pick(forced_ambience), repeat = TRUE, wait = 0, volume = 25, channel = GLOB.ambience_channel_forced)
-			living.playsound_local(turf, sound)
+			living.playsound_local(turf, sound, use_reverb = FALSE)
 		else
 			sound_to(living, sound(null, channel = GLOB.ambience_channel_forced))
 
 	var/time = world.time
 	if (length(ambience) && time > client.next_ambience_time)
 		var/sound = sound(pick(ambience), repeat = FALSE, wait = 0, volume = 15, channel = GLOB.ambience_channel_common)
-		living.playsound_local(turf, sound)
+		living.playsound_local(turf, sound, use_reverb = FALSE)
 		client.next_ambience_time = time + rand(3, 5) MINUTES
 
 

@@ -108,6 +108,7 @@ if(Datum.is_processing) {\
 	}\
 }
 
+// [SIERRA-EDIT] - The current self-processing flag also invalidates queued entries.
 /// START specific to SSmachines
 #define START_PROCESSING_MACHINE(machine, flag)\
 	do {\
@@ -119,9 +120,6 @@ if(Datum.is_processing) {\
 		} else if((machine.processing_flags & (flag)) != (flag)) {\
 			if(((flag) & MACHINERY_PROCESS_SELF) && !(machine.processing_flags & MACHINERY_PROCESS_SELF)) {\
 				SSmachines.processing += machine;\
-				if(SSmachines.has_aborted) {\
-					SSmachines.aborted_queue -= machine;\
-				};\
 			};\
 			machine.processing_flags |= (flag);\
 			machine.is_processing = "SSmachines";\
@@ -134,10 +132,6 @@ if(Datum.is_processing) {\
 		if(machine.processing_flags & (flag)) {\
 			if(((flag) & MACHINERY_PROCESS_SELF) && (machine.processing_flags & MACHINERY_PROCESS_SELF)) {\
 				SSmachines.processing.Remove(machine);\
-				if(SSmachines.queue_index && SSmachines.current_machine != machine) {\
-					SSmachines.aborted_queue[machine] = TRUE;\
-					SSmachines.has_aborted = TRUE;\
-				};\
 			};\
 			machine.processing_flags &= ~(flag);\
 			if(!machine.processing_flags) {\
@@ -145,7 +139,7 @@ if(Datum.is_processing) {\
 			};\
 		};\
 	} while(FALSE)
-
+// [/SIERRA-EDIT]
 
 /****
 * Subsystem Flags

@@ -63,6 +63,11 @@
 		else
 			. = FALSE
 
+// [SIERRA-ADD]
+/datum/computer/file/embedded_program/airlock/tin_can/is_idle()
+	return !door_safety && ..()
+// [/SIERRA-ADD]
+
 /datum/computer/file/embedded_program/airlock/tin_can/process()
 	if(door_safety)
 		var/safe_to_open = safe_to_open()

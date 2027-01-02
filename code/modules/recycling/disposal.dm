@@ -239,6 +239,7 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 	// Clumsy folks can only flush it.
 	if(!user.IsAdvancedToolUser(1))
 		flush = !flush
+		update_processing() // [SIERRA-ADD]
 		update_icon()
 		return TRUE
 
@@ -279,11 +280,13 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 			mode = 1
 		else
 			mode = 0
+		update_processing() // [SIERRA-ADD]
 		update_icon()
 		. = TOPIC_REFRESH
 
 	else if(href_list["handle"])
 		flush = text2num(href_list["handle"])
+		update_processing() // [SIERRA-ADD]
 		update_icon()
 		. = TOPIC_REFRESH
 
@@ -349,19 +352,62 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 	else if(mode == 2)
 		AddOverlays(image(icon, "dispover-ready"))
 
+// [SIERRA-ADD] - Wake disposal only when charging, flushing, or containing items/reagents.
+/obj/machinery/disposal/proc/needs_processing()
+	if(!air_contents || MACHINE_IS_BROKEN(src))
+		return FALSE
+	if(flush || mode == 1)
+		return TRUE
+	if(mode == 2 && (length(contents) > LAZYLEN(component_parts) || reagents?.total_volume > 0))
+		return TRUE
+	return FALSE
+
+/obj/machinery/disposal/proc/update_processing()
+	if(needs_processing())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/disposal/Entered(atom/movable/AM, atom/old_loc)
+	. = ..()
+	if(power_init_complete)
+		update_processing()
+
+/obj/machinery/disposal/on_reagent_change()
+	. = ..()
+	if(power_init_complete)
+		update_processing()
+
+/obj/machinery/disposal/power_change()
+	. = ..()
+	if(power_init_complete)
+		update_processing()
+
+/obj/machinery/disposal/on_revive()
+	. = ..()
+	update_processing()
+
+/obj/machinery/disposal/set_variable_value(varname, value)
+	. = ..()
+	if(varname == "mode" || varname == "flush" || varname == "air_contents")
+		update_processing()
+// [/SIERRA-ADD]
+
 // timed process
 // charge the gas reservoir and perform flush if ready
 /obj/machinery/disposal/Process()
 	if(!air_contents || MACHINE_IS_BROKEN(src))			// nothing can happen if broken
 		update_use_power(POWER_USE_OFF)
-		return
+		flush_count = 0 // [SIERRA-ADD]
+		return PROCESS_KILL // [SIERRA-EDIT]
 
-	flush_count++
-	if( flush_count >= flush_every_ticks )
-		if( length(contents) > LAZYLEN(component_parts) || reagents.total_volume)
+	var/has_payload = length(contents) > LAZYLEN(component_parts) || reagents.total_volume // [SIERRA-ADD]
+	if(has_payload) // [SIERRA-EDIT]
+		flush_count++
+		if( flush_count >= flush_every_ticks )
 			if(mode == 2)
 				spawn(0)
 					flush()
+			flush_count = 0
+	else
 		flush_count = 0
 
 	src.updateDialog()
@@ -371,10 +417,18 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 
 	if(mode != 1) //if off or ready, no need to charge
 		update_use_power(POWER_USE_IDLE)
+		if(!flush && (mode <= 0 || !has_payload)) // [SIERRA-ADD]
+			return PROCESS_KILL
 	else if(air_contents.return_pressure() >= SEND_PRESSURE)
 		mode = 2 //if full enough, switch to ready mode
 		update_icon()
+		if(!flush && !has_payload) // [SIERRA-ADD]
+			return PROCESS_KILL
 	else
+		if(!is_powered()) // [SIERRA-ADD] - Do not poll while unpowered and not flushing
+			update_use_power(POWER_USE_OFF)
+			if(!flush)
+				return PROCESS_KILL
 		src.pressurize() //otherwise charge
 
 /obj/machinery/disposal/proc/pressurize()
@@ -437,6 +491,7 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 	flush = 0
 	if(mode == 2)	// if was ready,
 		mode = 1	// switch to charging
+	update_processing() // [SIERRA-ADD]
 	update_icon()
 	return
 
@@ -735,12 +790,14 @@ GLOBAL_LIST_EMPTY(diversion_junctions)
 			if(isAI(usr) || mode == -1)
 				return FALSE
 			flush = !flush
+			update_processing() // [SIERRA-ADD]
 			update_icon()
 			return TRUE
 		if("pump")
 			if(mode == -1)
 				return FALSE
 			mode = (mode > 0) ? 0 : 1
+			update_processing() // [SIERRA-ADD]
 			update_icon()
 			return TRUE
 		if("eject")

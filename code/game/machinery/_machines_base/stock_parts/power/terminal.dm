@@ -10,6 +10,7 @@
 	var/terminal_dir = 0
 
 /obj/item/stock_parts/power/terminal/on_uninstall(obj/machinery/machine)
+	unregister_from_powernet() // [SIERRA-ADD]
 	if(status & PART_STAT_ACTIVE)
 		machine.update_power_channel(cached_channel)
 		unset_status(machine, PART_STAT_ACTIVE)
@@ -17,8 +18,24 @@
 	..()
 
 /obj/item/stock_parts/power/terminal/Destroy()
+	unregister_from_powernet() // [SIERRA-ADD]
 	qdel(terminal)
 	. = ..()
+
+// [SIERRA-ADD]
+/obj/item/stock_parts/power/terminal/proc/register_on_powernet(obj/machinery/machine)
+	var/datum/powernet/network = terminal?.powernet
+	if(!network || !machine)
+		return FALSE
+	LAZYSET(network.active_terminals, src, machine)
+	stop_processing(machine)
+	return TRUE
+
+/obj/item/stock_parts/power/terminal/proc/unregister_from_powernet()
+	var/datum/powernet/network = terminal?.powernet
+	if(network)
+		LAZYREMOVE(network.active_terminals, src)
+// [/SIERRA-ADD]
 
 /obj/item/stock_parts/power/terminal/machine_process(obj/machinery/machine)
 
@@ -26,34 +43,48 @@
 		if(status & PART_STAT_ACTIVE)
 			machine.update_power_channel(cached_channel)
 			machine.power_change()
-		return
+		return PROCESS_KILL // [SIERRA-EDIT]
 
 
 
-	var/surplus = terminal.surplus()
+	// [SIERRA-EDIT] - Reuse the grid surplus for both source selection and billing.
+	var/active = status & PART_STAT_ACTIVE
+	var/powered = machine.is_powered()
+	if(powered && !active)
+		return PROCESS_KILL // [SIERRA-EDIT] - Woken from can_provide_power() if primary power fails.
+
+	var/datum/powernet/network = terminal.powernet
+	var/surplus = network ? network.avail - network.load : 0
 	var/usage = machine.get_power_usage()
-
-	if(!machine.is_powered() && surplus > usage)
+	if(!powered && surplus > usage)
 		machine.power_change()
 		return // This suggests that we should be powering the machine instead, so let's try that
 
-	if(status & PART_STAT_ACTIVE)
-		terminal.draw_power(usage)
-		if(surplus >= usage)
-			return // had enough power and good to go.
-		else
-			// Try and use other (local) sources of power to make up for the deficit.
-			var/deficit = machine.use_power_oneoff(usage - surplus)
-			if(deficit > 0)
-				machine.update_power_channel(cached_channel)
-				machine.power_change()
+	if(!active)
+		return
+	// [SIERRA-EDIT] - Move active connected terminals onto powernet.active_terminals.
+	if(network && register_on_powernet(machine))
+		network.load += clamp(usage, 0, surplus)
+		if(surplus < usage && machine.use_power_oneoff(usage - surplus) > 0)
+			machine.update_power_channel(cached_channel)
+			machine.power_change()
+		return LAZYACCESS(network.active_terminals, src) ? PROCESS_KILL : null
+	if(surplus < usage && machine.use_power_oneoff(usage - surplus) > 0)
+		machine.update_power_channel(cached_channel)
+		machine.power_change()
+	// [/SIERRA-EDIT]
 
 //Is willing to provide power if the wired contribution is nonnegligible and there is enough total local power to run the machine.
 /obj/item/stock_parts/power/terminal/can_provide_power(obj/machinery/machine)
-	if(terminal && terminal.surplus() && machine.can_use_power_oneoff(machine.get_power_usage(), LOCAL) <= 0)
+	if(!terminal) // [SIERRA-ADD]
+		return FALSE
+	if(terminal.surplus() && machine.can_use_power_oneoff(machine.get_power_usage(), LOCAL) <= 0)
 		set_status(machine, PART_STAT_ACTIVE)
 		machine.update_power_channel(LOCAL)
+		if(!register_on_powernet(machine)) // [SIERRA-ADD]
+			start_processing(machine)
 		return TRUE
+	start_processing(machine) // [SIERRA-ADD] - Poll for returning surplus while unpowered.
 	return FALSE
 
 /obj/item/stock_parts/power/terminal/can_use_power_oneoff(obj/machinery/machine, amount, channel)
@@ -67,6 +98,7 @@
 		return terminal.draw_power(amount)
 
 /obj/item/stock_parts/power/terminal/not_needed(obj/machinery/machine)
+	unregister_from_powernet() // [SIERRA-ADD]
 	unset_status(machine, PART_STAT_ACTIVE)
 
 /obj/item/stock_parts/power/terminal/proc/set_terminal(obj/machinery/machine, obj/machinery/power/new_terminal)
@@ -98,6 +130,7 @@
 	set_terminal(machine, new_terminal)
 
 /obj/item/stock_parts/power/terminal/proc/unset_terminal(obj/machinery/power/old_terminal, obj/machinery/machine)
+	unregister_from_powernet() // [SIERRA-ADD]
 	remove_extension(src, /datum/extension/event_registration/shuttle_stationary)
 	GLOB.destroyed_event.unregister(old_terminal, src)
 	if(!machine && istype(loc, /obj/machinery))

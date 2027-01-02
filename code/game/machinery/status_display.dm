@@ -104,14 +104,53 @@
 
 // timed process
 /obj/machinery/status_display/Process()
+	// [SIERRA-EDIT] - Sleep when broken, unpowered, static mode, or waiting for evacuation countdown.
 	if (MACHINE_IS_BROKEN(src))
 		return PROCESS_KILL
 	if (!is_powered())
-		if (length(overlays) || length(vis_contents)) // [SIERRA-ADD]
+		if (length(overlays) || length(vis_contents))
 			remove_display()
-		return
-	if (mode == STATUS_DISPLAY_TRANSFER_SHUTTLE_TIME || mode == STATUS_DISPLAY_TIME || mode == STATUS_DISPLAY_CUSTOM)
+		return PROCESS_KILL
+	if (mode == STATUS_DISPLAY_TRANSFER_SHUTTLE_TIME)
+		if (!evacuation_controller || (!evacuation_controller.is_prepared() && !evacuation_controller.has_eta()))
+			if (length(overlays) || length(vis_contents))
+				remove_display()
+			return PROCESS_KILL
 		update()
+		return
+	if (mode == STATUS_DISPLAY_TIME || mode == STATUS_DISPLAY_CUSTOM)
+		update()
+		return
+	return PROCESS_KILL
+	// [/SIERRA-EDIT]
+
+// [SIERRA-ADD]
+/obj/machinery/status_display/proc/needs_processing()
+	if (MACHINE_IS_BROKEN(src) || !is_powered())
+		return FALSE
+	if (mode == STATUS_DISPLAY_TIME || mode == STATUS_DISPLAY_CUSTOM)
+		return TRUE
+	if (mode == STATUS_DISPLAY_TRANSFER_SHUTTLE_TIME)
+		return evacuation_controller && (evacuation_controller.is_prepared() || evacuation_controller.has_eta())
+	return FALSE
+
+/obj/machinery/status_display/proc/update_processing()
+	if (needs_processing())
+		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+
+/obj/machinery/status_display/power_change()
+	. = ..()
+	if (!is_powered())
+		if (length(overlays) || length(vis_contents))
+			remove_display()
+	else
+		update_processing()
+
+/obj/machinery/status_display/set_variable_value(varname, value)
+	. = ..()
+	if (varname == "mode")
+		update_processing()
+// [/SIERRA-ADD]
 
 /obj/machinery/status_display/emp_act(severity)
 	if(inoperable())
@@ -330,6 +369,7 @@
 		if("toggle_alert_border")
 			toggle_alert_border()
 	update()
+	update_processing() // [SIERRA-ADD]
 
 /**
  * Nice overlay to make text smoothly scroll with no client updates after setup.

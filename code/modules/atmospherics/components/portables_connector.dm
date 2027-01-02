@@ -46,6 +46,9 @@
 		on = 0
 		return PROCESS_KILL
 	if(network)
+		// [SIERRA-EDIT] - Park idle cold devices that push their own network updates on change.
+		if(connected_device.can_park_connected_port())
+			return PROCESS_KILL
 		network.update = 1
 	return 1
 	// [/SIERRA-EDIT]

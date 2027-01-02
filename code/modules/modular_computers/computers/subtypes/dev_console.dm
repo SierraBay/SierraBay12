@@ -21,10 +21,13 @@
 	. = ..()
 
 /obj/machinery/computer/modular/Process()
-	if(!is_powered())
-		return
 	var/datum/extension/interactive/ntos/os = get_extension(src, /datum/extension/interactive/ntos)
-	if(os)
+	if(!os?.on)
+		// The sensor console also processes its linked equipment's sound.
+		if(!istype(src, /obj/machinery/computer/modular/preset/sensors))
+			return PROCESS_KILL
+		return
+	if(is_powered())
 		os.Process()
 
 /obj/machinery/computer/modular/power_change()
