@@ -190,7 +190,14 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 	if(!cookie)
 		return
 	if(cookie != "none")
-		var/list/connData = json_decode(cookie)
+		// [SIERRA-EDIT]
+		// var/list/connData = json_decode(cookie) // SIERRA-EDIT - ORIGINAL
+		var/list/connData
+		try
+			connData = json_decode(cookie)
+		catch
+			return
+		// [/SIERRA-EDIT]
 		if (connData && islist(connData) && length(connData) > 0 && connData["connData"])
 			connectionHistory = connData["connData"]
 			var/list/found = new()
@@ -198,12 +205,25 @@ GLOBAL_TYPED_AS(iconCache, /savefile, new("data/iconCache.sav"))
 				message_admins("[key_name(src.owner)] was kicked for an invalid ban cookie)")
 				qdel(owner)
 				return
+			// [SIERRA-ADD]
+			if(!islist(connectionHistory))
+				return
+			var/static/regex/ip_format = new (@"^[0-9A-Fa-f.:]{1,45}$")
+			var/static/regex/compid_format = new (@"^[0-9]{1,20}$")
+			// [/SIERRA-ADD]
 			for(var/i in length(connectionHistory) to 1 step -1)
 				if(QDELETED(owner))
 					return
 				var/list/row = src.connectionHistory[i]
-				if (!row || length(row) < 3 || (!row["ckey"] || !row["compid"] || !row["ip"]))
+				// [SIERRA-EDIT]
+				// if (!row || length(row) < 3 || (!row["ckey"] || !row["compid"] || !row["ip"])) // SIERRA-EDIT - ORIGINAL
+				// 	return // SIERRA-EDIT - ORIGINAL
+				if (!islist(row) || !istext(row["ckey"]) || !istext(row["ip"]) || !istext(row["compid"]))
 					return
+				row["ckey"] = ckey(row["ckey"])
+				if (!row["ckey"] || !ip_format.Find(row["ip"]) || !compid_format.Find(row["compid"]))
+					return
+				// [/SIERRA-EDIT]
 				if (world.IsBanned(row["ckey"], row["ip"], row["compid"]))
 					found = row
 					break

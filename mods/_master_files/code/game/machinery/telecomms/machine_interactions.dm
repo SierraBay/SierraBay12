@@ -187,6 +187,7 @@
 					return TRUE
 
 			var/tag = tgui_input_text(user, "Specify tag.", name, "", max_length = MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+			tag = sanitize(tag, MAX_NAME_LEN, encode = FALSE)
 			if(!tag || !canAccess(user))
 				return FALSE
 

@@ -36,7 +36,7 @@
 		langs = owner.generate_valid_languages()
 
 
-/datum/nano_module/program/appearance_changer/Topic(href, list/href_list, datum/topic_state/state = GLOB.default_state)
+/datum/nano_module/program/appearance_changer/Topic(href, list/href_list, datum/topic_state/state) // [SIERRA-EDIT] - No default state, the parent looks at it
 	. = ..()
 	if (.)
 		return

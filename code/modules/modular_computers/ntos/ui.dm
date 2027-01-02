@@ -26,6 +26,13 @@
 	. = holder.CanUseTopic(user, state)
 	. = min(., extension_status(user))
 
+// [SIERRA-ADD]
+/datum/extension/interactive/ntos/Topic(href, href_list, datum/topic_state/state)
+	if(!state && extension_status(usr) != STATUS_INTERACTIVE)
+		return TRUE
+	return ..()
+// [/SIERRA-ADD]
+
 /// Handles user's GUI input
 /datum/extension/interactive/ntos/extension_act(href, href_list, user)
 	var/static/list/refresh_actions = list(

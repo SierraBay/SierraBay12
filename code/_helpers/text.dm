@@ -298,6 +298,13 @@
 
 	return input
 
+// [SIERRA-ADD]
+/// Splits encoded text at its real html tags into list(text, tag, text, ...): odd entries are text, even entries are tags.
+/proc/split_html_tags(text)
+	var/static/regex/tag = new(@"</?[a-z][^<>]*>", "i")
+	return splittext_char(text, tag, 1, 0, TRUE)
+// [/SIERRA-ADD]
+
 //This proc fills in all spaces with the "replace" var (* by default) with whatever
 //is in the other string at the same spot (assuming it is not a replace char).
 //This is used for fingerprints

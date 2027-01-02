@@ -173,13 +173,14 @@
   * ALWAYS INCLUDE PARENT CALL ..() AT THE TOP OF THE PROC OR DIE IN FIRE.
   * Return values should be one of TOPIC_*
   */
-/datum/computer_file/program/Topic(href, href_list)
+/datum/computer_file/program/Topic(href, href_list, datum/topic_state/state) // [SIERRA-EDIT]
 	if(..())
 		return TOPIC_HANDLED
 	if (href_list["close"] && computer)
 		computer.window_closed(src, usr)
 	if(computer)
-		return computer.Topic(href, href_list)
+		return computer.Topic(href, href_list, state) // [SIERRA-EDIT]
+	return TOPIC_HANDLED // [SIERRA-ADD]
 
 /// Relays the call to nano module, if we have one
 /datum/computer_file/program/proc/check_eye(mob/user)
@@ -204,8 +205,8 @@
 	src.program = program
 
 /// Calls forwarded to PROGRAM itself should begin with "PRG_", calls forwarded to COMPUTER running the program should begin with "PC_"
-/datum/topic_manager/program/Topic(href, href_list)
-	return program && program.Topic(href, href_list)
+/datum/topic_manager/program/Topic(href, href_list, datum/topic_state/state) // [SIERRA-EDIT]
+	return program && program.Topic(href, href_list, state)
 
 /datum/computer_file/program/apply_visual(mob/M)
 	if(NM)

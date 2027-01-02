@@ -125,7 +125,6 @@ var/global/character_persist_roundend_done = FALSE
 
 
 /proc/character_persist_stats_body()
-	character_persist_roundend_process()
 	if (!length(character_persist_round_stats))
 		return "<i>В этом раунде никто не использовал персистентность.</i>"
 	var/list/lines = list()
@@ -180,7 +179,7 @@ var/global/character_persist_roundend_done = FALSE
 
 
 /singleton/modpack/character_persist/Topic(href, href_list)
-	if (!href_list["show_persist_stats"])
+	if (!href_list["show_persist_stats"] || !character_persist_roundend_done)
 		return
 	var/mob/user = usr
 	if (!user)
