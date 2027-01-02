@@ -8,6 +8,7 @@
 #include "code/gloves.dm"
 #include "code/head.dm"
 #include "code/shoes.dm"
+#include "code/garment_bag.dm"
 #include "code/general.dm"
 #include "code/suits.dm"
 #include "code/uniforms.dm"
@@ -26,6 +27,9 @@
 #include "code/loadout/donations.dm"
 #include "code/loadout/donator.dm"
 #include "code/loadout/preferences.dm"
+#include "code/underwear/bottom.dm"
+#include "code/underwear/socks.dm"
+#include "code/underwear/top.dm"
 #include "code/underwear/undershirt.dm"
 
 #endif

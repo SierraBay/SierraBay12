@@ -342,13 +342,26 @@ var/global/const/access_away_iccgn_captain = "ACCESS_ICCGN_CAPTAIN"
 
 /singleton/hierarchy/outfit/job/iccgn/iccgn_pawn
 	name = ICCGN_OUTFIT_JOB_NAME("Eighth Department's Consultant")
-	head = /obj/item/clothing/head/iccgn/service
-	uniform =  /obj/item/clothing/under/suit_jacket/charcoal
-	suit = /obj/item/clothing/suit/iccgn/dress_officer
+	head = /obj/item/clothing/head/css/service
+	uniform = /obj/item/clothing/under/css/service
+	suit = /obj/item/clothing/suit/storage/toggle/css/greatcoat
 	id_types = list(/obj/item/card/id/awayiccgn/fleet/iccgn_pawn)
-	shoes =    /obj/item/clothing/shoes/dress
+	shoes = /obj/item/clothing/shoes/iccgn/service
 	gloves = /obj/item/clothing/gloves/iccgn/duty
 	holster =  /obj/item/clothing/accessory/storage/holster/armpit
+
+/singleton/hierarchy/outfit/job/iccgn/iccgn_pawn/post_equip(mob/living/carbon/human/H)
+	..()
+	// Погоны на форму прицепит mil_rank, здесь только на верхнюю одежду
+	var/obj/item/clothing/uniform = H.w_uniform
+	if(istype(uniform))
+		uniform.pin_css_insignia(list(/obj/item/clothing/accessory/css/patch/department_p))
+	var/obj/item/clothing/coat = H.wear_suit
+	if(istype(coat))
+		coat.pin_css_insignia(list(
+			/obj/item/clothing/accessory/css/rank/fa7,
+			/obj/item/clothing/accessory/css/patch/department_p
+		))
 
 #undef ICCGN_OUTFIT_JOB_NAME
 #undef WEBHOOK_SUBMAP_LOADED_ICCGN

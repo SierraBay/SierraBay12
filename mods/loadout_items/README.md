@@ -96,7 +96,7 @@ ID мода: LOADOUT_ITEMS
 - BrunoSamoyed (новый спрайт плаща)
 - Часть предметов портирована с билда Aurora
 - chichmuch (парик)
-- Userbaza (порт с [SS220 Paradise](https://github.com/ss220-space/Paradise): федоры, чёрное пальто, тренчи с поясом, штаны с завышенной талией)
+- Userbaza (порт с [SS220 Paradise](https://github.com/ss220-space/Paradise): федоры, чёрное пальто, тренчи с поясом, штаны с завышенной талией, бельё, сумка для одежды)
 - Порт с [Sector Frontier 14](https://github.com/Lua-Frontier/sector-frontier-14-ds), спрайты CC-BY-SA 3.0:
   - Evgenimation, BrennNight (свитер-платье)
   - Hyenh (розовое кимоно, хакама, белое ги)

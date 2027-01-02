@@ -5,6 +5,7 @@
 #include "code/farfleet.dm"
 #include "code/farfleet_areas.dm"
 #include "code/farfleet_crew.dm"
+#include "code/farfleet_css.dm"
 #include "code/farfleet_faction.dm"
 #include "code/farfleet_items.dm"
 #include "code/farfleet_presets.dm"

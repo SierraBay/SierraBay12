@@ -29,7 +29,7 @@
 	name = "Ensign of Confederate Security"
 	name_short = "EnCS"
 	accessory = list(
-		/obj/item/clothing/accessory/iccgn_rank/or7
+		/obj/item/clothing/accessory/css/rank/fa7
 	)
 	sort_order = 70
 
@@ -38,6 +38,6 @@
 	name = "Commissar of Confederate Security"
 	name_short = "ComCS"
 	accessory = list(
-		/obj/item/clothing/accessory/iccgn_rank/of5
+		/obj/item/clothing/accessory/css/rank/ia6
 	)
 	sort_order = 150

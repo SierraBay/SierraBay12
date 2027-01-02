@@ -194,12 +194,20 @@
 
 /obj/item/ammo_casing/pistol/nullglass
 	desc = "A 10mm Auto bullet casing with a nullglass coating."
+	label = "nullglass"
 	projectile_type = /obj/item/projectile/bullet/nullglass
 
 /obj/item/ammo_casing/pistol/nullglass/disrupts_psionics()
 	return src
 
 /obj/item/ammo_magazine/pistol/nullglass
+	ammo_type = /obj/item/ammo_casing/pistol/nullglass
+
+/obj/item/ammo_magazine/machine_pistol/nullglass
+	labels = list("nullglass")
+	ammo_type = /obj/item/ammo_casing/pistol/nullglass
+
+/obj/item/ammobox/pistol/nullglass
 	ammo_type = /obj/item/ammo_casing/pistol/nullglass
 
 /////////////////////////////////
