@@ -23889,7 +23889,7 @@
 	},
 /obj/machinery/door/window/eastright{
 	base_state = "left";
-	icon_state = "left";
+	icon_state = "leftclosed";
 	name = "Medical Reception"
 	},
 /obj/machinery/door/firedoor,
