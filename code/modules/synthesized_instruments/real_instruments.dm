@@ -134,8 +134,8 @@
 					to_chat(user, "Your message is too long!")
 					return FALSE
 				return import_song_text(raw_text, user)
-			var/t = tgui_input_text(user, "Please paste the entire song, formatted:", owner.name, max_length = 2 * maximum_lines * maximum_line_length, multiline = TRUE, encode = FALSE, tgui_state = state)
-			if(!istext(t) || !length(t))
+			var/t = tgui_input_text(user, "Please paste the entire song, formatted:", owner.name, max_length = 2 * maximum_lines * maximum_line_length, multiline = TRUE, encode = FALSE)
+			if(!istext(t) || !length(t) || QDELETED(src) || !player || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			return import_song_text(t, user)
 		if("volume")
@@ -207,8 +207,8 @@
 			if(!isnull(params["value"]))
 				new_coeff = text2num(params["value"])
 			else
-				new_coeff = tgui_input_number(user, "From [GLOB.musical_config.gentlest_drop] to [GLOB.musical_config.steepest_drop]", "Exponential Decay", player.song.soft_coeff, GLOB.musical_config.steepest_drop, GLOB.musical_config.gentlest_drop, round_value = FALSE, tgui_state = state)
-			if(!isnum(new_coeff) || isnan(new_coeff) || isinf(new_coeff))
+				new_coeff = tgui_input_number(user, "From [GLOB.musical_config.gentlest_drop] to [GLOB.musical_config.steepest_drop]", "Exponential Decay", player.song.soft_coeff, GLOB.musical_config.steepest_drop, GLOB.musical_config.gentlest_drop, round_value = FALSE)
+			if(!isnum(new_coeff) || isnan(new_coeff) || isinf(new_coeff) || QDELETED(src) || !player || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			player.song.soft_coeff = round(clamp(new_coeff, GLOB.musical_config.gentlest_drop, GLOB.musical_config.steepest_drop), 0.001)
 			return TRUE

@@ -13,6 +13,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { sanitizePencodeHtml } from '../sanitize';
 
 type Category = {
   name: string;
@@ -317,13 +318,18 @@ export const SyndicateUplink = () => {
                       >
                         <Box
                           color="average"
+                          className="PencodeContent"
                           style={{
                             overflowWrap: 'anywhere',
-                            whiteSpace: 'pre-line',
                           }}
-                        >
-                          {field.value}
-                        </Box>
+                          dangerouslySetInnerHTML={{
+                            __html: sanitizePencodeHtml(
+                              String(field.value ?? ''),
+                              undefined,
+                              ['class', 'background'],
+                            ),
+                          }}
+                        />
                       </LabeledList.Item>
                     ))}
                   </LabeledList>

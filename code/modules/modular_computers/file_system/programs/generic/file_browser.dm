@@ -162,8 +162,16 @@
 	if(!PRG)
 		return data
 
-	if(PRG.error)
-		data["error"] = PRG.error
+	// [SIERRA-EDIT]
+	// Explicitly send nullable fields so backend/update clears stale open-file/error state in Redux.
+	data["error"] = PRG.error
+	data["filename"] = null
+	data["open_name"] = null
+	data["open_readonly"] = FALSE
+	data["filedata"] = null
+	data["photodata"] = null
+	data["photo_asset"] = null
+	// [/SIERRA-EDIT]
 
 	var/obj/item/stock_parts/computer/hard_drive/HDD = PRG.computer ? PRG.computer.get_component(PART_HDD) : null
 	if(!PRG.computer || !HDD)

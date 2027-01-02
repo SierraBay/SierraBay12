@@ -109,9 +109,9 @@
 
 	switch(action)
 		if("msg_all_occupants")
-			var/our_msg = tgui_input_text(user, "Enter a message to send to all connected users.", "Message All", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			var/our_msg = tgui_input_text(user, "Enter a message to send to all connected users.", "Message All", max_length = MAX_MESSAGE_LEN, encode = FALSE)
 			our_msg = our_msg ? sanitize(our_msg) : null
-			if(!our_msg)
+			if(!our_msg || QDELETED(src) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			for(var/mob/living/L as anything in SSvirtual_reality.virtual_mobs_to_occupants)
 				to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>You hear a voice coming through speakers all around:</i></b> \"[our_msg]\"")))
@@ -126,9 +126,9 @@
 			if(!istype(L))
 				to_chat(user, SPAN_WARNING("The system could not find the specified user."))
 				return FALSE
-			var/our_msg = tgui_input_text(user, "Enter a message to send to [L].", "Message User", max_length = MAX_MESSAGE_LEN, encode = FALSE, tgui_state = state)
+			var/our_msg = tgui_input_text(user, "Enter a message to send to [L].", "Message User", max_length = MAX_MESSAGE_LEN, encode = FALSE)
 			our_msg = our_msg ? sanitize(our_msg) : null
-			if(!our_msg)
+			if(!our_msg || QDELETED(src) || QDELETED(L) || tgui_status(user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			to_chat(L, SPAN_NOTICE(FONT_LARGE("<b><i>A holographic message appears in front of you:</i></b> \"[our_msg]\"")))
 			to_chat(user, SPAN_NOTICE("Message sent to [L]: \"[our_msg]\""))

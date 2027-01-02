@@ -360,6 +360,7 @@ const PlaybackControls = ({ onToggleMute }: { onToggleMute: () => void }) => {
               minValue={0}
               maxValue={Math.max(1, volume_max)}
               step={1}
+              stepPixelSize={5}
               unit={`/ ${volume_max}`}
               onChange={(e, val) => act('volume', { target: val })}
             />

@@ -22,20 +22,26 @@
 	var/ui_ref
 	var/list/monitored_alarms = list()
 
-/datum/nano_module/program/atmos_control/New(atmos_computer, list/req_access, monitored_alarm_ids)
-	..()
+/datum/nano_module/program/atmos_control/New(atmos_computer, req_access, monitored_alarm_ids)
+	// [SIERRA-EDIT]
+	// Standalone /obj/machinery/computer/atmoscontrol passes (src, req_access, monitored_alarm_ids),
+	// whereas modular computers pass (program, topic_manager, program). Guard before forwarding to ..().
+	var/datum/topic_manager/TM = istype(req_access, /datum/topic_manager) ? req_access : null
+	var/datum/computer_file/program/PRG = istype(monitored_alarm_ids, /datum/computer_file/program) ? monitored_alarm_ids : null
+	..(atmos_computer, TM, PRG)
 
-	if(istype(req_access))
+	if(islist(req_access))
 		access.req_access = req_access
-	else if(req_access)
+	else if(req_access && !TM)
 		log_debug("\The [src] was given an unexpected req_access: [req_access]")
 
-	if(monitored_alarm_ids)
+	if(islist(monitored_alarm_ids))
 		for(var/obj/machinery/alarm/alarm as anything in SSmachines.get_machinery_of_type(/obj/machinery/alarm))
 			if(alarm.alarm_id && (alarm.alarm_id in monitored_alarm_ids))
 				monitored_alarms += alarm
 		// machines may not yet be ordered at this point
 		monitored_alarms = dd_sortedObjectList(monitored_alarms)
+	// [/SIERRA-EDIT]
 
 /datum/nano_module/program/atmos_control/Topic(href, href_list)
 	if(..())

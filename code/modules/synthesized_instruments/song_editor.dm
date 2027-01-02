@@ -112,8 +112,8 @@
 				return FALSE
 			var/newline = params["text"]
 			if(!istext(newline))
-				newline = tgui_input_text(ui.user, "Enter your line:", "New Line", max_length = GLOB.musical_config.max_line_length, encode = FALSE, tgui_state = state)
-			if(!istext(newline))
+				newline = tgui_input_text(ui.user, "Enter your line:", "New Line", max_length = GLOB.musical_config.max_line_length, encode = FALSE)
+			if(!istext(newline) || QDELETED(src) || !song || tgui_status(ui.user, state) != STATUS_INTERACTIVE)
 				return FALSE
 			newline = trim_right(trim_left(newline))
 			if(!length(newline))
@@ -148,7 +148,9 @@
 				return FALSE
 			var/content = params["text"]
 			if(!istext(content))
-				content = tgui_input_text(ui.user, "Enter your line:", "Edit Line [num]", default = song.lines[num], max_length = GLOB.musical_config.max_line_length, encode = FALSE, tgui_state = state)
+				content = tgui_input_text(ui.user, "Enter your line:", "Edit Line [num]", default = song.lines[num], max_length = GLOB.musical_config.max_line_length, encode = FALSE)
+			if(QDELETED(src) || !song || tgui_status(ui.user, state) != STATUS_INTERACTIVE)
+				return FALSE
 			if(num < 1 || num > length(song.lines))
 				return FALSE
 			if(!istext(content))

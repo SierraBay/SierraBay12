@@ -107,7 +107,7 @@
 			return TRUE
 
 		if("id")
-			var/newid = tgui_input_text(user, "Specify the new ID for this machine", name, id, max_length = MAX_MESSAGE_LEN - 1, encode = FALSE, tgui_state = state)
+			var/newid = tgui_input_text(user, "Specify the new ID for this machine", name, id, max_length = MAX_MESSAGE_LEN - 1, encode = FALSE)
 			newid = newid ? reject_bad_text(newid) : null
 			if(newid && canAccess(user))
 				id = newid
@@ -116,7 +116,7 @@
 			return FALSE
 
 		if("network")
-			var/newnet = tgui_input_text(user, "Specify the new network for this machine. This will break all current links.", name, network, max_length = 15, encode = FALSE, tgui_state = state)
+			var/newnet = tgui_input_text(user, "Specify the new network for this machine. This will break all current links.", name, network, max_length = 15, encode = FALSE)
 			if(newnet && canAccess(user))
 				if(length(newnet) > 15)
 					temp = "Too many characters in new network tag."
@@ -156,7 +156,7 @@
 			return TRUE
 
 		if("add_freq")
-			var/newfreq = tgui_input_number(user, "Specify a new frequency to filter (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE, tgui_state = state)
+			var/newfreq = tgui_input_number(user, "Specify a new frequency to filter (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE)
 			if(isnum(newfreq) && !isnan(newfreq) && !isinf(newfreq) && canAccess(user))
 				if(findtext(num2text(newfreq), "."))
 					newfreq *= 10
@@ -170,7 +170,7 @@
 			return FALSE
 
 		if("tagrule")
-			var/freq = tgui_input_number(user, "Specify frequency to tag (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE, tgui_state = state)
+			var/freq = tgui_input_number(user, "Specify frequency to tag (GHz). Decimals assigned automatically.", name, max_value = 9999.9, min_value = 0.1, round_value = FALSE)
 			if(!isnum(freq) || isnan(freq) || isinf(freq) || !canAccess(user))
 				return FALSE
 			if(findtext(num2text(freq), "."))
@@ -186,12 +186,12 @@
 					temp = "Tagging rule already defined."
 					return TRUE
 
-			var/tag = tgui_input_text(user, "Specify tag.", name, "", max_length = MAX_NAME_LEN, encode = FALSE, tgui_state = state)
+			var/tag = tgui_input_text(user, "Specify tag.", name, "", max_length = MAX_NAME_LEN, encode = FALSE)
 			if(!tag || !canAccess(user))
 				return FALSE
 
 			var/list/color_choices = channel_color_presets + list("Custom color")
-			var/color_choice = tgui_input_list(user, "Select color.", name, color_choices, tgui_state = state)
+			var/color_choice = tgui_input_list(user, "Select color.", name, color_choices)
 			if(!color_choice || !canAccess(user))
 				return FALSE
 
@@ -214,7 +214,7 @@
 			if(!istype(src, /obj/machinery/telecomms/bus))
 				return FALSE
 			var/obj/machinery/telecomms/bus/bus = src
-			var/newfreq = tgui_input_number(user, "Specify a new frequency for new signals to change to. Leave blank or enter 0 to turn off frequency changing. Decimals assigned automatically.", name, bus.change_frequency ? bus.change_frequency / 10 : null, max_value = 9999.9, min_value = 0, round_value = FALSE, tgui_state = state)
+			var/newfreq = tgui_input_number(user, "Specify a new frequency for new signals to change to. Leave blank or enter 0 to turn off frequency changing. Decimals assigned automatically.", name, bus.change_frequency ? bus.change_frequency / 10 : null, max_value = 9999.9, min_value = 0, round_value = FALSE)
 			if(!canAccess(user))
 				return FALSE
 			if(isnum(newfreq) && !isnan(newfreq) && !isinf(newfreq) && newfreq > 0)
