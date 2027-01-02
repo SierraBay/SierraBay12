@@ -151,7 +151,11 @@
 				to_chat(H, SPAN_NOTICE("You can't attack while incapacitated."))
 				return
 
-			if (world.time < H.last_attack + attack.delay)
+			// [SIERRA-EDIT] - COMBAT_EXTENDED - Check redirected attacks against the same cooldown.
+			// if (world.time < H.last_attack + attack.delay)
+			var/time_since_last_attack = world.time - H.last_attack
+			if (time_since_last_attack < attack.delay)
+			// [/SIERRA-EDIT]
 				to_chat(H, SPAN_NOTICE("You can't attack again so soon."))
 				return
 			else
@@ -159,6 +163,14 @@
 
 			H.do_attack_animation(src)
 			var/hit_zone = resolve_hand_attack(rand_damage, H, H.zone_sel.selecting)
+			// [SIERRA-ADD] - COMBAT_EXTENDED - Keep the rolled zone, but only use a legal attack.
+			if (hit_zone && hit_zone != H.zone_sel.selecting)
+				var/datum/unarmed_attack/redirected = H.ce_redirect_unarmed_attack(src, attack, hit_zone, time_since_last_attack)
+				if (redirected)
+					attack = redirected
+				else
+					hit_zone = null
+			// [/SIERRA-ADD]
 			if (!hit_zone)
 				H.visible_message(SPAN_DANGER("[H] attempted to strike [src], but missed!"))
 				playsound(loc, attack.miss_sound, 25, 1, -1)

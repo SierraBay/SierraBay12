@@ -1565,6 +1565,90 @@
 #undef CE_PARRY_TEST_TRIES
 
 
+/// Supply the rolled zone directly so these cases don't depend on accuracy or defense rolls.
+/datum/unit_test/combat_extended/unarmed_redirect
+	name = "CE: Redirected unarmed attacks respect the final hit zone"
+
+/datum/unit_test/combat_extended/unarmed_redirect/start_test()
+	var/mob/living/carbon/human/attacker = make_human()
+	var/mob/living/carbon/human/target = make_human()
+	var/mob/living/carbon/human/unathi/striker = make_human(mobtype = /mob/living/carbon/human/unathi)
+	if(!attacker || !target || !striker)
+		fail("Could not create melee test participants.")
+		cleanup()
+		return 1
+
+	var/list/failures = list()
+	var/datum/unarmed_attack/stomp = attacker.get_unarmed_attack(target, BP_L_FOOT)
+	var/datum/unarmed_attack/kick = attacker.get_unarmed_attack(target, BP_L_LEG)
+	var/datum/unarmed_attack/punch = attacker.get_unarmed_attack(target, BP_HEAD)
+	if(!istype(stomp, /datum/unarmed_attack/stomp) || !istype(kick, /datum/unarmed_attack/kick) || !istype(punch, /datum/unarmed_attack/punch))
+		fail("Expected a human to stomp feet, kick legs and punch heads.")
+		cleanup()
+		return 1
+
+	if(attacker.ce_redirect_unarmed_attack(target, stomp, BP_R_FOOT, 0) != stomp)
+		failures += "Stomp lost on the opposite foot"
+	for(var/zone in list(BP_R_LEG, BP_GROIN))
+		if(attacker.ce_redirect_unarmed_attack(target, stomp, zone, 0) != kick)
+			failures += "Stomp did not become a kick to [zone]"
+	if(attacker.ce_redirect_unarmed_attack(target, kick, BP_HEAD, 0) != punch)
+		failures += "Kick to the head"
+	if(attacker.ce_redirect_unarmed_attack(target, punch, BP_L_FOOT, 0) != punch)
+		failures += "Punch upgraded to a stomp"
+	target.lying = TRUE
+	if(attacker.ce_redirect_unarmed_attack(target, stomp, BP_HEAD, 0) != stomp)
+		failures += "Legal prone stomp lost"
+	target.lying = FALSE
+
+	var/obj/item/clothing/shoes/boots = new /obj/item/clothing/shoes/black(attacker)
+	boots.force = 5
+	attacker.equip_to_slot_or_del(boots, slot_shoes)
+	if(!attacker.shoes || stomp.get_unarmed_damage(attacker) <= punch.get_unarmed_damage(attacker))
+		failures += "Missing footwear bonus in test setup"
+	for(var/zone in list(BP_HEAD, BP_CHEST))
+		var/datum/unarmed_attack/hit = attacker.ce_redirect_unarmed_attack(target, stomp, zone, 0)
+		if(hit != punch || hit.get_unarmed_damage(attacker) != punch.get_unarmed_damage(attacker))
+			failures += "Expected a punch without footwear damage to [zone]"
+
+	var/datum/unarmed_attack/tail = striker.get_unarmed_attack(target, BP_GROIN)
+	if(!istype(tail, /datum/unarmed_attack/tail) || !istype(striker.ce_redirect_unarmed_attack(target, tail, BP_HEAD, 0), /datum/unarmed_attack/claws))
+		failures += "Unathi tail swipe did not switch to claws"
+	var/datum/unarmed_attack/stomp/weak/weak_stomp = new
+	spawned += weak_stomp
+	if(attacker.ce_redirect_unarmed_attack(target, weak_stomp, BP_CHEST, 0) != punch)
+		failures += "Weak stomp to the chest"
+
+	failures += check_replacements(attacker, target, stomp)
+	cleanup()
+	if(length(failures))
+		fail(jointext(failures, "\n"))
+	else
+		pass("Redirected strikes respect attack restrictions, species, preferences and cooldowns.")
+	return 1
+
+
+/datum/unit_test/combat_extended/unarmed_redirect/proc/check_replacements(mob/living/carbon/human/attacker, mob/living/carbon/human/target, datum/unarmed_attack/stomp)
+	. = list()
+	var/datum/unarmed_attack/bite/venom/bite = new
+	spawned += bite
+	attacker.default_attack = bite
+	if(attacker.ce_redirect_unarmed_attack(target, stomp, BP_HEAD, bite.delay - 1))
+		. += "Replacement bypassed its cooldown"
+	if(attacker.ce_redirect_unarmed_attack(target, stomp, BP_HEAD, bite.delay) != bite)
+		. += "Ready default attack ignored"
+	attacker.pulling_punches = TRUE
+	if(attacker.ce_redirect_unarmed_attack(target, stomp, BP_HEAD, 0) != bite.get_sparring_variant())
+		. += "Replacement ignored sparring mode"
+	attacker.pulling_punches = FALSE
+	attacker.default_attack = null
+
+	attacker.equip_to_slot_or_del(new /obj/item/handcuffs(attacker), slot_handcuffed)
+	attacker.equip_to_slot_or_del(new /obj/item/clothing/mask/breath(attacker), slot_wear_mask)
+	if(!attacker.handcuffed || !attacker.wear_mask || attacker.ce_redirect_unarmed_attack(target, stomp, BP_HEAD, 0))
+		. += "Expected a miss with hands and mouth unavailable"
+
+
 /*
 	Выстрел при обезоруживании (`disarm_gunfire.dm`). Исходы бросков задаются шансами из настроек: 0
 	и 100, а для "реакция выиграна, борьба проиграна" навыками при крутом сдвиге за уровень.
