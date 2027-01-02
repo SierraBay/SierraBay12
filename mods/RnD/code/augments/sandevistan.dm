@@ -354,7 +354,10 @@
 
 	user.visible_message(SPAN_DANGER("\The [user] moves with such speed that \the attack misses!"))
 	user.dodge_animation(attacker = attacker)
-	playsound(user.loc, pick(dodge_sounds), 50, 1)
+	if(P)
+		playsound(user.loc, 'mods/RnD/sounds/sandevistan_dodge.ogg', 100, 1)
+	else
+		playsound(user.loc, pick(dodge_sounds), 50, 1)
 	return TRUE
 
 // ---------------------------------------------------------------------------
