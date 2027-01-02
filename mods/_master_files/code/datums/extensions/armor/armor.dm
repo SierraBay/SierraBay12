@@ -7,6 +7,11 @@
 // Потолок в 100 снят: ARMOR_BALLISTIC_HEAVY равен 110, и старый `min(..., 100)` молча
 // обрезал верхний тир лестницы до уровня ARMOR_BALLISTIC_AP.
 /datum/extension/armor/get_value(key)
+	return ce_get_cold_value(key) * ce_get_heat_protection_mult()
+
+
+/// Condition applies before kinetic conversion. Temperature applies to the converted rating.
+/datum/extension/armor/proc/ce_get_cold_value(key)
 	if(!armor_values)
 		return 0
 	if(isnull(armor_values[key]))

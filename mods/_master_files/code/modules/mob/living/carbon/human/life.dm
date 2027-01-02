@@ -6,4 +6,4 @@
 */
 /mob/living/carbon/human/handle_fire()
 	. = ..()
-	ce_burn_from_hot_armor()
+	ce_apply_armor_heat()

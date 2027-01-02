@@ -1,36 +1,14 @@
 /*
 	COMBAT_EXTENDED. Луч через жёсткую броню и нагрев брони.
 
-	В Bay луч проходит каждый слой по процентной формуле: карабин G40E пропускает около 23% урона
-	сквозь любую броню от 50 и выше, сколько бы раз ни попал, а саму броню не трогает. Здесь жёсткая
-	броня на одежде держит луч вычитанием:
+	Each hard layer subtracts its current laser resistance, less AP, before taking heat.
+	A stopped beam deposits its full output. A transmitted beam still heats each layer
+	it reaches. Coating is consumed before heat enters the plate.
 
-		рейтинг   R = laser × состояние × (1 − спад × температура ^ степень) − AP
-		проходит  урон × clamp((урон − R) / урон, 0, 1)
-		жар       остановленный урон × жар на урон × множитель луча × (1 − AP / делитель)
-
-	Остановленная часть луча не пропадает, а греет броню. Температура 0..1 это
-	(жар / теплоёмкость) ^ степень, теплоёмкость равна `(база + мм × толщина) × материал`, у брони головы,
-	рук и ног меньше. Раскалённая броня держит луч чуть хуже и изнашивается от него кубически:
-	холодную луч почти не портит. Абляционное покрытие забирает долю жара каждого попадания, пока не
-	выгорит. Числа в `_settings.dm`, свойства материалов в `armor_materials.dm`.
-
-	Жар живёт на расширении брони по группам зон, рядом с HP (`armor_zones.dm`): попадание в грудь
-	греет торс скафандра, а не его рукава.
-
-	Тёплая броня раз в секунду остывает (`ce_process_heat()`), пока не остынет совсем, и тогда
-	снимается с обработки. Остывает она по расписанию: каждую полосу между ступенями накала за
-	свои секунды, в вакууме вдвое дольше, с включённым охладителем на носителе вдвое быстрее, за
-	заряд его батареи. Подбой брони догоняет температуру лица со скоростью по проводимости материала
-	и толщине, и носителя жжёт именно подбой: сталь печёт почти сразу, керамика сильно позже.
-
-	Ожоги идут в тик Life носителя, вместе с огнём (`ce_burn_from_hot_armor()`): на каждую надетую
-	вещь или группу зон, поровну на закрытые ею части тела, мимо брони. И остывание, и ожоги считаются
-	тиками, а не временем: лагающий сервер их замедляет, но не сваливает в один удар.
-
-	Раскалённая броня хуже держит и пули с клинками: её Sharp и Blunt падают по размягчению
-	материала (`ce_get_hot_kinetic_mult()`), а износ от них растёт (`ce_get_hot_wear_mult()`). HP
-	брони выводятся по холодным рейтингам (`ce_get_cold_*()` в `armor_conversion.dm`).
+	Each zone stores surface and lining temperatures separately. Surface temperature reduces
+	all ratings quadratically up to white-hot. It never changes the HP calculation or capacity.
+	The surface cools linearly while the lining follows according to material and thickness.
+	Only worn linings warm the body and cause local contact burns, once per Life tick.
 
 	Мягкая броня от луча не греется, а обугливается (`ce_char_from_laser()`): луч изнашивает её
 	вполовину слабее, чем острая атака с тем же уроном.
@@ -63,6 +41,9 @@
 	внутренние слои читают его уже как `energy`.
 */
 
+/// Avoid an extra tick from accumulated floating-point error after five minutes of cooling.
+#define CE_LASER_SURFACE_EPSILON 0.00001
+
 /// Подбой ближе этого к температуре лица считается её догнавшим. Иначе экспонента не дошла бы до
 /// нуля, и остывшая броня обрабатывалась бы вечно.
 #define CE_LASER_INNER_SNAP 0.005
@@ -75,26 +56,19 @@
 #define CE_HEAT_TINT_PRIORITY 20
 #define CE_HEAT_HALO_PRIORITY 21
 
-/obj/item/projectile
-	/// Множитель жара луча: сколько жара несёт единица его урона, остановленная жёсткой бронёй.
-	/// Задаётся в блоке луча в `code/items/guns/beams.dm`.
-	var/ce_laser_heat_mult = 1
-
 /datum/extension/armor
 	/// Жар незональной брони. null: луч её ещё не грел.
 	var/datum/ce_armor_heat/ce_heat
 	/// Жар зональной брони по группам зон, `CE_ARMOR_ZONE_*` -> `/datum/ce_armor_heat`. Групп,
 	/// которых здесь нет, луч ещё не грел.
 	var/list/ce_zone_heat
-	/// Когда вещь в следующий раз может написать носителю, что жжёт (`world.time`).
-	var/ce_burn_message_time = 0
 
 
 /// Жар одной группы зон брони.
 /datum/ce_armor_heat
 	/// Группа зон `CE_ARMOR_ZONE_*`, null: у незональной брони.
 	var/group
-	/// Температура лица 0..1: доля пути до белого каления по кривой нагрева.
+	/// Surface temperature from cold (0) to maximum (1), including the white-hot band.
 	var/temperature = 0
 	/// Температура подбоя 0..1: той стороны, что лежит на носителе. Догоняет температуру лица с
 	/// запаздыванием, и ожоги идут по ней.
@@ -163,8 +137,7 @@
 	return istype(holder, /obj/item/clothing/head) || ce_is_secondary_zone_accessory()
 
 
-/// Острая броня против пуль целой вещи, мм. По ней, а не по изношенной, считается теплоёмкость:
-/// толщина листа от износа не меняется.
+/// Intact ballistic thickness controls the delay before heat reaches the lining.
 /datum/extension/armor/proc/ce_get_intact_sharp_ballistic()
 	if(!isnull(armor_sharp_ballistic))
 		return armor_sharp_ballistic
@@ -175,7 +148,8 @@
 /// Теплоёмкость группы зон: сколько жара она держит до белого каления.
 /datum/extension/armor/proc/ce_get_heat_capacity(group)
 	var/singleton/ce_armor_material/material = ce_get_material()
-	. = (ce_laser_heat_capacity_base + ce_laser_heat_capacity_per_mm * ce_get_intact_sharp_ballistic()) * material.heat_capacity_mult
+	var/laser = LAZYACCESS(armor_values, "laser") || 0
+	. = max(ce_laser_capacity_min_rating, laser) * material.heat_capacity_per_rating
 	if(ce_is_limb_heat_group(group))
 		. *= ce_laser_heat_limb_capacity_mult
 
@@ -190,11 +164,7 @@
 		. *= ce_laser_heat_limb_capacity_mult
 
 
-/**
- * Доля отражения лучей Bay, которую броня сохраняет, по группе зон текущего попадания: сколько
- * покрытия осталось, умноженное на холод брони. Целое покрытие холодной брони отражает как Bay,
- * выгоревшее или раскалённое добела: почти никак. Броня без покрытия теряет отражение только от жара.
- */
+/// Reflection requires both remaining coating and thermal protection.
 /datum/extension/armor/proc/ce_get_reflect_mult()
 	var/group = ce_get_wear_group()
 	var/datum/ce_armor_heat/heat = ce_get_heat(group)
@@ -202,29 +172,34 @@
 		return 1
 	var/coating_max = ce_get_coating_max(group)
 	var/coating_left = coating_max > 0 ? max(0, 1 - heat.coating_spent / coating_max) : 1
-	return coating_left * (1 - heat.temperature)
+	return coating_left * ce_get_heat_protection_mult()
 
 
-/// Доля рейтинга `laser`, которую броня сохраняет при этой температуре.
-/proc/ce_get_laser_rating_mult(temperature)
-	return 1 - ce_laser_heat_rating_drop * temperature ** ce_laser_heat_rating_drop_exponent
+/proc/ce_white_hot_temperature()
+	return ce_laser_heat_stage_temperatures[length(ce_laser_heat_stage_temperatures)]
 
 
-/**
- * Луч через один слой жёсткой брони, по группе зон текущего попадания. Чистая процедура.
- * `armor_pen`: AP луча на шкале 0-100, `heat_mult`: множитель жара луча.
- *
- * Возвращает `list(прошедший урон, жар)`. Жар: от остановленной части луча, до покрытия.
- */
+/// Fraction of cold protection retained, independent of permanent wear.
+/proc/ce_heat_protection_mult(temperature)
+	var/heat_fraction = clamp(temperature / ce_white_hot_temperature(), 0, 1)
+	return 1 - heat_fraction ** ce_laser_protection_exponent
+
+
+/proc/ce_get_shot_heat(damage, passed, heat_mult)
+	var/blocked = damage - passed
+	var/base_heat = damage * ce_laser_transmitted_heat_share
+	var/blocked_heat = blocked * (1 - ce_laser_transmitted_heat_share)
+	return (base_heat + blocked_heat) * heat_mult * ce_laser_heat_generation_mult
+
+
+/// Pure preview of one layer. Returns list(passed damage, heat before coating).
 /datum/extension/armor/proc/ce_try_burn_through(damage, armor_pen = 0, heat_mult = 1)
 	if(damage <= 0)
 		return list(0, 0)
-	var/temperature = ce_get_temperature(ce_get_wear_group())
-	var/rating = max(0, get_value("laser") * ce_get_laser_rating_mult(temperature) - armor_pen)
-	// `урон × clamp((урон − R) / урон, 0, 1)`: то же, что вычесть рейтинг из урона.
-	var/passed = clamp(damage - rating, 0, damage)
-	var/heat = (damage - passed) * ce_laser_heat_per_damage * heat_mult * max(0, 1 - armor_pen / ce_laser_heat_ap_divisor)
-	return list(passed, heat)
+	var/rating = get_value("laser")
+	var/blocked = rating > 0 ? clamp(rating - armor_pen, 0, damage) : 0
+	var/passed = damage - blocked
+	return list(passed, ce_get_shot_heat(damage, passed, heat_mult))
 
 
 /**
@@ -265,12 +240,13 @@
 		heat.coating_spent = max(0, heat.coating_spent - amount)
 
 
-/// Прибавляет жар группе зон: температура растёт по кривой нагрева и упирается в белое каление.
+/// Capacity takes a cold surface to the start of white-hot. Further heat saturates at 1.
 /datum/extension/armor/proc/ce_add_heat(datum/ce_armor_heat/heat, group, amount)
-	var/capacity = ce_get_heat_capacity(group)
-	var/exponent = ce_laser_heat_temperature_exponent
-	var/stored = capacity * heat.temperature ** (1 / exponent) + amount
-	heat.temperature = min(1, (stored / capacity) ** exponent)
+	var/white_hot = ce_white_hot_temperature()
+	heat.temperature = clamp(heat.temperature + amount * white_hot / ce_get_heat_capacity(group), 0, 1)
+	// Avoid rounding below white-hot when accumulated heat reaches capacity.
+	if(heat.temperature < white_hot && white_hot - heat.temperature < CE_LASER_SURFACE_EPSILON)
+		heat.temperature = white_hot
 
 
 /**
@@ -306,19 +282,12 @@
 	ce_take_wear(ce_armor_wear_amount(damage, new_damage, 0, 0, TRUE, FALSE) * ce_laser_soft_char_mult, wearer, def_zone)
 
 
-/**
- * Доля Sharp и Blunt, которую броня сохраняет при температуре группы зон текущего попадания. Её
- * читают `get_armor_sharp_*()` и `get_armor_blunt()`.
- */
-/datum/extension/armor/proc/ce_get_hot_kinetic_mult()
+/datum/extension/armor/proc/ce_get_heat_protection_mult()
 	var/temperature = ce_get_effective_temperature()
-	if(temperature <= 0)
-		return 1
-	var/singleton/ce_armor_material/material = ce_get_material()
-	return 1 - material.heat_softening * temperature ** ce_laser_hot_kinetic_exponent
+	return temperature > 0 ? ce_heat_protection_mult(temperature) : 1
 
 
-/// Множитель износа от пуль и клинков при температуре группы зон текущего попадания.
+/// Extra kinetic wear is independent of the protection multiplier.
 /datum/extension/armor/proc/ce_get_hot_wear_mult()
 	return 1 + ce_laser_hot_kinetic_wear * ce_get_effective_temperature() ** ce_laser_hot_kinetic_exponent
 
@@ -403,22 +372,15 @@
 	// Выключенный нагрев не тратит охладитель: броня просто остывает и светится.
 	var/mob/living/carbon/human/wearer = ce_laser_heat_enabled ? ce_get_heat_wearer() : null
 	var/obj/item/cell/cooler_cell = wearer?.ce_get_cooling_cell()
-	var/cooling_seconds = seconds * (ce_is_in_vacuum() ? ce_laser_vacuum_cooling_mult : 1)
-	if(cooler_cell)
-		cooling_seconds *= ce_laser_cooler_cooling_mult
-
-	var/removed_heat = 0
+	var/passive_seconds = seconds * ce_get_passive_cooling_mult()
 	. = FALSE
 	for(var/datum/ce_armor_heat/heat as anything in ce_get_all_heat())
-		removed_heat += ce_cool_heat(heat, cooling_seconds)
+		ce_cool_heat(heat, passive_seconds, cooler_cell)
 		ce_conduct_heat(heat, seconds)
 		if(heat.temperature > 0 || heat.inner_temperature > 0)
 			. = TRUE
 
 	ce_update_glow()
-	// Охладитель платит только за то, что снял сверх естественного остывания.
-	if(cooler_cell)
-		cooler_cell.use(removed_heat * (1 - 1 / ce_laser_cooler_cooling_mult) * ce_laser_cooler_charge_per_heat)
 
 
 /// Жар всех групп зон, которые луч уже грел.
@@ -431,32 +393,30 @@
 		. += ce_zone_heat[group]
 
 
-/**
- * Температура после `seconds` остывания по расписанию `ce_laser_cooling_band_seconds`: каждую полосу
- * между ступенями накала броня проходит за свои секунды, внутри полосы: равномерно.
- */
+/datum/extension/armor/proc/ce_get_passive_cooling_mult()
+	return ce_is_in_vacuum() ? ce_laser_vacuum_cooling_mult : 1
+
+
 /proc/ce_cool_temperature(temperature, seconds)
-	var/list/edges = list(0) + ce_laser_heat_stage_temperatures + 1
-	var/band = length(ce_laser_cooling_band_seconds)
-	while(seconds > 0 && temperature > 0)
-		// Температура ровно на ступени остывает уже по полосе под ней.
-		while(band > 1 && edges[band] >= temperature)
-			band--
-		var/rate = (edges[band + 1] - edges[band]) / ce_laser_cooling_band_seconds[band]
-		var/to_edge = (temperature - edges[band]) / rate
-		if(to_edge >= seconds)
-			return max(0, temperature - rate * seconds)
-		temperature = edges[band]
-		seconds -= to_edge
-	return max(0, temperature)
+	var/remaining = temperature - seconds / ce_laser_cooling_seconds
+	return remaining < CE_LASER_SURFACE_EPSILON ? 0 : remaining
 
 
-/// Остужает лицо группы зон на `seconds` расписания. Возвращает, сколько жара она отдала.
-/datum/extension/armor/proc/ce_cool_heat(datum/ce_armor_heat/heat, seconds)
-	var/exponent = ce_laser_heat_temperature_exponent
-	var/before = heat.temperature
-	heat.temperature = ce_cool_temperature(before, seconds)
-	return ce_get_heat_capacity(heat.group) * (before ** (1 / exponent) - heat.temperature ** (1 / exponent))
+/// Charge only for extra cooling, including the final partial tick and a nearly empty cell.
+/datum/extension/armor/proc/ce_cool_heat(datum/ce_armor_heat/heat, passive_seconds, obj/item/cell/cooler_cell)
+	heat.temperature = ce_cool_temperature(heat.temperature, passive_seconds)
+	if(!cooler_cell || heat.temperature <= 0 || cooler_cell.charge <= 0)
+		return
+	var/extra_seconds = passive_seconds * (ce_laser_cooler_cooling_mult - 1)
+	var/extra = heat.temperature - ce_cool_temperature(heat.temperature, extra_seconds)
+	var/cost = ce_get_heat_capacity(heat.group) * ce_laser_cooler_charge_per_heat / ce_white_hot_temperature()
+	if(extra <= 0)
+		return
+	if(cost > 0)
+		extra = cooler_cell.use(extra * cost) / cost
+	heat.temperature -= extra
+	if(heat.temperature < CE_LASER_SURFACE_EPSILON)
+		heat.temperature = 0
 
 
 /// Подбой догоняет лицо за `seconds`: по проводимости материала, и тем медленнее, чем броня толще.
@@ -470,27 +430,50 @@
 		heat.inner_temperature = heat.temperature
 
 
-/**
- * Ожоги от раскалённой брони за тик Life, как от огня: подбой каждой надетой вещи, которую луч грел,
- * жжёт закрытые ею части тела. Охладитель на носителе их ослабляет.
- */
-/mob/living/carbon/human/proc/ce_burn_from_hot_armor()
+/mob/living/carbon/human
+	var/ce_armor_heat_message_time = 0
+	var/ce_armor_heat_notice_shown = FALSE
+
+
+/// Life runs this after environmental exchange and before metabolic recovery.
+/mob/living/carbon/human/proc/ce_apply_armor_heat()
 	if(!ce_laser_heat_enabled)
+		ce_armor_heat_notice_shown = FALSE
 		return
-	var/list/heated_armors = list()
+	var/transfer_mult
+	var/body_gain = 0
+	var/burned = FALSE
+	var/hottest = 0
 	for(var/obj/item/item as anything in ce_get_worn_armor_items())
 		var/datum/extension/armor/armor = ce_get_heated_armor(item)
-		if(armor)
-			heated_armors += armor
-	if(!length(heated_armors))
-		return
-	var/burn_mult = ce_get_cooling_cell() ? ce_laser_cooler_burn_mult : 1
-	var/burned = 0
-	for(var/datum/extension/armor/armor as anything in heated_armors)
+		if(!armor)
+			continue
+		if(isnull(transfer_mult))
+			transfer_mult = ce_get_cooling_cell() ? ce_laser_cooler_transfer_mult : 1
 		for(var/datum/ce_armor_heat/heat as anything in armor.ce_get_all_heat())
-			burned += armor.ce_burn_wearer(src, heat, burn_mult)
+			var/gain = ce_evaluate_curve(ce_laser_body_heat_curve, heat.inner_temperature)
+			var/burn = ce_evaluate_curve(ce_laser_burn_curve, heat.inner_temperature)
+			if(gain <= 0 && burn <= 0)
+				continue
+			var/list/organs = armor.ce_get_heated_organs(src, heat.group)
+			if(!length(organs))
+				continue
+			if(armor.ce_is_limb_heat_group(heat.group))
+				gain *= ce_laser_body_heat_limb_mult
+				burn *= ce_laser_burn_limb_mult
+			body_gain += gain
+			hottest = max(hottest, heat.inner_temperature)
+			if(burn > 0)
+				armor.ce_burn_wearer(organs, burn * transfer_mult)
+				burned = TRUE
+	if(body_gain > 0)
+		bodytemperature += min(ce_laser_body_heat_max, body_gain * transfer_mult)
 	if(burned > 0)
 		updatehealth()
+	if(body_gain > 0 || burned > 0)
+		ce_report_armor_heat(hottest, burned)
+	else
+		ce_armor_heat_notice_shown = FALSE
 
 
 /// Одежда, которую человек носит в слотах с бронёй, вместе с пристёгнутыми аксессуарами.
@@ -503,24 +486,11 @@
 			. += gear.accessories
 
 
-/**
- * Ожоги носителя от подбоя группы зон за один тик Life, поровну на закрытые ею части тела, мимо брони.
- * Броня головы, рук и ног жжёт слабее (`ce_laser_burn_limb_mult`). Возвращает, сколько ожогов нанесено.
- */
-/datum/extension/armor/proc/ce_burn_wearer(mob/living/carbon/human/wearer, datum/ce_armor_heat/heat, burn_mult = 1)
-	var/burn = ce_evaluate_curve(ce_laser_burn_curve, heat.inner_temperature) * burn_mult
-	if(ce_is_limb_heat_group(heat.group))
-		burn *= ce_laser_burn_limb_mult
-	if(burn <= 0)
-		return 0
-	var/list/organs = ce_get_heated_organs(wearer, heat.group)
-	if(!length(organs))
-		return 0
+/// Divide the group's contact damage between covered organs, bypassing armor.
+/datum/extension/armor/proc/ce_burn_wearer(list/organs, burn)
 	var/obj/item/armor_item = holder
 	for(var/obj/item/organ/external/organ as anything in organs)
 		organ.take_external_damage(0, burn / length(organs), FLAGS_OFF, armor_item.name)
-	ce_report_burn(wearer, organs)
-	return burn
 
 
 /// Части тела носителя, которые закрывает группа зон брони. У незональной: все, что закрывает вещь.
@@ -536,16 +506,20 @@
 			. += organ
 
 
-/// Пишет носителю, что вещь его жжёт: не чаще раза в `ce_laser_burn_message_cooldown`.
-/datum/extension/armor/proc/ce_report_burn(mob/living/carbon/human/wearer, list/organs)
-	if(world.time < ce_burn_message_time)
+/// Share the warning cooldown across pieces and zones.
+/mob/living/carbon/human/proc/ce_report_armor_heat(hottest, burned)
+	if(!burned && ce_get_heat_stage(hottest) < 2)
+		if(!ce_armor_heat_notice_shown)
+			ce_armor_heat_notice_shown = TRUE
+			to_chat(src, SPAN_NOTICE("You feel the heat building up beneath your armor."))
 		return
-	ce_burn_message_time = world.time + ce_laser_burn_message_cooldown
-	var/obj/item/armor_item = holder
-	var/list/names = list()
-	for(var/obj/item/organ/external/organ as anything in organs)
-		names += organ.name
-	to_chat(wearer, SPAN_DANGER("The heat of your [armor_item.name] sears your [english_list(names)]!"))
+	if(world.time < ce_armor_heat_message_time)
+		return
+	ce_armor_heat_message_time = world.time + ce_laser_burn_message_cooldown
+	if(burned)
+		to_chat(src, SPAN_DANGER("The scorching lining of your armor sears your skin!"))
+	else
+		to_chat(src, SPAN_WARNING("Your armor is becoming unbearably hot!"))
 
 
 /**
@@ -638,12 +612,21 @@
 /datum/extension/armor/proc/ce_get_heat_lines(label)
 	RETURN_TYPE(/list)
 	. = list()
+	if(!ce_laser_heat_enabled || (!ce_heat && !ce_zone_heat))
+		return
+	var/mob/living/carbon/human/wearer = ce_get_heat_wearer()
+	var/rate = ce_get_passive_cooling_mult()
+	if(wearer?.ce_get_cooling_cell())
+		rate *= ce_laser_cooler_cooling_mult
 	for(var/datum/ce_armor_heat/heat as anything in ce_get_all_heat())
 		var/description = ce_describe_heat(heat.temperature)
 		if(!description)
 			continue
 		var/part = heat.group ? (label ? "[label], [heat.group]" : heat.group) : label
-		. += part ? "Armor heat ([part]): [description]." : "Armor heat: [description]."
+		var/remaining = round(100 * ce_heat_protection_mult(heat.temperature))
+		var/seconds = round(heat.temperature * ce_laser_cooling_seconds / rate)
+		var/prefix = part ? "Armor heat ([part])" : "Armor heat"
+		. += "[prefix]: [description]. Retains [remaining]% of its condition-adjusted cold protection. Surface cools in about [seconds] s."
 
 
 /**
@@ -656,9 +639,9 @@
 	if(!ce_laser_heat_enabled || !is_hard_armor() || !ce_can_heat())
 		return
 	var/group = ce_get_wear_group()
-	var/rating = get_value("laser") * ce_get_laser_rating_mult(ce_get_temperature(group))
+	var/rating = get_value("laser")
 	. += "stops [round(rating, 0.1)] beam damage per hit, minus the beam's armor penetration"
-	. += "[round(ce_get_heat_capacity(group))] heat to white-hot"
+	. += "[round(ce_get_heat_capacity(group), 0.1)] heat from cold to white-hot. Protection drops faster as armor heats up, reaching zero at white-hot."
 	var/coating_max = ce_get_coating_max(group)
 	if(coating_max > 0)
 		var/datum/ce_armor_heat/heat = ce_get_heat(group)
@@ -895,6 +878,7 @@
 		"color" = ce_laser_glow_colors[stage] + num2text(ce_laser_glow_halo_alpha, 2, 16)
 	)
 
+#undef CE_LASER_SURFACE_EPSILON
 #undef CE_LASER_INNER_SNAP
 #undef CE_HEAT_TINT_FILTER
 #undef CE_HEAT_HALO_FILTER

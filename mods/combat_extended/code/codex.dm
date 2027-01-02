@@ -150,8 +150,7 @@
 
 
 /**
- * Блок кодекса луча по его типопути: урон, AP и жар, который луч несёт в броню, остановившую его
- * целиком. null: снаряд не луч, который жёсткая броня держит вычитанием (`laser_heat.dm`).
+ * Show heat at full penetration and full absorption before coating losses.
  */
 /proc/ce_beam_codex_line(projectile_type, label = "Beam")
 	if(!ispath(projectile_type, /obj/item/projectile))
@@ -164,12 +163,14 @@
 		return null
 
 	var/armor_pen = initial(projectile.armor_penetration)
-	var/heat = damage * ce_laser_heat_per_damage * initial(projectile.ce_laser_heat_mult) * max(0, 1 - armor_pen / ce_laser_heat_ap_divisor)
+	var/heat_mult = initial(projectile.ce_laser_heat_mult)
+	var/min_heat = ce_get_shot_heat(damage, damage, heat_mult)
+	var/max_heat = ce_get_shot_heat(damage, 0, heat_mult)
 	var/list/lines = list(
 		"<b>[label]:</b>",
 		"[damage] damage, [armor_pen] armor penetration",
 		"hard armor stops as much of it as its laser rating, minus the armor penetration",
-		"[round(heat, 0.1)] heat into armor that stops all of it"
+		"[round(min_heat, 0.1)] to [round(max_heat, 0.1)] heat per layer before coating, increasing with the fraction of damage the layer stops"
 	)
 	return jointext(lines, "<br>")
 

@@ -66,8 +66,5 @@
 /// Заметки для приборов меха: как раскалён бронеэлемент. Пустой list у холодного.
 /obj/item/mech_external_armor/proc/ce_get_status_notes()
 	RETURN_TYPE(/list)
-	. = list()
 	var/datum/extension/armor/armor = get_extension(src, /datum/extension/armor)
-	var/heat = armor ? ce_describe_heat(armor.ce_get_temperature()) : null
-	if(heat)
-		. += heat
+	return armor ? armor.ce_get_heat_lines() : list()
